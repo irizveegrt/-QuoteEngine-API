@@ -1,16 +1,17 @@
-﻿using Newtonsoft.Json;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Newtonsoft.Json;
 
 namespace QE.Business.Entities
 {
     /// <summary>
     /// Represents the base output class for Quotes in the Quoting Engine
     /// </summary>
-    public class BaseOutput<T> where T : BaseRecord
+    public class BaseOutput<T>
+        where T : BaseRecord
     {
         /// <summary>
         /// Gets or sets the array of External Partners records associated with the request.
@@ -22,7 +23,7 @@ namespace QE.Business.Entities
     /// Represents a record in the External Partner Quote output, which includes various details about a quote.
     /// </summary>
     public class BaseRecord
-    { 
+    {
         /// <summary>
         /// Gets or sets the Quote Option Item.
         /// </summary>
@@ -41,7 +42,7 @@ namespace QE.Business.Entities
         /// <summary>
         /// Gets or sets the Quote ID.
         /// </summary>
-        public virtual string ExternalQuoteID { get; set; }        
+        public virtual string ExternalQuoteID { get; set; }
 
         /// <summary>
         /// Gets or sets the Quote Request Location ID.
@@ -112,7 +113,6 @@ namespace QE.Business.Entities
         /// Gets or sets the Pim Product Pricing ID.
         /// </summary>
         public virtual string PimProductPricingID { get; set; }
-
 
         /// <summary>
         /// Gets or sets the Product Family.

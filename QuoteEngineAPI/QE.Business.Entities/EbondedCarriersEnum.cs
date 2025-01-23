@@ -18,7 +18,7 @@ namespace QE.Business.Entities
         FRONTIER,
         NW_FIBER,
         WINDSTREAM,
-        TELUS
+        TELUS,
     }
 
     public static class EbondedCarriersEnumExtensions

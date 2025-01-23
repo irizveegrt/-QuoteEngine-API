@@ -6,9 +6,7 @@ namespace QE.Business.Entities
     /// <summary>
     /// The QuotePOTSService class represents a quote for a Plain Old Telephone Service (POTS).
     /// </summary>
-    public class QuotePOTSService
-    {
-    }
+    public class QuotePOTSService { }
 
     /// <summary>
     /// The NPANXXResponse class represents the response from the NPANXX service, which includes details about the carrier, rate group, usage group, and other related information.

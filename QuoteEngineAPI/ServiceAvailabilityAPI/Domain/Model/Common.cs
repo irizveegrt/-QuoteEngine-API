@@ -1,6 +1,4 @@
-﻿using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -8,10 +6,11 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Elastic.Apm.Api;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Domain.Model
 {
-
     /// <summary>
     /// Represents a request to check the availability of a service at a specific location.
     /// </summary>
@@ -69,7 +68,6 @@ namespace Domain.Model
                 }
             }
             return Tuple.Create(num, unit);
-
         }
 
         /// <summary>
@@ -116,7 +114,6 @@ namespace Domain.Model
             }
         }
 
-
         /// <summary>
         /// Checks if the provided reference type object is not null.
         /// </summary>
@@ -133,11 +130,13 @@ namespace Domain.Model
         /// <typeparam name="T">The type of the value.</typeparam>
         /// <param name="value">The nullable value to check.</param>
         /// <returns><c>true</c> if the value is not null; otherwise, <c>false</c>.</returns>
-        public static bool NotNull<T>(T? value) where T : struct
+        public static bool NotNull<T>(T? value)
+            where T : struct
         {
             return value.HasValue;
         }
     }
+
     /// <summary>
     /// Enum representing the types of service requests that can be made in the Quoting Engine.
     /// </summary>
@@ -215,7 +214,7 @@ namespace Domain.Model
         /// <summary>
         /// The Verizon FWA API for Wireless BB Prequal
         /// </summary>
-        VerizonFWA = 14
+        VerizonFWA = 14,
     }
 
     /// <summary>
@@ -231,7 +230,7 @@ namespace Domain.Model
         /// <summary>
         /// Represents the CMS source type. CMS stands for Cost Management System.
         /// </summary>
-        CMS = 2
+        CMS = 2,
     }
 
     /// <summary>
@@ -252,7 +251,7 @@ namespace Domain.Model
         /// <summary>
         /// Represents the PIP access type. PIP stands for Private IP.
         /// </summary>
-        PIP
+        PIP,
     }
 
     /// <summary>
@@ -277,7 +276,8 @@ namespace Domain.Model
     /// </summary>
     public class APM
     {
-        public static ITransaction getCurrentTransaction() => Elastic.Apm.Agent.Tracer.CurrentTransaction;
+        public static ITransaction getCurrentTransaction() =>
+            Elastic.Apm.Agent.Tracer.CurrentTransaction;
 
         /// <summary>
         /// Starts a new transaction with the specified name and type.
@@ -376,5 +376,4 @@ namespace Domain.Model
             }
         }
     }
-
 }

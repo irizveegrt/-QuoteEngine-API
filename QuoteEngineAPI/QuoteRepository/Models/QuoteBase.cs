@@ -60,7 +60,6 @@ namespace DomainQE.Models
         /// Gets or sets the list of products available at the quote location.
         /// </summary>
         public List<Product> graniteQuoteLocationProducts { get; set; }
-
     }
 
     /// <summary>

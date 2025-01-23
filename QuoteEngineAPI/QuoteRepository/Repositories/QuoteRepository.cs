@@ -1,17 +1,17 @@
-﻿using Dapper;
-using DomainQE.Configuration;
-using DomainQE.Models;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Microsoft.SqlServer.Server;
-using QE.Business.Entities;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Dapper;
+using DomainQE.Configuration;
+using DomainQE.Models;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Microsoft.SqlServer.Server;
+using QE.Business.Entities;
 
 namespace DomainQE.Repositories
 {
@@ -31,6 +31,7 @@ namespace DomainQE.Repositories
         /// The DatabaseOptions that contains the configurations for the database.
         /// </value>
         private DatabaseOptions _databaseOptions;
+
         /// <summary>
         /// Gets or sets the ILogger for the QuoteRepository.
         /// </summary>
@@ -49,11 +50,14 @@ namespace DomainQE.Repositories
         /// The database options are used to configure the connection to the database.
         /// The logger is used to log any information, warnings, or errors that occur during the execution of the program.
         /// </remarks>
-        public QuoteRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
-		{
-			_databaseOptions = databaseOptions.Value;
-			_logger = loggerFactory.CreateLogger<QuoteRepository>();
-		}
+        public QuoteRepository(
+            IOptions<DatabaseOptions> databaseOptions,
+            ILoggerFactory loggerFactory
+        )
+        {
+            _databaseOptions = databaseOptions.Value;
+            _logger = loggerFactory.CreateLogger<QuoteRepository>();
+        }
 
         /// <summary>
         /// Asynchronously updates the status of a quote in the database.
@@ -70,38 +74,70 @@ namespace DomainQE.Repositories
         /// After the stored procedure has been executed, it checks if there were any errors. If there were, it logs the error information and returns.
         /// </remarks>
         public async Task UpdateQuoteStatus(int quoteid, string status)
-		{
-			if (quoteid <= 0 || string.IsNullOrEmpty(status) )
-			{
-				_logger.LogError($"Error in UpdateQuoteStatus, invalid quote id or status.");
-				return;
-			}
+        {
+            if (quoteid <= 0 || string.IsNullOrEmpty(status))
+            {
+                _logger.LogError($"Error in UpdateQuoteStatus, invalid quote id or status.");
+                return;
+            }
 
-			
-			var p = new DynamicParameters();
-			p.Add("@QuoteRequestId", value: quoteid, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@QuoteRequestStatus", value: status, dbType: DbType.String, direction: ParameterDirection.Input);
+            var p = new DynamicParameters();
+            p.Add(
+                "@QuoteRequestId",
+                value: quoteid,
+                dbType: DbType.Int32,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@QuoteRequestStatus",
+                value: status,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
 
-			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
-			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+            p.Add(
+                "@AppCorrelationID",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@MachineName",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@ErrInfo",
+                dbType: DbType.String,
+                size: 4000,
+                direction: ParameterDirection.Output
+            );
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-			await cnn.ExecuteAsync("Quoting.Quote.UpdateQuoteRequestStatus", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+            using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+            await cnn.ExecuteAsync(
+                "Quoting.Quote.UpdateQuoteRequestStatus",
+                param: p,
+                commandType: CommandType.StoredProcedure,
+                commandTimeout: 600
+            );
 
-
-			if (p.Get<dynamic>("@ReturnCode") != null)
-			{
-				int errorCode = p.Get<int>("@ReturnCode");
-				string errorInfo = p.Get<string>("@ErrInfo");
-				if (errorCode != 0)
-				{
-					_logger.LogError($"Error in Update Quote Status calling QuoteDB: {errorInfo } Return Code: {errorCode}");
-				}
-			}
-			return;
-		}
+            if (p.Get<dynamic>("@ReturnCode") != null)
+            {
+                int errorCode = p.Get<int>("@ReturnCode");
+                string errorInfo = p.Get<string>("@ErrInfo");
+                if (errorCode != 0)
+                {
+                    _logger.LogError(
+                        $"Error in Update Quote Status calling QuoteDB: {errorInfo} Return Code: {errorCode}"
+                    );
+                }
+            }
+            return;
+        }
 
         /// <summary>
         /// This method is used to get the quote request details from the database based on the provided quoteId.
@@ -119,7 +155,8 @@ namespace DomainQE.Repositories
         {
             using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
             {
-                var query = string.Format(@"SELECT top 1 qr.[QuoteRequestID]
+                var query = string.Format(
+                    @"SELECT top 1 qr.[QuoteRequestID]
   ,qr.[QuoteRequestStatusID]
   ,qr.[QuoteRequestSourceId]
   ,qr.[QuoteCustomerName]
@@ -134,16 +171,21 @@ namespace DomainQE.Repositories
   ,qr.[ExternalQuoteStatus]
   ,qr.[Environment]
 FROM [Quoting].[Quote].[QuoteRequest] qr
-where qr.QuoteRequestID = @QuoteRequestID");
+where qr.QuoteRequestID = @QuoteRequestID"
+                );
 
                 var p = new DynamicParameters();
-                p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+                p.Add(
+                    "@QuoteRequestID",
+                    value: quoteId,
+                    dbType: DbType.Int32,
+                    direction: ParameterDirection.Input
+                );
                 var quote = await cnn.QueryAsync<QuoteRequest>(query, param: p);
 
                 return quote.FirstOrDefault();
             }
         }
-
 
         /// <summary>
         /// This asynchronous method retrieves quote details from the database and maps them into a hierarchical structure.
@@ -154,16 +196,17 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// <remarks>
         /// This method connects to the database using a connection string stored in _databaseOptions.QuoteSqlServerConnectionString.
         /// It then executes a SQL query to retrieve quote details, including quote request, location, and product information.
-        /// The results are mapped into a list of QuoteRequestUI objects, each of which contains a list of LocationUI objects, 
+        /// The results are mapped into a list of QuoteRequestUI objects, each of which contains a list of LocationUI objects,
         /// and each LocationUI object contains a list of ProductUI objects. This creates a hierarchical structure of the data.
         /// If a quote, location, or product already exists in the list, it is not added again, preventing duplicates.
         /// </remarks>
         public async Task<List<QuoteRequestUI>> GetQuoteDetails()
-		{
-			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
-			{
-				//var parameters = new { RecordId = recordID };
-				var query = string.Format(@"SELECT qr.[QuoteRequestID]
+        {
+            using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
+            {
+                //var parameters = new { RecordId = recordID };
+                var query = string.Format(
+                    @"SELECT qr.[QuoteRequestID]
       ,qr.[QuoteRequestStatusID]
 	  ,rqs.QuoteRequestStatus
 	  ,rqs2.QuoteRequestStatus as QuoteDetailStatus
@@ -217,96 +260,104 @@ where qr.QuoteRequestID = @QuoteRequestID");
   join [Quoting].[Quote].[QuoteRequestStatus] rqs on qr.QuoteRequestStatusID = rqs.QuoteRequestStatusID
    join [Quoting].[Quote].[QuoteRequestStatus] rqs2 on qrlp.QuoteLocationProductStatusId  = rqs2.QuoteRequestStatusID
   where qr.CreatedDate >= DATEADD(day,-2, GETDATE())
-  order by qr.QuoteRequestID desc");
+  order by qr.QuoteRequestID desc"
+                );
 
-				var quotes = await cnn.QueryAsync<QuoteRequestUIMap>(query); //, parameters);
+                var quotes = await cnn.QueryAsync<QuoteRequestUIMap>(query); //, parameters);
 
-				var quotesList = new List<QuoteRequestUI>();
-				var exists = false;
-				//map it back to heirarchy
-				foreach (var quote in quotes)
-				{
-					//check if exists
-					var qrui = quotesList.Find(f => f.quoteRequestID == quote.quoteRequestID.ToString());
-					
-					if (qrui == null)
-					{
-						qrui = new QuoteRequestUI()
-						{
-							quoteRequestID = quote.quoteRequestID.ToString(),
-							ContactName = quote.QuoteContactName,
-							CustomerName = quote.QuoteCustomerName,
-							Email = quote.QuoteContactEmail,
-							ExternalQuoteId = quote.ExternalQuoteId,
-							phone = quote.QuoteContactNumber,
-							QuoteRequestSourceId = quote.QuoteRequestSourceId,
-							QuoteRequestStatus = quote.QuoteRequestStatus,
-							CreatedBy = quote.CreatedBy,
-							UpdatedDate = quote.UpdatedDate,
-							CreatedDate = quote.CreatedDate
-						};
-						exists = false;
-					}else
+                var quotesList = new List<QuoteRequestUI>();
+                var exists = false;
+                //map it back to heirarchy
+                foreach (var quote in quotes)
+                {
+                    //check if exists
+                    var qrui = quotesList.Find(f =>
+                        f.quoteRequestID == quote.quoteRequestID.ToString()
+                    );
+
+                    if (qrui == null)
                     {
-						exists = true;
+                        qrui = new QuoteRequestUI()
+                        {
+                            quoteRequestID = quote.quoteRequestID.ToString(),
+                            ContactName = quote.QuoteContactName,
+                            CustomerName = quote.QuoteCustomerName,
+                            Email = quote.QuoteContactEmail,
+                            ExternalQuoteId = quote.ExternalQuoteId,
+                            phone = quote.QuoteContactNumber,
+                            QuoteRequestSourceId = quote.QuoteRequestSourceId,
+                            QuoteRequestStatus = quote.QuoteRequestStatus,
+                            CreatedBy = quote.CreatedBy,
+                            UpdatedDate = quote.UpdatedDate,
+                            CreatedDate = quote.CreatedDate,
+                        };
+                        exists = false;
                     }
-					//add locations
-					//check if exists
-					var qrlui = qrui.Locations.Find(f => f.QuoteLocationID == quote.QuoteRequestLocationID);
-					if (qrlui == null)
-					{
-						qrlui = new LocationUI()
-						{
-							QuoteRequestDetailStatus = quote.QuoteDetailStatus,
-							Address = quote.LocationAddress,
-							City = quote.City,
-							QuoteLocationID = quote.QuoteRequestLocationID,
-							Name = quote.LocationName,
-							Notes = quote.Notes,
-							State = quote.State,
-							Status = quote.LocationStatus,
-							Phone = quote.PhoneNumber,
-							Zip = quote.ZipCode,
-							CreatedBy = quote.LocationCreatedBy,
-							UpdatedDate = quote.LocationUpdatedDate,
-							CreatedDate = quote.LocationCreatedDate
-						};
-						qrui.Locations.Add(qrlui);
-					}
-					//add products
-					//check if exists
-					var qrlpui = qrlui.Products.Find(f => f.graniteQuoteLocationProductID == quote.graniteQuoteLocationProductID);
-					if (qrlpui == null)
-					{
-						qrlpui = new ProductUI()
-						{
-							Status = quote.ProductStatus,
-							graniteQuoteLocationProductID = quote.graniteQuoteLocationProductID,
-							ProductFamily = quote.ProductFamily,
-							ProductType = quote.ProductType,
-							AccessType = quote.AccessType,
-							AccessType2 = quote.AccessType2,
-							IpBlock = quote.IpQuantity,
-							IpType = quote.IpType,
-							Term = quote.Term,
-							RouterInfo = new RouterUI
-							{
-								RouterModelNumber = quote.RouterModel,
-								RouterPartNumber = quote.RouterPartNum
-							},
-							CreatedBy = quote.ProductLocationCreatedBy,
-							UpdatedDate = quote.ProductLocationUpdatedDate,
-							CreatedDate = quote.ProductLocationCreatedDate
-						};
-						qrlui.Products.Add(qrlpui);
-					}
-					if(!exists) quotesList.Add(qrui);
-					// end of loop on each record.
-				}
-			return quotesList.ToList();
-
-			}
-		}
+                    else
+                    {
+                        exists = true;
+                    }
+                    //add locations
+                    //check if exists
+                    var qrlui = qrui.Locations.Find(f =>
+                        f.QuoteLocationID == quote.QuoteRequestLocationID
+                    );
+                    if (qrlui == null)
+                    {
+                        qrlui = new LocationUI()
+                        {
+                            QuoteRequestDetailStatus = quote.QuoteDetailStatus,
+                            Address = quote.LocationAddress,
+                            City = quote.City,
+                            QuoteLocationID = quote.QuoteRequestLocationID,
+                            Name = quote.LocationName,
+                            Notes = quote.Notes,
+                            State = quote.State,
+                            Status = quote.LocationStatus,
+                            Phone = quote.PhoneNumber,
+                            Zip = quote.ZipCode,
+                            CreatedBy = quote.LocationCreatedBy,
+                            UpdatedDate = quote.LocationUpdatedDate,
+                            CreatedDate = quote.LocationCreatedDate,
+                        };
+                        qrui.Locations.Add(qrlui);
+                    }
+                    //add products
+                    //check if exists
+                    var qrlpui = qrlui.Products.Find(f =>
+                        f.graniteQuoteLocationProductID == quote.graniteQuoteLocationProductID
+                    );
+                    if (qrlpui == null)
+                    {
+                        qrlpui = new ProductUI()
+                        {
+                            Status = quote.ProductStatus,
+                            graniteQuoteLocationProductID = quote.graniteQuoteLocationProductID,
+                            ProductFamily = quote.ProductFamily,
+                            ProductType = quote.ProductType,
+                            AccessType = quote.AccessType,
+                            AccessType2 = quote.AccessType2,
+                            IpBlock = quote.IpQuantity,
+                            IpType = quote.IpType,
+                            Term = quote.Term,
+                            RouterInfo = new RouterUI
+                            {
+                                RouterModelNumber = quote.RouterModel,
+                                RouterPartNumber = quote.RouterPartNum,
+                            },
+                            CreatedBy = quote.ProductLocationCreatedBy,
+                            UpdatedDate = quote.ProductLocationUpdatedDate,
+                            CreatedDate = quote.ProductLocationCreatedDate,
+                        };
+                        qrlui.Products.Add(qrlpui);
+                    }
+                    if (!exists)
+                        quotesList.Add(qrui);
+                    // end of loop on each record.
+                }
+                return quotesList.ToList();
+            }
+        }
 
         /// <summary>
         /// This asynchronous method retrieves quote details from the database using the provided quote ID.
@@ -321,11 +372,12 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// The method checks for existing quote requests, locations, and products in the list before adding new ones to avoid duplicates.
         /// </remarks>
         public async Task<List<QuoteRequestUI>> GetQuoteDetails(string quoteId)
-		{
-			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
-			{
-				//var parameters = new { RecordId = recordID };
-				var query = string.Format(@"SELECT qr.[QuoteRequestID]
+        {
+            using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
+            {
+                //var parameters = new { RecordId = recordID };
+                var query = string.Format(
+                    @"SELECT qr.[QuoteRequestID]
       ,qr.[QuoteRequestStatusID]
 	  ,rqs.QuoteRequestStatus
 	  ,rqs2.QuoteRequestStatus as QuoteDetailStatus
@@ -379,97 +431,104 @@ where qr.QuoteRequestID = @QuoteRequestID");
   join [Quoting].[Quote].[QuoteRequestStatus] rqs on qr.QuoteRequestStatusID = rqs.QuoteRequestStatusID
    join [Quoting].[Quote].[QuoteRequestStatus] rqs2 on qrlp.QuoteLocationProductStatusId  = rqs2.QuoteRequestStatusID
   where qr.CreatedDate >= DATEADD(day,-2, GETDATE())
-  order by qr.QuoteRequestID desc");
+  order by qr.QuoteRequestID desc"
+                );
 
-				var quotes = await cnn.QueryAsync<QuoteRequestUIMap>(query); //, parameters);
+                var quotes = await cnn.QueryAsync<QuoteRequestUIMap>(query); //, parameters);
 
-				var quotesList = new List<QuoteRequestUI>();
-				var exists = false;
-				//map it back to heirarchy
-				foreach (var quote in quotes)
-				{
-					//check if exists
-					var qrui = quotesList.Find(f => f.quoteRequestID == quote.quoteRequestID.ToString());
+                var quotesList = new List<QuoteRequestUI>();
+                var exists = false;
+                //map it back to heirarchy
+                foreach (var quote in quotes)
+                {
+                    //check if exists
+                    var qrui = quotesList.Find(f =>
+                        f.quoteRequestID == quote.quoteRequestID.ToString()
+                    );
 
-					if (qrui == null)
-					{
-						qrui = new QuoteRequestUI()
-						{
-							quoteRequestID = quote.quoteRequestID.ToString(),
-							ContactName = quote.QuoteContactName,
-							CustomerName = quote.QuoteCustomerName,
-							Email = quote.QuoteContactEmail,
-							ExternalQuoteId = quote.ExternalQuoteId,
-							phone = quote.QuoteContactNumber,
-							QuoteRequestSourceId = quote.QuoteRequestSourceId,
-							QuoteRequestStatus = quote.QuoteRequestStatus,
-							CreatedBy = quote.CreatedBy,
-							UpdatedDate = quote.UpdatedDate,
-							CreatedDate = quote.CreatedDate
-						};
-						exists = false;
-					}
-					else
-					{
-						exists = true;
-					}
-					//add locations
-					//check if exists
-					var qrlui = qrui.Locations.Find(f => f.QuoteLocationID == quote.QuoteRequestLocationID);
-					if (qrlui == null)
-					{
-						qrlui = new LocationUI()
-						{
-							QuoteRequestDetailStatus = quote.QuoteDetailStatus,
-							Address = quote.LocationAddress,
-							City = quote.City,
-							QuoteLocationID = quote.QuoteRequestLocationID,
-							Name = quote.LocationName,
-							Notes = quote.Notes,
-							State = quote.State,
-							Status = quote.LocationStatus,
-							Phone = quote.PhoneNumber,
-							Zip = quote.ZipCode,
-							CreatedBy = quote.LocationCreatedBy,
-							UpdatedDate = quote.LocationUpdatedDate,
-							CreatedDate = quote.LocationCreatedDate
-						};
-						qrui.Locations.Add(qrlui);
-					}
-					//add products
-					//check if exists
-					var qrlpui = qrlui.Products.Find(f => f.graniteQuoteLocationProductID == quote.graniteQuoteLocationProductID);
-					if (qrlpui == null)
-					{
-						qrlpui = new ProductUI()
-						{
-							Status = quote.ProductStatus,
-							graniteQuoteLocationProductID = quote.graniteQuoteLocationProductID,
-							ProductFamily = quote.ProductFamily,
-							ProductType = quote.ProductType,
-							AccessType = quote.AccessType,
-							AccessType2 = quote.AccessType2,
-							IpBlock = quote.IpQuantity,
-							IpType = quote.IpType,
-							Term = quote.Term,
-							RouterInfo = new RouterUI
-							{
-								RouterModelNumber = quote.RouterModel,
-								RouterPartNumber = quote.RouterPartNum
-							},
-							CreatedBy = quote.ProductLocationCreatedBy,
-							UpdatedDate = quote.ProductLocationUpdatedDate,
-							CreatedDate = quote.ProductLocationCreatedDate
-						};
-						qrlui.Products.Add(qrlpui);
-					}
-					if (!exists) quotesList.Add(qrui);
-					// end of loop on each record.
-				}
-				return quotesList.ToList();
-
-			}
-		}
+                    if (qrui == null)
+                    {
+                        qrui = new QuoteRequestUI()
+                        {
+                            quoteRequestID = quote.quoteRequestID.ToString(),
+                            ContactName = quote.QuoteContactName,
+                            CustomerName = quote.QuoteCustomerName,
+                            Email = quote.QuoteContactEmail,
+                            ExternalQuoteId = quote.ExternalQuoteId,
+                            phone = quote.QuoteContactNumber,
+                            QuoteRequestSourceId = quote.QuoteRequestSourceId,
+                            QuoteRequestStatus = quote.QuoteRequestStatus,
+                            CreatedBy = quote.CreatedBy,
+                            UpdatedDate = quote.UpdatedDate,
+                            CreatedDate = quote.CreatedDate,
+                        };
+                        exists = false;
+                    }
+                    else
+                    {
+                        exists = true;
+                    }
+                    //add locations
+                    //check if exists
+                    var qrlui = qrui.Locations.Find(f =>
+                        f.QuoteLocationID == quote.QuoteRequestLocationID
+                    );
+                    if (qrlui == null)
+                    {
+                        qrlui = new LocationUI()
+                        {
+                            QuoteRequestDetailStatus = quote.QuoteDetailStatus,
+                            Address = quote.LocationAddress,
+                            City = quote.City,
+                            QuoteLocationID = quote.QuoteRequestLocationID,
+                            Name = quote.LocationName,
+                            Notes = quote.Notes,
+                            State = quote.State,
+                            Status = quote.LocationStatus,
+                            Phone = quote.PhoneNumber,
+                            Zip = quote.ZipCode,
+                            CreatedBy = quote.LocationCreatedBy,
+                            UpdatedDate = quote.LocationUpdatedDate,
+                            CreatedDate = quote.LocationCreatedDate,
+                        };
+                        qrui.Locations.Add(qrlui);
+                    }
+                    //add products
+                    //check if exists
+                    var qrlpui = qrlui.Products.Find(f =>
+                        f.graniteQuoteLocationProductID == quote.graniteQuoteLocationProductID
+                    );
+                    if (qrlpui == null)
+                    {
+                        qrlpui = new ProductUI()
+                        {
+                            Status = quote.ProductStatus,
+                            graniteQuoteLocationProductID = quote.graniteQuoteLocationProductID,
+                            ProductFamily = quote.ProductFamily,
+                            ProductType = quote.ProductType,
+                            AccessType = quote.AccessType,
+                            AccessType2 = quote.AccessType2,
+                            IpBlock = quote.IpQuantity,
+                            IpType = quote.IpType,
+                            Term = quote.Term,
+                            RouterInfo = new RouterUI
+                            {
+                                RouterModelNumber = quote.RouterModel,
+                                RouterPartNumber = quote.RouterPartNum,
+                            },
+                            CreatedBy = quote.ProductLocationCreatedBy,
+                            UpdatedDate = quote.ProductLocationUpdatedDate,
+                            CreatedDate = quote.ProductLocationCreatedDate,
+                        };
+                        qrlui.Products.Add(qrlpui);
+                    }
+                    if (!exists)
+                        quotesList.Add(qrui);
+                    // end of loop on each record.
+                }
+                return quotesList.ToList();
+            }
+        }
 
         /// <summary>
         /// Asynchronously updates the status of a specific quote detail in the database.
@@ -487,39 +546,71 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// This method does not explicitly throw any exceptions. However, exceptions may be thrown by the Dapper library or the SQL Server database if there are issues with the database connection or the execution of the stored procedure.
         /// </exception>
         public async Task UpdateQuoteDetailStatus(int quoteRequestLocationProductID, string status)
-		{
-			if (quoteRequestLocationProductID <= 0 || string.IsNullOrEmpty(status))
-			{
-				_logger.LogError($"Error in UpdateQuoteStatus, invalid quote id or status.");
-				return;
-			}
+        {
+            if (quoteRequestLocationProductID <= 0 || string.IsNullOrEmpty(status))
+            {
+                _logger.LogError($"Error in UpdateQuoteStatus, invalid quote id or status.");
+                return;
+            }
 
+            var p = new DynamicParameters();
+            p.Add(
+                "@QuoteRequestLocationProductID",
+                value: quoteRequestLocationProductID,
+                dbType: DbType.Int32,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@QuoteRequestStatus",
+                value: status,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
 
-			var p = new DynamicParameters();
-			p.Add("@QuoteRequestLocationProductID", value: quoteRequestLocationProductID, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@QuoteRequestStatus", value: status, dbType: DbType.String, direction: ParameterDirection.Input);
+            p.Add(
+                "@AppCorrelationID",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@MachineName",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@ErrInfo",
+                dbType: DbType.String,
+                size: 4000,
+                direction: ParameterDirection.Output
+            );
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
+            using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+            await cnn.ExecuteAsync(
+                "Quoting.Quote.UpdateQuoteLocationProductStatus",
+                param: p,
+                commandType: CommandType.StoredProcedure,
+                commandTimeout: 600
+            );
 
-			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
-			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+            if (p.Get<dynamic>("@ReturnCode") != null)
+            {
+                int errorCode = p.Get<int>("@ReturnCode");
+                string errorInfo = p.Get<string>("@ErrInfo");
+                if (errorCode != 0)
+                {
+                    _logger.LogError(
+                        $"Error in Update Quote Detail Status calling QuoteDB: {errorInfo} Return Code: {errorCode}"
+                    );
+                }
+            }
 
-			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-			await cnn.ExecuteAsync("Quoting.Quote.UpdateQuoteLocationProductStatus", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
-
-			if (p.Get<dynamic>("@ReturnCode") != null)
-			{
-				int errorCode = p.Get<int>("@ReturnCode");
-				string errorInfo = p.Get<string>("@ErrInfo");
-				if (errorCode != 0)
-				{
-					_logger.LogError($"Error in Update Quote Detail Status calling QuoteDB: {errorInfo } Return Code: {errorCode}");
-				}
-			}
-
-			return;
-		}
+            return;
+        }
 
         /// <summary>
         /// Updates the status of a list of quote request location products in the database.
@@ -530,11 +621,20 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// This method updates the status of the specified quote request location products by calling a stored procedure in the database.
         /// It logs an error if the input parameters are invalid or if the stored procedure returns an error code.
         /// </remarks>
-        public async Task UpdateQuoteDetailStatusList(List<int> quoteRequestLocationProductIDs, string status)
+        public async Task UpdateQuoteDetailStatusList(
+            List<int> quoteRequestLocationProductIDs,
+            string status
+        )
         {
-            if (quoteRequestLocationProductIDs == null || quoteRequestLocationProductIDs.Count == 0 || string.IsNullOrEmpty(status))
+            if (
+                quoteRequestLocationProductIDs == null
+                || quoteRequestLocationProductIDs.Count == 0
+                || string.IsNullOrEmpty(status)
+            )
             {
-                _logger.LogError("Error in UpdateQuoteDetailStatusList, invalid quote id list or status.");
+                _logger.LogError(
+                    "Error in UpdateQuoteDetailStatusList, invalid quote id list or status."
+                );
                 return;
             }
 
@@ -548,15 +648,45 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 dt.Rows.Add(id);
             }
 
-            p.Add("@QuoteRequestLocationProductIDList", dt.AsTableValuedParameter("dbo.QuoteRequestUpdateLocationProductIDs"));
-            p.Add("@QuoteRequestStatus", value: status, dbType: DbType.String, direction: ParameterDirection.Input);
-            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+            p.Add(
+                "@QuoteRequestLocationProductIDList",
+                dt.AsTableValuedParameter("dbo.QuoteRequestUpdateLocationProductIDs")
+            );
+            p.Add(
+                "@QuoteRequestStatus",
+                value: status,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@AppCorrelationID",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@MachineName",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@ErrInfo",
+                dbType: DbType.String,
+                size: 4000,
+                direction: ParameterDirection.Output
+            );
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
             using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-            await cnn.ExecuteAsync("Quote.UpdateQuoteLocationProductStatusList", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+            await cnn.ExecuteAsync(
+                "Quote.UpdateQuoteLocationProductStatusList",
+                param: p,
+                commandType: CommandType.StoredProcedure,
+                commandTimeout: 600
+            );
 
             if (p.Get<dynamic>("@ReturnCode") != null)
             {
@@ -564,7 +694,9 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 string errorInfo = p.Get<string>("@ErrInfo");
                 if (errorCode != 0)
                 {
-                    _logger.LogError($"Error in Update Quote Detail Status List calling QuoteDB: {errorInfo} Return Code: {errorCode}");
+                    _logger.LogError(
+                        $"Error in Update Quote Detail Status List calling QuoteDB: {errorInfo} Return Code: {errorCode}"
+                    );
                 }
             }
 
@@ -582,106 +714,207 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// - An error code indicating the result of the operation (0 for success, other values indicate specific errors).
         /// </returns>
         /// <remarks>
-        /// This method uses Dapper to execute a stored procedure that saves the quote request to the database. 
+        /// This method uses Dapper to execute a stored procedure that saves the quote request to the database.
         /// It also logs any errors that occur during the operation.
         /// </remarks>
         public async Task<(int, List<LocationDB>, int)> SaveQuoteRequest(QuoteRequest newQuote)
-		{
-
-			var dataTableLocation = new List<SqlDataRecord>();
-			var dataTableProduct = new List<SqlDataRecord>();
+        {
+            var dataTableLocation = new List<SqlDataRecord>();
+            var dataTableProduct = new List<SqlDataRecord>();
 
             if (!Shared.IsA3OrDev(newQuote.CompanyID) && newQuote.OneIntake == true)
             {
                 newQuote.OneIntake = false;
             }
 
-            GetLocationAndProductTableParameter(newQuote, out dataTableLocation, out dataTableProduct);
-
-			var p = new DynamicParameters();
-			p.Add("@QuoteRequestId", value: null, dbType: DbType.Int32, direction: ParameterDirection.InputOutput);
-
-			p.Add("@Locations", value: dataTableLocation.AsTableValuedParameter("[dbo].[QuoteLocations]"));
-			p.Add("@Products", value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteLocationProducts]"));
-
-            p.Add("@QuoteBusinessUnit", value: string.IsNullOrEmpty(newQuote.businessUnit) ? "Standard" : newQuote.businessUnit, dbType: DbType.String, direction: ParameterDirection.Input);
-
-            p.Add("@ParentMacnum", value: newQuote.ParentMacnum, dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@GrandParentMacnum", value: newQuote.GrandParentMacnum, dbType: DbType.String, direction: ParameterDirection.Input);
-
-			p.Add("@SalesRepName", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@SolutionEngineerName", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@Notes", value: null, dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@IsSpecialPricing", value: false, dbType: DbType.Boolean, direction: ParameterDirection.Input);
-
-            p.Add("@OneIntake", value: newQuote.OneIntake, dbType: DbType.Boolean, direction: ParameterDirection.Input);
-
-            p.Add("@ExternalQuoteID", value: newQuote.quoteRequestID, dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@ExternalQuoteStatus", value: newQuote.quoteRequestStatus, dbType: DbType.String, direction: ParameterDirection.Input);
-
-			p.Add("@UserEmail", value: newQuote.UserEmail, dbType: DbType.String, direction: ParameterDirection.Input);
-
-			p.Add("@OpportunityName", value: string.Empty, dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@QuoteCustomerName", value: newQuote.CustomerName, dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@QuoteContactName", value: newQuote.ContactName, dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@QuoteContactNumber", value: newQuote.phone, dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@QuoteContactEmail", value: newQuote.Email, dbType: DbType.String, direction: ParameterDirection.Input);
-            p.Add("@CompanyID", value: newQuote.CompanyID, dbType: DbType.String, direction: ParameterDirection.Input);
-
-            p.Add("@ExternalQuoteRequestNumber", value: newQuote.ExternalQRNumber, dbType: DbType.String, direction: ParameterDirection.Input);
-			p.Add("@Environment", value: newQuote.Environment?? null, dbType: DbType.String, direction: ParameterDirection.Input);
-            p.Add("@CurrencyType", value: newQuote.currencyType.ToString(), dbType: DbType.String, direction: ParameterDirection.Input);
-            p.Add("@AddressValidation", value: newQuote.AddressValidation == true, dbType: DbType.Boolean, direction: ParameterDirection.Input);
-
-            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
-			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
-
-			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-			var LocationList = await cnn.QueryAsync<LocationDB>("Quoting.Quote.SaveQuoteRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
-
-			int errorCode = 0;
-			if (p.Get<dynamic>("@ReturnCode") != null)
-			{
-				errorCode = p.Get<int>("@ReturnCode");
-				string errorInfo = p.Get<string>("@ErrInfo");
-				if (errorCode != 0 && errorCode != 7)
-				{
-					_logger.LogError($"Error in SaveQuoteRequest calling QuoteDB: {errorInfo } Return Code: {errorCode}");
-				}
-				else if (errorCode == 7)
-				{
-					_logger.LogError($"Duplicate SaveQuoteRequest calling QuoteDB: {errorInfo } Return Code: {errorCode}");
-				}
-			}
-
-			return (
-				(p.Get<dynamic>("@QuoteRequestId") == null) ? 0 : p.Get<int>("@QuoteRequestId"),
-				(LocationList == null ? null : LocationList.ToList()),
-				(errorCode)
-				);
-		}
-
-        public async Task<bool> ValidateUpdateQuoteRequest(QuoteUpdate updateQuote)
-        {
-            bool result = false;
-            var dataTableLocation = new List<SqlDataRecord>();
-            var dataTableProduct = new List<SqlDataRecord>();
-            GetUpdateLocationAndProductTableParameter(updateQuote, out dataTableLocation, out dataTableProduct);
+            GetLocationAndProductTableParameter(
+                newQuote,
+                out dataTableLocation,
+                out dataTableProduct
+            );
 
             var p = new DynamicParameters();
-            p.Add("@QuoteRequestID", value: int.Parse(updateQuote.quoteRequestID), dbType: DbType.Int32, direction: ParameterDirection.Input);
+            p.Add(
+                "@QuoteRequestId",
+                value: null,
+                dbType: DbType.Int32,
+                direction: ParameterDirection.InputOutput
+            );
 
-            p.Add("@QuoteRequestLocationIDs", value: dataTableLocation.AsTableValuedParameter("[dbo].[QuoteRequestUpdateLocationIDs]"));
-            p.Add("@QuoteRequestLocationProductIDs", value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteRequestUpdateLocationProductIDs]"));
+            p.Add(
+                "@Locations",
+                value: dataTableLocation.AsTableValuedParameter("[dbo].[QuoteLocations]")
+            );
+            p.Add(
+                "@Products",
+                value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteLocationProducts]")
+            );
 
-            p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-            p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+            p.Add(
+                "@QuoteBusinessUnit",
+                value: string.IsNullOrEmpty(newQuote.businessUnit)
+                    ? "Standard"
+                    : newQuote.businessUnit,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+
+            p.Add(
+                "@ParentMacnum",
+                value: newQuote.ParentMacnum,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@GrandParentMacnum",
+                value: newQuote.GrandParentMacnum,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+
+            p.Add(
+                "@SalesRepName",
+                value: null,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@SolutionEngineerName",
+                value: null,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@Notes",
+                value: null,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@IsSpecialPricing",
+                value: false,
+                dbType: DbType.Boolean,
+                direction: ParameterDirection.Input
+            );
+
+            p.Add(
+                "@OneIntake",
+                value: newQuote.OneIntake,
+                dbType: DbType.Boolean,
+                direction: ParameterDirection.Input
+            );
+
+            p.Add(
+                "@ExternalQuoteID",
+                value: newQuote.quoteRequestID,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@ExternalQuoteStatus",
+                value: newQuote.quoteRequestStatus,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+
+            p.Add(
+                "@UserEmail",
+                value: newQuote.UserEmail,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+
+            p.Add(
+                "@OpportunityName",
+                value: string.Empty,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@QuoteCustomerName",
+                value: newQuote.CustomerName,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@QuoteContactName",
+                value: newQuote.ContactName,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@QuoteContactNumber",
+                value: newQuote.phone,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@QuoteContactEmail",
+                value: newQuote.Email,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@CompanyID",
+                value: newQuote.CompanyID,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+
+            p.Add(
+                "@ExternalQuoteRequestNumber",
+                value: newQuote.ExternalQRNumber,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@Environment",
+                value: newQuote.Environment ?? null,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@CurrencyType",
+                value: newQuote.currencyType.ToString(),
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@AddressValidation",
+                value: newQuote.AddressValidation == true,
+                dbType: DbType.Boolean,
+                direction: ParameterDirection.Input
+            );
+
+            p.Add(
+                "@AppCorrelationID",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@MachineName",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@ErrInfo",
+                dbType: DbType.String,
+                size: 4000,
+                direction: ParameterDirection.Output
+            );
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
             using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-            var isValid = await cnn.QueryAsync<bool>("Quoting.Quote.ValidateQuoteRequestUpdate", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+            var LocationList = await cnn.QueryAsync<LocationDB>(
+                "Quoting.Quote.SaveQuoteRequest",
+                param: p,
+                commandType: CommandType.StoredProcedure,
+                commandTimeout: 600
+            );
 
             int errorCode = 0;
             if (p.Get<dynamic>("@ReturnCode") != null)
@@ -690,11 +923,96 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 string errorInfo = p.Get<string>("@ErrInfo");
                 if (errorCode != 0 && errorCode != 7)
                 {
-                    _logger.LogError($"Error in ValidateQuoteRequestUpdate calling QuoteDB: {errorInfo} Return Code: {errorCode}");
+                    _logger.LogError(
+                        $"Error in SaveQuoteRequest calling QuoteDB: {errorInfo} Return Code: {errorCode}"
+                    );
                 }
                 else if (errorCode == 7)
                 {
-                    _logger.LogError($"Duplicate ValidateQuoteRequestUpdate calling QuoteDB: {errorInfo} Return Code: {errorCode}");
+                    _logger.LogError(
+                        $"Duplicate SaveQuoteRequest calling QuoteDB: {errorInfo} Return Code: {errorCode}"
+                    );
+                }
+            }
+
+            return (
+                (p.Get<dynamic>("@QuoteRequestId") == null) ? 0 : p.Get<int>("@QuoteRequestId"),
+                (LocationList == null ? null : LocationList.ToList()),
+                (errorCode)
+            );
+        }
+
+        public async Task<bool> ValidateUpdateQuoteRequest(QuoteUpdate updateQuote)
+        {
+            bool result = false;
+            var dataTableLocation = new List<SqlDataRecord>();
+            var dataTableProduct = new List<SqlDataRecord>();
+            GetUpdateLocationAndProductTableParameter(
+                updateQuote,
+                out dataTableLocation,
+                out dataTableProduct
+            );
+
+            var p = new DynamicParameters();
+            p.Add(
+                "@QuoteRequestID",
+                value: int.Parse(updateQuote.quoteRequestID),
+                dbType: DbType.Int32,
+                direction: ParameterDirection.Input
+            );
+
+            p.Add(
+                "@QuoteRequestLocationIDs",
+                value: dataTableLocation.AsTableValuedParameter(
+                    "[dbo].[QuoteRequestUpdateLocationIDs]"
+                )
+            );
+            p.Add(
+                "@QuoteRequestLocationProductIDs",
+                value: dataTableProduct.AsTableValuedParameter(
+                    "[dbo].[QuoteRequestUpdateLocationProductIDs]"
+                )
+            );
+
+            p.Add(
+                "@AppCorrelationID",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@ErrInfo",
+                dbType: DbType.String,
+                size: 4000,
+                direction: ParameterDirection.Output
+            );
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+            var isValid = await cnn.QueryAsync<bool>(
+                "Quoting.Quote.ValidateQuoteRequestUpdate",
+                param: p,
+                commandType: CommandType.StoredProcedure,
+                commandTimeout: 600
+            );
+
+            int errorCode = 0;
+            if (p.Get<dynamic>("@ReturnCode") != null)
+            {
+                errorCode = p.Get<int>("@ReturnCode");
+                string errorInfo = p.Get<string>("@ErrInfo");
+                if (errorCode != 0 && errorCode != 7)
+                {
+                    _logger.LogError(
+                        $"Error in ValidateQuoteRequestUpdate calling QuoteDB: {errorInfo} Return Code: {errorCode}"
+                    );
+                }
+                else if (errorCode == 7)
+                {
+                    _logger.LogError(
+                        $"Duplicate ValidateQuoteRequestUpdate calling QuoteDB: {errorInfo} Return Code: {errorCode}"
+                    );
                 }
             }
             else
@@ -708,9 +1026,12 @@ where qr.QuoteRequestID = @QuoteRequestID");
             return result;
         }
 
-        private void GetUpdateLocationAndProductTableParameter(QuoteUpdate upd, out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
+        private void GetUpdateLocationAndProductTableParameter(
+            QuoteUpdate upd,
+            out List<SqlDataRecord> dataTableLocation,
+            out List<SqlDataRecord> dataTableProduct
+        )
         {
-
             dataTableLocation = new List<SqlDataRecord>();
             dataTableProduct = new List<SqlDataRecord>();
 
@@ -733,7 +1054,12 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
                     foreach (var locationProduct in location.graniteQuoteLocationProducts)
                     {
-                        if (int.TryParse(locationProduct.graniteQuoteLocationProductID, out int productID))
+                        if (
+                            int.TryParse(
+                                locationProduct.graniteQuoteLocationProductID,
+                                out int productID
+                            )
+                        )
                         {
                             var productRecord = new SqlDataRecord(locationProductIDs);
                             productRecord.SetValue(0, productID);
@@ -743,7 +1069,6 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 }
             }
         }
-        
 
         /// <summary>
         /// This method is used to get the location and product table parameters from a quote request.
@@ -758,9 +1083,12 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// The method then adds the location and product records to their respective data tables.
         /// </remarks>
         /// <exception cref="ValidationException">Thrown when the telephone number or product speed is invalid.</exception>
-        private void GetLocationAndProductTableParameter(QuoteRequest req, out List<SqlDataRecord> dataTableLocation, out List<SqlDataRecord> dataTableProduct)
+        private void GetLocationAndProductTableParameter(
+            QuoteRequest req,
+            out List<SqlDataRecord> dataTableLocation,
+            out List<SqlDataRecord> dataTableProduct
+        )
         {
-
             dataTableLocation = new List<SqlDataRecord>();
             dataTableProduct = new List<SqlDataRecord>();
 
@@ -774,55 +1102,51 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 new SqlMetaData("QuoteLocationID", SqlDbType.Int),
                 new SqlMetaData("GroupName", SqlDbType.VarChar, 100),
                 new SqlMetaData("LocationName", SqlDbType.VarChar, 150),
-                new SqlMetaData("LocationAddress",SqlDbType.VarChar, 100),
+                new SqlMetaData("LocationAddress", SqlDbType.VarChar, 100),
                 new SqlMetaData("City", SqlDbType.VarChar, 30),
                 new SqlMetaData("State", SqlDbType.VarChar, 2),
                 new SqlMetaData("ZipCode", SqlDbType.VarChar, 9),
                 new SqlMetaData("BuildingApt", SqlDbType.VarChar, 25),
-                new SqlMetaData("FloorSuite",SqlDbType.VarChar, 25),
+                new SqlMetaData("FloorSuite", SqlDbType.VarChar, 25),
                 new SqlMetaData("PhoneNumber", SqlDbType.VarChar, 15),
                 new SqlMetaData("GLCode", SqlDbType.VarChar, 25),
                 new SqlMetaData("StoreNumber", SqlDbType.VarChar, 25),
                 new SqlMetaData("MacNum", SqlDbType.VarChar, 8),
-                new SqlMetaData("Notes",SqlDbType.VarChar, 255),
-                new SqlMetaData("GridConfirmed",SqlDbType.Bit),
+                new SqlMetaData("Notes", SqlDbType.VarChar, 255),
+                new SqlMetaData("GridConfirmed", SqlDbType.Bit),
             };
             SqlMetaData[] metaDataProduct =
             {
                 new SqlMetaData("QuoteLocationProductID", SqlDbType.Int),
                 new SqlMetaData("QuoteLocationID", SqlDbType.Int),
-                new SqlMetaData("graniteQuoteLocationProductID", SqlDbType.VarChar,86),
+                new SqlMetaData("graniteQuoteLocationProductID", SqlDbType.VarChar, 86),
                 new SqlMetaData("ProductFamily", SqlDbType.VarChar, 50),
                 new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
-                new SqlMetaData("AccessType",SqlDbType.VarChar, 50),
-                new SqlMetaData("AccessType2",SqlDbType.VarChar, 50),
-
-                new SqlMetaData("DownloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
-                new SqlMetaData("UploadloadCircuitSpeedInMbps", SqlDbType.Decimal,14,6),
+                new SqlMetaData("AccessType", SqlDbType.VarChar, 50),
+                new SqlMetaData("AccessType2", SqlDbType.VarChar, 50),
+                new SqlMetaData("DownloadCircuitSpeedInMbps", SqlDbType.Decimal, 14, 6),
+                new SqlMetaData("UploadloadCircuitSpeedInMbps", SqlDbType.Decimal, 14, 6),
                 new SqlMetaData("SpeedInDisplay", SqlDbType.VarChar, 25),
-
                 new SqlMetaData("IpQuantity", SqlDbType.Int),
                 new SqlMetaData("IpType", SqlDbType.VarChar, 20),
-                new SqlMetaData("Term",SqlDbType.VarChar, 10),
-                new SqlMetaData("IsRouterRequested",SqlDbType.Int),
-                new SqlMetaData("RouterPartNumber",SqlDbType.VarChar, -1),
-                new SqlMetaData("RouterModelNumber",SqlDbType.VarChar, 100),
-                new SqlMetaData("ProductServiceLevelTier",SqlDbType.VarChar, 100),
-                new SqlMetaData("ProductDesc",SqlDbType.VarChar, -1),
-                new SqlMetaData("productVendor",SqlDbType.VarChar, 100),
-                new SqlMetaData("productBillingType",SqlDbType.VarChar, 150),
-                new SqlMetaData("ProductCodeDesc",SqlDbType.VarChar, 150),
-                new SqlMetaData("IsSurcharge",SqlDbType.Bit),
-                new SqlMetaData("ProductDetail1",SqlDbType.VarChar, 150),
-
-                new SqlMetaData("SimCarrierName",SqlDbType.VarChar, 255),
-                new SqlMetaData("ConversionType",SqlDbType.VarChar, 255),
-                new SqlMetaData("MobilityPlan",SqlDbType.VarChar, 255),
-                new SqlMetaData("MobilityDevice",SqlDbType.VarChar, 255),
-                new SqlMetaData("SecondarySIM",SqlDbType.VarChar, 255),
-                new SqlMetaData("secondarySIMCarrierName",SqlDbType.VarChar, 255),
-                new SqlMetaData("OptionalServices",SqlDbType.VarChar, 500),
-                
+                new SqlMetaData("Term", SqlDbType.VarChar, 10),
+                new SqlMetaData("IsRouterRequested", SqlDbType.Int),
+                new SqlMetaData("RouterPartNumber", SqlDbType.VarChar, -1),
+                new SqlMetaData("RouterModelNumber", SqlDbType.VarChar, 100),
+                new SqlMetaData("ProductServiceLevelTier", SqlDbType.VarChar, 100),
+                new SqlMetaData("ProductDesc", SqlDbType.VarChar, -1),
+                new SqlMetaData("productVendor", SqlDbType.VarChar, 100),
+                new SqlMetaData("productBillingType", SqlDbType.VarChar, 150),
+                new SqlMetaData("ProductCodeDesc", SqlDbType.VarChar, 150),
+                new SqlMetaData("IsSurcharge", SqlDbType.Bit),
+                new SqlMetaData("ProductDetail1", SqlDbType.VarChar, 150),
+                new SqlMetaData("SimCarrierName", SqlDbType.VarChar, 255),
+                new SqlMetaData("ConversionType", SqlDbType.VarChar, 255),
+                new SqlMetaData("MobilityPlan", SqlDbType.VarChar, 255),
+                new SqlMetaData("MobilityDevice", SqlDbType.VarChar, 255),
+                new SqlMetaData("SecondarySIM", SqlDbType.VarChar, 255),
+                new SqlMetaData("secondarySIMCarrierName", SqlDbType.VarChar, 255),
+                new SqlMetaData("OptionalServices", SqlDbType.VarChar, 500),
             };
 
             foreach (var location in req.quoteLocationProducts)
@@ -832,14 +1156,19 @@ where qr.QuoteRequestID = @QuoteRequestID");
                 {
                     if (location.quoteTelephone != null)
                     {
-
-                        location.quoteTelephone = location.quoteTelephone == "0" ? null : location.quoteTelephone.Replace("-", "");
+                        location.quoteTelephone =
+                            location.quoteTelephone == "0"
+                                ? null
+                                : location.quoteTelephone.Replace("-", "");
                         var npanxx = location.quoteTelephone?.Substring(0, 6);
                     }
                 }
                 catch (Exception ex)
                 {
-                    throw new ValidationException("Invalid Telephone number (npanxx length):" + location.quoteTelephone.ToString());
+                    throw new ValidationException(
+                        "Invalid Telephone number (npanxx length):"
+                            + location.quoteTelephone.ToString()
+                    );
                 }
 
                 var record = new SqlDataRecord(metaDataLocation);
@@ -871,36 +1200,60 @@ where qr.QuoteRequestID = @QuoteRequestID");
                     {
                         try
                         {
-
-
-                            var productSpeedNoSpace = product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim();
+                            var productSpeedNoSpace = product
+                                .minSpeed.ToUpper()
+                                .Replace(" ", string.Empty)
+                                .Trim();
                             if (productSpeed.Contains('/')) //e.g 3M/512K
                             {
                                 var noSpaceSpeedArray = productSpeedNoSpace.Split('/');
 
                                 if (noSpaceSpeedArray.Length > 1)
                                 {
-                                    if (noSpaceSpeedArray[0].Contains("BB-", StringComparison.InvariantCultureIgnoreCase))
+                                    if (
+                                        noSpaceSpeedArray[0]
+                                            .Contains(
+                                                "BB-",
+                                                StringComparison.InvariantCultureIgnoreCase
+                                            )
+                                    )
                                     {
                                         isBBGrid = true;
-                                        noSpaceSpeedArray[0] = noSpaceSpeedArray[0].Replace("BB-", "", StringComparison.InvariantCulture);
+                                        noSpaceSpeedArray[0] = noSpaceSpeedArray[0]
+                                            .Replace("BB-", "", StringComparison.InvariantCulture);
                                     }
                                     var speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[0]);
-                                    downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+                                    downloadSpeedInMBPS = ConvertToMBPS(
+                                        speedAndUnit.Item1,
+                                        speedAndUnit.Item2
+                                    );
 
                                     speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[1]);
-                                    uploadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+                                    uploadSpeedInMBPS = ConvertToMBPS(
+                                        speedAndUnit.Item1,
+                                        speedAndUnit.Item2
+                                    );
                                 }
-                                
-
                             }
                             else //Single speed e.g 1000MBPS 0r 1000M
                             {
                                 var speedAndUnit = GetSpeedAndUnit(productSpeedNoSpace);
-                                if (speedAndUnit.Item2.Equals("GBPS") || speedAndUnit.Item2.Equals("G"))
-                                    downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
-                                else if (speedAndUnit.Item2.Equals("MBPS") || speedAndUnit.Item2.Equals("M")) // default as MBPS
-                                    downloadSpeedInMBPS = uploadSpeedInMBPS = downloadSpeedInMBPS = ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+                                if (
+                                    speedAndUnit.Item2.Equals("GBPS")
+                                    || speedAndUnit.Item2.Equals("G")
+                                )
+                                    downloadSpeedInMBPS =
+                                        uploadSpeedInMBPS =
+                                        downloadSpeedInMBPS =
+                                            ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+                                else if (
+                                    speedAndUnit.Item2.Equals("MBPS")
+                                    || speedAndUnit.Item2.Equals("M")
+                                ) // default as MBPS
+                                    downloadSpeedInMBPS =
+                                        uploadSpeedInMBPS =
+                                        downloadSpeedInMBPS =
+                                            ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
                             }
                         }
                         catch (Exception)
@@ -910,7 +1263,12 @@ where qr.QuoteRequestID = @QuoteRequestID");
                     }
 
                     // For VOC, speed is not Required but making zero here to prevent errors in from here where DownloadSpeed/UploadSpeed is checked.
-                    if (product.productType.Equals("VOC", StringComparison.InvariantCultureIgnoreCase))
+                    if (
+                        product.productType.Equals(
+                            "VOC",
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                    )
                     {
                         downloadSpeedInMBPS = uploadSpeedInMBPS = 0;
                         product.minSpeed = string.Empty;
@@ -919,8 +1277,18 @@ where qr.QuoteRequestID = @QuoteRequestID");
                     //Included Voip in ProductFamily
                     if (!String.IsNullOrEmpty(product.productType))
                     {
-                        List<string> VoipProductType = new List<string>() { "ePots", "Business SIP", "HPBX" };
-                        if (VoipProductType.Contains(product.productType, StringComparer.InvariantCultureIgnoreCase))
+                        List<string> VoipProductType = new List<string>()
+                        {
+                            "ePots",
+                            "Business SIP",
+                            "HPBX",
+                        };
+                        if (
+                            VoipProductType.Contains(
+                                product.productType,
+                                StringComparer.InvariantCultureIgnoreCase
+                            )
+                        )
                         {
                             product.productFamily = "VOIP";
                         }
@@ -935,7 +1303,12 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
                     recordP.SetValue(7, product.minSpeed == null ? null : downloadSpeedInMBPS);
                     recordP.SetValue(8, product.minSpeed == null ? null : uploadSpeedInMBPS);
-                    recordP.SetValue(9, product.minSpeed == null ? null : product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim());
+                    recordP.SetValue(
+                        9,
+                        product.minSpeed == null
+                            ? null
+                            : product.minSpeed.ToUpper().Replace(" ", string.Empty).Trim()
+                    );
 
                     //IPQuantity [int] = IP BLOCKa
                     try
@@ -947,38 +1320,51 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
                         if (InputIPBlock != null)
                         {
-
                             if (InputIPBlock.Contains('-') || InputIPBlock.Contains("IP Address"))
                             {
-                                _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-') + 1).Replace(" IP Addresses", "").Trim().Replace("IP Address", "").Trim();
+                                _ipBlock =
+                                    product.ipBlock == null
+                                        ? null
+                                        : product
+                                            .ipBlock.Substring(product.ipBlock.IndexOf('-') + 1)
+                                            .Replace(" IP Addresses", "")
+                                            .Trim()
+                                            .Replace("IP Address", "")
+                                            .Trim();
                             }
                             else if (InputIPBlock.Contains("/")) //e.g: /30 : //Need Mapping to IP Quantity i.e 4 : eg it's Full text "/30 - 4 IP Addresses", In Products: DIA
                             {
-                                _ipBlockSplit = InputIPBlock.Split(" ", StringSplitOptions.TrimEntries).FirstOrDefault();
+                                _ipBlockSplit = InputIPBlock
+                                    .Split(" ", StringSplitOptions.TrimEntries)
+                                    .FirstOrDefault();
 
-                                Dictionary<string, string> subNetCollection = new Dictionary<string, string>()
+                                Dictionary<string, string> subNetCollection = new Dictionary<
+                                    string,
+                                    string
+                                >()
                                 {
-                                    {"/31","2" },
-                                    {"/30","4" },
-                                    {"/29","8" },
-                                    {"/28","16" },
-                                    {"/27","32" },
-                                    {"/26","64" },
-                                    {"/25","128" },
-                                    {"/24","256" },
+                                    { "/31", "2" },
+                                    { "/30", "4" },
+                                    { "/29", "8" },
+                                    { "/28", "16" },
+                                    { "/27", "32" },
+                                    { "/26", "64" },
+                                    { "/25", "128" },
+                                    { "/24", "256" },
                                 };
 
-                                _ipBlock = subNetCollection.FirstOrDefault(i => i.Key == _ipBlockSplit).Value;
-
+                                _ipBlock = subNetCollection
+                                    .FirstOrDefault(i => i.Key == _ipBlockSplit)
+                                    .Value;
                             }
                             //else.g / 24 - 256 IP Addresses or 256 IP Addresses/Address or 256 or /24. /24 is subnet which if DIA need to map
                             //var _ipBlock = product.ipBlock == null ? null : product.ipBlock.Substring(product.ipBlock.IndexOf('-') + 1).Replace(" IP Addresses", "").Trim().Replace("IP Address", "").Trim();
-
                         }
 
-                        recordP.SetValue(10, product.ipBlock == null ? null : Convert.ToInt32(_ipBlock));
-
-
+                        recordP.SetValue(
+                            10,
+                            product.ipBlock == null ? null : Convert.ToInt32(_ipBlock)
+                        );
                     }
                     catch (Exception)
                     {
@@ -990,7 +1376,9 @@ where qr.QuoteRequestID = @QuoteRequestID");
                     if (product.term == null)
                     {
                         if (product.productType.ToUpper() == "BROADBAND")
-                            throw new ValidationException("Invalid Term as null. Please check one of the ProductType- Broadband ");
+                            throw new ValidationException(
+                                "Invalid Term as null. Please check one of the ProductType- Broadband "
+                            );
                         else
                             recordP.SetValue(12, null);
                     }
@@ -998,12 +1386,19 @@ where qr.QuoteRequestID = @QuoteRequestID");
                         recordP.SetValue(12, product.term.ToUpper());
                     else
                     {
-                        var _term = product.term.ToLower().Replace("years", "").Replace("year", "").Replace("yr", "");
+                        var _term = product
+                            .term.ToLower()
+                            .Replace("years", "")
+                            .Replace("year", "")
+                            .Replace("yr", "");
                         var _term1 = GetSpeedAndUnit(product.term.Trim());
                         recordP.SetValue(12, _term);
                     }
 
-                    if (product.RouterInfo != null && (!string.IsNullOrEmpty(product.RouterInfo.RouterPartNumber)))
+                    if (
+                        product.RouterInfo != null
+                        && (!string.IsNullOrEmpty(product.RouterInfo.RouterPartNumber))
+                    )
                     {
                         //recordP.SetValue(13, product.IsRouterRequested == true ? 1 : 0);
                         recordP.SetValue(13, 1);
@@ -1031,7 +1426,6 @@ where qr.QuoteRequestID = @QuoteRequestID");
 
                         recordP.SetValue(26, product.MobilityProduct.MobilityDevice);
 
-
                         recordP.SetValue(23, product.MobilityProduct.SimCarrierName);
                         recordP.SetValue(25, product.MobilityProduct.MobilityPlan);
 
@@ -1046,19 +1440,22 @@ where qr.QuoteRequestID = @QuoteRequestID");
                             List<string> optionsAndID = new();
                             foreach (var option in options)
                             {
-                                optionsAndID.Add(string.Format("{0}||{1}", option.serviceDesc.ToString(), option.quoteOptionId?.ToString()));
+                                optionsAndID.Add(
+                                    string.Format(
+                                        "{0}||{1}",
+                                        option.serviceDesc.ToString(),
+                                        option.quoteOptionId?.ToString()
+                                    )
+                                );
                             }
 
                             strOptionalServices = string.Join(",", optionsAndID);
 
                             recordP.SetValue(29, strOptionalServices);
                         }
-
                     }
-                    
 
                     dataTableProduct.Add(recordP);
-
                 }
             }
         }
@@ -1074,24 +1471,23 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// This method uses regular expressions to parse the input string. The regular expression used is @"([\d|\.]*)(\w*)", which matches any number of digits or periods followed by any number of word characters. The method assumes that the speed and its unit are the first two groups matched by this regular expression.
         /// </remarks>
         Tuple<decimal, string> GetSpeedAndUnit(string valueNoSpace)
-		{
-			decimal num = 0;
-			string unit = "";
-			Regex reg = new Regex(@"([\d|\.]*)(\w*)");
-			MatchCollection matches = reg.Matches(valueNoSpace);
-			foreach (Match match in matches)
-			{
-				if (match.Success)
-				{
-					GroupCollection groups = match.Groups;
-					num = decimal.Parse(groups[1].Value);
-					unit = groups[2].Value.ToString();
-					break;
-				}
-			}
-			return Tuple.Create(num, unit);
-			
-		}
+        {
+            decimal num = 0;
+            string unit = "";
+            Regex reg = new Regex(@"([\d|\.]*)(\w*)");
+            MatchCollection matches = reg.Matches(valueNoSpace);
+            foreach (Match match in matches)
+            {
+                if (match.Success)
+                {
+                    GroupCollection groups = match.Groups;
+                    num = decimal.Parse(groups[1].Value);
+                    unit = groups[2].Value.ToString();
+                    break;
+                }
+            }
+            return Tuple.Create(num, unit);
+        }
 
         /// <summary>
         /// Converts the given speed value to Megabits per second (MBPS) from Gigabits per second (GBPS) or Kilobits per second (KBPS).
@@ -1106,19 +1502,19 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// </remarks>
         decimal ConvertToMBPS(decimal speedValue, string unit)
         {
-			if (new string[] { "GBPS", "G" }.Any(s => unit.ToUpper().Contains(s)))
-			{
-				return (speedValue * 1024); //1000);
-			}
-			else if (new string[] { "KBPS", "K" }.Any(s => unit.ToUpper().Contains(s)))
-			{
-				return (speedValue / 1024); //1000
-			}
-			else //if (new string[] { "MBPS", "M" }.Any(s => unit.Item2.Contains(s)))
-			{
-				return speedValue;
-			}
-		}
+            if (new string[] { "GBPS", "G" }.Any(s => unit.ToUpper().Contains(s)))
+            {
+                return (speedValue * 1024); //1000);
+            }
+            else if (new string[] { "KBPS", "K" }.Any(s => unit.ToUpper().Contains(s)))
+            {
+                return (speedValue / 1024); //1000
+            }
+            else //if (new string[] { "MBPS", "M" }.Any(s => unit.Item2.Contains(s)))
+            {
+                return speedValue;
+            }
+        }
 
         #region GetQuote
 
@@ -1138,80 +1534,107 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// If no quote services are found for the provided quote ID, the method returns null.
         /// </remarks>
         public async Task<IEnumerable<QuoteServicableDB>> GetQuoteService(Int32 quoteId)
-		{
+        {
+            List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
+            var p = new DynamicParameters();
 
-			List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
-			var p = new DynamicParameters();
+            p.Add(
+                "@QuoteRequestID",
+                value: quoteId,
+                dbType: DbType.Int32,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@AppCorrelationID",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@MachineName",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@ErrInfo",
+                dbType: DbType.String,
+                size: 4000,
+                direction: ParameterDirection.Output
+            );
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-			p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
-			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
-
-			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-			var results= await cnn.QueryAsync<dynamic>("Quoting.Quote.GetLocationProducts", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+            using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+            var results = await cnn.QueryAsync<dynamic>(
+                "Quoting.Quote.GetLocationProducts",
+                param: p,
+                commandType: CommandType.StoredProcedure,
+                commandTimeout: 600
+            );
 
             if (results != null)
             {
-				foreach( var item in results)
+                foreach (var item in results)
                 {
-					var i = item.QuoteRequestID;
+                    var i = item.QuoteRequestID;
 
-					QuoteServicableDB _msRequest = new QuoteServicableDB()
-					{
-						QuoteRequestID = item.QuoteRequestID,
-						QuoteRequestStatus= item.QuoteRequestStatus,
+                    QuoteServicableDB _msRequest = new QuoteServicableDB()
+                    {
+                        QuoteRequestID = item.QuoteRequestID,
+                        QuoteRequestStatus = item.QuoteRequestStatus,
                         CompanyID = item?.CompanyID,
-						customerInfo = new customerInfo_DB() {
-							company = item.QuoteCustomerName,
-							contact = item.QuoteContactName,
-							email = item.QuoteContactEmail,
-							phone = item.QuoteContactNumber
-						},
-						QuoteBusinessUnit = item.QuoteBusinessUnit,
+                        customerInfo = new customerInfo_DB()
+                        {
+                            company = item.QuoteCustomerName,
+                            contact = item.QuoteContactName,
+                            email = item.QuoteContactEmail,
+                            phone = item.QuoteContactNumber,
+                        },
+                        QuoteBusinessUnit = item.QuoteBusinessUnit,
 
-						location = new Models.Location_DB()
-						{
-							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
-							location_name = item.LocationName,
-							npanxx = item.PhoneNumber != null ? item.PhoneNumber.ToString() : "",
-							street = string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
-							city = item.City,
-							state = item.State,
-							zip = item.ZipCode
-						},
-						product = new Models.Product_DB()
-						{
-							QuoteRequestLocationProductId=item.QuoteRequestLocationProductId,
-							QuoteLocationProductStatus = item.QuoteLocationProductStatus,
-							ProductFamily = item.ProductFamily,
-							ProductType= item.ProductType,
-							AccessType= item.AccessType,
-							//CircuitSpeed = item.CircuitSpeed.ToString(),
-							Term= item.Term,
-							IpQuantity = item.IpQuantity!=null?item.ToString(): "",
-							IpType=item.IpType!=null? item.IpType.ToString():""
-						}
-						
-						
-					};
+                        location = new Models.Location_DB()
+                        {
+                            QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
+                            location_name = item.LocationName,
+                            npanxx = item.PhoneNumber != null ? item.PhoneNumber.ToString() : "",
+                            street = string.Concat(
+                                item.LocationAddress,
+                                item.BuildingApt,
+                                item.FloorSuite
+                            ),
+                            city = item.City,
+                            state = item.State,
+                            zip = item.ZipCode,
+                        },
+                        product = new Models.Product_DB()
+                        {
+                            QuoteRequestLocationProductId = item.QuoteRequestLocationProductId,
+                            QuoteLocationProductStatus = item.QuoteLocationProductStatus,
+                            ProductFamily = item.ProductFamily,
+                            ProductType = item.ProductType,
+                            AccessType = item.AccessType,
+                            //CircuitSpeed = item.CircuitSpeed.ToString(),
+                            Term = item.Term,
+                            IpQuantity = item.IpQuantity != null ? item.ToString() : "",
+                            IpType = item.IpType != null ? item.IpType.ToString() : "",
+                        },
+                    };
 
-
-					//var sp = item.CircuitSpeed.ToString();// due to Decimal datatype
+                    //var sp = item.CircuitSpeed.ToString();// due to Decimal datatype
 
                     _listQuoteProducts.Add(_msRequest);
-				}
+                }
 
-				return _listQuoteProducts;
+                return _listQuoteProducts;
             }
 
-			return null;
-
-		}
+            return null;
+        }
 
         /// <summary>
-        /// This asynchronous method retrieves a list of quote services based on a specific location ID. 
+        /// This asynchronous method retrieves a list of quote services based on a specific location ID.
         /// It uses a stored procedure "Quoting.Quote.GetLocationProductsByLocation" to fetch the data from the database.
         /// </summary>
         /// <param name="quoteLocationId">The ID of the location for which the quote services are to be retrieved.</param>
@@ -1224,83 +1647,112 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// These dynamic objects are then used to create instances of QuoteServicableDB, which are added to a list.
         /// The method is asynchronous and should be awaited when called.
         /// </remarks>
-        public async Task<IEnumerable<QuoteServicableDB>> GetQuoteServiceByLocation(Int32 quoteLocationId)
-		{
+        public async Task<IEnumerable<QuoteServicableDB>> GetQuoteServiceByLocation(
+            Int32 quoteLocationId
+        )
+        {
+            List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
+            var p = new DynamicParameters();
 
-			List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
-			var p = new DynamicParameters();
+            p.Add(
+                "@QuoteRequestLocationID",
+                value: quoteLocationId,
+                dbType: DbType.Int32,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@AppCorrelationID",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@MachineName",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@ErrInfo",
+                dbType: DbType.String,
+                size: 4000,
+                direction: ParameterDirection.Output
+            );
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-			p.Add("@QuoteRequestLocationID", value: quoteLocationId, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
-			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+            using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+            var results = await cnn.QueryAsync<dynamic>(
+                "Quoting.Quote.GetLocationProductsByLocation",
+                param: p,
+                commandType: CommandType.StoredProcedure,
+                commandTimeout: 600
+            );
 
-			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-			var results = await cnn.QueryAsync<dynamic>("Quoting.Quote.GetLocationProductsByLocation", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+            if (results != null)
+            {
+                foreach (var item in results)
+                {
+                    var i = item.QuoteRequestID;
 
-			if (results != null)
-			{
-				foreach (var item in results)
-				{
-					var i = item.QuoteRequestID;
-
-					QuoteServicableDB _msRequest = new QuoteServicableDB()
-					{
-						QuoteRequestID = item.QuoteRequestID,
-						QuoteRequestStatus = item.QuoteRequestStatus,
+                    QuoteServicableDB _msRequest = new QuoteServicableDB()
+                    {
+                        QuoteRequestID = item.QuoteRequestID,
+                        QuoteRequestStatus = item.QuoteRequestStatus,
                         CompanyID = item.CompanyID,
                         OneIntake = item.OneIntake,
                         QuoteBusinessUnit = item.QuoteBusinessUnit,
                         QuoteCurrencyType = item.CurrencyType,
 
-						customerInfo = new customerInfo_DB()
-						{
-							company = item.QuoteCustomerName,
-							contact = item.QuoteContactName,
-							email = item.QuoteContactEmail,
-							phone = item.QuoteContactNumber
-						},
-						
-						location = new Models.Location_DB()
-						{
-							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
-							location_name = item.LocationName,
-							npanxx = item.PhoneNumber?.ToString(),
-							street = item.StandardizedAddress1,
-							street2 = item.StandardizedAddress2,
+                        customerInfo = new customerInfo_DB()
+                        {
+                            company = item.QuoteCustomerName,
+                            contact = item.QuoteContactName,
+                            email = item.QuoteContactEmail,
+                            phone = item.QuoteContactNumber,
+                        },
+
+                        location = new Models.Location_DB()
+                        {
+                            QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
+                            location_name = item.LocationName,
+                            npanxx = item.PhoneNumber?.ToString(),
+                            street = item.StandardizedAddress1,
+                            street2 = item.StandardizedAddress2,
                             city = item.StandardizedCity, //City,
-							state = item.StandardizedState, //State,
-							zip = item.StandardizedZipCode, //item.ZipCode
+                            state = item.StandardizedState, //State,
+                            zip = item.StandardizedZipCode, //item.ZipCode
                             country = item.StandardizedCountry,
                             countryName = item.StandardizedCountryName,
-                            GridConfirmed = Convert.ToBoolean(item.GridConfirmed)
+                            GridConfirmed = Convert.ToBoolean(item.GridConfirmed),
                         },
-						product = new Models.Product_DB()
-						{
-							QuoteRequestLocationProductId = item.QuoteRequestLocationProductId,
-							QuoteLocationProductStatus = item.QuoteLocationProductStatus,
-							ProductFamily = item.ProductFamily,
-							ProductType = item.ProductType,
-							AccessType = item.AccessType,
+                        product = new Models.Product_DB()
+                        {
+                            QuoteRequestLocationProductId = item.QuoteRequestLocationProductId,
+                            QuoteLocationProductStatus = item.QuoteLocationProductStatus,
+                            ProductFamily = item.ProductFamily,
+                            ProductType = item.ProductType,
+                            AccessType = item.AccessType,
                             AccessType2 = item.AccessType2,
-							DownloadCircuitSpeedinMbps = item.DownloadCircuitSpeedinMbps?.ToString(),
-							UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps?.ToString(),
-							DisplaySpeed = item.DisplaySpeed,
-							Term = item.Term,
-							IpQuantity = item.IpQuantity != null ? item.IpQuantity?.ToString() : "",
-							IpType = item.IpType != null ? item.IpType?.ToString() : "",
+                            DownloadCircuitSpeedinMbps =
+                                item.DownloadCircuitSpeedinMbps?.ToString(),
+                            UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps?.ToString(),
+                            DisplaySpeed = item.DisplaySpeed,
+                            Term = item.Term,
+                            IpQuantity = item.IpQuantity != null ? item.IpQuantity?.ToString() : "",
+                            IpType = item.IpType != null ? item.IpType?.ToString() : "",
 
                             ProductDesc = item.ProductDesc,
                             ProductBillingType = item.ProductBillingType,
                             ProductVendor = item.ProductVendor,
-							ProductCodeDesc = item.ProductCodeDesc,
-							ServiceLevelTier = item.ProductServiceLevelTier,
-							
-							ProductDetail = item.ProductDetail1,
-							RouterRequested = item.RouterRequested.ToString(),
-							RouterPartNumber = item.RouterPartNumber,
-							RouterModel = item.RouterModel,
+                            ProductCodeDesc = item.ProductCodeDesc,
+                            ServiceLevelTier = item.ProductServiceLevelTier,
+
+                            ProductDetail = item.ProductDetail1,
+                            RouterRequested = item.RouterRequested.ToString(),
+                            RouterPartNumber = item.RouterPartNumber,
+                            RouterModel = item.RouterModel,
 
                             //MobilityInfo
                             SimCarrierName = item.SimCarrierName,
@@ -1310,22 +1762,17 @@ where qr.QuoteRequestID = @QuoteRequestID");
                             SecondarySIM = item.SecondarySIM,
                             SecondarySIMCarrierName = item.SecondarySimCarrierName,
                             OptionalServices = item.OptionalServices,
-                            
-                        }
+                        },
+                    };
 
-						
-					};
+                    _listQuoteProducts.Add(_msRequest);
+                }
 
-			
-					_listQuoteProducts.Add(_msRequest);
-				}
+                return _listQuoteProducts;
+            }
 
-				return _listQuoteProducts;
-			}
-
-			return null;
-
-		}
+            return null;
+        }
 
         /// <summary>
         /// This asynchronous method is used to get a list of quote services by product location.
@@ -1340,87 +1787,116 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// The stored procedure takes several parameters, including the quote location product ID, an application correlation ID, a machine name, and output parameters for error information and a return code.
         /// The method then iterates over the results, creating a new QuoteServicableDB object for each result and adding it to a list.
         /// </remarks>
-        public async Task<IEnumerable<QuoteServicableDB>> GetQuoteServiceByProductLocation(Int32 quoteLocationProductId)
-		{
+        public async Task<IEnumerable<QuoteServicableDB>> GetQuoteServiceByProductLocation(
+            Int32 quoteLocationProductId
+        )
+        {
+            List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
+            var p = new DynamicParameters();
 
-			List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
-			var p = new DynamicParameters();
+            p.Add(
+                "@QuoteRequestLocationProductID",
+                value: quoteLocationProductId,
+                dbType: DbType.Int32,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@AppCorrelationID",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@MachineName",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@ErrInfo",
+                dbType: DbType.String,
+                size: 4000,
+                direction: ParameterDirection.Output
+            );
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-			p.Add("@QuoteRequestLocationProductID", value: quoteLocationProductId, dbType: DbType.Int32, direction: ParameterDirection.Input);
-			p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-			p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
-			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+            using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+            var results = await cnn.QueryAsync<dynamic>(
+                "Quoting.Quote.GetQuoteByLocationProductId",
+                param: p,
+                commandType: CommandType.StoredProcedure,
+                commandTimeout: 600
+            );
 
-			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-			var results = await cnn.QueryAsync<dynamic>("Quoting.Quote.GetQuoteByLocationProductId", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+            if (results != null)
+            {
+                foreach (var item in results)
+                {
+                    var i = item.QuoteRequestID;
 
-			if (results != null)
-			{
-				foreach (var item in results)
-				{
-					var i = item.QuoteRequestID;
+                    QuoteServicableDB _msRequest = new QuoteServicableDB()
+                    {
+                        QuoteRequestID = item.QuoteRequestID,
+                        QuoteRequestStatus = item.QuoteRequestStatus,
+                        customerInfo = new customerInfo_DB()
+                        {
+                            company = item.QuoteCustomerName,
+                            contact = item.QuoteContactName,
+                            email = item.QuoteContactEmail,
+                            phone = item.QuoteContactNumber,
+                        },
 
-					QuoteServicableDB _msRequest = new QuoteServicableDB()
-					{
-						QuoteRequestID = item.QuoteRequestID,
-						QuoteRequestStatus = item.QuoteRequestStatus,
-						customerInfo = new customerInfo_DB()
-						{
-							company = item.QuoteCustomerName,
-							contact = item.QuoteContactName,
-							email = item.QuoteContactEmail,
-							phone = item.QuoteContactNumber
-						},
+                        location = new Models.Location_DB()
+                        {
+                            QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
+                            location_name = item.LocationName,
+                            npanxx = item.PhoneNumber?.ToString(),
+                            street = string.Concat(
+                                item.LocationAddress,
+                                item.BuildingApt,
+                                item.FloorSuite
+                            ),
+                            city = item.City,
+                            state = item.State,
+                            zip = item.ZipCode,
+                        },
+                        product = new Models.Product_DB()
+                        {
+                            QuoteRequestLocationProductId = item.QuoteRequestLocationProductId,
+                            QuoteLocationProductStatus = item.QuoteLocationProductStatus,
+                            ProductFamily = item.ProductFamily,
+                            ProductType = item.ProductType,
+                            AccessType = item.AccessType,
+                            DownloadCircuitSpeedinMbps =
+                                item.DownloadCircuitSpeedinMbps?.ToString(),
+                            UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps?.ToString(),
+                            DisplaySpeed = item.DisplaySpeed,
+                            Term = item.Term,
+                            IpQuantity = item.IpQuantity != null ? item?.ToString() : "",
+                            IpType = item.IpType != null ? item.IpType?.ToString() : "",
 
-						location = new Models.Location_DB()
-						{
-							QuoteRequestLocationID = Convert.ToInt32(item.QuoteRequestLocationID),
-							location_name = item.LocationName,
-							npanxx = item.PhoneNumber?.ToString(),
-							street = string.Concat(item.LocationAddress, item.BuildingApt, item.FloorSuite),
-							city = item.City,
-							state = item.State,
-							zip = item.ZipCode
-						},
-						product = new Models.Product_DB()
-						{
-							QuoteRequestLocationProductId = item.QuoteRequestLocationProductId,
-							QuoteLocationProductStatus = item.QuoteLocationProductStatus,
-							ProductFamily = item.ProductFamily,
-							ProductType = item.ProductType,
-							AccessType = item.AccessType,
-							DownloadCircuitSpeedinMbps = item.DownloadCircuitSpeedinMbps?.ToString(),
-							UploadCircuitSpeedinMbps = item.UploadCircuitSpeedinMbps?.ToString(),
-							DisplaySpeed = item.DisplaySpeed,
-							Term = item.Term,
-							IpQuantity = item.IpQuantity != null ? item?.ToString() : "",
-							IpType = item.IpType != null ? item.IpType?.ToString() : "",
+                            ProductDesc = item.ProductDesc,
+                            ProductBillingType = item.ProductBillingType,
+                            ProductVendor = item.ProductVendor,
+                            ProductCodeDesc = item.ProductCodeDesc,
 
-							ProductDesc = item.ProductDesc,
-							ProductBillingType = item.ProductBillingType,
-							ProductVendor = item.ProductVendor,
-							ProductCodeDesc = item.ProductCodeDesc,
+                            ProductDetail = item.ProductDetail1,
+                            RouterRequested = item.RouterRequested.ToString(),
+                            RouterPartNumber = item.RouterPartNumber,
+                            RouterModel = item.RouterModel,
+                        },
+                    };
 
-							ProductDetail = item.ProductDetail1,
-							RouterRequested = item.RouterRequested.ToString(),
-							RouterPartNumber = item.RouterPartNumber,
-							RouterModel = item.RouterModel,
-						}
+                    _listQuoteProducts.Add(_msRequest);
+                }
 
+                return _listQuoteProducts;
+            }
 
-					};
-
-
-					_listQuoteProducts.Add(_msRequest);
-				}
-
-				return _listQuoteProducts;
-			}
-
-			return null;
-
-		}
+            return null;
+        }
 
         /// <summary>
         /// Asynchronously retrieves the output of a quote from the database using a stored procedure.
@@ -1439,26 +1915,55 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// This method catches and logs all exceptions of type Exception. If an exception is caught, the method returns null.
         /// </exception>
         public async Task<IEnumerable<dynamic>> GetQuoteOutput(Int32 quoteId)
-		{
-			try {
-				var p = new DynamicParameters();
+        {
+            try
+            {
+                var p = new DynamicParameters();
 
-				p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
-				p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-				p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-				p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
-				p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+                p.Add(
+                    "@QuoteRequestID",
+                    value: quoteId,
+                    dbType: DbType.Int32,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
+                    "@AppCorrelationID",
+                    value: "",
+                    DbType.String,
+                    size: 100,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
+                    "@MachineName",
+                    value: "",
+                    DbType.String,
+                    size: 100,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
+                    "@ErrInfo",
+                    dbType: DbType.String,
+                    size: 4000,
+                    direction: ParameterDirection.Output
+                );
+                p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-				using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-				var results = await cnn.QueryAsync<dynamic>("Quote.GetA3QuoteOutput", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 1200);
-				return results;
-			}
-			catch (Exception ex) {
-				_logger.LogError("GetQuoteOutput threw exception QuoteID: " + quoteId, ex); 
-			}
+                using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+                var results = await cnn.QueryAsync<dynamic>(
+                    "Quote.GetA3QuoteOutput",
+                    param: p,
+                    commandType: CommandType.StoredProcedure,
+                    commandTimeout: 1200
+                );
+                return results;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("GetQuoteOutput threw exception QuoteID: " + quoteId, ex);
+            }
 
-			return null;
-		}
+            return null;
+        }
 
         /// <summary>
         /// Asynchronously retrieves the output of a quote update from the database using a stored procedure.
@@ -1482,13 +1987,34 @@ where qr.QuoteRequestID = @QuoteRequestID");
             {
                 var p = new DynamicParameters();
 
-                p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
-                p.Add("@AppCorrelationID", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
-                p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+                p.Add(
+                    "@QuoteRequestID",
+                    value: quoteId,
+                    dbType: DbType.Int32,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
+                    "@AppCorrelationID",
+                    value: "",
+                    DbType.String,
+                    size: 100,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
+                    "@ErrInfo",
+                    dbType: DbType.String,
+                    size: 4000,
+                    direction: ParameterDirection.Output
+                );
                 p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
                 using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-                var results = await cnn.QueryAsync<dynamic>("Quote.GetQuoteUpdateOutput", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 1200);
+                var results = await cnn.QueryAsync<dynamic>(
+                    "Quote.GetQuoteUpdateOutput",
+                    param: p,
+                    commandType: CommandType.StoredProcedure,
+                    commandTimeout: 1200
+                );
                 return results;
             }
             catch (Exception ex)
@@ -1504,33 +2030,45 @@ where qr.QuoteRequestID = @QuoteRequestID");
         /// </summary>
         /// <param name="quoteId">An integer representing the ID of the quote for which the Quote Request ID is to be retrieved.</param>
         /// <returns>
-        /// A task that represents the asynchronous operation. The task result contains a string representing the Quote Request ID. 
+        /// A task that represents the asynchronous operation. The task result contains a string representing the Quote Request ID.
         /// If the Quote Request ID does not exist, an empty string is returned.
         /// </returns>
         /// <remarks>
-        /// This method uses Dapper to execute a SQL query that retrieves the Quote Request ID from the Quoting.Quote.QuoteRequest table in the database. 
+        /// This method uses Dapper to execute a SQL query that retrieves the Quote Request ID from the Quoting.Quote.QuoteRequest table in the database.
         /// The method uses a SqlConnection to connect to the database, and the connection string is retrieved from the _databaseOptions object.
         /// The method also uses a DynamicParameters object to add the quoteId parameter to the SQL query.
         /// The SQL query is executed asynchronously, and the method waits for the result using the await keyword.
-        /// The result of the query is a collection of integers, which is converted to a list and then to an array. 
+        /// The result of the query is a collection of integers, which is converted to a list and then to an array.
         /// If the array is not null, the first element of the array is returned as a string. If the array is null, an empty string is returned.
         /// </remarks>
         public async Task<string> GetQuoteRequestId(Int32 quoteId)
         {
-			using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
-			{
-				var p = new DynamicParameters();
-				p.Add("@QuoteRequestID", value: quoteId, dbType: DbType.Int32, direction: ParameterDirection.Input);
+            using (var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString))
+            {
+                var p = new DynamicParameters();
+                p.Add(
+                    "@QuoteRequestID",
+                    value: quoteId,
+                    dbType: DbType.Int32,
+                    direction: ParameterDirection.Input
+                );
 
-				var query = string.Format(@" SELECT [QuoteRequestID]
+                var query = string.Format(
+                    @" SELECT [QuoteRequestID]
 					FROM [Quoting].[Quote].[QuoteRequest]
 					Where QuoteRequestID =  @QuoteRequestID
-				");
-				var QuoteId = await cnn.QueryAsync<int>(query, param: p, commandType: CommandType.Text, commandTimeout: 600);
-				var QuoteIds = QuoteId.Count() > 0 ? QuoteId.ToList().ToArray() : null;
-				return QuoteIds != null ? QuoteIds[0].ToString() : "";
-			}
-		}
-		#endregion
-	}
+				"
+                );
+                var QuoteId = await cnn.QueryAsync<int>(
+                    query,
+                    param: p,
+                    commandType: CommandType.Text,
+                    commandTimeout: 600
+                );
+                var QuoteIds = QuoteId.Count() > 0 ? QuoteId.ToList().ToArray() : null;
+                return QuoteIds != null ? QuoteIds[0].ToString() : "";
+            }
+        }
+        #endregion
+    }
 }

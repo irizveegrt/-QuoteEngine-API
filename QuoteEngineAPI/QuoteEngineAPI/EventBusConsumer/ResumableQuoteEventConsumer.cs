@@ -1,4 +1,10 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Threading.Tasks;
+using AutoMapper;
+using DomainQE.Configuration;
 using DomainQE.Models;
 using DomainQE.Repositories;
 using EventBus.Messages.Core;
@@ -7,12 +13,6 @@ using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using QE.Business.Entities;
-using DomainQE.Configuration;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Threading.Tasks;
 using RestSharp;
 
 namespace QuoteEngineAPI.EventBusConsumer
@@ -71,20 +71,24 @@ namespace QuoteEngineAPI.EventBusConsumer
         /// <param name="repository">The QuoteRepository instance.</param>
         /// <param name="sendEndpointProvider">The ISendEndpointProvider instance.</param>
         /// <exception cref="ArgumentNullException">Thrown when mapper, logger, repository, or sendEndpointProvider is null.</exception>
-        public ResumableQuoteEventConsumer(IMapper mapper, IOptionsMonitor<ServerConfiguration> config, ILogger<ResumableQuoteEventConsumer> logger,
+        public ResumableQuoteEventConsumer(
+            IMapper mapper,
+            IOptionsMonitor<ServerConfiguration> config,
+            ILogger<ResumableQuoteEventConsumer> logger,
             QuoteRepository repository,
             ISendEndpointProvider sendEndpointProvider
-            )
+        )
         {
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _repository = repository;
             _sendEndpointProvider = sendEndpointProvider;
             _config = config.CurrentValue;
-            Dependencies = new Dictionary<string, string>(){
-            { "Address_Service", _config.AddressUrl},
-            { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
-        };
+            Dependencies = new Dictionary<string, string>()
+            {
+                { "Address_Service", _config.AddressUrl },
+                { "Service_Availability_Service", _config.ServiceAvailabilityUrl },
+            };
             if (stopWatch == null)
             {
                 stopWatch = new Stopwatch();
@@ -93,87 +97,109 @@ namespace QuoteEngineAPI.EventBusConsumer
         }
 
         /// <summary>
-        /// This is an asynchronous method that consumes a list of ResumableQuoteEvent objects from a context. It processes each event in the list, 
+        /// This is an asynchronous method that consumes a list of ResumableQuoteEvent objects from a context. It processes each event in the list,
         /// retrieves related quote services from the repository, filters for DIA product type, and sends a ServiceAvailabilityDIARequestEvent for each DIA product.
         /// </summary>
         /// <param name="context">The context containing the list of ResumableQuoteEvent objects to be consumed.</param>
         /// <returns>A Task representing the asynchronous operation.</returns>
         /// <remarks>
-        /// This method is used to process a list of ResumableQuoteEvent objects. It first wakes up downstream APIs if they are not already awake. 
-        /// Then, for each event in the list, it retrieves related quote services from the repository and filters for DIA product type. 
-        /// For each DIA product, it creates a ServiceAvailabilityDIARequestEvent and sends it to the DIAResumableQueue. 
+        /// This method is used to process a list of ResumableQuoteEvent objects. It first wakes up downstream APIs if they are not already awake.
+        /// Then, for each event in the list, it retrieves related quote services from the repository and filters for DIA product type.
+        /// For each DIA product, it creates a ServiceAvailabilityDIARequestEvent and sends it to the DIAResumableQueue.
         /// If an exception occurs during the process, it is logged as a critical error.
         /// </remarks>
         /// <exception cref="Exception">Thrown when an unhandled exception occurs during the process.</exception>
         public async Task Consume(ConsumeContext<ResumableQuoteEventList> context)
         {
-            try { 
-            _logger.LogInformation("Resumable Quote Event RESPONSE consume started. {0}", context.Message);
-            
-            //check and wake up downstream APIs if not already awake. - this is case where Queue for addresses is backlogged for 20+ min address API will fall asleep.
-            AwakeDownstreamAPIs(_logger);
-            var _list = context.Message.eventlist;
-
-            foreach (var e in _list)
+            try
             {
-               // _logger.LogInformation("event data: {1}", e.QuoteID);
+                _logger.LogInformation(
+                    "Resumable Quote Event RESPONSE consume started. {0}",
+                    context.Message
+                );
 
-                string quoteRequestID = e.QuoteID;
+                //check and wake up downstream APIs if not already awake. - this is case where Queue for addresses is backlogged for 20+ min address API will fall asleep.
+                AwakeDownstreamAPIs(_logger);
+                var _list = context.Message.eventlist;
 
-                //1. Get LocationQuotes
-                var quoteServicableDbContext = _repository.GetQuoteService(Convert.ToInt32(quoteRequestID)).Result.ToList();
-
-                //2.1 Add Filter to get DIA
-                #region DIA Process
-                var quoteServicableDbContext_DIA = quoteServicableDbContext
-                    .Where(p => p.product.ProductType.ToUpper() == "DIA" 
-                    && (p.product.QuoteLocationProductStatus == "PendingRFQ" || p.product.QuoteLocationProductStatus == "RFQUnavailable"))
-                    .ToList();
-
-                foreach (var item_DIA in quoteServicableDbContext_DIA)
+                foreach (var e in _list)
                 {
-                    //3. Publish
+                    // _logger.LogInformation("event data: {1}", e.QuoteID);
 
-                    ServiceAvailabilityDIARequestEvent _objPublishDIA = new ServiceAvailabilityDIARequestEvent()
+                    string quoteRequestID = e.QuoteID;
+
+                    //1. Get LocationQuotes
+                    var quoteServicableDbContext = _repository
+                        .GetQuoteService(Convert.ToInt32(quoteRequestID))
+                        .Result.ToList();
+
+                    //2.1 Add Filter to get DIA
+                    #region DIA Process
+                    var quoteServicableDbContext_DIA = quoteServicableDbContext
+                        .Where(p =>
+                            p.product.ProductType.ToUpper() == "DIA"
+                            && (
+                                p.product.QuoteLocationProductStatus == "PendingRFQ"
+                                || p.product.QuoteLocationProductStatus == "RFQUnavailable"
+                            )
+                        )
+                        .ToList();
+
+                    foreach (var item_DIA in quoteServicableDbContext_DIA)
                     {
-                        QuoteRequesttId = item_DIA.QuoteRequestID,
-                        QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
-                        QuoteRequestLocationProductId = item_DIA.product.QuoteRequestLocationProductId,
-                        QuoteBusinessUnit = item_DIA.QuoteBusinessUnit,
-                        productFamily = item_DIA.product.ProductFamily,
-                        ProductType = item_DIA.product.ProductType,
-                        AccessType = item_DIA.product.AccessType,
-                        SpeedInMbps = item_DIA.product.DisplaySpeed,
+                        //3. Publish
 
-                        _msDiaRquest = new MSRequest()
-                        {
-                            customerInfo = new customerInfo()
+                        ServiceAvailabilityDIARequestEvent _objPublishDIA =
+                            new ServiceAvailabilityDIARequestEvent()
                             {
-                                company = item_DIA.customerInfo.company,
-                                contact = item_DIA.customerInfo.contact,
-                                email = item_DIA.customerInfo.email,
-                                phone = item_DIA.customerInfo.phone
-                            },
-                            locations = new List<LocationService> { new LocationService()
-                           {
-                               location_name=item_DIA.location.location_name,
-                               npanxx=item_DIA.location.npanxx == null ? "" : item_DIA.location.npanxx.Substring(0, 6),
-                               street=item_DIA.location.street,
-                               city= item_DIA.location.city,
-                               state=item_DIA.location.state,
-                               zip=item_DIA.location.zip
-                           } },
+                                QuoteRequesttId = item_DIA.QuoteRequestID,
+                                QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
+                                QuoteRequestLocationProductId = item_DIA
+                                    .product
+                                    .QuoteRequestLocationProductId,
+                                QuoteBusinessUnit = item_DIA.QuoteBusinessUnit,
+                                productFamily = item_DIA.product.ProductFamily,
+                                ProductType = item_DIA.product.ProductType,
+                                AccessType = item_DIA.product.AccessType,
+                                SpeedInMbps = item_DIA.product.DisplaySpeed,
 
-                            terms = item_DIA.product.Term
-                        }
-                    };
-                    var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.DIAResumableQueue));
-                    await provider.Send<ServiceAvailabilityDIARequestEvent>(_objPublishDIA);
+                                _msDiaRquest = new MSRequest()
+                                {
+                                    customerInfo = new customerInfo()
+                                    {
+                                        company = item_DIA.customerInfo.company,
+                                        contact = item_DIA.customerInfo.contact,
+                                        email = item_DIA.customerInfo.email,
+                                        phone = item_DIA.customerInfo.phone,
+                                    },
+                                    locations = new List<LocationService>
+                                    {
+                                        new LocationService()
+                                        {
+                                            location_name = item_DIA.location.location_name,
+                                            npanxx =
+                                                item_DIA.location.npanxx == null
+                                                    ? ""
+                                                    : item_DIA.location.npanxx.Substring(0, 6),
+                                            street = item_DIA.location.street,
+                                            city = item_DIA.location.city,
+                                            state = item_DIA.location.state,
+                                            zip = item_DIA.location.zip,
+                                        },
+                                    },
 
-                    //await _repository.UpdateQuoteStatus(item_DIA.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                                    terms = item_DIA.product.Term,
+                                },
+                            };
+                        var provider = await _sendEndpointProvider.GetSendEndpoint(
+                            new Uri("queue:" + EventBusConstants.DIAResumableQueue)
+                        );
+                        await provider.Send<ServiceAvailabilityDIARequestEvent>(_objPublishDIA);
+
+                        //await _repository.UpdateQuoteStatus(item_DIA.QuoteRequestID, QuoteLevelStatus.PendingPrequalification.ToString());
+                    }
+                    #endregion
                 }
-                #endregion
-            }
             }
             catch (Exception ex)
             {
@@ -222,7 +248,9 @@ namespace QuoteEngineAPI.EventBusConsumer
             {
                 foreach (var key in Dependencies.Keys)
                 {
-                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+                    _logger.LogInformation(
+                        "Starting call to awaken- " + key + " " + Dependencies[key]
+                    );
 
                     var client = new RestClient(Dependencies[key]);
                     var restRequest = new RestRequest("hc", Method.Get);
@@ -237,20 +265,16 @@ namespace QuoteEngineAPI.EventBusConsumer
                     }
                     else
                     {
-                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                        _logger.LogInformation(
+                            "error calling awaken - " + key + " " + Dependencies[key]
+                        );
                     }
                 }
-
-
             }
             catch (Exception e)
             {
-               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
-
+                _logger.LogCritical("Error with awaken call ", e.Message.ToString());
             }
         }
-
     }
-
-
 }

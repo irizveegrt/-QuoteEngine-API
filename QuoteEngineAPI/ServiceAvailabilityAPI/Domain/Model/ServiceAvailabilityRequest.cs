@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Domain.SAModel
 {
-
     /// <summary>
     /// The ServiceAvailabilityResponse class represents the response from the service availability check.
     /// </summary>

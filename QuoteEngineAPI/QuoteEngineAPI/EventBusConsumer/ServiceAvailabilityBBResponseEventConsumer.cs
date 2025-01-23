@@ -1,4 +1,8 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading.Tasks;
+using AutoMapper;
 using DomainQE.Configuration;
 using DomainQE.Repositories;
 using EventBus.Messages.Events;
@@ -8,17 +12,14 @@ using Microsoft.Extensions.Options;
 using QE.Business.Entities;
 using QuoteEngineAPI.Service;
 using RestSharp;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Threading.Tasks;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {
     /// <summary>
     /// This class is responsible for consuming the ConnectedToFiberBroadbandResponseEvent. It is part of the Service Availability API and is used to check the availability of broadband services at a specific address.
     /// </summary>
-    public class ServiceAvailabilityBBResponseEventConsumer : IConsumer<ConnectedToFiberBroadbandResponseEvent>
+    public class ServiceAvailabilityBBResponseEventConsumer
+        : IConsumer<ConnectedToFiberBroadbandResponseEvent>
     {
         /// <summary>
         /// An instance of IMapper used to map objects.
@@ -63,18 +64,22 @@ namespace QuoteEngineAPI.EventBusConsumer
         /// <param name="logger">An instance of ILogger&lt;ServiceAvailabilityBBResponseEventConsumer&gt;.</param>
         /// <param name="quoteAutoResponseService">An instance of QuoteAutoResponseService.</param>
         /// <exception cref="ArgumentNullException">Thrown when mapper, logger or quoteAutoResponseService is null.</exception>
-        public ServiceAvailabilityBBResponseEventConsumer(IMapper mapper, IOptionsMonitor<ServerConfiguration> config, ILogger<ServiceAvailabilityBBResponseEventConsumer> logger,
+        public ServiceAvailabilityBBResponseEventConsumer(
+            IMapper mapper,
+            IOptionsMonitor<ServerConfiguration> config,
+            ILogger<ServiceAvailabilityBBResponseEventConsumer> logger,
             QuoteAutoResponseService quoteAutoResponseService
-            )
+        )
         {
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _quoteAutoResponseService = quoteAutoResponseService;
             _config = config.CurrentValue;
-            Dependencies = new Dictionary<string, string>(){
-            { "Address_Service", _config.AddressUrl},
-            { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
-        };
+            Dependencies = new Dictionary<string, string>()
+            {
+                { "Address_Service", _config.AddressUrl },
+                { "Service_Availability_Service", _config.ServiceAvailabilityUrl },
+            };
             if (stopWatch == null)
             {
                 stopWatch = new Stopwatch();
@@ -83,7 +88,7 @@ namespace QuoteEngineAPI.EventBusConsumer
         }
 
         /// <summary>
-        /// This method is used to consume the ConnectedToFiberBroadbandResponseEvent from the context. It checks if the downstream APIs are awake and if not, it wakes them up. 
+        /// This method is used to consume the ConnectedToFiberBroadbandResponseEvent from the context. It checks if the downstream APIs are awake and if not, it wakes them up.
         /// It then logs the start of the consumption process, checks and sends the quote response, and logs the successful consumption of the response event.
         /// </summary>
         /// <param name="context">The context of the ConnectedToFiberBroadbandResponseEvent that is to be consumed.</param>
@@ -91,41 +96,47 @@ namespace QuoteEngineAPI.EventBusConsumer
         /// This is an asynchronous method and returns a Task. The actual return type is void as nothing is returned by this method.
         /// </returns>
         /// <remarks>
-        /// This method is used to handle the ConnectedToFiberBroadbandResponseEvent. It first checks if the downstream APIs are awake and if not, it wakes them up. 
-        /// It then checks if the context or the message in the context is null. If either is null, it logs the information and returns. 
+        /// This method is used to handle the ConnectedToFiberBroadbandResponseEvent. It first checks if the downstream APIs are awake and if not, it wakes them up.
+        /// It then checks if the context or the message in the context is null. If either is null, it logs the information and returns.
         /// If both are not null, it logs the start of the consumption process, checks and sends the quote response, and logs the successful consumption of the response event.
         /// </remarks>
         /// <exception cref="Exception">This method catches general exceptions and logs the message of the exception.</exception>
         public async Task Consume(ConsumeContext<ConnectedToFiberBroadbandResponseEvent> context)
         {
-            try { 
-            //check and wake up downstream APIs if not already awake. - this is case where Queue for DIA is backlogged for 20+ min address API will fall asleep.
-            AwakeDownstreamAPIs(_logger);
-
-            await Task.Run(async () =>
+            try
             {
-                if (context == null)
+                //check and wake up downstream APIs if not already awake. - this is case where Queue for DIA is backlogged for 20+ min address API will fall asleep.
+                AwakeDownstreamAPIs(_logger);
+
+                await Task.Run(async () =>
                 {
-                    _logger.LogInformation("Service Availability Event RESPONSE context null");
-                    return;
-                }
-                if (context.Message == null)
-                {
-                    _logger.LogInformation("Service Availability Event RESPONSE context message empty");
-                    return;
-                }
+                    if (context == null)
+                    {
+                        _logger.LogInformation("Service Availability Event RESPONSE context null");
+                        return;
+                    }
+                    if (context.Message == null)
+                    {
+                        _logger.LogInformation(
+                            "Service Availability Event RESPONSE context message empty"
+                        );
+                        return;
+                    }
 
-                _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message.QuoteRequestLocationID);
+                    _logger.LogInformation(
+                        "Service Availability Event RESPONSE consume started. {0}",
+                        context.Message.QuoteRequestLocationID
+                    );
 
-                var result = await _quoteAutoResponseService.CheckAndSendQuoteResponse(context.Message.QuoteRequestId);
+                    var result = await _quoteAutoResponseService.CheckAndSendQuoteResponse(
+                        context.Message.QuoteRequestId
+                    );
 
-
-                _logger.LogInformation("Service Availability Response Event consumed successfully :{0}",
-                                    context.Message.QuoteRequestLocationID);
-
-                
-
-            });
+                    _logger.LogInformation(
+                        "Service Availability Response Event consumed successfully :{0}",
+                        context.Message.QuoteRequestLocationID
+                    );
+                });
             }
             catch (Exception ex)
             {
@@ -142,7 +153,9 @@ namespace QuoteEngineAPI.EventBusConsumer
         /// The method first checks if the last call timestamp is null, if it is, it sets the last call timestamp to the current time and calls the health check APIs.
         /// If the last call timestamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the last call timestamp to the current time, restarts the stopwatch and calls the health check APIs.
         /// </remarks>
-        public static void AwakeDownstreamAPIs(ILogger<ServiceAvailabilityBBResponseEventConsumer> _logger)
+        public static void AwakeDownstreamAPIs(
+            ILogger<ServiceAvailabilityBBResponseEventConsumer> _logger
+        )
         {
             if (lastCallTimeStamp == null)
             {
@@ -174,7 +187,9 @@ namespace QuoteEngineAPI.EventBusConsumer
             {
                 foreach (var key in Dependencies.Keys)
                 {
-                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+                    _logger.LogInformation(
+                        "Starting call to awaken- " + key + " " + Dependencies[key]
+                    );
 
                     var client = new RestClient(Dependencies[key]);
                     var restRequest = new RestRequest("hc", Method.Get);
@@ -189,16 +204,15 @@ namespace QuoteEngineAPI.EventBusConsumer
                     }
                     else
                     {
-                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                        _logger.LogInformation(
+                            "error calling awaken - " + key + " " + Dependencies[key]
+                        );
                     }
                 }
-
-
             }
             catch (Exception e)
             {
-               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
-
+                _logger.LogCritical("Error with awaken call ", e.Message.ToString());
             }
         }
     }
