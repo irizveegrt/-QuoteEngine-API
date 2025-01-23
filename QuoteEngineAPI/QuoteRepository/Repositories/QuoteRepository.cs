@@ -639,7 +639,7 @@ where qr.QuoteRequestID = @QuoteRequestID");
 			p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
 			using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
-			var LocationList = await cnn.QueryAsync<LocationDB>("Quoting.Quote.SaveQuoteRequest_dev", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+			var LocationList = await cnn.QueryAsync<LocationDB>("Quoting.Quote.SaveQuoteRequest", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
 
 			int errorCode = 0;
 			if (p.Get<dynamic>("@ReturnCode") != null)
