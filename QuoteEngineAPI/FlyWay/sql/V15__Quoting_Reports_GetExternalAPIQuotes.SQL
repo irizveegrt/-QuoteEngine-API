@@ -58,6 +58,8 @@ select      qr.QuoteRequestID,
 				-- WHEN qr.CompanyID LIKE '%BT%' THEN 'BT'
 				 WHEN qr.CompanyID LIKE '%TELEFONICA%' THEN 'Telefonica'
 				 WHEN qr.CompanyID LIKE '%ORANGE%' THEN 'Orange'
+				 WHEN qr.CompanyID LIKE '%BRITISH-TELECOM%' THEN 'British-Telecom'
+				 WHEN qr.CompanyID LIKE '%COMCAST%' THEN 'Comcast'
 			END Company,
 		
 			count(distinct qrl.QuoteRequestLocationID) NumberOfLocations, 
@@ -67,7 +69,7 @@ select      qr.QuoteRequestID,
 		join Quote.QuoteRequestLocation(nolock) qrl ON qr.QuoteRequestID = qrl.QuoteRequestID
 		join Quote.QuoteRequestLocationProduct(nolock) qlp ON qrl.QuoteRequestLocationID = qlp.QuoteRequestLocationID
 		Where --qr.CompanyID IS NOT NULL
-		   (qr.CompanyID LIKE '%COLT%'  or qr.CompanyID LIKE '%NTT%' or qr.CompanyID LIKE '%TELEFONICA%' or qr.CompanyID LIKE '%ORANGE%')
+		   (qr.CompanyID LIKE '%COLT%'  or qr.CompanyID LIKE '%NTT%' or qr.CompanyID LIKE '%TELEFONICA%' or qr.CompanyID LIKE '%ORANGE%' or qr.CompanyID LIKE '%BRITISH-TELECOM%' or qr.CompanyID LIKE '%COMCAST%')
 		
 		   
 								 AND ISNULL(convert(varchar,qr.CreatedDate,101),NULL)between ISNULL(@StartDate, ISNULL(convert(varchar,qr.CreatedDate,101),NULL))
