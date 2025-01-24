@@ -2540,11 +2540,11 @@
             <param name="baseCurrency">The base currency for which the exchange rate is to be fetched.</param>
             <param name="currency">The currency to which the base currency is to be converted.</param>
             <returns>
-            A <see cref="T:System.Threading.Tasks.Task`1"/> representing the result of the asynchronous operation. 
+            A <see cref="T:System.Threading.Tasks.Task`1"/> representing the result of the asynchronous operation.
             The task result contains the exchange rate as a decimal.
             </returns>
             <remarks>
-            This method first tries to fetch the exchange rate from a stored procedure. If the stored procedure returns null, 
+            This method first tries to fetch the exchange rate from a stored procedure. If the stored procedure returns null,
             or if the exchange rate from the stored procedure is more than 30 days old, it fetches the exchange rate from an API.
             If the exchange rate from the API is greater than 0, it saves the exchange rate to the database and returns it.
             If the exchange rate from the stored procedure is less than or equal to 30 days old, it returns the exchange rate from the stored procedure.
@@ -2579,7 +2579,7 @@
             Returns a <see cref="T:Domain.Model.CurrencyExchange"/> object that contains the exchange rate information.
             </returns>
             <remarks>
-            This method fetches the exchange rate from the stored procedure '[InternalService].[GetExchangeRate]'. 
+            This method fetches the exchange rate from the stored procedure '[InternalService].[GetExchangeRate]'.
             It uses the provided base currency and the currency to which it is to be converted as parameters for the stored procedure.
             The method returns a <see cref="T:Domain.Model.CurrencyExchange"/> object that contains the exchange rate information.
             If the method fails to fetch the exchange rate, it logs the error and returns null.
@@ -3146,9 +3146,9 @@
             </summary>
         </member>
         <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering">
-            <summary>
+             <summary>
             
-            </summary>
+             </summary>
         </member>
         <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.name">
             <summary>
@@ -3186,9 +3186,9 @@
             </summary>
         </member>
         <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.newAddress">
-            <summary>
+             <summary>
             
-            </summary>
+             </summary>
         </member>
         <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.houseNumber">
             <summary>
@@ -3206,9 +3206,9 @@
             </summary>
         </member>
         <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.geographicSubAddress">
-            <summary>
+             <summary>
             
-            </summary>
+             </summary>
         </member>
         <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.city">
             <summary>
@@ -5571,7 +5571,7 @@
         </member>
         <member name="T:ServiceAvailabilityAPI.Models.ProviderMappingDto">
             <summary>
-            The ProviderMappingDto class is a Data Transfer Object (DTO) that is used to map the provider and product information from the A3/Salesforce system to the Granite system. 
+            The ProviderMappingDto class is a Data Transfer Object (DTO) that is used to map the provider and product information from the A3/Salesforce system to the Granite system.
             This class is part of the Quoting Engine API, which is used to provide the best quote and product information to the customer.
             </summary>
         </member>
@@ -5841,12 +5841,12 @@
         </member>
         <member name="P:ServiceAvailabilityAPI.Models.VendorMappingDto.ProductType">
             <summary>
-            Get Product Type 
+            Get Product Type
             </summary>
         </member>
         <member name="P:ServiceAvailabilityAPI.Models.VendorMappingDto.GraniteProductGroup">
             <summary>
-            Get Granite Product Group 
+            Get Granite Product Group
             </summary>
         </member>
         <member name="T:ServiceAvailabilityAPI.Model.MarketTypeDtos">
@@ -6377,7 +6377,7 @@
             Maps a given provider name to either "OnNet" or "OffNet" based on the provider's presence in predefined lists of OnNet and OffNet providers.
             </summary>
             <param name="providerName">The name of the provider to be mapped.</param>
-            <returns>Returns "OnNet" if the provider is found in the OnNet list, "OffNet" if the provider is found in the OffNet list, or "OffNet" if the provider is not found in either list.</returns>	
+            <returns>Returns "OnNet" if the provider is found in the OnNet list, "OffNet" if the provider is found in the OffNet list, or "OffNet" if the provider is not found in either list.</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.ConvertToKBPS(System.String,System.String@)">
             <summary>
@@ -6590,7 +6590,7 @@
             A task that represents the asynchronous operation. The task result contains a boolean value that is true if the response was saved successfully; otherwise, false.
             </returns>
             <remarks>
-            This method saves the Telus prequalification response to the database using a stored procedure. 
+            This method saves the Telus prequalification response to the database using a stored procedure.
             It logs an error if the input is null or if the stored procedure returns an error.
             The stored procedure used is "Serviceability.SaveTelusPrequalResponse".
             </remarks>
@@ -6603,20 +6603,20 @@
             <returns>A bool representing if the save was successful or not</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.TelusTable">
-            <summary>
-            Creates and initializes a new DataTable with the structure required for storing Telus response data.
-            </summary>
-            <returns>
-            A <see cref="T:System.Data.DataTable"/> with predefined columns that correspond to the Telus response and additional product information.
-            </returns>
-            <remarks>
-            This method constructs a new DataTable and defines its schema by adding columns that are necessary to store
-            the Telus API response data and additional product information. The columns include identifiers, error messages,
-            address components, product names, types, statuses, and various other product details.
+             <summary>
+             Creates and initializes a new DataTable with the structure required for storing Telus response data.
+             </summary>
+             <returns>
+             A <see cref="T:System.Data.DataTable"/> with predefined columns that correspond to the Telus response and additional product information.
+             </returns>
+             <remarks>
+             This method constructs a new DataTable and defines its schema by adding columns that are necessary to store
+             the Telus API response data and additional product information. The columns include identifiers, error messages,
+             address components, product names, types, statuses, and various other product details.
             
-            The DataTable created by this method is typically used to aggregate data before it is persisted to a database
-            or used for further processing.
-            </remarks>
+             The DataTable created by this method is typically used to aggregate data before it is persisted to a database
+             or used for further processing.
+             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.VerizonFWATable">
             <summary>
@@ -7017,23 +7017,23 @@
             <param name="loggerFactory">The factory used to create the logger for the repository.</param>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.POTSRepository.GetNPANXXInfo(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,System.Boolean)">
-            <summary>
-            Asynchronously retrieves NPANXX information for a given POTS service availability event.
-            </summary>
-            <param name="newPOTSServiceAvailability">The ServiceAvailabilityPOTSResponseEvent object containing the POTS service availability information.</param>
-            <param name="IsCanada">Default = false tells state is USA and true is for Canada</param>
-            <returns>A Task that represents the asynchronous operation, with a NPANXXResponse object containing the NPANXX information.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Checks if the input parameter is null, logs an error if it is, and returns an empty NPANXXResponse object.
-            2. Creates a DataTable object containing the NPANXX data.
-            3. Sets up the required parameters for the stored procedure call.
-            4. Executes the stored procedure "[SelfServiceQuoting].[GetStateIlecByTN]" asynchronously.
-            5. Processes the results and populates the NPANXXResponse object.
-            6. Returns the populated NPANXXResponse object.
+             <summary>
+             Asynchronously retrieves NPANXX information for a given POTS service availability event.
+             </summary>
+             <param name="newPOTSServiceAvailability">The ServiceAvailabilityPOTSResponseEvent object containing the POTS service availability information.</param>
+             <param name="IsCanada">Default = false tells state is USA and true is for Canada</param>
+             <returns>A Task that represents the asynchronous operation, with a NPANXXResponse object containing the NPANXX information.</returns>
+             <remarks>
+             This method performs the following steps:
+             1. Checks if the input parameter is null, logs an error if it is, and returns an empty NPANXXResponse object.
+             2. Creates a DataTable object containing the NPANXX data.
+             3. Sets up the required parameters for the stored procedure call.
+             4. Executes the stored procedure "[SelfServiceQuoting].[GetStateIlecByTN]" asynchronously.
+             5. Processes the results and populates the NPANXXResponse object.
+             6. Returns the populated NPANXXResponse object.
             
-            If any exceptions are encountered during the process, they are logged and an empty NPANXXResponse object is returned.
-            </remarks>
+             If any exceptions are encountered during the process, they are logged and an empty NPANXXResponse object is returned.
+             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.POTSRepository.GetStateIlecByTN(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,System.Boolean)">
             <summary>

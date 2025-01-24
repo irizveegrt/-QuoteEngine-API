@@ -10,9 +10,7 @@ namespace QE.Business.Entities
     /// <summary>
     /// Represents a Quote Output to the A3 system, which is part of Salesforce.
     /// </summary>
-    public class A3Output : BaseOutput<A3Record>
-    {
-    }
+    public class A3Output : BaseOutput<A3Record> { }
 
     /// <summary>
     /// Represents a record in the A3 system, which includes various details about a quote.
@@ -511,14 +509,13 @@ namespace QE.Business.Entities
         ///// Gets or sets the Grid Level Tier.
         ///// </summary>
         //[JsonProperty("Grid_Level_Tier__c")]
-        //public string GridLevelTier { get; set; }        
+        //public string GridLevelTier { get; set; }
 
         /// <summary>
-        /// Gets or sets the AddressValidation flag. 
+        /// Gets or sets the AddressValidation flag.
         /// </summary>
         [JsonProperty("Address_Validation__c")]
         public bool AddressValidation { get; set; }
-
     }
 
     /// <summary>

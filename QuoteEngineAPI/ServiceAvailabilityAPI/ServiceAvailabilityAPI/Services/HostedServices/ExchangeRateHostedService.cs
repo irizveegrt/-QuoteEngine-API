@@ -1,9 +1,9 @@
-﻿using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.DependencyInjection;
-using System;
+﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Domain.Repositories;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace ServiceAvailabilityAPI.Services.HostedServices
 {
@@ -40,7 +40,8 @@ namespace ServiceAvailabilityAPI.Services.HostedServices
             // Asynchronously get the exchange rate when the application starts
             using (var scope = _serviceProvider.CreateScope())
             {
-                var exchangeRateRespository = scope.ServiceProvider.GetRequiredService<CurrencyRespository>();
+                var exchangeRateRespository =
+                    scope.ServiceProvider.GetRequiredService<CurrencyRespository>();
                 await exchangeRateRespository.GetCADToUSDRate();
             }
         }

@@ -1,17 +1,17 @@
 ﻿#region Using
 using System;
 using System.Collections.Generic;
-using System.Text.Json;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Text.Json;
 using System.Threading.Tasks;
+using Domain.Configuration;
+using Domain.Model;
+using Elastic.Apm.Api;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using RestSharp;
-using Domain.Configuration;
-using Domain.Model;
-using Elastic.Apm.Api;
 #endregion
 
 namespace NetworkIntelligence.Services
@@ -50,7 +50,10 @@ namespace NetworkIntelligence.Services
         /// </summary>
         /// <param name="logger">An instance of ILogger used for logging.</param>
         /// <param name="config">An instance of IOptionsMonitor used to access the server configuration settings.</param>
-        public CmsApiClient(ILogger<CmsApiClient> logger, IOptionsMonitor<ServerConfiguration> config)
+        public CmsApiClient(
+            ILogger<CmsApiClient> logger,
+            IOptionsMonitor<ServerConfiguration> config
+        )
         {
             _logger = logger;
             _config = config.CurrentValue;
@@ -64,7 +67,10 @@ namespace NetworkIntelligence.Services
         /// <returns>A Task that represents the asynchronous operation, with a CmsApiResponseWrapper object containing the API response data.</returns>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the API call.</exception>
         /// <exception cref="Exception">Thrown when an error occurs during the API call or when the API returns a null response.</exception>
-        public async Task<CmsApiResponseWrapper> Query(IEnumerable<CmsApiRequest> cmsApiRequests, string callType)
+        public async Task<CmsApiResponseWrapper> Query(
+            IEnumerable<CmsApiRequest> cmsApiRequests,
+            string callType
+        )
         {
             CmsApiResponseWrapper cmsApiResponseWrapper = null;
             ISpan childSpan = APM.getChildSpan("CMS-API", "CMS");
@@ -75,16 +81,20 @@ namespace NetworkIntelligence.Services
 
                 var accessToken = await GetAccessToken();
 
-                if (string.IsNullOrEmpty(accessToken)) throw new Exception("Failed to obtain Access Token!");
+                if (string.IsNullOrEmpty(accessToken))
+                    throw new Exception("Failed to obtain Access Token!");
 
-                var jsonElement = JsonDocument.Parse(JsonConvert.SerializeObject(cmsApiRequests)).RootElement;
+                var jsonElement = JsonDocument
+                    .Parse(JsonConvert.SerializeObject(cmsApiRequests))
+                    .RootElement;
 
                 var restClient = new RestClient();
 
                 string responseString = string.Empty;
 
                 responseString =
-                      callType == "Equipment" ? _config.CmsApiConfig.CmsBaseUrl + "/EquipmentAndSoftwareQuery"
+                    callType == "Equipment"
+                        ? _config.CmsApiConfig.CmsBaseUrl + "/EquipmentAndSoftwareQuery"
                     : callType == "Guardian" ? _config.CmsApiConfig.CmsBaseUrl + "/GuardianQuery"
                     : callType == "POTS" ? _config.CmsApiConfig.CmsBaseUrl + "/PotsQuery"
                     : callType == "EPIK" ? _config.CmsApiConfig.CmsBaseUrl + "/EpikQuery"
@@ -92,7 +102,6 @@ namespace NetworkIntelligence.Services
                     : callType == "MOBILITY" ? _config.CmsApiConfig.CmsBaseUrl + "/MobilityQuery"
                     : callType == "VOIP" ? _config.CmsApiConfig.CmsBaseUrl + "/VoipQuery"
                     : _config.CmsApiConfig.CmsBaseUrl + "/broadbandquery";
-
 
                 var restRequest = new RestRequest(responseString, Method.Post)
                     .AddHeader("Authorization", "Bearer " + accessToken)
@@ -105,22 +114,30 @@ namespace NetworkIntelligence.Services
 
                 if (HelperClass.IsValidJson(responseJson))
                 {
-                    cmsApiResponseWrapper = JsonConvert.DeserializeObject<CmsApiResponseWrapper>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+                    cmsApiResponseWrapper = JsonConvert.DeserializeObject<CmsApiResponseWrapper>(
+                        responseJson,
+                        new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
+                    );
                 }
 
-                if (cmsApiResponseWrapper == null) throw new Exception("CMS API Null Respone Error");
+                if (cmsApiResponseWrapper == null)
+                    throw new Exception("CMS API Null Respone Error");
 
                 cmsApiResponseWrapper.CheckError();
             }
             catch (NullReferenceException ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (078014b7-635b-4c05-ae37-8c2b3061ed8d) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (078014b7-635b-4c05-ae37-8c2b3061ed8d) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
                 APM.spanCaptureException(childSpan, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (e9258699-fead-4a2d-b107-4cff3b726374) Exception: {ex.Message}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (e9258699-fead-4a2d-b107-4cff3b726374) Exception: {ex.Message}"
+                );
                 APM.spanCaptureException(childSpan, ex);
                 cmsApiResponseWrapper = new CmsApiResponseWrapper(cmsApiRequests, ex.Message);
             }
@@ -155,36 +172,60 @@ namespace NetworkIntelligence.Services
                     using (var httpClient = new HttpClient())
                     {
                         var authData = new List<KeyValuePair<string, string>>();
-                        authData.Add(new KeyValuePair<string, string>("client_id", _config.CmsApiConfig.CmsClientId));
-                        authData.Add(new KeyValuePair<string, string>("client_secret", _config.CmsApiConfig.CmsClientSecret));
-                        authData.Add(new KeyValuePair<string, string>("grant_type", "client_credentials"));
+                        authData.Add(
+                            new KeyValuePair<string, string>(
+                                "client_id",
+                                _config.CmsApiConfig.CmsClientId
+                            )
+                        );
+                        authData.Add(
+                            new KeyValuePair<string, string>(
+                                "client_secret",
+                                _config.CmsApiConfig.CmsClientSecret
+                            )
+                        );
+                        authData.Add(
+                            new KeyValuePair<string, string>("grant_type", "client_credentials")
+                        );
 
                         HttpContent httpContent = new FormUrlEncodedContent(authData);
-                        httpContent.Headers.ContentType = new MediaTypeHeaderValue("application/x-www-form-urlencoded");
+                        httpContent.Headers.ContentType = new MediaTypeHeaderValue(
+                            "application/x-www-form-urlencoded"
+                        );
 
-                        var httpResponse = await httpClient.PostAsync(_config.CmsApiConfig.CmsAuthUrl, httpContent);
+                        var httpResponse = await httpClient.PostAsync(
+                            _config.CmsApiConfig.CmsAuthUrl,
+                            httpContent
+                        );
                         if (httpResponse != null)
                         {
                             var jsonResult = await httpResponse.Content.ReadAsStringAsync();
 
                             if (!string.IsNullOrEmpty(jsonResult))
                             {
-                                var authResults        = JsonConvert.DeserializeObject<TokenResponse>(jsonResult);
-                                _accessTokenExpiration = DateTime.Now.AddSeconds(Convert.ToInt32((authResults?.Expires)));
-                                _accessToken           = authResults?.AccessToken;
+                                var authResults = JsonConvert.DeserializeObject<TokenResponse>(
+                                    jsonResult
+                                );
+                                _accessTokenExpiration = DateTime.Now.AddSeconds(
+                                    Convert.ToInt32((authResults?.Expires))
+                                );
+                                _accessToken = authResults?.AccessToken;
                             }
                         }
-
                     }
                 }
             }
             catch (NullReferenceException ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (2ab23c3e-12dc-411b-9fda-70decaa9e787) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (2ab23c3e-12dc-411b-9fda-70decaa9e787) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (6d000b5c-186b-470f-95a4-f777723025b7) Exception: {ex.Message}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (6d000b5c-186b-470f-95a4-f777723025b7) Exception: {ex.Message}"
+                );
             }
 
             return _accessToken;
@@ -193,10 +234,17 @@ namespace NetworkIntelligence.Services
         #region Internal Type
         record TokenResponse
         {
-            [JsonProperty(PropertyName = "Token_Type")]   public string TokenType   { get; init; }
-            [JsonProperty(PropertyName = "Access_token")] public string AccessToken { get; init; }
-            [JsonProperty(PropertyName = "expires_in")]   public string Expires     { get; init; }
-            [JsonProperty(PropertyName = "status")]       public string Status      { get; init; }
+            [JsonProperty(PropertyName = "Token_Type")]
+            public string TokenType { get; init; }
+
+            [JsonProperty(PropertyName = "Access_token")]
+            public string AccessToken { get; init; }
+
+            [JsonProperty(PropertyName = "expires_in")]
+            public string Expires { get; init; }
+
+            [JsonProperty(PropertyName = "status")]
+            public string Status { get; init; }
         }
         #endregion
     }

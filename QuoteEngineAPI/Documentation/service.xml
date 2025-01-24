@@ -6471,7 +6471,7 @@
         </member>
         <member name="T:ServiceAvailabilityAPI.Controllers.EbondedCarrierController">
             <summary>
-            The EbondedCarrierController is a class that handles API requests related to carriers Granite is directly ebonded with. 
+            The EbondedCarrierController is a class that handles API requests related to carriers Granite is directly ebonded with.
             It is responsible for managing and coordinating the services and repositories related to bonded carriers.
             </summary>
         </member>
@@ -6550,9 +6550,9 @@
             An asynchronous task that, when completed, returns an <see cref="T:ServiceAvailabilityAPI.Models.EbondedCarrierResponse"/> object containing the prequalification results.
             </returns>
             <remarks>
-            This method is an HTTP POST action that handles Telus prequalification queries. It logs the incoming request, 
-            invokes the <see cref="!:IEbondedCarrierService.QueryTelusPrequal"/> method to perform the actual query, logs the result, 
-            and then returns the result. The method expects a <see cref="T:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent"/> object that includes 
+            This method is an HTTP POST action that handles Telus prequalification queries. It logs the incoming request,
+            invokes the <see cref="!:IEbondedCarrierService.QueryTelusPrequal"/> method to perform the actual query, logs the result,
+            and then returns the result. The method expects a <see cref="T:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent"/> object that includes
             the necessary information for the prequalification check.
             </remarks>
         </member>
@@ -6881,7 +6881,7 @@
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.ConnectBaseMappingConsumer.#ctor(Domain.Repositories.BroadbandRepositoryExtCaching,Microsoft.Extensions.Logging.ILogger{EventBus.Messages.Events.ConnectBaseMappingEvent})">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.ConnectBaseMappingConsumer"/> class.
-            </summary>        
+            </summary>
             <param name="logger">The logger.</param>
             <param name="broadbandExt">Broadband repository class instance.</param>
             <exception cref="T:System.Exception">Throws if an Exception occurs during the processing of the event.</exception>
@@ -6895,7 +6895,7 @@
             This method performs the following steps:
             1. Logs the entry and received event data
             2. Creates a new ConnectBaseMappingEvent object and populates its necessary properties from the received message
-            3. Attempts to call the GetProviderMapping function by passing in Refresh cache message   
+            3. Attempts to call the GetProviderMapping function by passing in Refresh cache message
             4. Logs any exceptions that may have occurred during the processing and the exit event data
             </remarks>
             <exception cref="T:System.Exception">Throws if an Exception occurs during the processing of the event.</exception>
@@ -7341,23 +7341,23 @@
             <param name="broadbandRepository">The broadband repo</param>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.EpikEvent})">
-            <summary>
-            Consumes an <see cref="T:EventBus.Messages.Events.EpikEvent"/> message to process quoting information
-            for broadband services and relays the necessary commands to various services
-            and repositories to fulfill and respond to the quote request.
-            </summary>
-            <param name="context">The consume context with the message <see cref="T:EventBus.Messages.Events.EpikEvent"/> 
-            which contains information about the quote request and associated products.</param>
-            <remarks>
-            This method primarily checks if the access type specified in the message is "Granite Provided".
-            If so, it queries the network intelligence API for broadband service availability at the provided locations.
-            Depending on the response, this may lead to further calls to query building API, check carriers
-            and vendors, and a decision on whether to invoke processing for broadband PIM/CMS or mobility PIM/CMS.
+             <summary>
+             Consumes an <see cref="T:EventBus.Messages.Events.EpikEvent"/> message to process quoting information
+             for broadband services and relays the necessary commands to various services
+             and repositories to fulfill and respond to the quote request.
+             </summary>
+             <param name="context">The consume context with the message <see cref="T:EventBus.Messages.Events.EpikEvent"/>
+             which contains information about the quote request and associated products.</param>
+             <remarks>
+             This method primarily checks if the access type specified in the message is "Granite Provided".
+             If so, it queries the network intelligence API for broadband service availability at the provided locations.
+             Depending on the response, this may lead to further calls to query building API, check carriers
+             and vendors, and a decision on whether to invoke processing for broadband PIM/CMS or mobility PIM/CMS.
             
-            Any unhandled exceptions during consumption, including null reference exceptions, are logged as critical.
-            </remarks>
-            <exception cref="T:System.NullReferenceException">Thrown when attempting to access a member on a null object reference.</exception>
-            <exception cref="T:System.Exception">General exception thrown for unexpected errors during processing.</exception>
+             Any unhandled exceptions during consumption, including null reference exceptions, are logged as critical.
+             </remarks>
+             <exception cref="T:System.NullReferenceException">Thrown when attempting to access a member on a null object reference.</exception>
+             <exception cref="T:System.Exception">General exception thrown for unexpected errors during processing.</exception>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikMobilityPIMCMS(System.Int32,System.String,System.String,System.String)">
             <summary>
@@ -7394,7 +7394,7 @@
             <param name="ipQuantity">The quantity if Static</param>
             <param name="companyId">The Company for the quote</param>
             <returns>
-            A <see cref="!:Task&lt;bool&gt;"/> representing the asynchronous operation, which upon completion, 
+            A <see cref="!:Task&lt;bool&gt;"/> representing the asynchronous operation, which upon completion,
             always returns <c>true</c> indicating that the operation is considered successful regardless of the PIM response.
             </returns>
             <remarks>
@@ -7501,7 +7501,7 @@
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EquipmentServiceEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.ServiceAvailabilityRequestEvent})">
             <summary>
-            Consumes the ServiceAvailabilityRequestEvent and processes it based on the provided Product type. 
+            Consumes the ServiceAvailabilityRequestEvent and processes it based on the provided Product type.
             For each product type, the function interfaces with the PIM service and CMS service.
             Once processed, the function publishes a ServiceAvailabilityResponseEvent to the response queue and sends an acknowledgment of MessageAccepted.
             </summary>
@@ -7618,7 +7618,7 @@
             </summary>
             <remarks>
             The ManagedStarlinkEventServiceConsumer class implements the IConsumer interface for consuming ServiceAvailabilityRequestEvent messages.
-            It initializes instances of ServerConfiguration, ILogger, PimService, and CmsService for further operations. 
+            It initializes instances of ServerConfiguration, ILogger, PimService, and CmsService for further operations.
             Implements Consume method to process incoming messages and two methods to handle the health checking of APIs.
             </remarks>
         </member>
@@ -7630,7 +7630,7 @@
             <param name="sendEndpointProvider">An instance of <see cref="T:MassTransit.ISendEndpointProvider"/> for sending messages to message endpoints.</param>
             <param name="logger">An instance of <see cref="T:Microsoft.Extensions.Logging.ILogger`1"/> for logging messages in the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer"/> class.</param>
             <param name="pimService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.PimService"/> for handling PIM (Product Information Management) service operations.</param>
-            <param name="cmsService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.CmsService"/> for handling CMS (Content Management System) service operations.</param>       
+            <param name="cmsService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.CmsService"/> for handling CMS (Content Management System) service operations.</param>
             <param name="quoteRepository">Quote Repo for updating Quote Status</param>
             <exception cref="T:System.ArgumentNullException">Thrown when the <paramref name="sendEndpointProvider"/> parameter is null.</exception>
         </member>
@@ -7642,7 +7642,7 @@
             </summary>
             <param name="context">ConsumeContext containing the ServiceAvailabilityRequestEvent to be processed.</param>
             <returns>A Task representing the asynchronous operation.</returns>
-            <exception cref="T:System.Exception">Throws an unhandled exception in case of critical failures.</exception>       
+            <exception cref="T:System.Exception">Throws an unhandled exception in case of critical failures.</exception>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer})">
             <summary>
@@ -7678,7 +7678,7 @@
             </summary>
             <remarks>
             The MobilityEventServiceConsumer class implements the IConsumer interface for consuming ServiceAvailabilityRequestEvent messages.
-            It initializes instances of ServerConfiguration, ILogger, PimService, and CmsService for further operations. 
+            It initializes instances of ServerConfiguration, ILogger, PimService, and CmsService for further operations.
             Implements Consume method to process incoming messages and two methods to handle the health checking of APIs.
             </remarks>
         </member>
@@ -7707,7 +7707,7 @@
              </summary>
              <param name="context">ConsumeContext containing the ServiceAvailabilityRequestEvent to be processed.</param>
              <returns>A Task representing the asynchronous operation.</returns>
-             <exception cref="T:System.Exception">Throws an unhandled exception in case of critical failures.</exception>       
+             <exception cref="T:System.Exception">Throws an unhandled exception in case of critical failures.</exception>
         </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.QueryMobilityPrequal(System.Int32,System.String)">
             <summary>
@@ -7907,7 +7907,7 @@
             </summary>
         </member>
         <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.Dependencies">
-            <summary> 
+            <summary>
             A dictionary to store dependencies.
             </summary>
         </member>
@@ -28006,7 +28006,7 @@
             <returns>List of CmsApiResponse objects filtered based on the provided requests matching specific criteria.</returns>
             <remarks>
             This method processes the responses wrapped in CmsApiResponseWrapper based on the requests made.
-            It looks for the 'Access' or 'Equipment' product layer within the requests and finds the matching responses without errors, 
+            It looks for the 'Access' or 'Equipment' product layer within the requests and finds the matching responses without errors,
             then aggregates their costs or modifies the costs based on predefined rules before adding them to the final response list.
             </remarks>
         </member>
@@ -28109,14 +28109,14 @@
             <param name="quoteRequestLocationProductId">The ID of the quote request location product to be queried.</param>
             <param name="needToZeroOutEdgebootCharges">This will zero out charges of edgeboot records in subequent call to CMS.</param>
             <returns>
-            Returns a boolean value indicating the success or failure of the operation. 
+            Returns a boolean value indicating the success or failure of the operation.
             True if the operation is successful and false if it fails or encounters an exception.
             </returns>
             <remarks>
-            This method first logs the operation, then retrieves the CMS product details from the broadband repository. 
-            If the details are found, it applies a request filter to the details and saves the request to the quote repository. 
-            It then queries the CMS API client and applies a response filter to the received data. 
-            If the response is valid, it saves the response to the broadband repository and updates the quote detail status. 
+            This method first logs the operation, then retrieves the CMS product details from the broadband repository.
+            If the details are found, it applies a request filter to the details and saves the request to the quote repository.
+            It then queries the CMS API client and applies a response filter to the received data.
+            If the response is valid, it saves the response to the broadband repository and updates the quote detail status.
             If the operation fails at any point, it logs the error and updates the quote detail status to indicate an error.
             </remarks>
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered in the operation.</exception>
@@ -28499,7 +28499,7 @@
             <param name="unit">The unit of the converted speed, which is always "KBPS".</param>
             <returns>The converted speed in Kbps as a string.</returns>
             <remarks>
-            This method is used in the Quoting Engine to convert the speed of internet service from Mbps to Kbps. 
+            This method is used in the Quoting Engine to convert the speed of internet service from Mbps to Kbps.
             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.ConnectPIMApi(System.Collections.Generic.List{Domain.Model.PimSearch})">
@@ -29110,8 +29110,8 @@
             <param name="accessType">The access type related to the SIM carrier, affecting the filtering process.</param>
             <returns>A boolean indicating if the filtering operation was successful.</returns>
             <remarks>
-            The method calls the 'FilterResponse_OptionalService_AddExternalID' function for various optional services 
-            and uses its output to execute conditional filtering on the response data. It aims to narrow down responses 
+            The method calls the 'FilterResponse_OptionalService_AddExternalID' function for various optional services
+            and uses its output to execute conditional filtering on the response data. It aims to narrow down responses
             to the most relevant products based on external identifiers and criteria like vendor name and fixed attributes.
             </remarks>
         </member>
@@ -29188,7 +29188,7 @@
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility_PlanOnly(System.Int32,DomainQE.Models.Product_DB)">
             <summary>
-            Queries the PIM API for a mobility plan based on the specified location and product details. This method performs several operations like standardizing product descriptions, 
+            Queries the PIM API for a mobility plan based on the specified location and product details. This method performs several operations like standardizing product descriptions,
             determining product access types, building PIM search filters, invoking the PIM API, and processing the API response. It also handles updating quote detail statuses and logging.
             </summary>
             <param name="quoteRequestLocationProductId">The identifier of the quote request location product.</param>
@@ -29197,8 +29197,8 @@
             A <see cref="T:QE.Business.Entities.PimResponse"/> object which contains the mobility plan data from the PIM API or <c>null</c> if an error occurs.
             </returns>
             <remarks>
-            This method is part of the middleware that interfaces with the PIM API to provide mobile plan quotes. It utilises helper methods to add router, 
-            tablet, and device details to the search query. It also processes optional services for the quote. If an exception occurs, the status of the quote 
+            This method is part of the middleware that interfaces with the PIM API to provide mobile plan quotes. It utilises helper methods to add router,
+            tablet, and device details to the search query. It also processes optional services for the quote. If an exception occurs, the status of the quote
             is updated to an error state, and an error log is recorded.
             </remarks>
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during operations. Logs and updates quote details accordingly.</exception>
@@ -35192,7 +35192,7 @@
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.ProcessBroadBand(EventBus.Messages.Events.IBBRequest)">
             <summary>
             Processes the broadband request by querying various APIs, finding the cheapest product, and invoking CMS API for each product in NI, BS and CarrierService.
-            Once NI with carrier is there; PIM and CMS call is performed by productwise of that location. 
+            Once NI with carrier is there; PIM and CMS call is performed by productwise of that location.
             It also includes to set ReadFlag (aka Default flag) to set to 't' among multiple existence of carriers
             </summary>
             <param name="connectedToFiberBroadbandEvent">An object implementing the IBBRequest interface, containing information about the broadband request.</param>
@@ -35212,7 +35212,7 @@
         </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryConnectBaseParallel(System.Int32,System.Int32,System.Collections.Generic.List{System.Int32},EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
             <summary>
-            Queries the Connect Base APIs, NetworkIntelligence and BuildingSilver, 
+            Queries the Connect Base APIs, NetworkIntelligence and BuildingSilver,
             </summary>
             <param name="quoteRequestId"></param>
             <param name="quoteRequestLocationId"></param>
@@ -35560,28 +35560,28 @@
             </remarks>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryTelusPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
-            <summary>
-            Queries the Telus prequalification service for broadband availability at a specific location.
-            </summary>
-            <param name="location">The location for which the service availability needs to be checked.</param>
-            <param name="quoteRequestLocationProductId">The identifier for the quote request location product.</param>
-            <returns>
-            An asynchronous task that, when completed, returns an <see cref="T:ServiceAvailabilityAPI.Models.EbondedCarrierResponse"/> object containing the prequalification results.
-            </returns>
-            <remarks>
-            This method performs a series of operations to determine if Telus broadband services are available at the given location.
-            It starts by updating the quote detail status to 'PendingDirectCarrier' and saving the query request. It then retrieves
-            the necessary certificate for the Telus API call and constructs the HTTP client with the appropriate headers.
+             <summary>
+             Queries the Telus prequalification service for broadband availability at a specific location.
+             </summary>
+             <param name="location">The location for which the service availability needs to be checked.</param>
+             <param name="quoteRequestLocationProductId">The identifier for the quote request location product.</param>
+             <returns>
+             An asynchronous task that, when completed, returns an <see cref="T:ServiceAvailabilityAPI.Models.EbondedCarrierResponse"/> object containing the prequalification results.
+             </returns>
+             <remarks>
+             This method performs a series of operations to determine if Telus broadband services are available at the given location.
+             It starts by updating the quote detail status to 'PendingDirectCarrier' and saving the query request. It then retrieves
+             the necessary certificate for the Telus API call and constructs the HTTP client with the appropriate headers.
             
-            The method proceeds to build the address validation query and sends a GET request to the Telus API. If the address is successfully
-            validated, it then sends a POST request to check service qualification. Depending on the responses received, it constructs
-            and returns an <see cref="T:ServiceAvailabilityAPI.Models.EbondedCarrierResponse"/> with the appropriate status and prequalification result.
+             The method proceeds to build the address validation query and sends a GET request to the Telus API. If the address is successfully
+             validated, it then sends a POST request to check service qualification. Depending on the responses received, it constructs
+             and returns an <see cref="T:ServiceAvailabilityAPI.Models.EbondedCarrierResponse"/> with the appropriate status and prequalification result.
             
-            If any exceptions are caught during the process, the quote detail status is updated to 'EbondedCarrierFailed', and a failed
-            response is returned.
-            </remarks>
-            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the process.</exception>
-            <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the process.</exception>
+             If any exceptions are caught during the process, the quote detail status is updated to 'EbondedCarrierFailed', and a failed
+             response is returned.
+             </remarks>
+             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the process.</exception>
+             <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the process.</exception>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryMobilityGateway(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32,System.String)">
             <summary>
@@ -35600,26 +35600,26 @@
             <returns>The Serialized Results Wrapper for the Verizon FWA response with a Prequal Response containg the Verizon Response</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.TelusResponseMapper(ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse,ServiceAvailabilityAPI.Models.TelusResponse.ServiceQualificationResponse,System.Int32,System.Int32)">
-            <summary>
-            Maps the Telus API responses for address and service qualification to a DataTable suitable for further processing or storage.
-            </summary>
-            <param name="addressResponse">The response from the Telus API containing address validation information.</param>
-            <param name="serviceQualificationResponse">The response from the Telus API containing service qualification information.</param>
-            <param name="RequestID">The unique identifier for the request.</param>
-            <param name="QuoteLocationProductID">The identifier for the quote location product.</param>
-            <returns>
-            A <see cref="T:System.Data.DataTable"/> populated with the mapped data from the Telus API responses.
-            </returns>
-            <remarks>
-            This method creates a new DataTable with the structure expected by the EbondedCarrierRepository's TelusTable.
-            It then populates a DataRow with the relevant data extracted from the Telus API responses, including address
-            components and service qualification results. The DataRow is added to the DataTable, which is then returned.
+             <summary>
+             Maps the Telus API responses for address and service qualification to a DataTable suitable for further processing or storage.
+             </summary>
+             <param name="addressResponse">The response from the Telus API containing address validation information.</param>
+             <param name="serviceQualificationResponse">The response from the Telus API containing service qualification information.</param>
+             <param name="RequestID">The unique identifier for the request.</param>
+             <param name="QuoteLocationProductID">The identifier for the quote location product.</param>
+             <returns>
+             A <see cref="T:System.Data.DataTable"/> populated with the mapped data from the Telus API responses.
+             </returns>
+             <remarks>
+             This method creates a new DataTable with the structure expected by the EbondedCarrierRepository's TelusTable.
+             It then populates a DataRow with the relevant data extracted from the Telus API responses, including address
+             components and service qualification results. The DataRow is added to the DataTable, which is then returned.
             
-            If the service qualification indicates that the address is qualified for GPON service, the DataRow is populated
-            with the corresponding product type and status. If not, the DataRow indicates a failure and includes an error message.
-            Additional product-related information is also included in the DataRow, such as product family, type, description,
-            and vendor.
-            </remarks>
+             If the service qualification indicates that the address is qualified for GPON service, the DataRow is populated
+             with the corresponding product type and status. If not, the DataRow indicates a failure and includes an error message.
+             Additional product-related information is also included in the DataRow, such as product family, type, description,
+             and vendor.
+             </remarks>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.ComcastResponseMapper(NAPService.PrequalifyOrderResponseType,System.Int32,System.Int32,System.String)">
             <summary>
@@ -35906,7 +35906,7 @@
             Maps a given location, request ID to a localserviceporequestLoopqualificationdsl object.
             </summary>
             <param name="location">A Location object containing address information.</param>
-            <param name="RequestID">An integer representing the request ID.</param>        
+            <param name="RequestID">An integer representing the request ID.</param>
             <returns>A localserviceporequestLoopqualificationdsl object with mapped values from the input parameters.</returns>
             <remarks>
             This function takes a Location object, request ID as input and maps them to a new localserviceporequestLoopqualificationdsl object.

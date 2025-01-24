@@ -1,20 +1,20 @@
-﻿using Domain.Configuration;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Domain.Configuration;
+using Domain.Model;
 using EbondedCarrier.Services;
+using Elastic.Apm.Api;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using QE.Business.Entities;
-using ServiceAvailabilityAPI.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using NetworkIntelligence.Services;
+using QE.Business.Entities;
 using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
-using Domain.Model;
-using Elastic.Apm.Api;
+using ServiceAvailabilityAPI.Repositories;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -69,10 +69,13 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="ebondedCarrierService">The bonded carrier service.</param>
         /// <param name="quoteRepository">The quote repository.</param>
         /// <param name="publishEndpoint">The publish endpoint.</param>
-        public CarriersService(ILogger<CarriersService> logger, IOptionsMonitor<ServerConfiguration> config,
+        public CarriersService(
+            ILogger<CarriersService> logger,
+            IOptionsMonitor<ServerConfiguration> config,
             EbondedCarrierService ebondedCarrierService,
             QuoteRepository quoteRepository,
-            IPublishEndpoint publishEndpoint)
+            IPublishEndpoint publishEndpoint
+        )
         {
             _logger = logger;
             _config = config.CurrentValue;
@@ -87,7 +90,10 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteRequestLocationProductIds"></param>
         /// <param name="location"></param>
         /// <returns></returns>
-        public async Task<bool> QueryMobilityPrequal(List<int> quoteRequestLocationProductIds, NetworkIntelligenceApiV6Location location)
+        public async Task<bool> QueryMobilityPrequal(
+            List<int> quoteRequestLocationProductIds,
+            NetworkIntelligenceApiV6Location location
+        )
         {
             bool result = true;
             List<string> carriers = new List<string> { "TMO", "VZW" };
@@ -95,14 +101,25 @@ namespace ServiceAvailabilityAPI.Services
             try
             {
                 var tasks = carriers.Select(carrier =>
-                    _ebondedCarrierService.QueryMobilityGateway(location, quoteRequestLocationProductIds.FirstOrDefault(), carrier)
+                    _ebondedCarrierService.QueryMobilityGateway(
+                        location,
+                        quoteRequestLocationProductIds.FirstOrDefault(),
+                        carrier
+                    )
                 );
 
                 var responses = await Task.WhenAll(tasks);
 
-                foreach ( var response in responses )
-                { 
-                    if (response.IsSuccessful && response.Status.Equals("succes", StringComparison.InvariantCultureIgnoreCase) && response.PrequalResponse != null)
+                foreach (var response in responses)
+                {
+                    if (
+                        response.IsSuccessful
+                        && response.Status.Equals(
+                            "succes",
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                        && response.PrequalResponse != null
+                    )
                     {
                         MobilityGatewayResponse mobilityResponse = response.PrequalResponse;
                     }
@@ -110,12 +127,16 @@ namespace ServiceAvailabilityAPI.Services
             }
             catch (NullReferenceException ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (a2d92485-1ad2-4391-9149-4b837a7347f3) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (a2d92485-1ad2-4391-9149-4b837a7347f3) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
                 result = false;
             }
             catch (Exception ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (094e4236-fd75-4e62-a30e-c0f8c37d28ce) Exception: {ex.Message}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (094e4236-fd75-4e62-a30e-c0f8c37d28ce) Exception: {ex.Message}"
+                );
                 result = false;
             }
 
@@ -137,9 +158,16 @@ namespace ServiceAvailabilityAPI.Services
         /// 4. Iterates through the list of vendors and makes asynchronous calls to their respective prequalification APIs.
         /// 5. Logs the success or failure of each API call.
         /// </remarks>
-        public async Task<bool> QueryEbondedVendors(int quoteRequestLocationId, NetworkIntelligenceApiV6Location location, string SourceType)
+        public async Task<bool> QueryEbondedVendors(
+            int quoteRequestLocationId,
+            NetworkIntelligenceApiV6Location location,
+            string SourceType
+        )
         {
-            _logger.LogInformation("EbondedCarrierService for QuoteLocationID: {0}", quoteRequestLocationId);
+            _logger.LogInformation(
+                "EbondedCarrierService for QuoteLocationID: {0}",
+                quoteRequestLocationId
+            );
             ISpan span = APM.getSpan($"BroadbandPartners-{SourceType}", "EbondedCarrier");
             bool result = false;
 
@@ -147,84 +175,133 @@ namespace ServiceAvailabilityAPI.Services
             {
                 location.Zip = location.Zip.Split('-')[0]; //StandardZipcode truncate
 
-                var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(quoteRequestLocationId);
-                List<Task<EbondedCarrierResponse>> carrierTasks = new List<Task<EbondedCarrierResponse>>();
+                var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(
+                    quoteRequestLocationId
+                );
+                List<Task<EbondedCarrierResponse>> carrierTasks =
+                    new List<Task<EbondedCarrierResponse>>();
 
                 #region Build Requests
                 // Parallelized calls first
-                foreach (var vendor in VendorMapping.Where(v => v.ProductType.Equals(SourceType, StringComparison.InvariantCultureIgnoreCase)))
+                foreach (
+                    var vendor in VendorMapping.Where(v =>
+                        v.ProductType.Equals(
+                            SourceType,
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                    )
+                )
                 {
                     int productId = vendor.QuoteRequestLocationProductId;
                     switch (vendor.GraniteVendor.ToUpper())
                     {
                         case "COMCAST":
-                            carrierTasks.Add(Task.Run(() => _ebondedCarrierService.QueryComcastPrequal(location, productId, SourceType)));
+                            carrierTasks.Add(
+                                Task.Run(
+                                    () =>
+                                        _ebondedCarrierService.QueryComcastPrequal(
+                                            location,
+                                            productId,
+                                            SourceType
+                                        )
+                                )
+                            );
                             break;
 
-                        case string GraniteVendor when GraniteVendor.Contains("SPECTRUM") && _config.SpectrumAPIConfig.Enabled:
-                            carrierTasks.Add(Task.Run(async () =>
-                            {
-                                EbondedCarrierResponse cc_result = null;
-
-                                cc_result = await _ebondedCarrierService.QuerySpectrumPrequal(location, productId);
-
-                                if (cc_result != null && cc_result?.Status != "failed")
+                        case string GraniteVendor
+                            when GraniteVendor.Contains("SPECTRUM")
+                                && _config.SpectrumAPIConfig.Enabled:
+                            carrierTasks.Add(
+                                Task.Run(async () =>
                                 {
-                                    _logger.LogInformation("BroadbandServiceConsumer.Consume Spectrum call was SUCCESS result: {0} ", cc_result.Status);
-                                    cc_result.Carrier = EbondedCarriersEnum.SPECTRUM.ToString();
-                                }
-                                else
-                                {
-                                    _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Spectrum Failed");
-                                }
+                                    EbondedCarrierResponse cc_result = null;
 
-                                return cc_result;
+                                    cc_result = await _ebondedCarrierService.QuerySpectrumPrequal(
+                                        location,
+                                        productId
+                                    );
 
-                            }));
+                                    if (cc_result != null && cc_result?.Status != "failed")
+                                    {
+                                        _logger.LogInformation(
+                                            "BroadbandServiceConsumer.Consume Spectrum call was SUCCESS result: {0} ",
+                                            cc_result.Status
+                                        );
+                                        cc_result.Carrier = EbondedCarriersEnum.SPECTRUM.ToString();
+                                    }
+                                    else
+                                    {
+                                        _logger.LogInformation(
+                                            "BroadbandServiceConsumer.Consume Calling Spectrum Failed"
+                                        );
+                                    }
+
+                                    return cc_result;
+                                })
+                            );
                             break;
 
                         case "VERIZON":
-                            carrierTasks.Add(Task.Run(async () =>
-                            {
-                                EbondedCarrierResponse cc_result = null;
-
-                                cc_result = await _ebondedCarrierService.QueryVerizonPrequal(location, productId, vendor.GraniteProductGroup);
-
-                                if (cc_result != null)
+                            carrierTasks.Add(
+                                Task.Run(async () =>
                                 {
-                                    _logger.LogInformation("BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ", cc_result.Status);
-                                    cc_result.Carrier = EbondedCarriersEnum.VERIZON.ToString();
-                                }
-                                else
-                                {
-                                    _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Verizon Failed");
-                                }
+                                    EbondedCarrierResponse cc_result = null;
 
-                                return cc_result;
+                                    cc_result = await _ebondedCarrierService.QueryVerizonPrequal(
+                                        location,
+                                        productId,
+                                        vendor.GraniteProductGroup
+                                    );
 
-                            }));
+                                    if (cc_result != null)
+                                    {
+                                        _logger.LogInformation(
+                                            "BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ",
+                                            cc_result.Status
+                                        );
+                                        cc_result.Carrier = EbondedCarriersEnum.VERIZON.ToString();
+                                    }
+                                    else
+                                    {
+                                        _logger.LogInformation(
+                                            "BroadbandServiceConsumer.Consume Calling Verizon Failed"
+                                        );
+                                    }
+
+                                    return cc_result;
+                                })
+                            );
                             break;
 
                         case "ATT":
-                            carrierTasks.Add(Task.Run(async () =>
-                            {
-                                EbondedCarrierResponse cc_result = null;
-
-                                cc_result = await _ebondedCarrierService.QueryATTPrequal(location, productId);
-
-                                if (cc_result != null)
+                            carrierTasks.Add(
+                                Task.Run(async () =>
                                 {
-                                    _logger.LogInformation("BroadbandServiceConsumer.Consume  ATT call was  SUCCESS result: {0} ", cc_result.Status);
-                                    cc_result.Carrier = EbondedCarriersEnum.ATT.ToString();
-                                }
-                                else
-                                {
-                                    _logger.LogInformation("BroadbandServiceConsumer.Consume Calling ATT Failed");
-                                }
-                                
-                                return cc_result;
+                                    EbondedCarrierResponse cc_result = null;
 
-                            }));
+                                    cc_result = await _ebondedCarrierService.QueryATTPrequal(
+                                        location,
+                                        productId
+                                    );
+
+                                    if (cc_result != null)
+                                    {
+                                        _logger.LogInformation(
+                                            "BroadbandServiceConsumer.Consume  ATT call was  SUCCESS result: {0} ",
+                                            cc_result.Status
+                                        );
+                                        cc_result.Carrier = EbondedCarriersEnum.ATT.ToString();
+                                    }
+                                    else
+                                    {
+                                        _logger.LogInformation(
+                                            "BroadbandServiceConsumer.Consume Calling ATT Failed"
+                                        );
+                                    }
+
+                                    return cc_result;
+                                })
+                            );
                             break;
                         default:
                             break;
@@ -232,81 +309,128 @@ namespace ServiceAvailabilityAPI.Services
                 }
 
                 // Sequential calls second, eventually be converted to parallel
-                foreach (var vendor in VendorMapping.Where(v => v.ProductType.Equals(SourceType, StringComparison.InvariantCultureIgnoreCase)))
+                foreach (
+                    var vendor in VendorMapping.Where(v =>
+                        v.ProductType.Equals(
+                            SourceType,
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                    )
+                )
                 {
                     int productId = vendor.QuoteRequestLocationProductId;
                     EbondedCarrierResponse cc_result = null;
 
                     //Ebonded Carrier Call
                     switch (vendor.GraniteVendor.ToUpper())
-                    {              
+                    {
                         case string carrier when carrier.Contains("LUMEN"):
                         case string carrier2 when carrier2.Contains("CENTURYLINK"):
-                            cc_result = await _ebondedCarrierService.QueryLumenPrequal(location, productId);
+                            cc_result = await _ebondedCarrierService.QueryLumenPrequal(
+                                location,
+                                productId
+                            );
 
                             if (cc_result != null)
                             {
-                                _logger.LogInformation("BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ", cc_result.Status);
+                                _logger.LogInformation(
+                                    "BroadbandServiceConsumer.Consume Lumen call was  SUCCESS result: {0} ",
+                                    cc_result.Status
+                                );
                                 //cc_result.Carrier = carrier.Contains("LUMEN") ? EbondedCarriersEnum.LUMEN.ToString() : EbondedCarriersEnum.CENTURYLINK.ToString();
                             }
                             else
                             {
-                                _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Lumen Failed");
+                                _logger.LogInformation(
+                                    "BroadbandServiceConsumer.Consume Calling Lumen Failed"
+                                );
                             }
                             break;
                         case string carrier3 when carrier3.Contains("BRIGHTSPEED"):
-                            cc_result = await _ebondedCarrierService.QueryBrightspeedPrequal(location, productId);
+                            cc_result = await _ebondedCarrierService.QueryBrightspeedPrequal(
+                                location,
+                                productId
+                            );
 
                             if (cc_result != null)
                             {
-                                _logger.LogInformation("BroadbandServiceConsumer.Consume Brightspeed call was  SUCCESS result: {0} ", cc_result.Status);
+                                _logger.LogInformation(
+                                    "BroadbandServiceConsumer.Consume Brightspeed call was  SUCCESS result: {0} ",
+                                    cc_result.Status
+                                );
                                 cc_result.Carrier = EbondedCarriersEnum.BRIGHTSPEED.ToString();
                             }
                             else
                             {
-                                _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Brightspeed Failed");
+                                _logger.LogInformation(
+                                    "BroadbandServiceConsumer.Consume Calling Brightspeed Failed"
+                                );
                             }
                             break;
                         case string carrier when carrier.Contains("FRONTIER"):
                             if (vendor.GraniteProductGroup.ToUpper() != "FIBER")
                             {
-                                cc_result = await _ebondedCarrierService.QueryFrontierPrequal(location, productId);
+                                cc_result = await _ebondedCarrierService.QueryFrontierPrequal(
+                                    location,
+                                    productId
+                                );
 
                                 if (cc_result != null)
                                 {
-                                    _logger.LogInformation("BroadbandServiceConsumer.Consume Frontier call was  SUCCESS result: {0} ", cc_result.Status);
+                                    _logger.LogInformation(
+                                        "BroadbandServiceConsumer.Consume Frontier call was  SUCCESS result: {0} ",
+                                        cc_result.Status
+                                    );
                                     cc_result.Carrier = EbondedCarriersEnum.FRONTIER.ToString();
                                 }
                                 else
                                 {
-                                    _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Frontier Failed");
+                                    _logger.LogInformation(
+                                        "BroadbandServiceConsumer.Consume Calling Frontier Failed"
+                                    );
                                 }
                             }
                             break;
                         case string carrier when carrier.Contains("WINDSTREAM"):
-                            cc_result = await _ebondedCarrierService.QueryWindstreamPrequal(location, productId);
+                            cc_result = await _ebondedCarrierService.QueryWindstreamPrequal(
+                                location,
+                                productId
+                            );
 
                             if (cc_result != null)
                             {
-                                _logger.LogInformation("BroadbandServiceConsumer.Consume Windstream call was  SUCCESS result: {0} ", cc_result.Status);
+                                _logger.LogInformation(
+                                    "BroadbandServiceConsumer.Consume Windstream call was  SUCCESS result: {0} ",
+                                    cc_result.Status
+                                );
                                 cc_result.Carrier = EbondedCarriersEnum.WINDSTREAM.ToString();
                             }
                             else
                             {
-                                _logger.LogInformation("BroadbandServiceConsumer.Consume Calling Windstream Failed");
+                                _logger.LogInformation(
+                                    "BroadbandServiceConsumer.Consume Calling Windstream Failed"
+                                );
                             }
                             break;
                         case string carrier when carrier.Contains("TELUS"):
-                            cc_result = await _ebondedCarrierService.QueryTelusPrequal(location, productId);
+                            cc_result = await _ebondedCarrierService.QueryTelusPrequal(
+                                location,
+                                productId
+                            );
 
                             if (cc_result != null)
                             {
-                                _logger.LogInformation("BroadbandServiceConsumer.Consume TELUS call was  SUCCESS result: {0} ", cc_result.Status);
+                                _logger.LogInformation(
+                                    "BroadbandServiceConsumer.Consume TELUS call was  SUCCESS result: {0} ",
+                                    cc_result.Status
+                                );
                                 cc_result.Carrier = EbondedCarriersEnum.TELUS.ToString();
                             }
                             else
                             {
-                                _logger.LogInformation("BroadbandServiceConsumer.Consume Calling TELUS Failed");
+                                _logger.LogInformation(
+                                    "BroadbandServiceConsumer.Consume Calling TELUS Failed"
+                                );
                             }
                             break;
                         default:
@@ -319,7 +443,7 @@ namespace ServiceAvailabilityAPI.Services
                 await Task.WhenAll(carrierTasks);
 
                 result = true;
-            }           
+            }
             catch (Exception ex)
             {
                 APM.spanCaptureException(span, ex);

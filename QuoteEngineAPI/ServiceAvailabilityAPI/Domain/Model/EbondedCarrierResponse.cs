@@ -1,6 +1,6 @@
 ﻿using System;
-using Newtonsoft.Json;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 namespace ServiceAvailabilityAPI.Models
 {
@@ -44,7 +44,10 @@ namespace ServiceAvailabilityAPI.Models
         /// </summary>
         /// <value><c>true</c> if the request was successful; otherwise, <c>false</c>.</value>
         /// <remarks>This property is determined by the absence of a message and the status being "success".</remarks>
-        public bool IsSuccessful => !string.IsNullOrWhiteSpace(Status) && Status.Equals("success") && string.IsNullOrWhiteSpace(Message);
+        public bool IsSuccessful =>
+            !string.IsNullOrWhiteSpace(Status)
+            && Status.Equals("success")
+            && string.IsNullOrWhiteSpace(Message);
 
         /// <summary>
         /// Gets or sets the prequalification response from the carrier.
@@ -395,6 +398,7 @@ namespace ServiceAvailabilityAPI.Models
             /// Gets or sets the thoroughfare.
             /// </summary>
             public string thoroughfare { get; set; }
+
             /// <summary>
             /// Gets or sets the unit type.
             /// </summary>
@@ -564,6 +568,7 @@ namespace ServiceAvailabilityAPI.Models
             public string StatusMessage { get; set; }
         }
     }
+
     /// <summary>
     /// The AttResponse class is the main class that contains all the nested classes related to the AT&amp;T response.
     /// </summary>
@@ -924,9 +929,8 @@ namespace ServiceAvailabilityAPI.Models
                 /// </summary>
                 public string id { get; set; }
 
-
                 public ReferenceId referenceId { get; set; }
-                
+
                 /// <summary>
                 /// For Suite, Bldg etc
                 /// </summary>
@@ -1317,6 +1321,7 @@ namespace ServiceAvailabilityAPI.Models
             public string ZipCode { get; set; }
         }
     }
+
     /// <summary>
     /// The WindstreamResponse class is a part of the Quoting Engine API that handles the responses from the Windstream carrier.
     /// </summary>

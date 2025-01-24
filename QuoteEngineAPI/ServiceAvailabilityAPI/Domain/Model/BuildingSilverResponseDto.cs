@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+
 //using Location = EventBus.Messages.Events.ConnectedToFiberBroadbandEvent.NetworkIntelligenceApiV6Location;
 
 namespace ServiceAvailabilityAPI.Models
@@ -15,7 +16,9 @@ namespace ServiceAvailabilityAPI.Models
         /// <summary>
         /// Initializes a new instance of the BuildingSilverResponseDto class.
         /// </summary>
-        public BuildingSilverResponseDto() { /* NOP */ }
+        public BuildingSilverResponseDto()
+        { /* NOP */
+        }
 
         /// <summary>
         /// Initializes a new instance of the BuildingSilverResponseDto class with the specified parameters.
@@ -23,7 +26,11 @@ namespace ServiceAvailabilityAPI.Models
         /// <param name="requestId">The ID of the request.</param>
         /// <param name="quoteRequestId">The ID of the quote request.</param>
         /// <param name="quoteRequestLocationId">The ID of the quote request location.</param>
-        public BuildingSilverResponseDto(int requestId, int quoteRequestId, int quoteRequestLocationId)
+        public BuildingSilverResponseDto(
+            int requestId,
+            int quoteRequestId,
+            int quoteRequestLocationId
+        )
         {
             RequestId = requestId;
             QuoteRequestId = quoteRequestId;
@@ -65,12 +72,16 @@ namespace ServiceAvailabilityAPI.Models
         /// <summary>
         /// Gets or sets the body of the response.
         /// </summary>
-        public BuildingSilverApiResponseBody Body { get; set; } = new BuildingSilverApiResponseBody();
+        public BuildingSilverApiResponseBody Body { get; set; } =
+            new BuildingSilverApiResponseBody();
 
         /// <summary>
         /// Gets a value indicating whether the response is successful.
         /// </summary>
-        public bool IsSuccessful => !string.IsNullOrWhiteSpace(Status) && Status.Equals("success") && string.IsNullOrWhiteSpace(Message);
+        public bool IsSuccessful =>
+            !string.IsNullOrWhiteSpace(Status)
+            && Status.Equals("success")
+            && string.IsNullOrWhiteSpace(Message);
     }
 
     /// <summary>
@@ -287,7 +298,7 @@ namespace ServiceAvailabilityAPI.Models
         /// <summary>
         /// Gets or sets the Custom Pricing Zone (Service Level Tier in PIM).
         /// </summary>
-        public string customPricingZone { get; set; }        
+        public string customPricingZone { get; set; }
     }
 
     /// <summary>

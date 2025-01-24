@@ -76,6 +76,7 @@ namespace QE.Business.Entities
         /// Gets or sets the std_utilities_id of the product- not pots
         /// </summary>
         public int? std_utilities_id { get; set; }
+
         /// <summary>
         /// Gets or sets the whsl_utilities_id of the product- not pots
         /// </summary>
@@ -272,7 +273,7 @@ namespace QE.Business.Entities
         public string externalQuoteLocationProductID { get; set; }
 
         /// <summary>
-        /// Set Default True or False updated from the proc 
+        /// Set Default True or False updated from the proc
         /// Introduced in Edgeboot Bundle functionality in BB and DIA
         /// </summary>
         public bool IsActive { get; set; }
@@ -283,6 +284,5 @@ namespace QE.Business.Entities
         /// True if means it is speed available and Default False
         /// </summary>
         public bool BBIsAdditionalSpeed { get; set; }
-
     }
 }
