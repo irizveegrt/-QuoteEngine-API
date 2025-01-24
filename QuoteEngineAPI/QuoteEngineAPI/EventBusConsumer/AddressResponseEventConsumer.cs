@@ -1060,6 +1060,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                             .Where(p =>
                                 !string.IsNullOrEmpty(p.product.ProductFamily)
                                 && p.product.ProductFamily.ToUpper() == "VOIP"
+                                && p.product.ProductType.ToUpper() != "EQUIPMENT"
                             )
                             .ToList<QuoteServicableDB>();
 
