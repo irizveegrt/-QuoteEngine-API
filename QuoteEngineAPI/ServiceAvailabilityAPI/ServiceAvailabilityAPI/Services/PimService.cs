@@ -5319,7 +5319,6 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (multipleGridExpansion != null && multipleGridExpansion.Count > 0)
                         {
-                            // TODO: Get based on speeds
                             var gridExpansionBySpeed = multipleGridExpansion
                                 .Where(s =>
                                     s.downloadSpeedInKbps <= A3DownloadSpeedInKbps
@@ -5352,7 +5351,18 @@ namespace ServiceAvailabilityAPI.Services
                             }
                             else
                             {
-                                // TODO: When everything is higher than requested IE 3mbps perhaps
+                                pimResponseData.RemoveAll(z =>
+                                    StringHelper.CompareString(
+                                        z.productDetail1,
+                                        "Monthly Service",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        z.productAlias,
+                                        "Grid Expansion",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                );
                             }
                         }
                     }
