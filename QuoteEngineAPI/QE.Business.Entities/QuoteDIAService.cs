@@ -6,9 +6,7 @@ namespace QE.Business.Entities
     /// <summary>
     /// Represents a service quote for Dedicated Internet Access (DIA).
     /// </summary>
-    public class QuoteDIAService
-    {
-    }
+    public class QuoteDIAService { }
 
     /// <summary>
     /// Represents a request to the Melissa Data service for standardizing addresses.

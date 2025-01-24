@@ -1,4 +1,8 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading.Tasks;
+using AutoMapper;
 using DomainQE.Configuration;
 using DomainQE.Repositories;
 using EventBus.Messages.Events;
@@ -8,19 +12,16 @@ using Microsoft.Extensions.Options;
 using QE.Business.Entities;
 using QuoteEngineAPI.Service;
 using RestSharp;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Threading.Tasks;
 
 namespace QuoteEngineAPI.EventBusConsumer
 {
     /// <summary>
-    /// The ServiceAvailabilityPOTSResponseEventConsumer class is responsible for consuming the ServiceAvailabilityPOTSResponseEvent. 
-    /// It uses the Mediator design pattern to handle requests and responses. 
+    /// The ServiceAvailabilityPOTSResponseEventConsumer class is responsible for consuming the ServiceAvailabilityPOTSResponseEvent.
+    /// It uses the Mediator design pattern to handle requests and responses.
     /// It also uses the AutoMapper library to map between objects, and the ILogger interface for logging.
     /// </summary>
-    public class ServiceAvailabilityPOTSResponseEventConsumer : IConsumer<ServiceAvailabilityPOTSResponseEvent>
+    public class ServiceAvailabilityPOTSResponseEventConsumer
+        : IConsumer<ServiceAvailabilityPOTSResponseEvent>
     {
         /// <summary>
         /// The AutoMapper instance used for object-object mapping.
@@ -65,18 +66,22 @@ namespace QuoteEngineAPI.EventBusConsumer
         /// <param name="logger">The ILogger instance.</param>
         /// <param name="quoteAutoResponseService">The QuoteAutoResponseService instance.</param>
         /// <exception cref="ArgumentNullException">Thrown when mapper or logger is null.</exception>
-        public ServiceAvailabilityPOTSResponseEventConsumer(IMapper mapper, IOptionsMonitor<ServerConfiguration> config, ILogger<ServiceAvailabilityPOTSResponseEventConsumer> logger,
+        public ServiceAvailabilityPOTSResponseEventConsumer(
+            IMapper mapper,
+            IOptionsMonitor<ServerConfiguration> config,
+            ILogger<ServiceAvailabilityPOTSResponseEventConsumer> logger,
             QuoteAutoResponseService quoteAutoResponseService
-            )
+        )
         {
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _quoteAutoResponseService = quoteAutoResponseService;
             _config = config.CurrentValue;
-            Dependencies = new Dictionary<string, string>(){
-            { "Address_Service", _config.AddressUrl},
-            { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
-        };
+            Dependencies = new Dictionary<string, string>()
+            {
+                { "Address_Service", _config.AddressUrl },
+                { "Service_Availability_Service", _config.ServiceAvailabilityUrl },
+            };
             if (stopWatch == null)
             {
                 stopWatch = new Stopwatch();
@@ -100,34 +105,40 @@ namespace QuoteEngineAPI.EventBusConsumer
         /// <exception cref="Exception">This method catches and logs any unhandled exceptions that occur during the execution of the method.</exception>
         public async Task Consume(ConsumeContext<ServiceAvailabilityPOTSResponseEvent> context)
         {
-            try { 
-            //check and wake up downstream APIs if not already awake. - this is case where Queue for DIA is backlogged for 20+ min address API will fall asleep.
-            AwakeDownstreamAPIs(_logger);
-
-            await Task.Run(async () =>
+            try
             {
-                if (context == null)
+                //check and wake up downstream APIs if not already awake. - this is case where Queue for DIA is backlogged for 20+ min address API will fall asleep.
+                AwakeDownstreamAPIs(_logger);
+
+                await Task.Run(async () =>
                 {
-                    _logger.LogInformation("Service Availability Event RESPONSE context null");
-                    return;
-                }
-                if (context.Message == null)
-                {
-                    _logger.LogInformation("Service Availability Event RESPONSE context message empty");
-                    return;
-                }
+                    if (context == null)
+                    {
+                        _logger.LogInformation("Service Availability Event RESPONSE context null");
+                        return;
+                    }
+                    if (context.Message == null)
+                    {
+                        _logger.LogInformation(
+                            "Service Availability Event RESPONSE context message empty"
+                        );
+                        return;
+                    }
 
-                _logger.LogInformation("Service Availability Event RESPONSE consume started. {0}", context.Message.QuoteRequestLocationId);
+                    _logger.LogInformation(
+                        "Service Availability Event RESPONSE consume started. {0}",
+                        context.Message.QuoteRequestLocationId
+                    );
 
-                var result = await _quoteAutoResponseService.CheckAndSendQuoteResponse(context.Message.QuoteRequestId);
+                    var result = await _quoteAutoResponseService.CheckAndSendQuoteResponse(
+                        context.Message.QuoteRequestId
+                    );
 
-
-                _logger.LogInformation("Service Availability Response Event consumed successfully :{0}",
-                                    context.Message.QuoteRequestLocationId);
-
-
-
-            });
+                    _logger.LogInformation(
+                        "Service Availability Response Event consumed successfully :{0}",
+                        context.Message.QuoteRequestLocationId
+                    );
+                });
             }
             catch (Exception ex)
             {
@@ -144,7 +155,9 @@ namespace QuoteEngineAPI.EventBusConsumer
         /// The method first checks if the last call timestamp is null, if it is, it sets the last call timestamp to the current time and calls the health check APIs.
         /// If the last call timestamp is not null, it checks if the elapsed time since the last call is greater than 20 minutes. If it is, it resets the last call timestamp to the current time, restarts the stopwatch and calls the health check APIs.
         /// </remarks>
-        public static void AwakeDownstreamAPIs(ILogger<ServiceAvailabilityPOTSResponseEventConsumer> _logger)
+        public static void AwakeDownstreamAPIs(
+            ILogger<ServiceAvailabilityPOTSResponseEventConsumer> _logger
+        )
         {
             if (lastCallTimeStamp == null)
             {
@@ -170,13 +183,17 @@ namespace QuoteEngineAPI.EventBusConsumer
         /// This method iterates over all the keys in the Dependencies dictionary. For each key, it logs the start of the call, creates a RestClient with the URL of the dependency, and makes a GET request to the "hc" endpoint of the dependency. If the status code of the response is OK, it logs a success message. Otherwise, it logs an error message. If an exception is thrown during the process, it logs a critical error message with the exception message.
         /// </remarks>
         /// <exception cref="Exception">Thrown when there is an error making the GET request to the health check endpoint of a dependency.</exception>
-        static void callHealthCheckAPIS(ILogger<ServiceAvailabilityPOTSResponseEventConsumer> _logger)
+        static void callHealthCheckAPIS(
+            ILogger<ServiceAvailabilityPOTSResponseEventConsumer> _logger
+        )
         {
             try
             {
                 foreach (var key in Dependencies.Keys)
                 {
-                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+                    _logger.LogInformation(
+                        "Starting call to awaken- " + key + " " + Dependencies[key]
+                    );
 
                     var client = new RestClient(Dependencies[key]);
                     var restRequest = new RestRequest("hc", Method.Get);
@@ -191,18 +208,16 @@ namespace QuoteEngineAPI.EventBusConsumer
                     }
                     else
                     {
-                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                        _logger.LogInformation(
+                            "error calling awaken - " + key + " " + Dependencies[key]
+                        );
                     }
                 }
-
-
             }
             catch (Exception e)
             {
-               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
-
+                _logger.LogCritical("Error with awaken call ", e.Message.ToString());
             }
         }
-
     }
 }

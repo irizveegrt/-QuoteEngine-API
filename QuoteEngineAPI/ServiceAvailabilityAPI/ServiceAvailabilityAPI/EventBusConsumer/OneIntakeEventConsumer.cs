@@ -1,6 +1,13 @@
-﻿using Domain.Configuration;
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Domain.Configuration;
 using Domain.Model;
-using ServiceAvailabilityAPI.Repositories;
+using DomainQE.Models;
+using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -9,17 +16,10 @@ using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using QE.Business.Entities;
 using RestSharp;
+using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Threading.Tasks;
-using Elastic.Apm.Api;
-using DomainQE.Models;
-using System.Text;
-using static NetworkIntelligence.Services.NetworkIntelligenceService;
 using static DomainQE.Models.Shared;
-using System.Linq;
+using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
@@ -68,7 +68,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </summary>
         private static DateTime? lastCallTimeStamp = null;
 
-        /// <summary> 
+        /// <summary>
         /// A dictionary to store dependencies.
         /// </summary>
         private static Dictionary<string, string> Dependencies = new Dictionary<string, string>();
@@ -88,7 +88,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <exception cref="ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         public OneIntakeEventConsumer(
             IOptionsMonitor<ServerConfiguration> config,
-             ISendEndpointProvider sendEndpointProvider,
+            ISendEndpointProvider sendEndpointProvider,
             ILogger<EdgebootEventServiceConsumer> logger,
             PimService pimService,
             CmsService cmsService,
@@ -102,7 +102,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _cmsService = cmsService;
             _quoteRepository = quoteRepository;
             _broadbandRepository = broadbandRepository;
-            _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
+            _sendEndpointProvider =
+                sendEndpointProvider
+                ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
 
             if (stopWatch == null)
             {
@@ -138,13 +140,22 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     sb.Append(item).Append(" ");
                 }
 
-                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {sb}");
+                transaction.SetLabel(
+                    "Quote-Info",
+                    $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {sb}"
+                );
                 transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
                 transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
                 transaction.SetLabel("QLP-ID", sb.ToString());
-                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+                transaction.SetLabel(
+                    "Company",
+                    $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}"
+                );
 
-                _logger.LogInformation("OneIntakeEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+                _logger.LogInformation(
+                    "OneIntakeEventConsumer.Consume ENTER {0}",
+                    JsonConvert.SerializeObject(context)
+                );
 
                 returnEventData.QuoteRequestId = context.Message.QuoteRequestId;
                 returnEventData.CompanyID = context.Message.CompanyID;
@@ -157,19 +168,28 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
                 foreach (var productLocation in context.Message.Locations)
                 {
-                    var marketType = await QueryBBMarketType(productLocation.Zip, _broadbandRepository);
+                    var marketType = await QueryBBMarketType(
+                        productLocation.Zip,
+                        _broadbandRepository
+                    );
 
                     BBPimDetails bBPimDetails = new BBPimDetails();
                     bBPimDetails.vendor = productLocation.vendor;
-                    bBPimDetails.download = new GraniteSpeedAndUnit(productLocation.DownloadCircuitSpeedinMbps, "MBPS");
-                    bBPimDetails.upload = new GraniteSpeedAndUnit(productLocation.UploadCircuitSpeedinMbps, "MBPS");
+                    bBPimDetails.download = new GraniteSpeedAndUnit(
+                        productLocation.DownloadCircuitSpeedinMbps,
+                        "MBPS"
+                    );
+                    bBPimDetails.upload = new GraniteSpeedAndUnit(
+                        productLocation.UploadCircuitSpeedinMbps,
+                        "MBPS"
+                    );
 
                     var _pimResponse = await _pimService.QueryForBB(
-                        context.Message.QuoteBusinessUnit, 
+                        context.Message.QuoteBusinessUnit,
                         context.Message.QuoteCurrencyType,
                         productLocation.QuoteRequestLocationProductId,
                         marketType,
-                        quoteType: QuoteType.OneIntake, 
+                        quoteType: QuoteType.OneIntake,
                         companyId: context.Message.CompanyID,
                         bBPimDetailsByVendor: bBPimDetails
                     );
@@ -179,11 +199,20 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         //await FindCheapestProduct(productId);
 
                         if (
-                            !_pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", StringHelper.ComparisonType.Equals)) &&
-                            Shared.IsA3OrDev(context.Message.CompanyID)
+                            !_pimResponse.data.Any(x =>
+                                StringHelper.CompareString(
+                                    x.productCodeDesc,
+                                    "Granite Unmatched Router",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                            ) && Shared.IsA3OrDev(context.Message.CompanyID)
                         )
                         {
-                            await _cmsService.QueryCmsApiForBroadBandByProduct(productLocation.QuoteRequestLocationProductId, context.Message.QuoteCurrencyType, QuoteType.OneIntake);
+                            await _cmsService.QueryCmsApiForBroadBandByProduct(
+                                productLocation.QuoteRequestLocationProductId,
+                                context.Message.QuoteCurrencyType,
+                                QuoteType.OneIntake
+                            );
                         }
                     }
                 }
@@ -192,27 +221,41 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             catch (NullReferenceException ex)
             {
                 // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (0f5a3600-2aa3-4468-9b58-ef443d1d4da9) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (0f5a3600-2aa3-4468-9b58-ef443d1d4da9) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
                 APM.transactionCaptureException(transaction, ex);
-                await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatusList(
+                    context.Message.QuoteRequestLocationProductIds,
+                    QuoteDetailStatus.UnhandledException.ToString()
+                );
             }
             catch (Exception ex)
             {
                 // unhandled exception.
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (2c27e52f-b02a-4033-b574-8c4377a05dd0) Unhandled Exception: {ex.Message}");
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (2c27e52f-b02a-4033-b574-8c4377a05dd0) Unhandled Exception: {ex.Message}"
+                );
                 APM.transactionCaptureException(transaction, ex);
-                await _quoteRepository.UpdateQuoteDetailStatusList(context.Message.QuoteRequestLocationProductIds, QuoteDetailStatus.UnhandledException.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatusList(
+                    context.Message.QuoteRequestLocationProductIds,
+                    QuoteDetailStatus.UnhandledException.ToString()
+                );
             }
             finally
             {
-                _logger.LogInformation("OneIntakeEventConsumer EXIT {0}", JsonConvert.SerializeObject(context));
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
+                _logger.LogInformation(
+                    "OneIntakeEventConsumer EXIT {0}",
+                    JsonConvert.SerializeObject(context)
+                );
+                var provider = await _sendEndpointProvider.GetSendEndpoint(
+                    new Uri("queue:" + EventBusConstants.ServiceResponseQueue)
+                );
                 await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
 
-                await context.RespondAsync<MessageAccepted>(new
-                {
-                    Value = $"Received: {context.Message.Id}"
-                });
+                await context.RespondAsync<MessageAccepted>(
+                    new { Value = $"Received: {context.Message.Id}" }
+                );
 
                 APM.endTransaction(transaction);
             }
@@ -264,7 +307,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 foreach (var key in Dependencies.Keys)
                 {
-                    _logger.LogInformation("Starting call to awaken - " + key + " " + Dependencies[key]);
+                    _logger.LogInformation(
+                        "Starting call to awaken - " + key + " " + Dependencies[key]
+                    );
 
                     var client = new RestClient(Dependencies[key]);
                     var restRequest = new RestRequest("hc", Method.Get);
@@ -279,17 +324,23 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else
                     {
-                        _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
+                        _logger.LogInformation(
+                            "Error calling awaken - " + key + " " + Dependencies[key]
+                        );
                     }
                 }
             }
             catch (NullReferenceException ex)
             {
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (594ed3eb-84f3-41ac-827d-4895c4a895b3) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (594ed3eb-84f3-41ac-827d-4895c4a895b3) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
             }
             catch (Exception ex)
             {
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (a1ee5561-5f73-4954-8588-c3cc17ac49b8) Awaken Call Exception: {ex.Message}");
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (a1ee5561-5f73-4954-8588-c3cc17ac49b8) Awaken Call Exception: {ex.Message}"
+                );
             }
         }
     }

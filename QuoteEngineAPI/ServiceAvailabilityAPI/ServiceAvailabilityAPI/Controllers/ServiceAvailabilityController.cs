@@ -1,26 +1,26 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
-using ServiceAvailabilityAPI.Repositories;
-using RestSharp;
-using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
-using Microsoft.Extensions.Options;
-using Domain.Configuration;
-using QE.Business.Entities;
-using Domain.SAModel;
 using System.Text.Json;
+using System.Threading.Tasks;
+using Domain.Configuration;
 using Domain.Model;
-using RestSharp.Authenticators;
-using ServiceAvailabilityAPI.Services;
-using DomainQE.Models;
-using NetworkIntelligence.Services;
-using Microsoft.AspNetCore.Cors.Infrastructure;
-using EventBus.Messages.Events;
 using Domain.Repositories;
+using Domain.SAModel;
+using DomainQE.Models;
+using EventBus.Messages.Events;
+using Microsoft.AspNetCore.Cors.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using NetworkIntelligence.Services;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using QE.Business.Entities;
+using RestSharp;
+using RestSharp.Authenticators;
+using ServiceAvailabilityAPI.Repositories;
+using ServiceAvailabilityAPI.Services;
 using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.Controllers
@@ -69,6 +69,7 @@ namespace ServiceAvailabilityAPI.Controllers
         /// The repository for accessing and managing data related to broadband.
         /// </summary>
         private readonly BroadbandRepository _broadbandRepository;
+
         /// <summary>
         /// The PimService instance used for accessing the PIM service.
         /// </summary>
@@ -95,11 +96,19 @@ namespace ServiceAvailabilityAPI.Controllers
         /// <param name="pimService">The PimService instance to use.</param>
         /// <param name="cmsApiClient">The cmsApiClient instance to use.</param>
         /// <param name="cmsService">The cmsService instance to use.</param>
-        public ServiceAvailabilityController(DIARepository serviceAvailabilityRepository,
+        public ServiceAvailabilityController(
+            DIARepository serviceAvailabilityRepository,
             IOptionsMonitor<ServerConfiguration> config,
-            ILogger<ServiceAvailabilityController> logger, DIAService diaService, QuoteRepository quoteRepository,
-            NetworkIntelligenceService networkIntelligenceService, BroadbandRepository broadbandRepository,
-            PimService pimService, CmsApiClient cmsApiClient, CmsService cmsService, CurrencyRespository currencyRespository)
+            ILogger<ServiceAvailabilityController> logger,
+            DIAService diaService,
+            QuoteRepository quoteRepository,
+            NetworkIntelligenceService networkIntelligenceService,
+            BroadbandRepository broadbandRepository,
+            PimService pimService,
+            CmsApiClient cmsApiClient,
+            CmsService cmsService,
+            CurrencyRespository currencyRespository
+        )
         {
             _config = config.CurrentValue;
             _logger = logger;
@@ -110,7 +119,7 @@ namespace ServiceAvailabilityAPI.Controllers
             _broadbandRepository = broadbandRepository;
 
             _diaService = diaService;
-            
+
             _pimService = pimService;
 
             _cmsApiClient = cmsApiClient;
@@ -136,22 +145,23 @@ namespace ServiceAvailabilityAPI.Controllers
             {
                 FollowRedirects = true,
                 ThrowOnAnyError = true,
-                Timeout = 15000
+                Timeout = 15000,
             };
 
             using JsonDocument requestJsonDoc = JsonDocument.Parse(requestTestMSPOST.jsonPayload);
             JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
             var client = new RestClient(options)
             {
-                Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1)
+                Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1),
             };
-         
-            var request = new RestRequest("v2/rfqeasyquote", Method.Post).AddJsonBody(requestBodyJsonElement);
+
+            var request = new RestRequest("v2/rfqeasyquote", Method.Post).AddJsonBody(
+                requestBodyJsonElement
+            );
 
             var responseMSPost = await client.ExecuteAsync(request);
 
             return responseMSPost.Content;
-
         }
 
         /// <summary>
@@ -187,20 +197,22 @@ namespace ServiceAvailabilityAPI.Controllers
             {
                 FollowRedirects = true,
                 ThrowOnAnyError = true,
-                Timeout = 15000
+                Timeout = 15000,
             };
 
             var client = new RestClient(options)
             {
-                Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
+                Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2),
             };
-            
-            var request = new RestRequest("v2/allquotedetailsplus/" + requestTestMSGET.RFQNum, Method.Get);
+
+            var request = new RestRequest(
+                "v2/allquotedetailsplus/" + requestTestMSGET.RFQNum,
+                Method.Get
+            );
 
             var response = await client.GetAsync<object>(request);
 
             return response;
-
         }
 
         #region PIM Query
@@ -223,18 +235,31 @@ namespace ServiceAvailabilityAPI.Controllers
         /// 7. Returns the PimResponse object containing the results of the PIM API query.
         /// </remarks>
         [HttpPost("PIMQueryForBroadband")]
-        public async Task<PimResponse> PIMQueryForBroadband(int quoteRequestLocationProductId, string zipcode, string quoteBusinessUnit, string quoteCurrencyType)
+        public async Task<PimResponse> PIMQueryForBroadband(
+            int quoteRequestLocationProductId,
+            string zipcode,
+            string quoteBusinessUnit,
+            string quoteCurrencyType
+        )
         {
-            _logger.LogInformation("QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}", quoteRequestLocationProductId);
+            _logger.LogInformation(
+                "QueryPIMApiBB for BroabBand QuoteRequestLocationProductId - {0}",
+                quoteRequestLocationProductId
+            );
 
             PimResponse _pimResponse = null;
 
             var marketType = await QueryBBMarketType(zipcode, _broadbandRepository);
 
             //Update status: ProductandPricingPending
-            await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.ProductandPricingPending.ToString());
+            await _quoteRepository.UpdateQuoteDetailStatus(
+                quoteRequestLocationProductId,
+                QuoteDetailStatus.ProductandPricingPending.ToString()
+            );
 
-            var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(quoteRequestLocationProductId);
+            var _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(
+                quoteRequestLocationProductId
+            );
 
             if (_connectFiberResponseList != null && _connectFiberResponseList.Count > 0)
             {
@@ -245,23 +270,25 @@ namespace ServiceAvailabilityAPI.Controllers
 
                     if (dto.GraniteVendor.ToUpper() == "ATT")
                     {
-                        List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
+                        List<PimSearch> _listPimSearchRecord =
+                            await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
                         _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(
                             quoteBusinessUnit: quoteBusinessUnit,
                             quoteCurrencyType: quoteCurrencyType,
-                            quoteRequestLocationProductId, 
+                            quoteRequestLocationProductId,
                             dto,
                             _listPimSearchRecord
                         );
                     }
                     else
                     {
-                        List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
+                        List<PimSearch> _listPimSearchRecord =
+                            await _pimService.QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
                         _pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(
-                            quoteBusinessUnit: quoteBusinessUnit, 
-                            quoteCurrencyType: quoteCurrencyType, 
-                            quoteRequestLocationProductId, 
-                            dto, 
+                            quoteBusinessUnit: quoteBusinessUnit,
+                            quoteCurrencyType: quoteCurrencyType,
+                            quoteRequestLocationProductId,
+                            dto,
                             _listPimSearchRecord
                         );
                     }
@@ -270,12 +297,13 @@ namespace ServiceAvailabilityAPI.Controllers
             else
             {
                 //Update status: NoCarrierFound - no saved of required Data
-                await _quoteRepository.UpdateQuoteDetailStatus(quoteRequestLocationProductId, QuoteDetailStatus.NoCarrierFound.ToString());
-
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    quoteRequestLocationProductId,
+                    QuoteDetailStatus.NoCarrierFound.ToString()
+                );
             }
             return _pimResponse;
         }
-
 
         /// <summary>
         /// Handles HTTP GET request for retrieving equipment information based on the provided parameters.
@@ -284,13 +312,18 @@ namespace ServiceAvailabilityAPI.Controllers
         /// <param name="product">A Product_DB object containing product information.</param>
         /// <returns>A PimResponse object containing the equipment information.</returns>
         [HttpGet("PIMQueryForEquipment/{quoteRequestLocationProductId}")]
-        public async Task<PimResponse> PIMQueryForEquipment(int quoteRequestLocationProductId, Product_DB product)
+        public async Task<PimResponse> PIMQueryForEquipment(
+            int quoteRequestLocationProductId,
+            Product_DB product
+        )
         {
             _logger.LogInformation("Get Equipment request - received");
 
-            PimResponse pimResponse = await _pimService.QueryForEquipment(quoteRequestLocationProductId, product);
+            PimResponse pimResponse = await _pimService.QueryForEquipment(
+                quoteRequestLocationProductId,
+                product
+            );
             return pimResponse;
-
         }
 
         /// <summary>
@@ -304,14 +337,25 @@ namespace ServiceAvailabilityAPI.Controllers
         /// based on the provided Quote Request Location Product ID and Partner Response ID.
         /// </remarks>
         [HttpGet("PIMQueryForDIAProduct/{partnerResponseId}")]
-        public async Task<PimResponse> PIMQueryForDIAProduct(int quoteRequestLocationProductID, Int32 partnerResponseId)
+        public async Task<PimResponse> PIMQueryForDIAProduct(
+            int quoteRequestLocationProductID,
+            Int32 partnerResponseId
+        )
         {
-            _logger.LogInformation("Get ServiceAvailability request - received ", partnerResponseId);
+            _logger.LogInformation(
+                "Get ServiceAvailability request - received ",
+                partnerResponseId
+            );
 
-            PimResponse pimResponse = await _pimService.QueryForDIA(quoteRequestLocationProductID, partnerResponseId, "DIA", quoteCurrencyType: "USD", true);
+            PimResponse pimResponse = await _pimService.QueryForDIA(
+                quoteRequestLocationProductID,
+                partnerResponseId,
+                "DIA",
+                quoteCurrencyType: "USD",
+                true
+            );
 
             return pimResponse;
-
         }
 
         #endregion
@@ -328,9 +372,15 @@ namespace ServiceAvailabilityAPI.Controllers
         /// This method logs the input and output of the CMS API query for debugging purposes.
         /// </remarks>
         [HttpPost("cmsapiquery")]
-        public async Task<CmsApiResponseWrapper> CmsApiQuery(IEnumerable<CmsApiRequest> cmsApiRequests, string ProductType)
+        public async Task<CmsApiResponseWrapper> CmsApiQuery(
+            IEnumerable<CmsApiRequest> cmsApiRequests,
+            string ProductType
+        )
         {
-            _logger.LogInformation("NetworkIntelligenceController:CmsApiDirectQuery ", cmsApiRequests);
+            _logger.LogInformation(
+                "NetworkIntelligenceController:CmsApiDirectQuery ",
+                cmsApiRequests
+            );
 
             var result = await _cmsApiClient.Query(cmsApiRequests, callType: ProductType);
 
@@ -351,7 +401,9 @@ namespace ServiceAvailabilityAPI.Controllers
         //public async Task<CmsApiResponseWrapper> QueryCmsApi(int quoteRequestLocationId)
         public async Task<bool> CmsQueryBroadband(int quoteRequestLocationId)
         {
-            _logger.LogInformation("ServiceAvailabilityController:CmsApiQuery [" + quoteRequestLocationId + "]");
+            _logger.LogInformation(
+                "ServiceAvailabilityController:CmsApiQuery [" + quoteRequestLocationId + "]"
+            );
 
             var connectedToFiberBroadbandEvent = await PreLoadData(quoteRequestLocationId);
 
@@ -374,7 +426,9 @@ namespace ServiceAvailabilityAPI.Controllers
         //public async Task<CmsApiResponseWrapper> QueryCmsApi(int quoteRequestLocationId)
         public async Task<bool> QueryCmsApiForGuardian(int quoteRequestLocationProductId)
         {
-            _logger.LogInformation("ServiceAvailabilityController:CmsApiQuery [" + quoteRequestLocationProductId + "]");
+            _logger.LogInformation(
+                "ServiceAvailabilityController:CmsApiQuery [" + quoteRequestLocationProductId + "]"
+            );
 
             // var connectedToFiberBroadbandEvent = await PreLoadData(quoteRequestLocationId);
 
@@ -404,53 +458,73 @@ namespace ServiceAvailabilityAPI.Controllers
         /// 4. Adds the QuoteRequestLocationProductId of each filtered broadband product to the QuoteRequestLocationProductIds property of the ConnectedToFiberBroadbandEvent object.
         /// </remarks>
         [NonAction]
-    protected async Task<ConnectedToFiberBroadbandEvent> PreLoadData(ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent)
-    {
-        connectedToFiberBroadbandEvent.QuoteRequestId = await _quoteRepository.GetQuoteRequeatIdFromLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+        protected async Task<ConnectedToFiberBroadbandEvent> PreLoadData(
+            ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent
+        )
+        {
+            connectedToFiberBroadbandEvent.QuoteRequestId =
+                await _quoteRepository.GetQuoteRequeatIdFromLocationId(
+                    connectedToFiberBroadbandEvent.QuoteRequestLocationId
+                );
 
-        var quoteRequestLocationProducts = await _quoteRepository.GetLocationProductsByLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
+            var quoteRequestLocationProducts =
+                await _quoteRepository.GetLocationProductsByLocationId(
+                    connectedToFiberBroadbandEvent.QuoteRequestLocationId
+                );
 
-        var nroadbandProducts = quoteRequestLocationProducts.Where(p => p.ProductFamily.ToUpper() == "BROADBAND");
+            var nroadbandProducts = quoteRequestLocationProducts.Where(p =>
+                p.ProductFamily.ToUpper() == "BROADBAND"
+            );
 
-        foreach (var broadbandProduct in nroadbandProducts)
-            connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Add(broadbandProduct.QuoteRequestLocationProductId);
+            foreach (var broadbandProduct in nroadbandProducts)
+                connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Add(
+                    broadbandProduct.QuoteRequestLocationProductId
+                );
 
-        return connectedToFiberBroadbandEvent;
+            return connectedToFiberBroadbandEvent;
+        }
+
+        /// <summary>
+        /// Preloads data for a ConnectedToFiberBroadbandEvent object by fetching relevant information from the database using the provided quoteRequestLocationId.
+        /// </summary>
+        /// <param name="quoteRequestLocationId">The ID of the quote request location to fetch data for.</param>
+        /// <returns>A ConnectedToFiberBroadbandEvent object with preloaded data.</returns>
+        /// <remarks>
+        /// This method is marked as NonAction, meaning it cannot be called as an action method in a controller.
+        /// The method performs the following tasks:
+        /// 1. Initializes a new ConnectedToFiberBroadbandEvent object with the provided quoteRequestLocationId.
+        /// 2. Fetches the QuoteRequestId from the database using the provided quoteRequestLocationId.
+        /// 3. Fetches a list of quote request location products associated with the provided quoteRequestLocationId.
+        /// 4. Filters the list of products to only include broadband products.
+        /// 5. Adds the QuoteRequestLocationProductId of each broadband product to the ConnectedToFiberBroadbandEvent object.
+        /// </remarks>
+        [NonAction]
+        protected async Task<ConnectedToFiberBroadbandEvent> PreLoadData(int quoteRequestLocationId)
+        {
+            var connectedToFiberBroadbandEvent = new ConnectedToFiberBroadbandEvent
+            {
+                QuoteRequestLocationId = quoteRequestLocationId,
+            };
+
+            connectedToFiberBroadbandEvent.QuoteRequestId =
+                await _quoteRepository.GetQuoteRequeatIdFromLocationId(quoteRequestLocationId);
+
+            var quoteRequestLocationProducts =
+                await _quoteRepository.GetLocationProductsByLocationId(
+                    connectedToFiberBroadbandEvent.QuoteRequestLocationId
+                );
+
+            var nroadbandProducts = quoteRequestLocationProducts.Where(p =>
+                p.ProductType.ToUpper() == "BROADBAND"
+            );
+
+            foreach (var broadbandProduct in nroadbandProducts)
+                connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Add(
+                    broadbandProduct.QuoteRequestLocationProductId
+                );
+
+            return connectedToFiberBroadbandEvent;
+        }
+        #endregion
     }
-
-    /// <summary>
-    /// Preloads data for a ConnectedToFiberBroadbandEvent object by fetching relevant information from the database using the provided quoteRequestLocationId.
-    /// </summary>
-    /// <param name="quoteRequestLocationId">The ID of the quote request location to fetch data for.</param>
-    /// <returns>A ConnectedToFiberBroadbandEvent object with preloaded data.</returns>
-    /// <remarks>
-    /// This method is marked as NonAction, meaning it cannot be called as an action method in a controller.
-    /// The method performs the following tasks:
-    /// 1. Initializes a new ConnectedToFiberBroadbandEvent object with the provided quoteRequestLocationId.
-    /// 2. Fetches the QuoteRequestId from the database using the provided quoteRequestLocationId.
-    /// 3. Fetches a list of quote request location products associated with the provided quoteRequestLocationId.
-    /// 4. Filters the list of products to only include broadband products.
-    /// 5. Adds the QuoteRequestLocationProductId of each broadband product to the ConnectedToFiberBroadbandEvent object.
-    /// </remarks>
-    [NonAction]
-    protected async Task<ConnectedToFiberBroadbandEvent> PreLoadData(int quoteRequestLocationId)
-    {
-        var connectedToFiberBroadbandEvent = new ConnectedToFiberBroadbandEvent { QuoteRequestLocationId = quoteRequestLocationId };
-
-        connectedToFiberBroadbandEvent.QuoteRequestId = await _quoteRepository.GetQuoteRequeatIdFromLocationId(quoteRequestLocationId);
-
-        var quoteRequestLocationProducts = await _quoteRepository.GetLocationProductsByLocationId(connectedToFiberBroadbandEvent.QuoteRequestLocationId);
-
-        var nroadbandProducts = quoteRequestLocationProducts.Where(p => p.ProductType.ToUpper() == "BROADBAND");
-
-        foreach (var broadbandProduct in nroadbandProducts)
-            connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds.Add(broadbandProduct.QuoteRequestLocationProductId);
-
-        return connectedToFiberBroadbandEvent;
-    }
-    #endregion
-
-    }
-
-    
 }

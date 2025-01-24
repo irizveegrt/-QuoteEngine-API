@@ -49,5 +49,4 @@ namespace QE.Business.Entities
         /// </value>
         public string id { get; set; }
     }
-
 }

@@ -73,7 +73,7 @@
         </member>
         <member name="T:StandardAddressAPI.EventBusConsumer.AddressEventConsumer">
             <summary>
-            The AddressEventConsumer class is responsible for consuming events related to address standardization. 
+            The AddressEventConsumer class is responsible for consuming events related to address standardization.
             It implements the IConsumer interface for the AddressStandardizeEventList type.
             </summary>
         </member>

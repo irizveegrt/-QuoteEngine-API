@@ -1,5 +1,12 @@
-﻿using Domain.Configuration;
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Threading.Tasks;
+using Domain.Configuration;
 using Domain.Model;
+using DomainQE.Models;
+using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -12,15 +19,8 @@ using Polly;
 using QE.Business.Entities;
 using RestSharp;
 using ServiceAvailabilityAPI.Models;
-using ServiceAvailabilityAPI.Services;
 using ServiceAvailabilityAPI.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Threading.Tasks;
-using Elastic.Apm.Api;
-using DomainQE.Models;
+using ServiceAvailabilityAPI.Services;
 using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -105,16 +105,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="quoteRepository">Quote repo for updating quote status</param>
         /// <param name="broadbandRepository">The broadband repo</param>
         public EpikEventConsumer(
-            ILogger<NetworkIntelligenceConsumer> logger, 
-            IOptionsMonitor<ServerConfiguration> config, 
+            ILogger<NetworkIntelligenceConsumer> logger,
+            IOptionsMonitor<ServerConfiguration> config,
             ISendEndpointProvider sendEndpointProvider,
             NetworkIntelligenceService networkIntelligenceService,
-            PimService pimService, 
+            PimService pimService,
             CmsService cmsService,
             CarriersService carriersService,
             QuoteRepository quoteRepository,
             BroadbandRepository broadbandRepository
-            )
+        )
         {
             _logger = logger;
             _config = config.CurrentValue;
@@ -127,9 +127,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _broadbandRepository = broadbandRepository;
 
             // Initialize the dependencies.
-            Dependencies = new Dictionary<string, string>(){
-                { "QE_Service", _config.QEUrl},
-            };
+            Dependencies = new Dictionary<string, string>() { { "QE_Service", _config.QEUrl } };
             // Initialize the stopwatch.
             if (stopWatch == null)
             {
@@ -143,14 +141,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// for broadband services and relays the necessary commands to various services
         /// and repositories to fulfill and respond to the quote request.
         /// </summary>
-        /// <param name="context">The consume context with the message <see cref="EpikEvent"/> 
+        /// <param name="context">The consume context with the message <see cref="EpikEvent"/>
         /// which contains information about the quote request and associated products.</param>
         /// <remarks>
         /// This method primarily checks if the access type specified in the message is "Granite Provided".
         /// If so, it queries the network intelligence API for broadband service availability at the provided locations.
         /// Depending on the response, this may lead to further calls to query building API, check carriers
         /// and vendors, and a decision on whether to invoke processing for broadband PIM/CMS or mobility PIM/CMS.
-        /// 
+        ///
         /// Any unhandled exceptions during consumption, including null reference exceptions, are logged as critical.
         /// </remarks>
         /// <exception cref="NullReferenceException">Thrown when attempting to access a member on a null object reference.</exception>
@@ -162,32 +160,51 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             try
             {
-                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}");
+                transaction.SetLabel(
+                    "Quote-Info",
+                    $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}"
+                );
                 transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
                 transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
                 transaction.SetLabel("QLP-ID", context.Message.QuoteRequestLocationProductId);
-                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+                transaction.SetLabel(
+                    "Company",
+                    $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}"
+                );
 
-                _logger.LogInformation("EpikEventConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+                _logger.LogInformation(
+                    "EpikEventConsumer.Consume ENTER {0}",
+                    JsonConvert.SerializeObject(context)
+                );
 
                 saResponse.QuoteRequestId = context.Message.QuoteRequestId;
                 saResponse.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
-                saResponse.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
+                saResponse.QuoteRequestLocationProductID = context
+                    .Message
+                    .QuoteRequestLocationProductId;
                 saResponse.CompanyID = context.Message.CompanyID;
 
                 if (
-                    !string.IsNullOrEmpty(context.Message.AccessType) &&
-                    !string.IsNullOrEmpty(context.Message.ProductCodeDesc) &&
-                    context.Message.AccessType.Equals("Granite Provided", StringComparison.InvariantCultureIgnoreCase) && 
-                    context.Message.ProductCodeDesc.Equals("Yes", StringComparison.InvariantCultureIgnoreCase))
+                    !string.IsNullOrEmpty(context.Message.AccessType)
+                    && !string.IsNullOrEmpty(context.Message.ProductCodeDesc)
+                    && context.Message.AccessType.Equals(
+                        "Granite Provided",
+                        StringComparison.InvariantCultureIgnoreCase
+                    )
+                    && context.Message.ProductCodeDesc.Equals(
+                        "Yes",
+                        StringComparison.InvariantCultureIgnoreCase
+                    )
+                )
                 {
-                    var networkIntelResponse = await _networkIntelligenceService.QueryNetworkIntelligenceApi(
-                        context.Message.QuoteRequestId, 
-                        context.Message.QuoteRequestLocationId, 
-                        new List<int>(context.Message.QuoteRequestLocationProductId), 
-                        context.Message.Locations, 
-                        productType: "Broadband"
-                    );
+                    var networkIntelResponse =
+                        await _networkIntelligenceService.QueryNetworkIntelligenceApi(
+                            context.Message.QuoteRequestId,
+                            context.Message.QuoteRequestLocationId,
+                            new List<int>(context.Message.QuoteRequestLocationProductId),
+                            context.Message.Locations,
+                            productType: "Broadband"
+                        );
 
                     await _networkIntelligenceService.QueryBuildingSilverApi(
                         context.Message.QuoteRequestId,
@@ -211,37 +228,70 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         "EPIK"
                     );
 
-                    var bbVendors = await _quoteRepository.GetBroadbandVendorsByLocation(context.Message.QuoteRequestLocationId);
-                    bool isGrid = bbVendors.Any(x => x.GraniteVendor.Equals("Granite", StringComparison.InvariantCultureIgnoreCase));
+                    var bbVendors = await _quoteRepository.GetBroadbandVendorsByLocation(
+                        context.Message.QuoteRequestLocationId
+                    );
+                    bool isGrid = bbVendors.Any(x =>
+                        x.GraniteVendor.Equals(
+                            "Granite",
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                    );
 
-                    bool isEpikBB = bbVendors.Count() > 0 &&
-                        bbVendors.Any(x =>
+                    bool isEpikBB =
+                        bbVendors.Count() > 0
+                        && bbVendors.Any(x =>
                             (
-                                x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
-                                x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
-                                x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase) ||
-                                x.GraniteVendor.Replace(" ","").Contains("Altice - Suddenlink/Altice - Cablevision".Replace(" ",""), StringComparison.InvariantCultureIgnoreCase)
-                            ) 
-                            && !isGrid
-                     );
+                                x.GraniteVendor.Contains(
+                                    "Cox",
+                                    StringComparison.InvariantCultureIgnoreCase
+                                )
+                                || x.GraniteVendor.Contains(
+                                    "Comcast",
+                                    StringComparison.InvariantCultureIgnoreCase
+                                )
+                                || x.GraniteVendor.Contains(
+                                    "Spectrum",
+                                    StringComparison.InvariantCultureIgnoreCase
+                                )
+                                || x.GraniteVendor.Replace(" ", "")
+                                    .Contains(
+                                        "Altice - Suddenlink/Altice - Cablevision".Replace(" ", ""),
+                                        StringComparison.InvariantCultureIgnoreCase
+                                    )
+                            ) && !isGrid
+                        );
 
                     string vendor = string.Empty;
 
                     if (bbVendors.FirstOrDefault() != null && isEpikBB)
                     {
                         bbVendors = bbVendors.Where(x =>
-                            x.GraniteVendor.Contains("Cox", StringComparison.InvariantCultureIgnoreCase) ||
-                            x.GraniteVendor.Contains("Comcast", StringComparison.InvariantCultureIgnoreCase) ||
-                            x.GraniteVendor.Contains("Spectrum", StringComparison.InvariantCultureIgnoreCase) ||
-                            x.GraniteVendor.Replace(" ", "").Contains("Altice - Suddenlink/Altice - Cablevision".Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase)
+                            x.GraniteVendor.Contains(
+                                "Cox",
+                                StringComparison.InvariantCultureIgnoreCase
+                            )
+                            || x.GraniteVendor.Contains(
+                                "Comcast",
+                                StringComparison.InvariantCultureIgnoreCase
+                            )
+                            || x.GraniteVendor.Contains(
+                                "Spectrum",
+                                StringComparison.InvariantCultureIgnoreCase
+                            )
+                            || x.GraniteVendor.Replace(" ", "")
+                                .Contains(
+                                    "Altice - Suddenlink/Altice - Cablevision".Replace(" ", ""),
+                                    StringComparison.InvariantCultureIgnoreCase
+                                )
                         );
                         vendor = bbVendors.FirstOrDefault().GraniteVendor ?? "";
-                    } 
+                    }
 
                     await EpikBBPIMCMS(
-                        context.Message.QuoteRequestLocationProductId, 
-                        context.Message.Term, 
-                        context.Message.QuoteBusinessUnit, 
+                        context.Message.QuoteRequestLocationProductId,
+                        context.Message.Term,
+                        context.Message.QuoteBusinessUnit,
                         context.Message.QuoteCurrencyType,
                         context.Message.Locations.Zip,
                         context.Message.Locations.State,
@@ -253,32 +303,51 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         isGrid ? context.Message.IpQuantity : 0,
                         companyId: context.Message.CompanyID
                     );
-                } 
+                }
                 else
                 {
-                    await EpikMobilityPIMCMS(context.Message.QuoteRequestLocationProductId, context.Message.Term, context.Message.QuoteBusinessUnit, companyId: context.Message.CompanyID);
+                    await EpikMobilityPIMCMS(
+                        context.Message.QuoteRequestLocationProductId,
+                        context.Message.Term,
+                        context.Message.QuoteBusinessUnit,
+                        companyId: context.Message.CompanyID
+                    );
                 }
             }
             catch (NullReferenceException ex)
             {
                 // unhandled exception.
                 APM.transactionCaptureException(transaction, ex);
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (2c91cad5-05cf-4594-b604-d7a1c1a16dbd) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (2c91cad5-05cf-4594-b604-d7a1c1a16dbd) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    context.Message.QuoteRequestLocationProductId,
+                    QuoteDetailStatus.UnhandledException.ToString()
+                );
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 APM.transactionCaptureException(transaction, ex);
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (a93846cc-4986-4fb9-b844-5c0322ea4d35) Unhadled Exception: {ex.Message}");
-                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (a93846cc-4986-4fb9-b844-5c0322ea4d35) Unhadled Exception: {ex.Message}"
+                );
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    context.Message.QuoteRequestLocationProductId,
+                    QuoteDetailStatus.UnhandledException.ToString()
+                );
             }
             finally
             {
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
+                var provider = await _sendEndpointProvider.GetSendEndpoint(
+                    new Uri("queue:" + EventBusConstants.ServiceResponseQueue)
+                );
                 await provider.Send<ServiceAvailabilityResponseEvent>(saResponse);
 
-                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
+                await context.RespondAsync<MessageAccepted>(
+                    new { Value = $"Received: {context.Message.Id}" }
+                );
 
                 APM.endTransaction(transaction);
             }
@@ -299,14 +368,27 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// This method asynchronously invokes the PIM service with the provided parameters, and if a response is returned,
         /// it proceeds to query the CMS API for Epik. The method assumes success and always returns true.
         /// </remarks>
-        public async Task<bool> EpikMobilityPIMCMS(int quoteRequestLocationProductId, string term, string quoteBusinessUnit, string companyId = "")
+        public async Task<bool> EpikMobilityPIMCMS(
+            int quoteRequestLocationProductId,
+            string term,
+            string quoteBusinessUnit,
+            string companyId = ""
+        )
         {
             // Normal PIM Epik Flow
-            var _pimResponse = await _pimService.QueryForEpik(quoteRequestLocationProductId, term, quoteBusinessUnit, companyId: companyId);
+            var _pimResponse = await _pimService.QueryForEpik(
+                quoteRequestLocationProductId,
+                term,
+                quoteBusinessUnit,
+                companyId: companyId
+            );
 
             if (_pimResponse != null && Shared.IsA3OrDev(companyId))
             {
-                var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEpik(quoteRequestLocationProductId, true);
+                var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEpik(
+                    quoteRequestLocationProductId,
+                    true
+                );
             }
             return true;
         }
@@ -328,7 +410,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="ipQuantity">The quantity if Static</param>
         /// <param name="companyId">The Company for the quote</param>
         /// <returns>
-        /// A <see cref="Task{bool}"/> representing the asynchronous operation, which upon completion, 
+        /// A <see cref="Task{bool}"/> representing the asynchronous operation, which upon completion,
         /// always returns <c>true</c> indicating that the operation is considered successful regardless of the PIM response.
         /// </returns>
         /// <remarks>
@@ -338,48 +420,73 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </remarks>
         public async Task<bool> EpikBBPIMCMS(
             int quoteRequestLocationProductId,
-            string term, string quoteBusinessUnit, 
-            string quoteCurrencyType, 
+            string term,
+            string quoteBusinessUnit,
+            string quoteCurrencyType,
             string zip,
-            string stateCode, 
-            string country, 
-            string carrier, 
-            bool isEpikBB, 
-            bool isGrid, 
-            string ipType, 
-            float ipQuantity, 
+            string stateCode,
+            string country,
+            string carrier,
+            bool isEpikBB,
+            bool isGrid,
+            string ipType,
+            float ipQuantity,
             string companyId = ""
         )
         {
             if (isGrid)
             {
-                var pimResponse = await _pimService.QueryForEpikGrid(quoteRequestLocationProductId, term, quoteBusinessUnit, quoteCurrencyType, ipType, ipQuantity);
+                var pimResponse = await _pimService.QueryForEpikGrid(
+                    quoteRequestLocationProductId,
+                    term,
+                    quoteBusinessUnit,
+                    quoteCurrencyType,
+                    ipType,
+                    ipQuantity
+                );
             }
-            else if (isEpikBB) {
-                var pimResponse = await _pimService.QueryForEpikBB(quoteRequestLocationProductId, term, quoteBusinessUnit, quoteCurrencyType, carrier, stateCode, country);
+            else if (isEpikBB)
+            {
+                var pimResponse = await _pimService.QueryForEpikBB(
+                    quoteRequestLocationProductId,
+                    term,
+                    quoteBusinessUnit,
+                    quoteCurrencyType,
+                    carrier,
+                    stateCode,
+                    country
+                );
 
                 if (pimResponse != null && Shared.IsA3OrDev(companyId))
                 {
                     await _cmsService.QueryCmsApiForEpikWireline(quoteRequestLocationProductId);
-                }                
+                }
             }
             else
             {
                 var marketType = await QueryBBMarketType(zip, _broadbandRepository);
                 var pimResponse = await _pimService.QueryForBB(
                     quoteBusinessUnit,
-                    quoteCurrencyType, 
+                    quoteCurrencyType,
                     quoteRequestLocationProductId,
-                    marketType, quoteType: Shared.QuoteType.Epik, 
+                    marketType,
+                    quoteType: Shared.QuoteType.Epik,
                     companyId: companyId
                 );
 
                 if (pimResponse != null)
                 {
-                    await _networkIntelligenceService.FindCheapestEpikProduct(quoteRequestLocationProductId);
+                    await _networkIntelligenceService.FindCheapestEpikProduct(
+                        quoteRequestLocationProductId
+                    );
                 }
             }
-            await EpikMobilityPIMCMS(quoteRequestLocationProductId, term, quoteBusinessUnit, companyId: companyId);
+            await EpikMobilityPIMCMS(
+                quoteRequestLocationProductId,
+                term,
+                quoteBusinessUnit,
+                companyId: companyId
+            );
 
             return true;
         }
@@ -430,7 +537,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 foreach (var key in Dependencies.Keys)
                 {
-                    _logger.LogInformation("Starting call to awaken - " + key + " " + Dependencies[key]);
+                    _logger.LogInformation(
+                        "Starting call to awaken - " + key + " " + Dependencies[key]
+                    );
 
                     var client = new RestClient(Dependencies[key]);
                     var restRequest = new RestRequest("hc", Method.Get);
@@ -445,17 +554,23 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else
                     {
-                        _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
+                        _logger.LogInformation(
+                            "Error calling awaken - " + key + " " + Dependencies[key]
+                        );
                     }
                 }
             }
             catch (NullReferenceException ex)
             {
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (a5299cec-8b26-4876-865a-ecee5819e183) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (a5299cec-8b26-4876-865a-ecee5819e183) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
             }
             catch (Exception ex)
             {
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (856c5654-8188-45d0-876a-70167d5f691c) Awaken Call Exception: {ex.Message}");
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (856c5654-8188-45d0-876a-70167d5f691c) Awaken Call Exception: {ex.Message}"
+                );
             }
         }
     }

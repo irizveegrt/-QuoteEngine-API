@@ -151,7 +151,7 @@ namespace DomainQE.Models
         public string countryName { get; set; }
 
         /// <summary>
-        /// Gets or sets GridConfirmed boolean flag for Standalone Grid 
+        /// Gets or sets GridConfirmed boolean flag for Standalone Grid
         /// </summary>
         public bool GridConfirmed { get; set; }
     }

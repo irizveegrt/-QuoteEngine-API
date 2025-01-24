@@ -35,7 +35,9 @@ namespace Domain.Model
         /// </summary>
         public void CheckError()
         {
-            if (HasError) foreach (var cmsApiResponse in Data) cmsApiResponse.SetError(Error);
+            if (HasError)
+                foreach (var cmsApiResponse in Data)
+                    cmsApiResponse.SetError(Error);
         }
 
         /// <summary>
@@ -79,7 +81,8 @@ namespace Domain.Model
         /// </summary>
         /// <param name="cmsApiRequest">The CMS API request.</param>
         /// <param name="error">The error message.</param>
-        public CmsApiResponse(CmsApiRequest cmsApiRequest, string error) : base(cmsApiRequest)
+        public CmsApiResponse(CmsApiRequest cmsApiRequest, string error)
+            : base(cmsApiRequest)
         {
             SetError(error);
         }
@@ -181,7 +184,7 @@ namespace Domain.Model
         /// <summary>
         /// The contract name for the cost record
         /// </summary>
-        public string ContractName {  get; set; }  
+        public string ContractName { get; set; }
 
         /// <summary>
         /// Contract type for the cost record
@@ -191,8 +194,10 @@ namespace Domain.Model
         /// <summary>
         /// Checks if there are errors in the CMS API response.
         /// </summary>
-        public bool HasErrors { get { return Errors.Count > 0; } }
-        
+        public bool HasErrors
+        {
+            get { return Errors.Count > 0; }
+        }
 
         /// <summary>
         /// The list of errors in the CMS API response.

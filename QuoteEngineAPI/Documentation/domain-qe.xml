@@ -743,10 +743,10 @@
             </summary>
         </member>
         <member name="F:DomainQE.Models.CurrencyTypeEnum.USD">
-            <remarks>US Dollar</remarks> 
+            <remarks>US Dollar</remarks>
         </member>
         <member name="F:DomainQE.Models.CurrencyTypeEnum.CAD">
-            <remarks>Canadian Dollar</remarks> 
+            <remarks>Canadian Dollar</remarks>
         </member>
         <member name="T:DomainQE.Models.QuoteRequestUI">
             <summary>
@@ -994,7 +994,7 @@
         </member>
         <member name="T:DomainQE.Models.QuoteRequestUIMap">
             <summary>
-            The QuoteRequestUIMap class is a model that represents the structure of a quote request in the application. 
+            The QuoteRequestUIMap class is a model that represents the structure of a quote request in the application.
             It includes properties related to the quote request, the customer, the location, and the product.
             </summary>
             <remarks>
@@ -1238,7 +1238,7 @@
         </member>
         <member name="T:DomainQE.Models.RouterUI">
             <summary>
-            The RouterUI class is a model class that represents the user interface for a router. 
+            The RouterUI class is a model class that represents the user interface for a router.
             It contains properties for the router's part number and model number.
             </summary>
             <remarks>
@@ -1405,7 +1405,7 @@
         </member>
         <member name="P:DomainQE.Models.Location_DB.GridConfirmed">
             <summary>
-            Gets or sets GridConfirmed boolean flag for Standalone Grid 
+            Gets or sets GridConfirmed boolean flag for Standalone Grid
             </summary>
         </member>
         <member name="T:DomainQE.Models.Product_DB">
@@ -1720,7 +1720,7 @@
             <remarks>
             This method connects to the database using a connection string stored in _databaseOptions.QuoteSqlServerConnectionString.
             It then executes a SQL query to retrieve quote details, including quote request, location, and product information.
-            The results are mapped into a list of QuoteRequestUI objects, each of which contains a list of LocationUI objects, 
+            The results are mapped into a list of QuoteRequestUI objects, each of which contains a list of LocationUI objects,
             and each LocationUI object contains a list of ProductUI objects. This creates a hierarchical structure of the data.
             If a quote, location, or product already exists in the list, it is not added again, preventing duplicates.
             </remarks>
@@ -1779,7 +1779,7 @@
             - An error code indicating the result of the operation (0 for success, other values indicate specific errors).
             </returns>
             <remarks>
-            This method uses Dapper to execute a stored procedure that saves the quote request to the database. 
+            This method uses Dapper to execute a stored procedure that saves the quote request to the database.
             It also logs any errors that occur during the operation.
             </remarks>
         </member>
@@ -1842,7 +1842,7 @@
         </member>
         <member name="M:DomainQE.Repositories.QuoteRepository.GetQuoteServiceByLocation(System.Int32)">
             <summary>
-            This asynchronous method retrieves a list of quote services based on a specific location ID. 
+            This asynchronous method retrieves a list of quote services based on a specific location ID.
             It uses a stored procedure "Quoting.Quote.GetLocationProductsByLocation" to fetch the data from the database.
             </summary>
             <param name="quoteLocationId">The ID of the location for which the quote services are to be retrieved.</param>
@@ -1913,15 +1913,15 @@
             </summary>
             <param name="quoteId">An integer representing the ID of the quote for which the Quote Request ID is to be retrieved.</param>
             <returns>
-            A task that represents the asynchronous operation. The task result contains a string representing the Quote Request ID. 
+            A task that represents the asynchronous operation. The task result contains a string representing the Quote Request ID.
             If the Quote Request ID does not exist, an empty string is returned.
             </returns>
             <remarks>
-            This method uses Dapper to execute a SQL query that retrieves the Quote Request ID from the Quoting.Quote.QuoteRequest table in the database. 
+            This method uses Dapper to execute a SQL query that retrieves the Quote Request ID from the Quoting.Quote.QuoteRequest table in the database.
             The method uses a SqlConnection to connect to the database, and the connection string is retrieved from the _databaseOptions object.
             The method also uses a DynamicParameters object to add the quoteId parameter to the SQL query.
             The SQL query is executed asynchronously, and the method waits for the result using the await keyword.
-            The result of the query is a collection of integers, which is converted to a list and then to an array. 
+            The result of the query is a collection of integers, which is converted to a list and then to an array.
             If the array is not null, the first element of the array is returned as a string. If the array is null, an empty string is returned.
             </remarks>
         </member>

@@ -53,20 +53,21 @@ namespace NetworkIntelligence.Services
         /// <remarks>
         /// This constructor is used to initialize the NetworkIntelligenceService with necessary dependencies.
         /// </remarks>
-        public NetworkIntelligenceService(ILogger<NetworkIntelligenceService> logger,
+        public NetworkIntelligenceService(
+            ILogger<NetworkIntelligenceService> logger,
             IOptionsMonitor<ServerConfiguration> config,
             QuoteRepository quoteRepository,
             BroadbandRepository broadbandRepository,
             CmsService cmsService,
             PimService pimService,
             CarriersService carriersService
-            )
+        )
         {
-            _logger = logger; 
-            _config = config.CurrentValue; 
-            _quoteRepository = quoteRepository; 
+            _logger = logger;
+            _config = config.CurrentValue;
+            _quoteRepository = quoteRepository;
             _broadbandRepository = broadbandRepository;
-             _cmsService = cmsService;
+            _cmsService = cmsService;
             _pimService = pimService;
             _carriersService = carriersService;
         }
@@ -79,7 +80,10 @@ namespace NetworkIntelligence.Services
         protected async Task PendingNetworkIntelligence(List<int> quoteRequestLocationProductIds)
         {
             foreach (int productId in quoteRequestLocationProductIds)
-                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingNetworkIntelligence.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    productId,
+                    QuoteDetailStatus.PendingNetworkIntelligence.ToString()
+                );
         }
 
         /// <summary>
@@ -90,7 +94,10 @@ namespace NetworkIntelligence.Services
         protected async Task FailedNetworkIntelligence(List<int> quoteRequestLocationProductIds)
         {
             foreach (int productId in quoteRequestLocationProductIds)
-                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNetworkIntelligence.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    productId,
+                    QuoteDetailStatus.FailedNetworkIntelligence.ToString()
+                );
         }
 
         /// <summary>
@@ -101,7 +108,10 @@ namespace NetworkIntelligence.Services
         protected async Task NetworkIntelligenceTimeOut(List<int> quoteRequestLocationProductIds)
         {
             foreach (int productId in quoteRequestLocationProductIds)
-                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NetworkIntelligenceTimeOut.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    productId,
+                    QuoteDetailStatus.NetworkIntelligenceTimeOut.ToString()
+                );
         }
 
         /// <summary>
@@ -112,7 +122,10 @@ namespace NetworkIntelligence.Services
         protected async Task NoAddressNetworkIntelligence(List<int> quoteRequestLocationProductIds)
         {
             foreach (int productId in quoteRequestLocationProductIds)
-                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedNoAddressNetworkIntelligence.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    productId,
+                    QuoteDetailStatus.FailedNoAddressNetworkIntelligence.ToString()
+                );
         }
 
         /// <summary>
@@ -123,7 +136,10 @@ namespace NetworkIntelligence.Services
         protected async Task NotVOCEligibleLocation(List<int> quoteRequestLocationProductIds)
         {
             foreach (int productId in quoteRequestLocationProductIds)
-                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.NotVOCEligibleLocation.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    productId,
+                    QuoteDetailStatus.NotVOCEligibleLocation.ToString()
+                );
         }
 
         /// <summary>
@@ -138,9 +154,19 @@ namespace NetworkIntelligence.Services
         /// <param name="productType"></param>
         /// <param name="updateSql"></param>
         /// <returns></returns>
-        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(int quoteRequestId, int quoteRequestLocationId, List<int> quoteRequestLocationProductIds, NetworkIntelligenceApiV6Location location,  string productType ="Broadband", bool parallel = false)
+        public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(
+            int quoteRequestId,
+            int quoteRequestLocationId,
+            List<int> quoteRequestLocationProductIds,
+            NetworkIntelligenceApiV6Location location,
+            string productType = "Broadband",
+            bool parallel = false
+        )
         {
-            _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi - QuoteRequestLocationId {0}", quoteRequestLocationId);
+            _logger.LogInformation(
+                "NetworkIntelligenceService:QueryNetworkIntelligenceApi - QuoteRequestLocationId {0}",
+                quoteRequestLocationId
+            );
             ISpan span = APM.getSpan("NetworkIntelligence", "ConnectBase");
 
             NetworkIntelligenceResponseDto dto = new NetworkIntelligenceResponseDto();
@@ -148,44 +174,69 @@ namespace NetworkIntelligence.Services
 
             // Update status: PendingNetworkIntelligence
             await PendingNetworkIntelligence(quoteRequestLocationProductIds);
-                
 
-            int requestId = await _broadbandRepository.SaveQueryRequest((int)ServiceRequestType.NetworkIntelligence, quoteRequestLocationId);
-            dto = new NetworkIntelligenceResponseDto(requestId, quoteRequestId, quoteRequestLocationId, location, productType);
+            int requestId = await _broadbandRepository.SaveQueryRequest(
+                (int)ServiceRequestType.NetworkIntelligence,
+                quoteRequestLocationId
+            );
+            dto = new NetworkIntelligenceResponseDto(
+                requestId,
+                quoteRequestId,
+                quoteRequestLocationId,
+                location,
+                productType
+            );
 
             try
             {
-                var requestUrl = StreetAddressToUrl(_config.NetworkIntelligenceApiV6Config.BaseUrl, location);
-                            
-                _logger.LogDebug("QueryNetworkIntelligenceApi URL ["+ requestUrl +"]");
+                var requestUrl = StreetAddressToUrl(
+                    _config.NetworkIntelligenceApiV6Config.BaseUrl,
+                    location
+                );
+
+                _logger.LogDebug("QueryNetworkIntelligenceApi URL [" + requestUrl + "]");
 
                 var client = new RestClient();
-                client.AddDefaultHeader("Ocp-Apim-Subscription-Key", _config.NetworkIntelligenceApiV6Config.PrimaryKey);
+                client.AddDefaultHeader(
+                    "Ocp-Apim-Subscription-Key",
+                    _config.NetworkIntelligenceApiV6Config.PrimaryKey
+                );
 
                 RestRequest request = new RestRequest(requestUrl, Method.Get);
                 request.AddHeader("Accept", "application/json;odata=verbose");
                 request.AddHeader("Body", string.Empty);
                 request.Timeout = 120000;
 
-            gotoExecute:
+                gotoExecute:
                 // var responseJson = (await client.ExecuteAsync(request)).Content;
                 var restResponse = client.ExecuteAsync(request);
                 var restResult = restResponse.Result;
                 var responseJson = restResult.Content;
-                _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi " + quoteRequestLocationId + " Response: " + responseJson);
+                _logger.LogInformation(
+                    "NetworkIntelligenceService:QueryNetworkIntelligenceApi "
+                        + quoteRequestLocationId
+                        + " Response: "
+                        + responseJson
+                );
 
                 if (restResult.StatusCode != System.Net.HttpStatusCode.OK)
-                {   
-                    if ((int)restResult.StatusCode == 504)  //>=400
+                {
+                    if ((int)restResult.StatusCode == 504) //>=400
                     {
-                        _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response: " + responseJson);
+                        _logger.LogInformation(
+                            "NetworkIntelligenceService:QueryNetworkIntelligenceApi Response: "
+                                + responseJson
+                        );
 
                         #region retry logic
                         cntRetry++;
 
                         if (cntRetry < 5)
                         {
-                            ISpan childSpan = APM.getChildSpan("NetworkIntelligence-Polling", "ConnectBase");
+                            ISpan childSpan = APM.getChildSpan(
+                                "NetworkIntelligence-Polling",
+                                "ConnectBase"
+                            );
 
                             Thread.Sleep(10000);
 
@@ -194,15 +245,37 @@ namespace NetworkIntelligence.Services
                             goto gotoExecute;
                         }
 
-                        throw new TimeoutException("Fail Retry attempt in QueryNetworkIntelligenceApi: " + quoteRequestLocationId + " statusCode: " + restResult.StatusCode.ToString() + " description:" + restResult.StatusDescription);
+                        throw new TimeoutException(
+                            "Fail Retry attempt in QueryNetworkIntelligenceApi: "
+                                + quoteRequestLocationId
+                                + " statusCode: "
+                                + restResult.StatusCode.ToString()
+                                + " description:"
+                                + restResult.StatusDescription
+                        );
                         #endregion
                     }
                     else
                     {
-                        string niResponseMessage = "Fail response in QueryNetworkIntelligenceApi " + quoteRequestLocationId + " statusCode: " + restResult.StatusCode.ToString() + " description:" + restResult.StatusDescription;
-                        if (restResult.StatusDescription.Contains("Not Found", StringComparison.InvariantCultureIgnoreCase))
+                        string niResponseMessage =
+                            "Fail response in QueryNetworkIntelligenceApi "
+                            + quoteRequestLocationId
+                            + " statusCode: "
+                            + restResult.StatusCode.ToString()
+                            + " description:"
+                            + restResult.StatusDescription;
+                        if (
+                            restResult.StatusDescription.Contains(
+                                "Not Found",
+                                StringComparison.InvariantCultureIgnoreCase
+                            )
+                        )
                         {
-                            niResponseMessage = niResponseMessage.Replace("Fail", restResult.StatusDescription, StringComparison.InvariantCultureIgnoreCase);
+                            niResponseMessage = niResponseMessage.Replace(
+                                "Fail",
+                                restResult.StatusDescription,
+                                StringComparison.InvariantCultureIgnoreCase
+                            );
                             _logger.LogInformation(niResponseMessage);
                             dto.Message = niResponseMessage;
                             dto.Status = "Fail";
@@ -216,15 +289,26 @@ namespace NetworkIntelligence.Services
                         }
                     }
                 }
-                    
-                if (responseJson == null) throw new Exception("Failed API call ["+ requestUrl +"]");
 
-                dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+                if (responseJson == null)
+                    throw new Exception("Failed API call [" + requestUrl + "]");
+
+                dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(
+                    responseJson,
+                    new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
+                );
 
                 var bl = dto.Body.Location;
-                if (!dto.IsSuccessful && string.IsNullOrEmpty(bl.Street) && string.IsNullOrEmpty(bl.City))
+                if (
+                    !dto.IsSuccessful
+                    && string.IsNullOrEmpty(bl.Street)
+                    && string.IsNullOrEmpty(bl.City)
+                )
                 {
-                    bl.Street = location.Street; bl.City = location.City; bl.State = location.State; bl.Country = location.Country;
+                    bl.Street = location.Street;
+                    bl.City = location.City;
+                    bl.State = location.State;
+                    bl.Country = location.Country;
                 }
 
                 dto.RequestId = requestId;
@@ -232,24 +316,47 @@ namespace NetworkIntelligence.Services
                 dto.QuoteRequestLocationId = quoteRequestLocationId;
                 dto.ProductCallType = productType;
 
-                if(dto.Status == "fail")
+                if (dto.Status == "fail")
                 {
-                    throw new Exception("Fail response in QueryNetworkIntelligenceApi Message: " + dto.Message + " and status: "+ dto.Status);
+                    throw new Exception(
+                        "Fail response in QueryNetworkIntelligenceApi Message: "
+                            + dto.Message
+                            + " and status: "
+                            + dto.Status
+                    );
                 }
 
+                // check for Cableco mapping (coax/hfc) exist in broadband results
+                var isCableCo =
+                    dto.Body.Data.CableCo != null
+                    && dto.Body.Data.CableCo?.Type?.ToLower() == "cableco"
+                        ? true
+                        : false;
+                var isCoaxHFC = dto
+                    .Body.Data.Broadband.Result.Where(p =>
+                        p.AccessMedia != null && p.AccessMedia.ToLower() == "coax/hfc"
+                    )
+                    .FirstOrDefault();
 
-                // check for Cableco mapping (coax/hfc) exist in broadband results 
-                var isCableCo = dto.Body.Data.CableCo != null && dto.Body.Data.CableCo?.Type?.ToLower() == "cableco" ? true : false;
-                var isCoaxHFC = dto.Body.Data.Broadband.Result.Where(p => p.AccessMedia != null && p.AccessMedia.ToLower() == "coax/hfc").FirstOrDefault();
-
-                _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response isCableCo: " + isCableCo);
-                _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi Response isCoaxHFC: " + isCoaxHFC);
-
+                _logger.LogInformation(
+                    "NetworkIntelligenceService:QueryNetworkIntelligenceApi Response isCableCo: "
+                        + isCableCo
+                );
+                _logger.LogInformation(
+                    "NetworkIntelligenceService:QueryNetworkIntelligenceApi Response isCoaxHFC: "
+                        + isCoaxHFC
+                );
 
                 if (
-                    (isCableCo && isCoaxHFC != null) || //: CableCo exists but not any CoaxHFC
-                    (isCableCo && !string.IsNullOrEmpty(dto.Body.Data.CableCo.CableProvider) && dto.Body.Data.CableCo.CableProvider.ToString().Equals("FIDELITY COMMUNICATIONS")) //:Fidelity Comm is CableCos but used as Coax
-                    ) //Adding record to save in NI Response
+                    (isCableCo && isCoaxHFC != null)
+                    || //: CableCo exists but not any CoaxHFC
+                    (
+                        isCableCo
+                        && !string.IsNullOrEmpty(dto.Body.Data.CableCo.CableProvider)
+                        && dto.Body.Data.CableCo.CableProvider.ToString()
+                            .Equals("FIDELITY COMMUNICATIONS")
+                    ) //:Fidelity Comm is CableCos but used as Coax
+                ) //Adding record to save in NI Response
                 {
                     var NIResponseBrodbandResult = new NetworkIntelligenceResponseBroadbandResult();
                     NIResponseBrodbandResult.AccessMedia = "Coax/HFC";
@@ -260,61 +367,75 @@ namespace NetworkIntelligence.Services
                     NIResponseBrodbandResult.Tech = "Cable Modem - C DOCSIS 3.1";
                     NIResponseBrodbandResult.ProviderName = dto.Body.Data.CableCo?.CableProvider;
 
-                    _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi NIResponseBrodbandResult Count: " + dto.Body.Data.Broadband.Result.Count().ToString());
+                    _logger.LogInformation(
+                        "NetworkIntelligenceService:QueryNetworkIntelligenceApi NIResponseBrodbandResult Count: "
+                            + dto.Body.Data.Broadband.Result.Count().ToString()
+                    );
 
-                        
                     var result = dto.Body.Data.Broadband.Result;
                     //Add Coax/HFC mapping in results collection to save into DB
                     Array.Resize(ref result, result.Length + 1);
                     result[result.Length - 1] = NIResponseBrodbandResult;
                     dto.Body.Data.Broadband.Result = result;
-                    _logger.LogInformation("NetworkIntelligenceService:QueryNetworkIntelligenceApi NIResponseBrodbandResult Count: " + dto.Body.Data.Broadband.Result.Count().ToString());
+                    _logger.LogInformation(
+                        "NetworkIntelligenceService:QueryNetworkIntelligenceApi NIResponseBrodbandResult Count: "
+                            + dto.Body.Data.Broadband.Result.Count().ToString()
+                    );
                 }
-                   
 
                 var _isCable = false;
                 #region  Perform by ProductType to find if Cable if available. Only save the Cable providers from NI Broadband reponse
                 if (productType == "VOC")
                 {
-                    List<string> _Providers = new List<string>() { "COMCAST", "COX COMMUNICATIONS", "SPECTRUM" };
+                    List<string> _Providers = new List<string>()
+                    {
+                        "COMCAST",
+                        "COX COMMUNICATIONS",
+                        "SPECTRUM",
+                    };
 
-                    var _listBroadbandCableOnly = dto.Body.Data.Broadband.Result.Where(b => _Providers.Contains(b.ProviderName) && b.AccessMedia == "Coax/HFC").ToList<NetworkIntelligenceResponseBroadbandResult>();
+                    var _listBroadbandCableOnly = dto
+                        .Body.Data.Broadband.Result.Where(b =>
+                            _Providers.Contains(b.ProviderName) && b.AccessMedia == "Coax/HFC"
+                        )
+                        .ToList<NetworkIntelligenceResponseBroadbandResult>();
                     if (_listBroadbandCableOnly?.ToList().Count > 0)
                     {
-                        _isCable= true;
+                        _isCable = true;
                     }
 
                     //Removing Not Cable from NI Broadband result
-                        dto.Body.Data.Broadband.Result = _listBroadbandCableOnly.ToArray();
+                    dto.Body.Data.Broadband.Result = _listBroadbandCableOnly.ToArray();
 
                     //Removing Telco: need to confirm
                     dto.Body.Data.Telco = null;
 
-                    //Update Status if No cable provider found 
+                    //Update Status if No cable provider found
                     if (!_isCable)
                     {
                         await NotVOCEligibleLocation(quoteRequestLocationProductIds);
                         dto.Status = "NotVOCEligibleLocation";
                         return dto;
                     }
-
                 }
                 #endregion
 
-                if (!parallel && !await _broadbandRepository.SaveNetworkIntelligenceApiResponse(dto))
+                if (
+                    !parallel && !await _broadbandRepository.SaveNetworkIntelligenceApiResponse(dto)
+                )
                     throw new Exception("Save Failed SaveApiQueryResponse NI");
 
-
-
                 dto.Status = "success";
-            } 
-            catch(TimeoutException ex)
+            }
+            catch (TimeoutException ex)
             {
                 await NetworkIntelligenceTimeOut(quoteRequestLocationProductIds);
 
                 dto.Message = ex.Message;
                 dto.Status = "Fail";
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (25dba102-5fbb-4daf-b357-974ba6c97046) TimeOutException: {ex.Message}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (25dba102-5fbb-4daf-b357-974ba6c97046) TimeOutException: {ex.Message}"
+                );
 
                 APM.spanCaptureException(span, ex);
             }
@@ -324,17 +445,21 @@ namespace NetworkIntelligence.Services
 
                 dto.Message = ex.Message;
                 dto.Status = "Fail";
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (8cec9451-55a7-40be-870d-af509c71af9b) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (8cec9451-55a7-40be-870d-af509c71af9b) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
 
                 APM.spanCaptureException(span, ex);
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
                 await FailedNetworkIntelligence(quoteRequestLocationProductIds);
 
                 dto.Message = ex.Message;
                 dto.Status = "Fail";
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (f52d1cdc-3b06-4a9a-8030-a659425ddcde) Exception: {ex.Message}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (f52d1cdc-3b06-4a9a-8030-a659425ddcde) Exception: {ex.Message}"
+                );
 
                 APM.spanCaptureException(span, ex);
             }
@@ -343,10 +468,11 @@ namespace NetworkIntelligence.Services
                 APM.endSpan(span);
             }
 
-            return dto; 
+            return dto;
         }
 
-        public async Task<BuildingSilverResponseDto> QBuildingSilverApi(IBBRequest request) {
+        public async Task<BuildingSilverResponseDto> QBuildingSilverApi(IBBRequest request)
+        {
             return await QueryBuildingSilverApi(
                 request.QuoteRequestId,
                 request.QuoteRequestLocationId,
@@ -356,7 +482,14 @@ namespace NetworkIntelligence.Services
             );
         }
 
-        public async Task<BuildingSilverResponseDto> QBuildingSilverApi(int quoteRequestId, int quoteRequestLocationId, List<int> quoteRequestLocationProductIds, NetworkIntelligenceApiV6Location location, string productType) {
+        public async Task<BuildingSilverResponseDto> QBuildingSilverApi(
+            int quoteRequestId,
+            int quoteRequestLocationId,
+            List<int> quoteRequestLocationProductIds,
+            NetworkIntelligenceApiV6Location location,
+            string productType
+        )
+        {
             return await QueryBuildingSilverApi(
                 quoteRequestId,
                 quoteRequestLocationId,
@@ -380,7 +513,10 @@ namespace NetworkIntelligence.Services
         protected async Task FailedBuildingSilver(List<int> quoteRequestLocationProductIds)
         {
             foreach (int productId in quoteRequestLocationProductIds)
-                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.FailedBuildingSilver.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    productId,
+                    QuoteDetailStatus.FailedBuildingSilver.ToString()
+                );
         }
 
         /// <summary>
@@ -397,7 +533,10 @@ namespace NetworkIntelligence.Services
         protected async Task BuildingSilverTimeOut(List<int> quoteRequestLocationProductIds)
         {
             foreach (int productId in quoteRequestLocationProductIds)
-                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.BuildingSilverTimeOut.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    productId,
+                    QuoteDetailStatus.BuildingSilverTimeOut.ToString()
+                );
         }
 
         /// <summary>
@@ -416,31 +555,57 @@ namespace NetworkIntelligence.Services
         /// 6. Updates the status of each product ID based on the response data.
         /// 7. Handles various exceptions and updates the status of each product ID accordingly.
         /// </remarks>
-        public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(int quoteRequestId, int quoteRequestLocationId, List<int> quoteRequestLocationProductIds, NetworkIntelligenceApiV6Location location, string productType, bool parallel = false)
+        public async Task<BuildingSilverResponseDto> QueryBuildingSilverApi(
+            int quoteRequestId,
+            int quoteRequestLocationId,
+            List<int> quoteRequestLocationProductIds,
+            NetworkIntelligenceApiV6Location location,
+            string productType,
+            bool parallel = false
+        )
         {
-            _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi- QuoteRequestLocationId {0}", quoteRequestLocationId);
+            _logger.LogInformation(
+                "NetworkIntelligenceService:QueryBuildingSilverApi- QuoteRequestLocationId {0}",
+                quoteRequestLocationId
+            );
             ISpan span = APM.getSpan($"BuildingSilver-{productType}", "ConnectBase");
 
             BuildingSilverResponseDto dto;
 
             //Update status: PendingBuildingSilver
             foreach (int productId in quoteRequestLocationProductIds)
-                await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.PendingBuildingSilver.ToString());
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    productId,
+                    QuoteDetailStatus.PendingBuildingSilver.ToString()
+                );
 
-            int requestId = await _broadbandRepository.SaveQueryRequest(Convert.ToInt32(Domain.Model.ServiceRequestType.BuildingSilver), quoteRequestLocationId);
+            int requestId = await _broadbandRepository.SaveQueryRequest(
+                Convert.ToInt32(Domain.Model.ServiceRequestType.BuildingSilver),
+                quoteRequestLocationId
+            );
 
             //foreach (Location location in connectedToFiberBroadbandEvent.Locations) // :is Single Location
             {
-                dto = new BuildingSilverResponseDto(requestId, quoteRequestId, quoteRequestLocationId);
-                
+                dto = new BuildingSilverResponseDto(
+                    requestId,
+                    quoteRequestId,
+                    quoteRequestLocationId
+                );
+
                 try
                 {
-                    var requestUrl = StreetAddressToUrlForBuildingAPI(_config.ConnectedWorldBuildingSilverConfig.BaseUrl, location);
+                    var requestUrl = StreetAddressToUrlForBuildingAPI(
+                        _config.ConnectedWorldBuildingSilverConfig.BaseUrl,
+                        location
+                    );
 
                     _logger.LogDebug("QueryBuildingSilverApi URL [" + requestUrl + "]");
 
                     var client = new RestClient();
-                    client.AddDefaultHeader("Ocp-Apim-Subscription-Key", _config.ConnectedWorldBuildingSilverConfig.PrimaryKey);
+                    client.AddDefaultHeader(
+                        "Ocp-Apim-Subscription-Key",
+                        _config.ConnectedWorldBuildingSilverConfig.PrimaryKey
+                    );
 
                     RestRequest request = new RestRequest(requestUrl, Method.Get);
                     request.AddHeader("Accept", "application/json;odata=verbose");
@@ -460,7 +625,12 @@ namespace NetworkIntelligence.Services
                         responseCode = restResult.StatusCode.ToString();
                         responseDescription = restResult.StatusDescription;
 
-                        _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi " + quoteRequestLocationId + " Response: " + responseJson);
+                        _logger.LogInformation(
+                            "NetworkIntelligenceService:QueryBuildingSilverApi "
+                                + quoteRequestLocationId
+                                + " Response: "
+                                + responseJson
+                        );
 
                         if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
                         {
@@ -468,16 +638,36 @@ namespace NetworkIntelligence.Services
                         }
                         else if ((int)restResult.StatusCode == 504) //>=400
                         {
-                            _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApi " + quoteRequestLocationId + " Response: " + responseJson);
+                            _logger.LogInformation(
+                                "NetworkIntelligenceService:QueryBuildingSilverApi "
+                                    + quoteRequestLocationId
+                                    + " Response: "
+                                    + responseJson
+                            );
 
                             cntRetry++;
                         }
                         else
                         {
-                            string bldingSilverResponseMessage = "Fail response in QueryBuildingSilverApi " + quoteRequestLocationId + " statusCode: " + restResult.StatusCode.ToString() + " description: " + restResult.StatusDescription;
-                            if (restResult.StatusDescription.Contains("Not Found", StringComparison.InvariantCultureIgnoreCase))
+                            string bldingSilverResponseMessage =
+                                "Fail response in QueryBuildingSilverApi "
+                                + quoteRequestLocationId
+                                + " statusCode: "
+                                + restResult.StatusCode.ToString()
+                                + " description: "
+                                + restResult.StatusDescription;
+                            if (
+                                restResult.StatusDescription.Contains(
+                                    "Not Found",
+                                    StringComparison.InvariantCultureIgnoreCase
+                                )
+                            )
                             {
-                                bldingSilverResponseMessage = bldingSilverResponseMessage.Replace("Fail", restResult.StatusDescription, StringComparison.InvariantCultureIgnoreCase);
+                                bldingSilverResponseMessage = bldingSilverResponseMessage.Replace(
+                                    "Fail",
+                                    restResult.StatusDescription,
+                                    StringComparison.InvariantCultureIgnoreCase
+                                );
                                 _logger.LogInformation(bldingSilverResponseMessage);
                                 dto.Message = bldingSilverResponseMessage;
                                 dto.Status = "Fail";
@@ -492,12 +682,26 @@ namespace NetworkIntelligence.Services
 
                     if (!isSuccessful)
                     {
-                        throw new TimeoutException("Fail Retry attempt in QueryBuildingSilverApi" + quoteRequestLocationId + " statusCode: " + responseCode + "description:" + responseDescription);
+                        throw new TimeoutException(
+                            "Fail Retry attempt in QueryBuildingSilverApi"
+                                + quoteRequestLocationId
+                                + " statusCode: "
+                                + responseCode
+                                + "description:"
+                                + responseDescription
+                        );
                     }
 
                     if (HelperClass.IsValidJson(responseJson))
                     {
-                        var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+                        var responseDto =
+                            JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(
+                                responseJson,
+                                new JsonSerializerSettings
+                                {
+                                    NullValueHandling = NullValueHandling.Ignore,
+                                }
+                            );
 
                         dto.RequestId = requestId;
                         dto.QuoteRequestId = quoteRequestId;
@@ -506,11 +710,17 @@ namespace NetworkIntelligence.Services
                         dto.Status = responseDto.results != null ? "Success" : "Fail";
                         if (!parallel)
                         {
-                            bool success = responseDto.results != null ? await _broadbandRepository.SaveBuildingApiQueryResponse(dto, productType) : false;
+                            bool success =
+                                responseDto.results != null
+                                    ? await _broadbandRepository.SaveBuildingApiQueryResponse(
+                                        dto,
+                                        productType
+                                    )
+                                    : false;
                             if (!success)
                             {
                                 throw new Exception("Save Failed SaveApiQueryResponse BS");
-                            }                                
+                            }
                         }
                     }
                 }
@@ -519,7 +729,9 @@ namespace NetworkIntelligence.Services
                     await BuildingSilverTimeOut(quoteRequestLocationProductIds);
                     dto.Message = ex.Message;
                     dto.Status = "Fail";
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (c292447a-2d93-4e3b-aa3e-d0ced71fc446) TimeOutException: {ex.Message}");
+                    _logger.LogError(
+                        $"{LoggingUtils.GetCallerName()} (c292447a-2d93-4e3b-aa3e-d0ced71fc446) TimeOutException: {ex.Message}"
+                    );
 
                     APM.spanCaptureException(span, ex);
                 }
@@ -529,16 +741,21 @@ namespace NetworkIntelligence.Services
 
                     dto.Message = ex.Message;
                     dto.Status = "Fail";
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (3071c915-f62a-44b1-896f-07588a1e5751) Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                    _logger.LogError(
+                        $"{LoggingUtils.GetCallerName()} (3071c915-f62a-44b1-896f-07588a1e5751) Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                    );
 
                     APM.spanCaptureException(span, ex);
                 }
-                catch (Exception ex) {
+                catch (Exception ex)
+                {
                     await FailedBuildingSilver(quoteRequestLocationProductIds);
-                    
+
                     dto.Message = ex.Message;
                     dto.Status = "Fail";
-                    _logger.LogError($"{LoggingUtils.GetCallerName()} (7435c04a-6083-441f-a817-9d205417ea55) Exception: {ex.Message}");
+                    _logger.LogError(
+                        $"{LoggingUtils.GetCallerName()} (7435c04a-6083-441f-a817-9d205417ea55) Exception: {ex.Message}"
+                    );
 
                     APM.spanCaptureException(span, ex);
                 }
@@ -557,13 +774,18 @@ namespace NetworkIntelligence.Services
         /// <param name="zipCode">The zip code to search for broadband market types, with or without a hyphen.</param>
         /// <param name="broadbandRepository">Broadband Repo with Sproc call for Get BB Market Type</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable collection of MarketTypeDtos objects.</returns>
-        public static async Task<IEnumerable<MarketTypeDtos>> QueryBBMarketType(string zipCode, BroadbandRepository broadbandRepository)
+        public static async Task<IEnumerable<MarketTypeDtos>> QueryBBMarketType(
+            string zipCode,
+            BroadbandRepository broadbandRepository
+        )
         {
             ISpan span = APM.getSpan("MarketTypes", "custom");
 
             try
             {
-                var listMarketType = await broadbandRepository.GetBroadBandMarketType(zipCode.Split('-')[0]);
+                var listMarketType = await broadbandRepository.GetBroadBandMarketType(
+                    zipCode.Split('-')[0]
+                );
 
                 return listMarketType;
             }
@@ -590,14 +812,20 @@ namespace NetworkIntelligence.Services
 
             try
             {
-                PreferredProductDtos selectedItem = await FindPreferredProduct(quoteRequestLocationProductId);
+                PreferredProductDtos selectedItem = await FindPreferredProduct(
+                    quoteRequestLocationProductId
+                );
                 if (selectedItem != null)
                 {
-                    await _broadbandRepository.UpdateDefaultFlag(selectedItem.PartnerResponseLocationProductID);
+                    await _broadbandRepository.UpdateDefaultFlag(
+                        selectedItem.PartnerResponseLocationProductID
+                    );
                 }
                 else
                 {
-                    await _broadbandRepository.UpdateDefaultFlagByDefaultAnyOneCarrier(quoteRequestLocationProductId);
+                    await _broadbandRepository.UpdateDefaultFlagByDefaultAnyOneCarrier(
+                        quoteRequestLocationProductId
+                    );
                 }
             }
             catch (Exception ex)
@@ -610,20 +838,26 @@ namespace NetworkIntelligence.Services
             {
                 APM.endSpan(span);
             }
-            
+
             return true;
         }
 
         public async Task<bool> FindCheapestEpikProduct(int quoteRequestLocationProductId)
         {
-            PreferredProductDtos selectedItem = await FindPreferredEpikProduct(quoteRequestLocationProductId);
+            PreferredProductDtos selectedItem = await FindPreferredEpikProduct(
+                quoteRequestLocationProductId
+            );
             if (selectedItem != null)
             {
-                await _broadbandRepository.UpdateDefaultFlag(selectedItem.PartnerResponseLocationProductID);
+                await _broadbandRepository.UpdateDefaultFlag(
+                    selectedItem.PartnerResponseLocationProductID
+                );
             }
             else
             {
-                await _broadbandRepository.UpdateDefaultFlagByDefaultAnyOneCarrier(quoteRequestLocationProductId);
+                await _broadbandRepository.UpdateDefaultFlagByDefaultAnyOneCarrier(
+                    quoteRequestLocationProductId
+                );
             }
             return true;
         }
@@ -633,9 +867,13 @@ namespace NetworkIntelligence.Services
         /// </summary>
         /// <param name="quoteRequestLocationProductId"></param>
         /// <returns>The PIM item that is the cheapest</returns>
-        public async Task<PreferredProductDtos> FindPreferredEpikProduct(int quoteRequestLocationProductId)
+        public async Task<PreferredProductDtos> FindPreferredEpikProduct(
+            int quoteRequestLocationProductId
+        )
         {
-            var listProduct = await _broadbandRepository.GetBroadbandResponseProducts(quoteRequestLocationProductId);
+            var listProduct = await _broadbandRepository.GetBroadbandResponseProducts(
+                quoteRequestLocationProductId
+            );
 
             if (listProduct.Count() == 0)
             {
@@ -655,10 +893,14 @@ namespace NetworkIntelligence.Services
         /// </summary>
         /// <param name="quoteRequestLocationProductId"></param>
         /// <returns></returns>
-        public async Task<PreferredProductDtos> FindPreferredProduct(int quoteRequestLocationProductId)
+        public async Task<PreferredProductDtos> FindPreferredProduct(
+            int quoteRequestLocationProductId
+        )
         {
             // bool blnRtn = false;
-            var listProduct = await _broadbandRepository.GetBroadbandResponseProducts(quoteRequestLocationProductId);
+            var listProduct = await _broadbandRepository.GetBroadbandResponseProducts(
+                quoteRequestLocationProductId
+            );
 
             if (listProduct.Count() == 0)
             {
@@ -669,7 +911,6 @@ namespace NetworkIntelligence.Services
 
             if (listProduct.Any(v => v.VendorName == "Granite"))
                 return listProduct.FirstOrDefault(v => v.VendorName == "Granite");
-
             else if (listProduct.Any(v => v.VendorName == "GRANITE RURAL BROADBAND"))
             {
                 if (listProduct.Count() == 1)
@@ -693,9 +934,8 @@ namespace NetworkIntelligence.Services
             {
                 PerferredProduct1 = "Requested",
                 DownloadSpeedInKbps = (decimal)(givenProductInfo.RequestedDownloadSpeed * 1024),
-                UploadSpeedInKbps = (decimal)(givenProductInfo.RequestedUploadSpeed * 1024)
+                UploadSpeedInKbps = (decimal)(givenProductInfo.RequestedUploadSpeed * 1024),
             };
-
 
             //2. Group by PreferredType and order it
             List<PreferredProductDtos> preferredProductsType1 = new();
@@ -704,78 +944,130 @@ namespace NetworkIntelligence.Services
             // How to add DSL as access type
             // Pick up Copper then Line Share
 
-            preferredProductsType1 = listProduct.Where(a =>
-                !string.IsNullOrEmpty(a.ProductGroup) &&
-                !string.IsNullOrEmpty(a.AccessType) &&
-                !string.IsNullOrEmpty(givenProductInfo.PerferredProduct1) &&
-                (
-                    a.AccessType.Equals(givenProductInfo.PerferredProduct1, StringComparison.InvariantCultureIgnoreCase) ||
-                    a.ProductGroup.Equals(givenProductInfo.PerferredProduct1, StringComparison.InvariantCultureIgnoreCase) ||
-                    (
-                        givenProductInfo.PerferredProduct1.Equals("DSL", StringComparison.InvariantCultureIgnoreCase) &&
-                        (
-                            (
-                                a.ProductGroup.Equals("Copper", StringComparison.InvariantCultureIgnoreCase) &&
-                                a.AccessType.Equals("Dry Loop", StringComparison.InvariantCultureIgnoreCase)
+            preferredProductsType1 = listProduct
+                .Where(a =>
+                    !string.IsNullOrEmpty(a.ProductGroup)
+                    && !string.IsNullOrEmpty(a.AccessType)
+                    && !string.IsNullOrEmpty(givenProductInfo.PerferredProduct1)
+                    && (
+                        a.AccessType.Equals(
+                            givenProductInfo.PerferredProduct1,
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                        || a.ProductGroup.Equals(
+                            givenProductInfo.PerferredProduct1,
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                        || (
+                            givenProductInfo.PerferredProduct1.Equals(
+                                "DSL",
+                                StringComparison.InvariantCultureIgnoreCase
                             )
-                            ||
-                            (
-                                a.ProductGroup.Equals("Copper", StringComparison.InvariantCultureIgnoreCase) &&
-                                a.AccessType.Equals("Line Share", StringComparison.InvariantCultureIgnoreCase)
+                            && (
+                                (
+                                    a.ProductGroup.Equals(
+                                        "Copper",
+                                        StringComparison.InvariantCultureIgnoreCase
+                                    )
+                                    && a.AccessType.Equals(
+                                        "Dry Loop",
+                                        StringComparison.InvariantCultureIgnoreCase
+                                    )
+                                )
+                                || (
+                                    a.ProductGroup.Equals(
+                                        "Copper",
+                                        StringComparison.InvariantCultureIgnoreCase
+                                    )
+                                    && a.AccessType.Equals(
+                                        "Line Share",
+                                        StringComparison.InvariantCultureIgnoreCase
+                                    )
+                                )
                             )
                         )
                     )
                 )
-            ).ToList();
+                .ToList();
 
             preferredProductsType1.ForEach(a => a.customType = "A");
 
-            preferredProductsType2 = listProduct.Where(a =>
-                !string.IsNullOrEmpty(a.ProductGroup) &&
-                !string.IsNullOrEmpty(a.AccessType) &&
-                !string.IsNullOrEmpty(givenProductInfo.PerferredProduct2) &&
-                (
-                    a.AccessType.Equals(givenProductInfo.PerferredProduct2, StringComparison.InvariantCultureIgnoreCase) ||
-                    a.ProductGroup.Equals(givenProductInfo.PerferredProduct2, StringComparison.InvariantCultureIgnoreCase) ||
-                    (
-                        givenProductInfo.PerferredProduct2.Equals("DSL", StringComparison.InvariantCultureIgnoreCase) &&
-                        (
-                            (
-                                a.ProductGroup.Equals("Copper", StringComparison.InvariantCultureIgnoreCase) &&
-                                a.AccessType.Equals("Dry Loop", StringComparison.InvariantCultureIgnoreCase)
+            preferredProductsType2 = listProduct
+                .Where(a =>
+                    !string.IsNullOrEmpty(a.ProductGroup)
+                    && !string.IsNullOrEmpty(a.AccessType)
+                    && !string.IsNullOrEmpty(givenProductInfo.PerferredProduct2)
+                    && (
+                        a.AccessType.Equals(
+                            givenProductInfo.PerferredProduct2,
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                        || a.ProductGroup.Equals(
+                            givenProductInfo.PerferredProduct2,
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                        || (
+                            givenProductInfo.PerferredProduct2.Equals(
+                                "DSL",
+                                StringComparison.InvariantCultureIgnoreCase
                             )
-                            ||
-                            (
-                                a.ProductGroup.Equals("Copper", StringComparison.InvariantCultureIgnoreCase) &&
-                                a.AccessType.Equals("Line Share", StringComparison.InvariantCultureIgnoreCase)
+                            && (
+                                (
+                                    a.ProductGroup.Equals(
+                                        "Copper",
+                                        StringComparison.InvariantCultureIgnoreCase
+                                    )
+                                    && a.AccessType.Equals(
+                                        "Dry Loop",
+                                        StringComparison.InvariantCultureIgnoreCase
+                                    )
+                                )
+                                || (
+                                    a.ProductGroup.Equals(
+                                        "Copper",
+                                        StringComparison.InvariantCultureIgnoreCase
+                                    )
+                                    && a.AccessType.Equals(
+                                        "Line Share",
+                                        StringComparison.InvariantCultureIgnoreCase
+                                    )
+                                )
                             )
                         )
                     )
                 )
-            ).ToList();
+                .ToList();
 
             preferredProductsType2.ForEach(a => a.customType = "B");
 
             List<String> preferences = new List<String> { "A", "B" };
 
-
             //grouping
-            var selectType1BySpeed = preferredProductsType1.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
-                                             s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
-                                   .OrderBy(z => z.Price).ToList();
-            var selectType2BySpeed = preferredProductsType2.Where(s => s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps &&
-                                             s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps)
-                                   .OrderBy(z => z.Price).ToList();
+            var selectType1BySpeed = preferredProductsType1
+                .Where(s =>
+                    s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps
+                    && s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps
+                )
+                .OrderBy(z => z.Price)
+                .ToList();
+            var selectType2BySpeed = preferredProductsType2
+                .Where(s =>
+                    s.DownloadSpeedInKbps >= requestedSpeed.DownloadSpeedInKbps
+                    && s.UploadSpeedInKbps >= requestedSpeed.UploadSpeedInKbps
+                )
+                .OrderBy(z => z.Price)
+                .ToList();
             if (selectType1BySpeed.Count > 1 && selectType2BySpeed.Count > 1)
             {
-                var sortedByPrice = selectType1BySpeed.Union(selectType2BySpeed)
+                var sortedByPrice = selectType1BySpeed
+                    .Union(selectType2BySpeed)
                     .OrderBy(a => preferences.IndexOf(a.customType))
                     .ThenBy(z => z.Price);
                 return sortedByPrice.FirstOrDefault();
             }
             else //No speed matched and match by Price only
             {
-                if (preferredProductsType1.Count >= 1)  //:Alwyas select Default Option : Preferred Product1
+                if (preferredProductsType1.Count >= 1) //:Alwyas select Default Option : Preferred Product1
                 {
                     if (preferredProductsType1.Count == 1)
                         return preferredProductsType1.FirstOrDefault();
@@ -791,15 +1083,35 @@ namespace NetworkIntelligence.Services
                         {
                             PreferredProductDtos selectedProduct = null;
 
-                            if (!preferredProductsType1.All(s => StringHelper.CompareString(s.ProductAlias, "N/A", StringHelper.ComparisonType.Equals)))
+                            if (
+                                !preferredProductsType1.All(s =>
+                                    StringHelper.CompareString(
+                                        s.ProductAlias,
+                                        "N/A",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                )
+                            )
                             {
-                                var otherSpeeds = preferredProductsType1.Where(q => !StringHelper.CompareString(q.ProductAlias, "N/A", StringHelper.ComparisonType.Equals)).ToList();
+                                var otherSpeeds = preferredProductsType1
+                                    .Where(q =>
+                                        !StringHelper.CompareString(
+                                            q.ProductAlias,
+                                            "N/A",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                    )
+                                    .ToList();
 
-                                selectedProduct = otherSpeeds.OrderBy(z => z.Price).FirstOrDefault();
+                                selectedProduct = otherSpeeds
+                                    .OrderBy(z => z.Price)
+                                    .FirstOrDefault();
                             }
                             else
                             {
-                                selectedProduct = preferredProductsType1.OrderBy(z => z.Price).FirstOrDefault();
+                                selectedProduct = preferredProductsType1
+                                    .OrderBy(z => z.Price)
+                                    .FirstOrDefault();
                             }
 
                             return selectedProduct;
@@ -822,15 +1134,35 @@ namespace NetworkIntelligence.Services
                         {
                             PreferredProductDtos selectedProductTwo = null;
 
-                            if (!preferredProductsType2.All(s => StringHelper.CompareString(s.ProductAlias, "N/A", StringHelper.ComparisonType.Equals)))
+                            if (
+                                !preferredProductsType2.All(s =>
+                                    StringHelper.CompareString(
+                                        s.ProductAlias,
+                                        "N/A",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                )
+                            )
                             {
-                                var otherSpeeds = preferredProductsType2.Where(q => !StringHelper.CompareString(q.ProductAlias, "N/A", StringHelper.ComparisonType.Equals)).ToList();
+                                var otherSpeeds = preferredProductsType2
+                                    .Where(q =>
+                                        !StringHelper.CompareString(
+                                            q.ProductAlias,
+                                            "N/A",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                    )
+                                    .ToList();
 
-                                selectedProductTwo = otherSpeeds.OrderBy(z => z.Price).FirstOrDefault();
+                                selectedProductTwo = otherSpeeds
+                                    .OrderBy(z => z.Price)
+                                    .FirstOrDefault();
                             }
                             else
                             {
-                                selectedProductTwo = preferredProductsType2.OrderBy(z => z.Price).FirstOrDefault();
+                                selectedProductTwo = preferredProductsType2
+                                    .OrderBy(z => z.Price)
+                                    .FirstOrDefault();
                             }
 
                             return selectedProductTwo;
@@ -858,7 +1190,11 @@ namespace NetworkIntelligence.Services
             baseUrl
             + "&address="
             + HelperClass.cleanStringToAlphaNumeric(Location.Street)
-            + (string.IsNullOrEmpty(Location.Street2) ? "" : " " + HelperClass.cleanStringToAlphaNumeric(Location.Street2))
+            + (
+                string.IsNullOrEmpty(Location.Street2)
+                    ? ""
+                    : " " + HelperClass.cleanStringToAlphaNumeric(Location.Street2)
+            )
             + ","
             + Location.City
             + ","
@@ -880,7 +1216,11 @@ namespace NetworkIntelligence.Services
             baseUrl
             + "&streetAddress="
             + HelperClass.cleanStringToAlphaNumeric(Location.Street)
-            + (string.IsNullOrEmpty(Location.Street2) ? "" : " " + HelperClass.cleanStringToAlphaNumeric(Location.Street2))
+            + (
+                string.IsNullOrEmpty(Location.Street2)
+                    ? ""
+                    : " " + HelperClass.cleanStringToAlphaNumeric(Location.Street2)
+            )
             + "&city="
             + Location.City
             + "&state="
@@ -902,7 +1242,7 @@ namespace NetworkIntelligence.Services
 
         /// <summary>
         /// Processes the broadband request by querying various APIs, finding the cheapest product, and invoking CMS API for each product in NI, BS and CarrierService.
-        /// Once NI with carrier is there; PIM and CMS call is performed by productwise of that location. 
+        /// Once NI with carrier is there; PIM and CMS call is performed by productwise of that location.
         /// It also includes to set ReadFlag (aka Default flag) to set to 't' among multiple existence of carriers
         /// </summary>
         /// <param name="connectedToFiberBroadbandEvent">An object implementing the IBBRequest interface, containing information about the broadband request.</param>
@@ -930,18 +1270,27 @@ namespace NetworkIntelligence.Services
 
             if (result == true)
             {
-                await _carriersService.QueryEbondedVendors(connectedToFiberBroadbandEvent.QuoteRequestLocationId, connectedToFiberBroadbandEvent.Locations, "Broadband");
-                var marketType = await QueryBBMarketType(connectedToFiberBroadbandEvent.Locations.Zip, _broadbandRepository);
+                await _carriersService.QueryEbondedVendors(
+                    connectedToFiberBroadbandEvent.QuoteRequestLocationId,
+                    connectedToFiberBroadbandEvent.Locations,
+                    "Broadband"
+                );
+                var marketType = await QueryBBMarketType(
+                    connectedToFiberBroadbandEvent.Locations.Zip,
+                    _broadbandRepository
+                );
 
                 #region pim - FindCheapeastProduct and cms invocation
 
                 //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
-                foreach (int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds)
+                foreach (
+                    int productId in connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds
+                )
                 {
                     var _pimResponse = await _pimService.QueryForBB(
                         connectedToFiberBroadbandEvent.QuoteBusinessUnit,
-                        connectedToFiberBroadbandEvent.QuoteCurrencyType, 
-                        productId, 
+                        connectedToFiberBroadbandEvent.QuoteCurrencyType,
+                        productId,
                         marketType,
                         companyId: connectedToFiberBroadbandEvent.CompanyID
                     );
@@ -951,23 +1300,39 @@ namespace NetworkIntelligence.Services
                         await FindCheapestProduct(productId);
 
                         if (
-                            !_pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", StringHelper.ComparisonType.Equals)) &&
-                            Shared.IsA3OrDev(connectedToFiberBroadbandEvent.CompanyID)
+                            !_pimResponse.data.Any(x =>
+                                StringHelper.CompareString(
+                                    x.productCodeDesc,
+                                    "Granite Unmatched Router",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                            ) && Shared.IsA3OrDev(connectedToFiberBroadbandEvent.CompanyID)
                         )
                         {
-                            await _cmsService.QueryCmsApiForBroadBandByProduct(productId, connectedToFiberBroadbandEvent.QuoteCurrencyType);
+                            await _cmsService.QueryCmsApiForBroadBandByProduct(
+                                productId,
+                                connectedToFiberBroadbandEvent.QuoteCurrencyType
+                            );
                         }
                     }
                 }
                 #endregion
             }
 
-            _logger.LogInformation("Process Broadband EXIT {0}", JsonConvert.SerializeObject(connectedToFiberBroadbandEvent));
+            _logger.LogInformation(
+                "Process Broadband EXIT {0}",
+                JsonConvert.SerializeObject(connectedToFiberBroadbandEvent)
+            );
 
             return true;
         }
 
-        public async Task<bool> QueryBSAndDirect(int quoteRequestId, int quoteRequestLocationId, List<int> quoteRequestLocationProductIds, NetworkIntelligenceApiV6Location location)
+        public async Task<bool> QueryBSAndDirect(
+            int quoteRequestId,
+            int quoteRequestLocationId,
+            List<int> quoteRequestLocationProductIds,
+            NetworkIntelligenceApiV6Location location
+        )
         {
             await QueryBuildingSilverApi(
                 quoteRequestId,
@@ -977,7 +1342,11 @@ namespace NetworkIntelligence.Services
                 "BROADBAND"
             );
 
-            await _carriersService.QueryEbondedVendors(quoteRequestLocationId, location, "Broadband");
+            await _carriersService.QueryEbondedVendors(
+                quoteRequestLocationId,
+                location,
+                "Broadband"
+            );
 
             return true;
         }
@@ -992,31 +1361,59 @@ namespace NetworkIntelligence.Services
                 "BROADBAND"
             );
 
-            await _carriersService.QueryEbondedVendors(connectedToFiberBroadbandEvent.QuoteRequestLocationId, connectedToFiberBroadbandEvent.Locations, "Broadband");
+            await _carriersService.QueryEbondedVendors(
+                connectedToFiberBroadbandEvent.QuoteRequestLocationId,
+                connectedToFiberBroadbandEvent.Locations,
+                "Broadband"
+            );
 
             return true;
         }
 
         /// <summary>
-        /// Queries the Connect Base APIs, NetworkIntelligence and BuildingSilver, 
+        /// Queries the Connect Base APIs, NetworkIntelligence and BuildingSilver,
         /// </summary>
         /// <param name="quoteRequestId"></param>
         /// <param name="quoteRequestLocationId"></param>
         /// <param name="quoteRequestLocationProductIds"></param>
         /// <param name="location"></param>
         /// <returns></returns>
-        public async Task<bool> QueryConnectBaseParallel(int quoteRequestId, int quoteRequestLocationId, List<int> quoteRequestLocationProductIds, NetworkIntelligenceApiV6Location location)
+        public async Task<bool> QueryConnectBaseParallel(
+            int quoteRequestId,
+            int quoteRequestLocationId,
+            List<int> quoteRequestLocationProductIds,
+            NetworkIntelligenceApiV6Location location
+        )
         {
             bool result = false;
-            Task<NetworkIntelligenceResponseDto> niTask = QueryNetworkIntelligenceApi(quoteRequestId, quoteRequestLocationId, quoteRequestLocationProductIds, location, "Broadband", true);
-            Task<BuildingSilverResponseDto> bsTask = QueryBuildingSilverApi(quoteRequestId, quoteRequestLocationId, quoteRequestLocationProductIds, location, "Broadband", true);
+            Task<NetworkIntelligenceResponseDto> niTask = QueryNetworkIntelligenceApi(
+                quoteRequestId,
+                quoteRequestLocationId,
+                quoteRequestLocationProductIds,
+                location,
+                "Broadband",
+                true
+            );
+            Task<BuildingSilverResponseDto> bsTask = QueryBuildingSilverApi(
+                quoteRequestId,
+                quoteRequestLocationId,
+                quoteRequestLocationProductIds,
+                location,
+                "Broadband",
+                true
+            );
 
             await Task.WhenAll(niTask, bsTask);
 
             NetworkIntelligenceResponseDto niDto = await niTask;
             BuildingSilverResponseDto bsDto = await bsTask;
 
-            if (niDto != null && niDto?.Status.ToUpper() == "SUCCESS" && bsDto != null && bsDto?.Status.ToUpper() == "SUCCESS")
+            if (
+                niDto != null
+                && niDto?.Status.ToUpper() == "SUCCESS"
+                && bsDto != null
+                && bsDto?.Status.ToUpper() == "SUCCESS"
+            )
             {
                 // Save both with 1 sproc
                 if (!await _broadbandRepository.SaveConnectBaseResponses(niDto, bsDto))
@@ -1072,48 +1469,78 @@ namespace NetworkIntelligence.Services
                     foreach (var locationProduct in location.QuoteRequestLocationProducts)
                     {
                         int quoteLocationProductID = 0;
-                        GraniteSpeedAndUnit downloadSpeed = new GraniteSpeedAndUnit(locationProduct.DownloadSpeedInMbps);
-                        GraniteSpeedAndUnit uploadSpeed = new GraniteSpeedAndUnit(locationProduct.UploadSpeedInMbps);
+                        GraniteSpeedAndUnit downloadSpeed = new GraniteSpeedAndUnit(
+                            locationProduct.DownloadSpeedInMbps
+                        );
+                        GraniteSpeedAndUnit uploadSpeed = new GraniteSpeedAndUnit(
+                            locationProduct.UploadSpeedInMbps
+                        );
                         if (
-                            int.TryParse(locationProduct.QuoteLocationProductID, out quoteLocationProductID) &&
-                            downloadSpeed.getSpeedInMbps() != 0 &&
-                            uploadSpeed.getSpeedInMbps() != 0
+                            int.TryParse(
+                                locationProduct.QuoteLocationProductID,
+                                out quoteLocationProductID
+                            )
+                            && downloadSpeed.getSpeedInMbps() != 0
+                            && uploadSpeed.getSpeedInMbps() != 0
                         )
                         {
                             ISpan childSpan = APM.getSpan("Update-Location-Product", "custom");
-                            childSpan.SetLabel("Quote-Update-Info", $"QRL: {location.QuoteLocationID} | QLP: {locationProduct.QuoteLocationProductID}");
+                            childSpan.SetLabel(
+                                "Quote-Update-Info",
+                                $"QRL: {location.QuoteLocationID} | QLP: {locationProduct.QuoteLocationProductID}"
+                            );
                             childSpan.SetLabel("QRL-ID", location.QuoteLocationID);
                             childSpan.SetLabel("QLP-ID", locationProduct.QuoteLocationProductID);
 
-                            await _quoteRepository.UpdateQuoteDetailStatus(int.Parse(locationProduct.QuoteLocationProductID), QuoteDetailStatus.ProductandPricingPending.ToString());
-                            // GET PIM DETAILS FOR UPDATE QUOTE
-                            var pimDetails = await _broadbandRepository.GetBroadbandPIMQuoteDetailsByVendor(
-                                quoteLocationProductID,
-                                locationProduct.Vendor,
-                                downloadSpeed,
-                                uploadSpeed
+                            await _quoteRepository.UpdateQuoteDetailStatus(
+                                int.Parse(locationProduct.QuoteLocationProductID),
+                                QuoteDetailStatus.ProductandPricingPending.ToString()
                             );
+                            // GET PIM DETAILS FOR UPDATE QUOTE
+                            var pimDetails =
+                                await _broadbandRepository.GetBroadbandPIMQuoteDetailsByVendor(
+                                    quoteLocationProductID,
+                                    locationProduct.Vendor,
+                                    downloadSpeed,
+                                    uploadSpeed
+                                );
 
                             foreach (var details in pimDetails)
                             {
                                 PimResponse pimResponse = null;
 
-                                if (StringHelper.CompareString(details.GraniteVendor, "ATT", StringHelper.ComparisonType.Contains))
+                                if (
+                                    StringHelper.CompareString(
+                                        details.GraniteVendor,
+                                        "ATT",
+                                        StringHelper.ComparisonType.Contains
+                                    )
+                                )
                                 {
-                                    List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(details, QuoteType.QuoteUpdate);
+                                    List<PimSearch> _listPimSearchRecord =
+                                        await _pimService.QueryForBB_GetPIMSearchRecord_BB_ATT(
+                                            details,
+                                            QuoteType.QuoteUpdate
+                                        );
 
-                                    pimResponse = await _pimService.QueryForBB_ProcessResponse_BB_ATT(
-                                        details.BusinessUnit,
-                                        details.CurrencyType,
-                                        details.QuoteLocationProductID,
-                                        details,
-                                        _listPimSearchRecord,
-                                        QuoteType.QuoteUpdate
-                                    );
+                                    pimResponse =
+                                        await _pimService.QueryForBB_ProcessResponse_BB_ATT(
+                                            details.BusinessUnit,
+                                            details.CurrencyType,
+                                            details.QuoteLocationProductID,
+                                            details,
+                                            _listPimSearchRecord,
+                                            QuoteType.QuoteUpdate
+                                        );
                                 }
                                 else
                                 {
-                                    List<PimSearch> _listPimSearchRecord = await _pimService.QueryForBB_GetPIMSearchRecord_BB(details, details.MarketType, QuoteType.QuoteUpdate);
+                                    List<PimSearch> _listPimSearchRecord =
+                                        await _pimService.QueryForBB_GetPIMSearchRecord_BB(
+                                            details,
+                                            details.MarketType,
+                                            QuoteType.QuoteUpdate
+                                        );
 
                                     pimResponse = await _pimService.QueryForBB_ProcessResponse_BB(
                                         details.BusinessUnit,
@@ -1127,12 +1554,30 @@ namespace NetworkIntelligence.Services
 
                                 if (pimResponse != null)
                                 {
-                                    await _quoteRepository.UpdateQuoteDetailStatus(quoteLocationProductID, QuoteDetailStatus.CompletedPIM.ToString());
+                                    await _quoteRepository.UpdateQuoteDetailStatus(
+                                        quoteLocationProductID,
+                                        QuoteDetailStatus.CompletedPIM.ToString()
+                                    );
 
-                                    if (!pimResponse.data.Any(x => StringHelper.CompareString(x.productCodeDesc, "Granite Unmatched Router", StringHelper.ComparisonType.Equals)))
+                                    if (
+                                        !pimResponse.data.Any(x =>
+                                            StringHelper.CompareString(
+                                                x.productCodeDesc,
+                                                "Granite Unmatched Router",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                        )
+                                    )
                                     {
-                                        await _quoteRepository.UpdateQuoteDetailStatus(quoteLocationProductID, QuoteDetailStatus.ProductandPricingPending.ToString());
-                                        await _cmsService.QueryCmsApiForBroadBandByProduct(quoteLocationProductID, "USD", QuoteType.QuoteUpdate);
+                                        await _quoteRepository.UpdateQuoteDetailStatus(
+                                            quoteLocationProductID,
+                                            QuoteDetailStatus.ProductandPricingPending.ToString()
+                                        );
+                                        await _cmsService.QueryCmsApiForBroadBandByProduct(
+                                            quoteLocationProductID,
+                                            "USD",
+                                            QuoteType.QuoteUpdate
+                                        );
                                     }
                                 }
                             }
@@ -1144,13 +1589,17 @@ namespace NetworkIntelligence.Services
             }
             catch (NullReferenceException ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (37d2f203-879c-466e-9b26-284b4e329ea4) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (37d2f203-879c-466e-9b26-284b4e329ea4) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
                 APM.spanCaptureException(span, ex);
                 return false;
             }
             catch (Exception ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (4d784282-944b-47f1-8a4c-d21cdb09cfdb) Broadband Unhanlded Exception: {ex.Message}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (4d784282-944b-47f1-8a4c-d21cdb09cfdb) Broadband Unhanlded Exception: {ex.Message}"
+                );
                 APM.spanCaptureException(span, ex);
                 return false;
             }
@@ -1158,7 +1607,7 @@ namespace NetworkIntelligence.Services
             {
                 APM.endSpan(span);
             }
-           
+
             return true;
         }
 
@@ -1171,21 +1620,35 @@ namespace NetworkIntelligence.Services
         /// <returns>Returns Building Name for passed location object.</returns>
         /// <remarks>
         /// </remarks>
-        public async Task<string> QueryBuildingSilverApiForBuildingName(int quoteRequestId, string productType, Location location)
-        {           
-
-            _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApiForBuildingName - QuoteRequestLocationId " +  quoteRequestId + " for Product Type - " + productType);
+        public async Task<string> QueryBuildingSilverApiForBuildingName(
+            int quoteRequestId,
+            string productType,
+            Location location
+        )
+        {
+            _logger.LogInformation(
+                "NetworkIntelligenceService:QueryBuildingSilverApiForBuildingName - QuoteRequestLocationId "
+                    + quoteRequestId
+                    + " for Product Type - "
+                    + productType
+            );
             string BuildingName = "";
             ISpan span = APM.getSpan($"BuildingSilver-{productType}-BuildingName", "ConnectBase");
 
             try
             {
-                var requestUrl = StreetAddressToUrlForBuildingAPI(_config.ConnectedWorldBuildingSilverConfig.BaseUrl, location);
+                var requestUrl = StreetAddressToUrlForBuildingAPI(
+                    _config.ConnectedWorldBuildingSilverConfig.BaseUrl,
+                    location
+                );
 
                 _logger.LogDebug("QueryBuildingSilverApiForBuildingName URL [" + requestUrl + "]");
 
                 var client = new RestClient();
-                client.AddDefaultHeader("Ocp-Apim-Subscription-Key", _config.ConnectedWorldBuildingSilverConfig.PrimaryKey);
+                client.AddDefaultHeader(
+                    "Ocp-Apim-Subscription-Key",
+                    _config.ConnectedWorldBuildingSilverConfig.PrimaryKey
+                );
 
                 RestRequest request = new RestRequest(requestUrl, Method.Get);
                 request.AddHeader("Accept", "application/json;odata=verbose");
@@ -1199,12 +1662,21 @@ namespace NetworkIntelligence.Services
                 string responseDescription = string.Empty;
                 while (!isSuccessful && cntRetry < 5)
                 {
-                    var restResult =  await client.ExecuteAsync(request);
+                    var restResult = await client.ExecuteAsync(request);
                     responseJson = restResult.Content;
                     responseCode = restResult.StatusCode.ToString();
                     responseDescription = restResult.StatusDescription;
 
-                    _logger.LogInformation("NetworkIntelligenceService:QueryBuildingSilverApiForBuildingName - QuoteRequestId " + quoteRequestId + " for Product Type - " + productType  + " for Retry Count " + cntRetry + " Response: " + responseJson);
+                    _logger.LogInformation(
+                        "NetworkIntelligenceService:QueryBuildingSilverApiForBuildingName - QuoteRequestId "
+                            + quoteRequestId
+                            + " for Product Type - "
+                            + productType
+                            + " for Retry Count "
+                            + cntRetry
+                            + " Response: "
+                            + responseJson
+                    );
 
                     if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
                     {
@@ -1216,10 +1688,17 @@ namespace NetworkIntelligence.Services
                     }
                     else
                     {
-                        if ((bool)(restResult?.StatusDescription?.Contains("Not Found", StringComparison.InvariantCultureIgnoreCase)))
+                        if (
+                            (bool)(
+                                restResult?.StatusDescription?.Contains(
+                                    "Not Found",
+                                    StringComparison.InvariantCultureIgnoreCase
+                                )
+                            )
+                        )
                         {
                             break;
-                        } 
+                        }
                         else
                         {
                             cntRetry++;
@@ -1227,34 +1706,65 @@ namespace NetworkIntelligence.Services
                     }
                 }
 
-                if (HelperClass.IsValidJson(responseJson) && !StringHelper.CompareString(responseJson, @"{""statusCode"":404,""message"":""No Values Returned""}", StringHelper.ComparisonType.Contains))
+                if (
+                    HelperClass.IsValidJson(responseJson)
+                    && !StringHelper.CompareString(
+                        responseJson,
+                        @"{""statusCode"":404,""message"":""No Values Returned""}",
+                        StringHelper.ComparisonType.Contains
+                    )
+                )
                 {
-                    var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(responseJson, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+                    var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(
+                        responseJson,
+                        new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
+                    );
 
-                    var locationsList = responseDto.results.Where(item =>
-                    !string.IsNullOrEmpty(item.provider) &&
-                    (item.provider.Equals("GRANITE TELECOMMUNICATIONS LLC", StringComparison.InvariantCultureIgnoreCase) ||
-                    item.provider.Equals("Walmart Tenant Access", StringComparison.InvariantCultureIgnoreCase)) &&
-                    !string.IsNullOrEmpty(item.buildingname) &&
-                    !item.buildingname.Contains(location.Street, StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    var locationsList = responseDto
+                        .results.Where(item =>
+                            !string.IsNullOrEmpty(item.provider)
+                            && (
+                                item.provider.Equals(
+                                    "GRANITE TELECOMMUNICATIONS LLC",
+                                    StringComparison.InvariantCultureIgnoreCase
+                                )
+                                || item.provider.Equals(
+                                    "Walmart Tenant Access",
+                                    StringComparison.InvariantCultureIgnoreCase
+                                )
+                            )
+                            && !string.IsNullOrEmpty(item.buildingname)
+                            && !item.buildingname.Contains(
+                                location.Street,
+                                StringComparison.InvariantCultureIgnoreCase
+                            )
+                        )
+                        .FirstOrDefault();
 
-                    BuildingName = !string.IsNullOrEmpty(locationsList?.buildingname) ? locationsList?.buildingname : "";
+                    BuildingName = !string.IsNullOrEmpty(locationsList?.buildingname)
+                        ? locationsList?.buildingname
+                        : "";
                 }
             }
-
             catch (TimeoutException ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (716bb5ce-aead-4d48-9cd6-be533119ecb2) TimeOutException: {ex.Message}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (716bb5ce-aead-4d48-9cd6-be533119ecb2) TimeOutException: {ex.Message}"
+                );
                 APM.spanCaptureException(span, ex);
             }
             catch (NullReferenceException ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (5b96826f-d509-4afc-84ad-8dadb0318164) Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (5b96826f-d509-4afc-84ad-8dadb0318164) Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
                 APM.spanCaptureException(span, ex);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (12ccece9-d2df-4214-bf59-91bed6fb3230) Exception: {ex.Message}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (12ccece9-d2df-4214-bf59-91bed6fb3230) Exception: {ex.Message}"
+                );
                 APM.spanCaptureException(span, ex);
             }
             finally
@@ -1264,5 +1774,5 @@ namespace NetworkIntelligence.Services
 
             return BuildingName;
         }
-    }    
+    }
 }

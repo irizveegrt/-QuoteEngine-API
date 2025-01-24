@@ -1,22 +1,22 @@
-﻿using ServiceAvailabilityAPI.Models;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
 using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
+using System.Reflection.Emit;
+using System.Runtime.Caching;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
+using Domain.Configuration;
+using Domain.Model;
+using Domain.SARepositories.Extensions;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Domain.Configuration;
-using Domain.SARepositories.Extensions;
-using System.Runtime.Caching;
-using Microsoft.Extensions.Caching.Memory;
-using Domain.Model;
-using System.Threading;
-using System.Reflection.Emit;
 using Newtonsoft.Json;
 using RestSharp;
+using ServiceAvailabilityAPI.Models;
 
 namespace Domain.Repositories
 {
@@ -61,7 +61,12 @@ namespace Domain.Repositories
         /// <param name="databaseOptions">The options for the database connection.</param>
         /// <param name="memoryCache">The memory cache used for caching data.</param>
         /// <param name="config">The server configuration options.</param>
-        public CurrencyRespository(ILogger<CurrencyRespository> logger, IOptions<DatabaseOptions> databaseOptions, IMemoryCache memoryCache, IOptionsMonitor<ServerConfiguration> config)
+        public CurrencyRespository(
+            ILogger<CurrencyRespository> logger,
+            IOptions<DatabaseOptions> databaseOptions,
+            IMemoryCache memoryCache,
+            IOptionsMonitor<ServerConfiguration> config
+        )
         {
             _logger = logger;
             _databaseOptions = databaseOptions.Value;
@@ -86,8 +91,9 @@ namespace Domain.Repositories
                 {
                     cadToUsdRate = await FetchExchangeRate("USD", "CAD");
 
-                    var cacheOptions = new MemoryCacheEntryOptions()
-                            .SetSlidingExpiration(TimeSpan.FromHours(24));
+                    var cacheOptions = new MemoryCacheEntryOptions().SetSlidingExpiration(
+                        TimeSpan.FromHours(24)
+                    );
 
                     _memoryCache.Set("CADtoUSDRate", cadToUsdRate, cacheOptions);
                     _logger.LogInformation("Cached the CAD rate sucessfully");
@@ -107,11 +113,11 @@ namespace Domain.Repositories
         /// <param name="baseCurrency">The base currency for which the exchange rate is to be fetched.</param>
         /// <param name="currency">The currency to which the base currency is to be converted.</param>
         /// <returns>
-        /// A <see cref="Task{TResult}"/> representing the result of the asynchronous operation. 
+        /// A <see cref="Task{TResult}"/> representing the result of the asynchronous operation.
         /// The task result contains the exchange rate as a decimal.
         /// </returns>
         /// <remarks>
-        /// This method first tries to fetch the exchange rate from a stored procedure. If the stored procedure returns null, 
+        /// This method first tries to fetch the exchange rate from a stored procedure. If the stored procedure returns null,
         /// or if the exchange rate from the stored procedure is more than 30 days old, it fetches the exchange rate from an API.
         /// If the exchange rate from the API is greater than 0, it saves the exchange rate to the database and returns it.
         /// If the exchange rate from the stored procedure is less than or equal to 30 days old, it returns the exchange rate from the stored procedure.
@@ -143,19 +149,27 @@ namespace Domain.Repositories
                         exchangeRate = rateFromApi;
                         var dbSave = await SaveExchangeToDB(baseCurrency, currency, exchangeRate);
                     }
-                } 
+                }
                 else
                 {
                     // Check date logic
                     // If need new rate, fetch and save
                     // Otherwise return the rate
-                    if (DateTime.Now.Subtract(cadToUsd.LastUpdated).Days > 30) {
-                        decimal rateFromApi = await FetchExchangeRateFromAPI(baseCurrency, currency);
+                    if (DateTime.Now.Subtract(cadToUsd.LastUpdated).Days > 30)
+                    {
+                        decimal rateFromApi = await FetchExchangeRateFromAPI(
+                            baseCurrency,
+                            currency
+                        );
 
                         if (rateFromApi > 0)
                         {
                             exchangeRate = rateFromApi;
-                            var dbSave = await SaveExchangeToDB(baseCurrency, currency, exchangeRate);
+                            var dbSave = await SaveExchangeToDB(
+                                baseCurrency,
+                                currency,
+                                exchangeRate
+                            );
                         }
                     }
                     else
@@ -166,11 +180,15 @@ namespace Domain.Repositories
             }
             catch (NullReferenceException ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (1e5f384e-ed77-4afe-9b7c-dcb09bda90e5) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (1e5f384e-ed77-4afe-9b7c-dcb09bda90e5) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
             }
             catch (Exception ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (94fcb659-be9a-494f-849e-01dc964da5e2) Exception: {ex.Message}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (94fcb659-be9a-494f-849e-01dc964da5e2) Exception: {ex.Message}"
+                );
             }
 
             return exchangeRate;
@@ -209,12 +227,16 @@ namespace Domain.Repositories
 
                 if (HelperClass.IsValidJson(responseJson))
                 {
-                    exchangeResults = JsonConvert.DeserializeObject<ExchangeAPIResults>(responseJson);
+                    exchangeResults = JsonConvert.DeserializeObject<ExchangeAPIResults>(
+                        responseJson
+                    );
 
                     if (exchangeResults?.data != null && exchangeResults.data.ContainsKey(currency))
                     {
                         result = exchangeResults.data[currency].value;
-                        _logger.LogInformation($"Received from the Exchange API the {currency} rate: {result}");
+                        _logger.LogInformation(
+                            $"Received from the Exchange API the {currency} rate: {result}"
+                        );
                     }
                     else
                     {
@@ -224,11 +246,15 @@ namespace Domain.Repositories
             }
             catch (NullReferenceException ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (1b0119d7-de23-431c-a241-3968ecc585b7) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (1b0119d7-de23-431c-a241-3968ecc585b7) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
             }
             catch (Exception ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (19a275db-37d6-4af6-8e81-5b957ed9463c) Exception: {ex.Message}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (19a275db-37d6-4af6-8e81-5b957ed9463c) Exception: {ex.Message}"
+                );
             }
 
             return result;
@@ -243,25 +269,40 @@ namespace Domain.Repositories
         /// Returns a <see cref="CurrencyExchange"/> object that contains the exchange rate information.
         /// </returns>
         /// <remarks>
-        /// This method fetches the exchange rate from the stored procedure '[InternalService].[GetExchangeRate]'. 
+        /// This method fetches the exchange rate from the stored procedure '[InternalService].[GetExchangeRate]'.
         /// It uses the provided base currency and the currency to which it is to be converted as parameters for the stored procedure.
         /// The method returns a <see cref="CurrencyExchange"/> object that contains the exchange rate information.
         /// If the method fails to fetch the exchange rate, it logs the error and returns null.
         /// </remarks>
         /// <exception cref="NullReferenceException">Thrown when the method fails to fetch the exchange rate due to a null reference.</exception>
         /// <exception cref="Exception">Thrown when the method fails to fetch the exchange rate due to an unknown error.</exception>
-        public async Task<CurrencyExchange> FetchExchangeFromProc(string baseCurrency, string currency)
+        public async Task<CurrencyExchange> FetchExchangeFromProc(
+            string baseCurrency,
+            string currency
+        )
         {
             var dtos = new List<CurrencyExchange>();
             CurrencyExchange resultValue = null;
             _logger.LogInformation($"Calling DB for {currency} Rate");
             try
             {
-                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+                using (
+                    SqlConnection sqlConnection = new SqlConnection(
+                        _databaseOptions.QuotingConnectionString
+                    )
+                )
                 {
                     await sqlConnection.OpenAsync();
 
-                    using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[GetExchangeRate]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+                    using (
+                        SqlCommand sqlCommand = new SqlCommand(
+                            "[InternalService].[GetExchangeRate]",
+                            sqlConnection
+                        )
+                        {
+                            CommandType = CommandType.StoredProcedure,
+                        }
+                    )
                     {
                         SqlParameter errInfoOut = AppendParameters(sqlCommand);
 
@@ -272,28 +313,41 @@ namespace Domain.Repositories
                         {
                             while (await sqlDataReader.ReadAsync())
                             {
-                                dtos.Add(new CurrencyExchange
-                                {
-                                    Base = sqlDataReader.GetStringEx("Base"),
-                                    Currency = sqlDataReader.GetStringEx("Currency"),
-                                    ExchangeValue = sqlDataReader.GetDecimal("ExchangeValue"),
-                                    LastUpdated = sqlDataReader.GetDateTime("LastUpdated")
-                                });
+                                dtos.Add(
+                                    new CurrencyExchange
+                                    {
+                                        Base = sqlDataReader.GetStringEx("Base"),
+                                        Currency = sqlDataReader.GetStringEx("Currency"),
+                                        ExchangeValue = sqlDataReader.GetDecimal("ExchangeValue"),
+                                        LastUpdated = sqlDataReader.GetDateTime("LastUpdated"),
+                                    }
+                                );
                             }
                         }
 
-                        if (dtos == null || dtos.Count < 1 && errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+                        if (
+                            dtos == null
+                            || dtos.Count < 1
+                                && errInfoOut.Value != DBNull.Value
+                                && !string.IsNullOrEmpty(errInfoOut.Value.ToString())
+                        )
                         {
                             throw new Exception(errInfoOut.Value.ToString());
                         }
                         else
                         {
-                            var cadRate = dtos.Where(x => x.Base == baseCurrency && x.Currency == currency).FirstOrDefault();
+                            var cadRate = dtos.Where(x =>
+                                    x.Base == baseCurrency && x.Currency == currency
+                                )
+                                .FirstOrDefault();
                             if (cadRate != null)
                             {
                                 resultValue = cadRate;
-                                _logger.LogInformation($"Received from the DB the {currency} rate: {resultValue.ExchangeValue}");
-                            } else
+                                _logger.LogInformation(
+                                    $"Received from the DB the {currency} rate: {resultValue.ExchangeValue}"
+                                );
+                            }
+                            else
                             {
                                 _logger.LogWarning($"Did not receive {currency} rate from the DB");
                             }
@@ -304,11 +358,15 @@ namespace Domain.Repositories
             }
             catch (NullReferenceException ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (da8c601c-f6b2-4c79-bb4e-70ef3f11d820) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (da8c601c-f6b2-4c79-bb4e-70ef3f11d820) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
             }
             catch (Exception ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (53444a2c-14fc-4329-9ee2-66d90ca0f9e7) Exception: {ex.Message}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (53444a2c-14fc-4329-9ee2-66d90ca0f9e7) Exception: {ex.Message}"
+                );
             }
 
             return resultValue;
@@ -329,17 +387,33 @@ namespace Domain.Repositories
         /// </remarks>
         /// <exception cref="NullReferenceException">Thrown when a null reference exception occurs during the execution of the stored procedure.</exception>
         /// <exception cref="Exception">Thrown when a general exception occurs during the execution of the stored procedure.</exception>
-        public async Task<bool> SaveExchangeToDB(string baseCurrency, string currency, decimal exchangeValue)
+        public async Task<bool> SaveExchangeToDB(
+            string baseCurrency,
+            string currency,
+            decimal exchangeValue
+        )
         {
             var result = false;
             _logger.LogInformation($"Saving {currency} exchange rate: {exchangeValue}");
             try
             {
-                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+                using (
+                    SqlConnection sqlConnection = new SqlConnection(
+                        _databaseOptions.QuotingConnectionString
+                    )
+                )
                 {
                     await sqlConnection.OpenAsync();
 
-                    using (SqlCommand sqlCommand = new SqlCommand("[InternalService].[SaveExchangeRate]", sqlConnection) { CommandType = CommandType.StoredProcedure })
+                    using (
+                        SqlCommand sqlCommand = new SqlCommand(
+                            "[InternalService].[SaveExchangeRate]",
+                            sqlConnection
+                        )
+                        {
+                            CommandType = CommandType.StoredProcedure,
+                        }
+                    )
                     {
                         SqlParameter errInfoOut = AppendParameters(sqlCommand);
 
@@ -349,14 +423,18 @@ namespace Domain.Repositories
 
                         await sqlCommand.ExecuteNonQueryAsync();
 
-
-                        if (errInfoOut.Value != DBNull.Value && !string.IsNullOrEmpty(errInfoOut.Value.ToString()))
+                        if (
+                            errInfoOut.Value != DBNull.Value
+                            && !string.IsNullOrEmpty(errInfoOut.Value.ToString())
+                        )
                         {
                             result = false;
-                            _logger.LogWarning($"Failed to save {currency} exchange rate to the DB");
+                            _logger.LogWarning(
+                                $"Failed to save {currency} exchange rate to the DB"
+                            );
                         }
-                        else 
-                        { 
+                        else
+                        {
                             result = true;
                             _logger.LogInformation($"Sucessfully saved {currency} rate to the DB");
                         }
@@ -366,11 +444,15 @@ namespace Domain.Repositories
             }
             catch (NullReferenceException ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (da8c601c-f6b2-4c79-bb4e-70ef3f11d820) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (da8c601c-f6b2-4c79-bb4e-70ef3f11d820) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
             }
             catch (Exception ex)
             {
-                _logger.LogError($"{LoggingUtils.GetCallerName()} (53444a2c-14fc-4329-9ee2-66d90ca0f9e7) Exception: {ex.Message}");
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (53444a2c-14fc-4329-9ee2-66d90ca0f9e7) Exception: {ex.Message}"
+                );
             }
 
             return result;
@@ -392,16 +474,46 @@ namespace Domain.Repositories
         /// - ErrInfo: SqlDbType is SqlDbType.VarChar, Direction is ParameterDirection.Output, Size is -1.
         /// - ReturnCode: SqlDbType is SqlDbType.Int, Direction is ParameterDirection.Output.
         /// </remarks>
-        protected SqlParameter AppendParameters(SqlCommand sqlCommand, int quoteRequestLocationId = int.MinValue)
+        protected SqlParameter AppendParameters(
+            SqlCommand sqlCommand,
+            int quoteRequestLocationId = int.MinValue
+        )
         {
             sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
             if (quoteRequestLocationId > 0)
-                sqlCommand.Parameters.Add(new SqlParameter("QuoteRequestLocationID", quoteRequestLocationId));
-            sqlCommand.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
-            sqlCommand.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar });
-            sqlCommand.Parameters.Add(new SqlParameter("ApplicationName", _databaseOptions.ApplicationName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
-            SqlParameter errInfoOut = sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
-            sqlCommand.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+                sqlCommand.Parameters.Add(
+                    new SqlParameter("QuoteRequestLocationID", quoteRequestLocationId)
+                );
+            sqlCommand.Parameters.Add(
+                new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar }
+            );
+            sqlCommand.Parameters.Add(
+                new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar }
+            );
+            sqlCommand.Parameters.Add(
+                new SqlParameter("ApplicationName", _databaseOptions.ApplicationName)
+                {
+                    SqlDbType = SqlDbType.VarChar,
+                    Size = 100,
+                }
+            );
+            SqlParameter errInfoOut = sqlCommand.Parameters.Add(
+                new SqlParameter
+                {
+                    ParameterName = "ErrInfo",
+                    SqlDbType = SqlDbType.VarChar,
+                    Direction = ParameterDirection.Output,
+                    Size = -1,
+                }
+            );
+            sqlCommand.Parameters.Add(
+                new SqlParameter
+                {
+                    ParameterName = "ReturnCode",
+                    SqlDbType = SqlDbType.Int,
+                    Direction = ParameterDirection.Output,
+                }
+            );
 
             return errInfoOut;
         }
