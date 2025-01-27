@@ -1502,7 +1502,7 @@ namespace ServiceAvailabilityAPI.Services
                             GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
                                 _A3AccessType: isBroadbandGrid ? "GE Tail" : item.GraniteAccessType,
-                                _IPType: "STATIC",
+                                _IPType: item.IpType,
                                 countPimCallId: ++countPimCall
                             )
                         );
@@ -2126,9 +2126,9 @@ namespace ServiceAvailabilityAPI.Services
                             (
                                 r.productDetail2 == "MONTHLY SERVICE" || //Broadband filter
                                 (
-                                    !string.IsNullOrEmpty(r.productAlias) && //Walmart Tenant Access Filter
+                                    !string.IsNullOrEmpty(r.productAlias) && //Walmart Tenant Access & Grid BB Filter
                                     !string.IsNullOrEmpty(r.productDetail1) &&
-                                    r.productAlias.Equals("Tenant Broadband Access") &&
+                                    (r.productAlias.Equals("Tenant Broadband Access") || StringHelper.CompareString(r.productAlias, "Grid Broadband", ComparisonType.Equals)) &&
                                     r.productDetail1.Equals("Monthly Service", StringComparison.InvariantCultureIgnoreCase)
                                 )
                             ) &&
