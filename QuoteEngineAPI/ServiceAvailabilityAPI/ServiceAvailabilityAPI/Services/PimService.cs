@@ -1341,6 +1341,9 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     int i = 0;
                     bool IsNotPIMProcessed = false;
+
+                    _connectFiberResponseList = _connectFiberResponseList.DistinctBy(r => r.GraniteVendor).ToList();
+
                     foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                     {
                         ++i;
@@ -1451,13 +1454,26 @@ namespace ServiceAvailabilityAPI.Services
                     )
                     {
                         // User # 127292 - If GridLevelTier is having value, treat this as Broadband Grid.
-                        bool isBroadbandGrid = !string.IsNullOrEmpty(item.GridLevelTier);
+                        bool isBroadbandGrid =
+                            !string.IsNullOrEmpty(item.GridLevelTier)
+                            && (
+                                StringHelper.CompareString(
+                                    item.GridLevelTier,
+                                    "Tier 1",
+                                    ComparisonType.Equals
+                                )
+                                || StringHelper.CompareString(
+                                    item.GridLevelTier,
+                                    "Tier 2",
+                                    ComparisonType.Equals
+                                )
+                            );
 
                         //1. Installation
                         listPimSearch.Add(
                             GetPIMSearchRecord_GridActivation(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
-                                _A3AccessType: isBroadbandGrid ? "GE Tail" : item.GraniteAccessType,
+                                _A3AccessType: "GE Tail",
                                 countPimCallId: ++countPimCall)
                             );
 
@@ -1482,17 +1498,27 @@ namespace ServiceAvailabilityAPI.Services
                         listPimSearch.Add(
                             GetPIMSearchRecord_GridMonthlyService(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
-                                _A3AccessType: isBroadbandGrid ? "GE Tail" : item.GraniteAccessType,
+                                _A3AccessType: "GE Tail",
                                 _A3DownSpeedInKbps: BBGridSpeedInKbps, // Convert.ToDecimal(10 * 1024),// :Speed = 10M/10M to  Kbps
                                 _A3UpSpeedInKbps: null,
                                 countPimCallId: ++countPimCall,
                                 providerName: !string.IsNullOrEmpty(item.ProviderName) &&
                                                             item.ProviderName.Equals("Walmart Access", StringComparison.InvariantCultureIgnoreCase) ?
                                                             item.ProviderName : "",
-                                productAlias: !string.IsNullOrEmpty(item.ProviderName) &&
-                                item.ProviderName.Equals("Walmart Access", StringComparison.InvariantCultureIgnoreCase) ?
-                                "Tenant Broadband Access" : "",
-                                gridLevelTier: !string.IsNullOrEmpty(item.GridLevelTier) ? item.GridLevelTier : null,
+                                productAlias: !string.IsNullOrEmpty(item.ProviderName)
+                                    && item.ProviderName.Equals(
+                                        "Walmart Access",
+                                        StringComparison.InvariantCultureIgnoreCase
+                                    )
+                                        ? "Tenant Broadband Access"
+                                    : StringHelper.CompareString(
+                                        item.GraniteProductAlias,
+                                        "Expansion",
+                                        ComparisonType.Contains
+                                    )
+                                        ? item.GraniteProductAlias
+                                    : "",
+                                gridLevelTier: isBroadbandGrid ? item.GridLevelTier : null,
                                 isBBGrid: isBroadbandGrid
                             )
                         );
@@ -1501,7 +1527,7 @@ namespace ServiceAvailabilityAPI.Services
                         listPimSearch.Add(
                             GetPIMSearchRecord_GridIPBlock(item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
-                                _A3AccessType: isBroadbandGrid ? "GE Tail" : item.GraniteAccessType,
+                                _A3AccessType: "GE Tail",
                                 _IPType: item.IpType,
                                 countPimCallId: ++countPimCall
                             )
@@ -3083,7 +3109,13 @@ namespace ServiceAvailabilityAPI.Services
                 monthlyRecord.UploadSpeedInKbps = null;
             }
 
-            if (StringHelper.CompareString(productAlias, "Grid", ComparisonType.Contains))
+            if (
+                StringHelper.CompareString(
+                    productAlias,
+                    "Expansion",
+                    ComparisonType.Contains
+                ) && !isBBGrid
+            )
             {
                 monthlyRecord.ProductAlias = productAlias;
             }
