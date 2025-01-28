@@ -940,8 +940,8 @@ namespace ServiceAvailabilityAPI.Repositories
 
                 row["AccessMedia"] = bsResult.accessMediums?.FirstOrDefault();
                 row["Provider"] = bsResult.provider;
-                row["CustomProduct"] = bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && productType.Contains("GRID") &&
-                                       ((!string.IsNullOrEmpty(providerMap.CustomProducts) && StringHelper.CompareString(providerMap.CustomProducts, "Expansion", ComparisonType.Equals)) ||
+                row["CustomProduct"] = bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC" && (productType.ToUpper().Contains("GRID") || productType.ToUpper().Contains("BROADBAND")) &&
+                                       ((!string.IsNullOrEmpty(bsResult.customField?.locationstype) && StringHelper.CompareString(bsResult.customField?.locationstype, "Expansion", ComparisonType.Equals)) ||
                                         (!string.IsNullOrEmpty(bsResult.customField?.locationstype) && StringHelper.CompareString(bsResult.customField?.locationstype, "Proper", ComparisonType.Equals)))
                                        ? bsResult?.customField?.locationstype : providerMap?.CustomProducts;
 
