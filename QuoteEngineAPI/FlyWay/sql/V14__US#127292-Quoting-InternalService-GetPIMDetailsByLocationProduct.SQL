@@ -17,11 +17,11 @@ BEGIN TRANSACTION
 GO
 IF @@ERROR <> 0 SET NOEXEC ON
 GO
-PRINT N'Create OR Altering [Quote].[InternalService].[GetPIMDetailsByLocationProduct]'
+PRINT N'Altering [InternalService].[GetPIMDetailsByLocationProduct]'
 GO
 -- Alter procedure IE: create with parameters, headers and example
 
-ALTER PROCEDURE [InternalService].[GetPIMDetailsByLocationProduct]( 
+CREATE OR ALTER PROCEDURE [InternalService].[GetPIMDetailsByLocationProduct]( 
 	@SessionID              BIGINT = 0,  
 	@QuoteLocationProductID		INT, 
 	@MachineName            VARCHAR(100) = NULL,  
@@ -39,6 +39,7 @@ AS
    3.1		  06/24/2024			    JBromley		  Adding Quote Request Location Product Access Type Field
    4.0		  11/08/2024    Bug#126390  LVardave          Added function call - Serviceability.CheckPrequalStatus
    5.0	      01/15/2025    US#127292   LVardave          Added GridLevelTier column
+   5.1	      01/28/2025    BUG#134961  JBromley          Updated Granite Product Alias for Grid Expansion
 ----
 
 
@@ -92,7 +93,7 @@ BEGIN
 				  ,[GraniteVendor]
 				  ,[GraniteSpeed]
 				  ,[GraniteSpeedUnit]
-				  ,GraniteProductAlias
+				  ,CASE WHEN UPPER(pl.ProductClass) = 'EXPANSION' AND UPPER(pl.ProviderName) = 'GRANITE TELECOMMUNICATIONS LLC' THEN 'Grid Expansion' ELSE pl.GraniteProductAlias END GraniteProductAlias
 				  ,case when GraniteVendor = 'Windstream' then pl.ProductSubType else NULL  end GraniteMarket
 				  , qr.ProductDesc
 				  , pl.GridLevelTier

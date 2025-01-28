@@ -2031,6 +2031,9 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     int i = 0;
                     bool IsNotPIMProcessed = false;
+
+                    _connectFiberResponseList = _connectFiberResponseList.DistinctBy(r => r.GraniteVendor).ToList();
+
                     foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                     {
                         ++i;
@@ -2170,14 +2173,27 @@ namespace ServiceAvailabilityAPI.Services
                     )
                     {
                         // User # 127292 - If GridLevelTier is having value, treat this as Broadband Grid.
-                        bool isBroadbandGrid = !string.IsNullOrEmpty(item.GridLevelTier);
+                        bool isBroadbandGrid =
+                            !string.IsNullOrEmpty(item.GridLevelTier)
+                            && (
+                                StringHelper.CompareString(
+                                    item.GridLevelTier,
+                                    "Tier 1",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                || StringHelper.CompareString(
+                                    item.GridLevelTier,
+                                    "Tier 2",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                            );
 
                         //1. Installation
                         listPimSearch.Add(
                             GetPIMSearchRecord_GridActivation(
                                 item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
-                                _A3AccessType: isBroadbandGrid ? "GE Tail" : item.GraniteAccessType,
+                                _A3AccessType: "GE Tail",
                                 countPimCallId: ++countPimCall
                             )
                         );
@@ -2204,7 +2220,7 @@ namespace ServiceAvailabilityAPI.Services
                             GetPIMSearchRecord_GridMonthlyService(
                                 item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
-                                _A3AccessType: isBroadbandGrid ? "GE Tail" : item.GraniteAccessType,
+                                _A3AccessType: "GE Tail",
                                 _A3DownSpeedInKbps: BBGridSpeedInKbps, // Convert.ToDecimal(10 * 1024),// :Speed = 10M/10M to  Kbps
                                 _A3UpSpeedInKbps: null,
                                 countPimCallId: ++countPimCall,
@@ -2216,15 +2232,19 @@ namespace ServiceAvailabilityAPI.Services
                                     ? item.ProviderName
                                     : "",
                                 productAlias: !string.IsNullOrEmpty(item.ProviderName)
-                                && item.ProviderName.Equals(
-                                    "Walmart Access",
-                                    StringComparison.InvariantCultureIgnoreCase
-                                )
-                                    ? "Tenant Broadband Access"
+                                    && item.ProviderName.Equals(
+                                        "Walmart Access",
+                                        StringComparison.InvariantCultureIgnoreCase
+                                    )
+                                        ? "Tenant Broadband Access"
+                                    : StringHelper.CompareString(
+                                        item.GraniteProductAlias,
+                                        "Expansion",
+                                        StringHelper.ComparisonType.Contains
+                                    )
+                                        ? item.GraniteProductAlias
                                     : "",
-                                gridLevelTier: !string.IsNullOrEmpty(item.GridLevelTier)
-                                    ? item.GridLevelTier
-                                    : null,
+                                gridLevelTier: isBroadbandGrid ? item.GridLevelTier : null,
                                 isBBGrid: isBroadbandGrid
                             )
                         );
@@ -2234,7 +2254,7 @@ namespace ServiceAvailabilityAPI.Services
                             GetPIMSearchRecord_GridIPBlock(
                                 item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
-                                _A3AccessType: isBroadbandGrid ? "GE Tail" : item.GraniteAccessType,
+                                _A3AccessType: "GE Tail",
                                 _IPType: item.IpType,
                                 countPimCallId: ++countPimCall
                             )
@@ -3169,7 +3189,14 @@ namespace ServiceAvailabilityAPI.Services
                                         !string.IsNullOrEmpty(r.productAlias)
                                         && //Walmart Tenant Access & Grid BB Filter
                                         !string.IsNullOrEmpty(r.productDetail1)
-                                        && (r.productAlias.Equals("Tenant Broadband Access") || StringHelper.CompareString(r.productAlias, "Grid Broadband", StringHelper.ComparisonType.Equals))
+                                        && (
+                                            r.productAlias.Equals("Tenant Broadband Access")
+                                            || StringHelper.CompareString(
+                                                r.productAlias,
+                                                "Grid Broadband",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                        )
                                         && r.productDetail1.Equals(
                                             "Monthly Service",
                                             StringComparison.InvariantCultureIgnoreCase
@@ -4712,29 +4739,17 @@ namespace ServiceAvailabilityAPI.Services
                 ContractTerm = _A3Term,
                 DownloadSpeedInKbps =
                     !string.IsNullOrEmpty(productAlias)
-                    && (
-                        productAlias.Equals(
-                            "Tenant Broadband Access",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
-                        || productAlias.Equals(
-                            "Grid Expansion",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
+                    && productAlias.Equals(
+                        "Tenant Broadband Access",
+                        StringComparison.InvariantCultureIgnoreCase
                     )
                         ? null
                         : _A3DownSpeedInKbps, //exact speed
                 UploadSpeedInKbps =
                     !string.IsNullOrEmpty(productAlias)
-                    && (
-                        productAlias.Equals(
-                            "Tenant Broadband Access",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
-                        || productAlias.Equals(
-                            "Grid Expansion",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
+                    && productAlias.Equals(
+                        "Tenant Broadband Access",
+                        StringComparison.InvariantCultureIgnoreCase
                     )
                         ? null
                     : _A3UpSpeedInKbps == null ? _A3DownSpeedInKbps
@@ -4755,9 +4770,9 @@ namespace ServiceAvailabilityAPI.Services
             if (
                 StringHelper.CompareString(
                     productAlias,
-                    "Grid",
+                    "Expansion",
                     StringHelper.ComparisonType.Contains
-                )
+                ) && !isBBGrid
             )
             {
                 monthlyRecord.ProductAlias = productAlias;
