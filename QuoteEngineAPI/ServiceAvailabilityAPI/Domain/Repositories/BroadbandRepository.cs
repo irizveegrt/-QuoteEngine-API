@@ -1,6 +1,7 @@
 ﻿#region Using
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
@@ -1604,13 +1605,13 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["AccessMedia"] = bsResult.accessMediums?.FirstOrDefault();
                 row["Provider"] = bsResult.provider;
                 row["CustomProduct"] =
-                    bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC"
-                    && productType.Contains("GRID")
+                    bsResult.provider.ToUpper() == "GRANITE TELECOMMUNICATIONS LLC"
+                    && (productType.ToUpper().Contains("GRID") || productType.ToUpper().Contains("BROADBAND"))
                     && (
                         (
-                            !string.IsNullOrEmpty(providerMap.CustomProducts)
+                            !string.IsNullOrEmpty(bsResult.customField?.locationstype)
                             && StringHelper.CompareString(
-                                providerMap.CustomProducts,
+                                bsResult.customField?.locationstype,
                                 "Expansion",
                                 StringHelper.ComparisonType.Equals
                             )
