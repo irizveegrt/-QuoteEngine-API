@@ -301,6 +301,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         isGrid,
                         isGrid ? context.Message.IpType : "",
                         isGrid ? context.Message.IpQuantity : 0,
+                        bbVendors.ToList(),
                         companyId: context.Message.CompanyID
                     );
                 }
@@ -408,6 +409,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="isGrid">If it is the Grid Epik Wireline Access flow for PIM</param>
         /// <param name="ipType">Static or Dynamic</param>
         /// <param name="ipQuantity">The quantity if Static</param>
+        /// <param name="epikVendors">Epik Vendors list that prequal</param>
         /// <param name="companyId">The Company for the quote</param>
         /// <returns>
         /// A <see cref="Task{bool}"/> representing the asynchronous operation, which upon completion,
@@ -431,6 +433,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             bool isGrid,
             string ipType,
             float ipQuantity,
+            List<VendorMappingDto> epikVendors,
             string companyId = ""
         )
         {
@@ -454,7 +457,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     quoteCurrencyType,
                     carrier,
                     stateCode,
-                    country
+                    country,
+                    epikVendors: epikVendors
                 );
 
                 if (pimResponse != null && Shared.IsA3OrDev(companyId))

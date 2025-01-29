@@ -6600,6 +6600,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="carrier">The carrier, comcast etc</param>
         /// <param name="stateCode">The State of the quote</param>
         /// <param name="country">The Country requested, US or Canada</param>
+        /// <param name="epikVendors">Epik Vendors list that prequal</param>
         /// <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -6618,7 +6619,8 @@ namespace ServiceAvailabilityAPI.Services
             string quoteCurrencyType,
             string carrier,
             string stateCode,
-            string country
+            string country,
+            List<VendorMappingDto> epikVendors
         )
         {
             _logger.LogInformation(
@@ -6756,6 +6758,47 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "Dynamic",
                                 ProductDetail2 = "INSTALLATION",
                                 VendorName = itemGrtVendor,
+                                ContractTerm = _term,
+                                Country = country,
+                            }
+                        );
+                    }
+
+                    List<string> vendorsForModem = new List<string>(); // Modem needs to be sent once, each for Altice, Spectrum vendors.
+
+                    foreach (var item in epikVendors)
+                    {
+                        if (item.GraniteVendor.Contains('/'))
+                        {
+                            vendorsForModem.Add(item.GraniteVendor.Split('/').FirstOrDefault());
+                        }
+                        else
+                        {
+                            vendorsForModem.Add(item.GraniteVendor);
+                        }
+                    }
+
+                    vendorsForModem = vendorsForModem.Distinct().ToList();
+
+                    foreach (var vendor in vendorsForModem)
+                    {
+                        //Modem
+                        _pimSearchList.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format(
+                                    "{0}-{1}",
+                                    quoteRequestLocationProductId.ToString(),
+                                    (++countPimCall)
+                                ),
+                                ProductFamily = "BROADBAND",
+                                ProductType = "EQUIPMENT",
+                                AccessType = "N/A",
+                                ProductDesc = "MODEM",
+                                ProductGroup = "Carrier Provided",
+                                ProductDetail1 = "DEVICE",
+                                ProductAlias = "Epik Wireline Access",
+                                VendorName = vendor,
                                 ContractTerm = _term,
                                 Country = country,
                             }
