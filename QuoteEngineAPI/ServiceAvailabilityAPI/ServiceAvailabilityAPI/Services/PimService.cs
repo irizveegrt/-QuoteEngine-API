@@ -11444,12 +11444,15 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteBusinessUnit">Standard or Wholesale</param>
         /// <param name="quoteRequestLocationProductId">The location product ID associated with the quote request.</param>
         /// <param name="product">Contains the Product information for the given location</param>
+        /// <param name="companyId">The Company ID for External Quotes</param>
+        /// <param name="quoteCurrencyType">The currency for the quote: USD or CAD</param>
         /// <returns></returns>
         public async Task<PimResponse> QueryPIMApiForMobility(
             string quoteBusinessUnit,
             int quoteRequestLocationProductId,
             Product_DB product,
-            string companyId = ""
+            string companyId = "",
+            string quoteCurrencyType = "USD"
         )
         {
             _logger.LogInformation(
@@ -11634,6 +11637,7 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "Device",
                             ProductCode = product.MobilityDevice, // e.g Smart Phone
                             ContractTerm = _term,
+                            Country = "US",
                         }
                     );
 
@@ -11929,6 +11933,11 @@ namespace ServiceAvailabilityAPI.Services
                         && !string.IsNullOrEmpty(p.productType)
                         && IsValidMNSService(p.productCodeDesc)
                         && !string.IsNullOrEmpty(p.productCodeDesc)
+                    );
+
+                    // Remove all in PIM response that do not match the quote currency type
+                    pimResponseData.RemoveAll(x => 
+                        !StringHelper.CompareString(x.currency, quoteCurrencyType, StringHelper.ComparisonType.Equals)
                     );
 
                     List<PimProduct> _simCarrierSelected = new();

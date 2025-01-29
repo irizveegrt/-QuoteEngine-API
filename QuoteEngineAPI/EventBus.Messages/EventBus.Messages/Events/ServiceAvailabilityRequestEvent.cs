@@ -50,6 +50,11 @@ namespace EventBus.Messages.Events
         public string QuoteBusinessUnit { get; set; }
 
         /// <summary>
+        /// The Currency for the Quote: USD or CAD
+        /// </summary>
+        public string QuoteCurrencyType { get; set; }
+
+        /// <summary>
         /// Represents the product associated with the quote request.
         /// </summary>
         /// <value>
