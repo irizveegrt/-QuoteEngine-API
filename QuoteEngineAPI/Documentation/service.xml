@@ -29010,13 +29010,15 @@
             The method uses a series of conditional checks to determine the correct vendor identifier to return.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility(System.String,System.Int32,DomainQE.Models.Product_DB,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility(System.String,System.Int32,DomainQE.Models.Product_DB,System.String,System.String)">
             <summary>
             Used for SmartPhone and Basic Phone, Routerm Tablet, Hostspot, Air Card, Wireless Broadband
             </summary>
             <param name="quoteBusinessUnit">Standard or Wholesale</param>
             <param name="quoteRequestLocationProductId">The location product ID associated with the quote request.</param>
             <param name="product">Contains the Product information for the given location</param>
+            <param name="companyId">The Company ID for External Quotes</param>
+            <param name="quoteCurrencyType">The currency for the quote: USD or CAD</param>
             <returns></returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility_Accessory(System.Int32,DomainQE.Models.Product_DB)">

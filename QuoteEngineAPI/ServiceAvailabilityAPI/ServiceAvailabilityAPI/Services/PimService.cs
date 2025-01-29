@@ -7297,8 +7297,10 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteBusinessUnit">Standard or Wholesale</param>
         /// <param name="quoteRequestLocationProductId">The location product ID associated with the quote request.</param>
         /// <param name="product">Contains the Product information for the given location</param>
+        /// <param name="companyId">The Company ID for External Quotes</param>
+        /// <param name="quoteCurrencyType">The currency for the quote: USD or CAD</param>
         /// <returns></returns>
-        public async Task<PimResponse> QueryPIMApiForMobility(string quoteBusinessUnit, int quoteRequestLocationProductId, Product_DB product, string companyId ="")
+        public async Task<PimResponse> QueryPIMApiForMobility(string quoteBusinessUnit, int quoteRequestLocationProductId, Product_DB product, string companyId ="", string quoteCurrencyType = "USD")
         {
             _logger.LogInformation("PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1}", product.ProductDesc, quoteRequestLocationProductId);
             ISpan span = APM.getSpan("Mobility-PIM", "PIM");
@@ -7389,7 +7391,8 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDesc = _ProductDescription,
                         ProductDetail1 = "Device",
                         ProductCode = product.MobilityDevice, // e.g Smart Phone
-                        ContractTerm = _term
+                        ContractTerm = _term,
+                        Country = "US"
                     });
 
                 #region 3. Add Data Plan MobilityPlan, SecondarySim for Mobility and Wireless BB
@@ -7574,7 +7577,12 @@ namespace ServiceAvailabilityAPI.Services
                     pimResponseData.RemoveAll(p => p.productDesc.Equals("Data", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(p.productDesc) &&
                                                    p.productType.Equals("Service", StringComparison.InvariantCultureIgnoreCase) && !string.IsNullOrEmpty(p.productType) &&
                                                    IsValidMNSService(p.productCodeDesc) && !string.IsNullOrEmpty(p.productCodeDesc));
-                    
+
+                    // Remove all in PIM response that do not match the quote currency type
+                    pimResponseData.RemoveAll(x =>
+                        !StringHelper.CompareString(x.currency, quoteCurrencyType, ComparisonType.Equals)
+                    );
+
                     List<PimProduct> _simCarrierSelected = new();
 
                     #region Response Filter
