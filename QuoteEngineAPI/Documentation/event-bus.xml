@@ -1467,6 +1467,11 @@
             The business unit associated with the quote request.
             </value>
         </member>
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.QuoteCurrencyType">
+            <summary>
+            The Currency for the Quote: USD or CAD
+            </summary>
+        </member>
         <member name="F:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.Product">
             <summary>
             Represents the product associated with the quote request.
