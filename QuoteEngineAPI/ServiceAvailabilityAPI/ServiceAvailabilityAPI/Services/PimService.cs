@@ -1375,6 +1375,26 @@ namespace ServiceAvailabilityAPI.Services
                             }
                         );
                     }
+
+                    if (item.AmountType == "MRC" && Convert.ToBoolean(item.RouterRequested))
+                    {
+                        listPimSearch.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format(
+                                    "{0}-{1}",
+                                    item.PartnerResponseLocationProductID.ToString(),
+                                    (++countMrc)
+                                ),
+                                ProductFamily = "ACCESS",
+                                ProductType = "EQUIPMENT",
+                                ProductGroup = "RENTAL",
+                                ProductDesc = "UCPE",
+                                ProductDetail1 = "DEVICE",
+                                ProductCode = item.RouterPartNumber,
+                            }
+                        );
+                    }
                 }
             });
 
@@ -8414,6 +8434,27 @@ namespace ServiceAvailabilityAPI.Services
                             }
                         );
 
+                    if (IsProductCodeAvailable(A3productDescpList, "RCF"))
+                        _pimSearchList.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format(
+                                    "{0}-{1}",
+                                    product.QuoteRequestLocationProductId.ToString(),
+                                    (++countPimCall)
+                                ),
+                                ProductFamily = "VoIP",
+                                ProductType = "Service",
+                                AccessType = "BUSINESS SIP TRUNK",
+                                ProductDesc = "RCF",
+                                ProductGroup = "PBX OBJECT",
+                                ProductCodeDesc = "RCF Plus",
+                                ProductDetail1 = "MONTHLY SERVICE",
+                                ProductCode = "VP-PBX-RCF-001",
+                                ContractTerm = _term,
+                            }
+                        );
+
                     #endregion
 
                     #region Granite Connector
@@ -8808,6 +8849,17 @@ namespace ServiceAvailabilityAPI.Services
                                     GetExternalIdForProductCodeDescAvailable(
                                         A3productDescpList,
                                         "Business Seat"
+                                    )
+                            );
+
+                        pimResponseData
+                            .Where(c => c.productCodeDesc == "RCF Plus")
+                            .ToList()
+                            .ForEach(i =>
+                                i.externalQuoteLocationProductID =
+                                    GetExternalIdForProductCodeDescAvailable(
+                                        A3productDescpList,
+                                        "RCF"
                                     )
                             );
 
