@@ -17,11 +17,19 @@ BEGIN TRANSACTION
 GO
 IF @@ERROR <> 0 SET NOEXEC ON
 GO
-PRINT N'Altering [InternalService].[GetPIMDetailsByLocationProduct]'
+PRINT N'Create OR Altering [Quote]. INSERT SPROC'
+GO
+-- Alter procedure IE: create with parameters, headers and example
+USE [Quoting]
+GO
+/****** Object:  StoredProcedure [InternalService].[GetPIMDetailsByLocationProduct]    Script Date: 1/26/2025 11:23:21 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 -- Alter procedure IE: create with parameters, headers and example
 
-CREATE OR ALTER PROCEDURE [InternalService].[GetPIMDetailsByLocationProduct]( 
+ALTER  PROCEDURE [InternalService].[GetPIMDetailsByLocationProduct]( 
 	@SessionID              BIGINT = 0,  
 	@QuoteLocationProductID		INT, 
 	@MachineName            VARCHAR(100) = NULL,  
@@ -40,6 +48,7 @@ AS
    4.0		  11/08/2024    Bug#126390  LVardave          Added function call - Serviceability.CheckPrequalStatus
    5.0	      01/15/2025    US#127292   LVardave          Added GridLevelTier column
    5.1	      01/28/2025    BUG#134961  JBromley          Updated Granite Product Alias for Grid Expansion
+   5.2	      01/29/2025                LVardave          Handled Null GraniteVendor case passed to CheckPrequalStatus
 ----
 
 
@@ -102,7 +111,7 @@ BEGIN
 		join  Quote.QuoteRequestLocation qrl ON qr.QuoteRequestLocationID = qrl.QuoteRequestLocationID
 		JOIN Addresses.StandardizationResponse sr ON qr.QuoteRequestLocationID = sr.QuoteRequestLocationID 
 		Where pl.QuoteLocationProductID = @QuoteLocationProductID
-		and Serviceability.CheckPrequalStatus(@QuoteLocationProductID,[GraniteVendor]) = 'Pass'
+		and Serviceability.CheckPrequalStatus(@QuoteLocationProductID, ISNULL(GraniteVendor,ProviderName)) = 'Pass'
 		and pl.InactiveDate IS NULL
 
 

@@ -6620,6 +6620,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="carrier">The carrier, comcast etc</param>
         /// <param name="stateCode">The State of the quote</param>
         /// <param name="country">The Country requested, US or Canada</param>
+        /// <param name="epikVendors">Epik Vendors list that prequal</param>
         /// <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -6638,7 +6639,8 @@ namespace ServiceAvailabilityAPI.Services
             string quoteCurrencyType,
             string carrier,
             string stateCode,
-            string country
+            string country,
+            List<VendorMappingDto> epikVendors
         )
         {
             _logger.LogInformation(
@@ -6776,6 +6778,47 @@ namespace ServiceAvailabilityAPI.Services
                                 ProductDetail1 = "Dynamic",
                                 ProductDetail2 = "INSTALLATION",
                                 VendorName = itemGrtVendor,
+                                ContractTerm = _term,
+                                Country = country,
+                            }
+                        );
+                    }
+
+                    List<string> vendorsForModem = new List<string>(); // Modem needs to be sent once, each for Altice, Spectrum vendors.
+
+                    foreach (var item in epikVendors)
+                    {
+                        if (item.GraniteVendor.Contains('/'))
+                        {
+                            vendorsForModem.Add(item.GraniteVendor.Split('/').FirstOrDefault());
+                        }
+                        else
+                        {
+                            vendorsForModem.Add(item.GraniteVendor);
+                        }
+                    }
+
+                    vendorsForModem = vendorsForModem.Distinct().ToList();
+
+                    foreach (var vendor in vendorsForModem)
+                    {
+                        //Modem
+                        _pimSearchList.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format(
+                                    "{0}-{1}",
+                                    quoteRequestLocationProductId.ToString(),
+                                    (++countPimCall)
+                                ),
+                                ProductFamily = "BROADBAND",
+                                ProductType = "EQUIPMENT",
+                                AccessType = "N/A",
+                                ProductDesc = "MODEM",
+                                ProductGroup = "Carrier Provided",
+                                ProductDetail1 = "DEVICE",
+                                ProductAlias = "Epik Wireline Access",
+                                VendorName = vendor,
                                 ContractTerm = _term,
                                 Country = country,
                             }
@@ -11496,12 +11539,15 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteBusinessUnit">Standard or Wholesale</param>
         /// <param name="quoteRequestLocationProductId">The location product ID associated with the quote request.</param>
         /// <param name="product">Contains the Product information for the given location</param>
+        /// <param name="companyId">The Company ID for External Quotes</param>
+        /// <param name="quoteCurrencyType">The currency for the quote: USD or CAD</param>
         /// <returns></returns>
         public async Task<PimResponse> QueryPIMApiForMobility(
             string quoteBusinessUnit,
             int quoteRequestLocationProductId,
             Product_DB product,
-            string companyId = ""
+            string companyId = "",
+            string quoteCurrencyType = "USD"
         )
         {
             _logger.LogInformation(
@@ -11686,6 +11732,7 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "Device",
                             ProductCode = product.MobilityDevice, // e.g Smart Phone
                             ContractTerm = _term,
+                            Country = "US",
                         }
                     );
 
@@ -11981,6 +12028,11 @@ namespace ServiceAvailabilityAPI.Services
                         && !string.IsNullOrEmpty(p.productType)
                         && IsValidMNSService(p.productCodeDesc)
                         && !string.IsNullOrEmpty(p.productCodeDesc)
+                    );
+
+                    // Remove all in PIM response that do not match the quote currency type
+                    pimResponseData.RemoveAll(x => 
+                        !StringHelper.CompareString(x.currency, quoteCurrencyType, StringHelper.ComparisonType.Equals)
                     );
 
                     List<PimProduct> _simCarrierSelected = new();
