@@ -1117,6 +1117,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                         QuoteRequestId = item.QuoteRequestID,
                                         CompanyID = item.CompanyID,
                                         QuoteBusinessUnit = item.QuoteBusinessUnit,
+                                        QuoteCurrencyType = item.QuoteCurrencyType,
                                         QuoteRequestLocationId =
                                             item.location.QuoteRequestLocationID,
                                         QuoteRequestLocationProductId =
