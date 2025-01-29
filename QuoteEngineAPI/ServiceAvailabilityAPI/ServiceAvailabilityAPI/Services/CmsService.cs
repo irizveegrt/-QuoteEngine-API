@@ -15,6 +15,7 @@ using NetworkIntelligence.Services;
 using QE.Business.Entities;
 using ServiceAvailabilityAPI.Repositories;
 using static DomainQE.Models.Shared;
+using static DomainQE.Models.Shared.StringHelper;
 using QuoteRepository = ServiceAvailabilityAPI.Repositories.QuoteRepository;
 
 namespace ServiceAvailabilityAPI.Services
@@ -2481,6 +2482,15 @@ namespace ServiceAvailabilityAPI.Services
                 cmsProductDetailsDtos = await _broadbandRepository.GetCmsProductDetails(
                     quoteRequestLocationProductId
                 );
+
+                cmsProductDetailsDtos.RemoveAll(item =>
+                    !StringHelper.CompareString(
+                        item.ProductFamily,
+                        "Wireless Mobility",
+                        ComparisonType.Equals
+                    )
+                );
+
                 if (cmsProductDetailsDtos != null && cmsProductDetailsDtos.Count > 0)
                 {
                     int numTerm = 0;

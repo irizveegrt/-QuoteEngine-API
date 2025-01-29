@@ -7376,7 +7376,7 @@
             it proceeds to query the CMS API for Epik. The method assumes success and always returns true.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Boolean,System.Boolean,System.String,System.Single,System.String)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.EpikBBPIMCMS(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Boolean,System.Boolean,System.String,System.Single,System.Collections.Generic.List{ServiceAvailabilityAPI.Models.VendorMappingDto},System.String)">
             <summary>
             Processes the Epik Broadband (BB) Product Information Management (PIM) flow given quote request details and carrier information.
             </summary>
@@ -7392,6 +7392,7 @@
             <param name="isGrid">If it is the Grid Epik Wireline Access flow for PIM</param>
             <param name="ipType">Static or Dynamic</param>
             <param name="ipQuantity">The quantity if Static</param>
+            <param name="epikVendors">Epik Vendors list that prequal</param>
             <param name="companyId">The Company for the quote</param>
             <returns>
             A <see cref="!:Task&lt;bool&gt;"/> representing the asynchronous operation, which upon completion,
@@ -28857,7 +28858,7 @@
             7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpikBB(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpikBB(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.Collections.Generic.List{ServiceAvailabilityAPI.Models.VendorMappingDto})">
             <summary>
             Queries the PIM API for EPIK product information and updates the quote detail status accordingly.
             </summary>
@@ -28868,6 +28869,7 @@
             <param name="carrier">The carrier, comcast etc</param>
             <param name="stateCode">The State of the quote</param>
             <param name="country">The Country requested, US or Canada</param>
+            <param name="epikVendors">Epik Vendors list that prequal</param>
             <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
             <remarks>
             This method performs the following steps:
