@@ -3119,6 +3119,41 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else
                         {
+                            // Single Error record for reporting it back to A3 - Requested MRC record not found.
+                            var errorRecord = pimResponseData
+                                .Where(x =>
+                                    !string.IsNullOrEmpty(x.productType)
+                                    && x.productType.ToUpper() == "SERVICE"
+                                    && (
+                                        (
+                                            StringHelper.CompareString(
+                                                x.productAlias,
+                                                "Tenant Broadband Access",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                            && StringHelper.CompareString(
+                                                x.productDetail1,
+                                                "MONTHLY SERVICE",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                        )
+                                        || (
+                                            !StringHelper.CompareString(
+                                                x.productAlias,
+                                                "Tenant Broadband Access",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                            && StringHelper.CompareString(
+                                                x.productDetail2,
+                                                "MONTHLY SERVICE",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                        )
+                                    )
+                                    && x.hasErrors == true
+                                )
+                                .FirstOrDefault();
+
                             pimResponseData.RemoveAll(x =>
                                 !string.IsNullOrEmpty(x.productType)
                                 && x.productType.ToUpper() == "SERVICE"
@@ -3149,6 +3184,11 @@ namespace ServiceAvailabilityAPI.Services
                                     )
                                 )
                             );
+
+                            if (errorRecord != null && quoteType == QuoteType.QuoteUpdate)
+                            {
+                                pimResponseData.Add(errorRecord);
+                            }
                         }
                     }
                     else
@@ -4036,11 +4076,26 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else
                         {
+                            // Single Error record for reporting it back to A3 - Requested MRC record not found.
+                            var errorRecord = pimResponseData
+                                .Where(x =>
+                                    !string.IsNullOrEmpty(x.productType)
+                                    && x.productType.ToUpper() == "SERVICE"
+                                    && x.productDetail2 == "MONTHLY SERVICE"
+                                    && x.hasErrors == true
+                                )
+                                .FirstOrDefault();
+
                             pimResponseData.RemoveAll(x =>
                                 !string.IsNullOrEmpty(x.productType)
                                 && x.productType.ToUpper() == "SERVICE"
                                 && x.productDetail2 == "MONTHLY SERVICE"
                             );
+
+                            if (errorRecord != null && quoteType == QuoteType.QuoteUpdate)
+                            {
+                                pimResponseData.Add(errorRecord);
+                            }
                         }
                     }
                     else
@@ -12031,7 +12086,7 @@ namespace ServiceAvailabilityAPI.Services
                     );
 
                     // Remove all in PIM response that do not match the quote currency type
-                    pimResponseData.RemoveAll(x => 
+                    pimResponseData.RemoveAll(x =>
                         !StringHelper.CompareString(x.currency, quoteCurrencyType, StringHelper.ComparisonType.Equals)
                     );
 
