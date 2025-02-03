@@ -1612,6 +1612,40 @@ namespace NetworkIntelligence.Services
         }
 
         /// <summary>
+        /// Attempts to find the Building Name from the Database first, if it isn't found, it will then attempt to get a Building Name from the Building Silver API.
+        /// </summary>
+        /// <param name="quoteRequestId">quoteRequestId for keeping details in log for tracking.</param>
+        /// <param name="productType">A string representing the product type for keeping details in log for tracking.</param>
+        /// <param name="location">location object for passing to for the query.</param>
+        /// <returns></returns>
+        public async Task<string> FetchBuildingName(
+            int quoteRequestId,
+            string productType,
+            Location location
+        )
+        {
+            var dbName = await _quoteRepository.GetBuildingName(
+                location.Street,
+                location.City,
+                location.State,
+                location.Zip
+            );
+
+            if (!string.IsNullOrEmpty(dbName))
+            {
+                return dbName;
+            }
+            else
+            {
+                return await QueryBuildingSilverApiForBuildingName(
+                    quoteRequestId,
+                    productType,
+                    location
+                );
+            }
+        }
+
+        /// <summary>
         /// Queries the Building Silver API and returns BuildingName.
         /// </summary>
         /// <param name="quoteRequestId">quoteRequestId for keeping details in log for tracking.</param>

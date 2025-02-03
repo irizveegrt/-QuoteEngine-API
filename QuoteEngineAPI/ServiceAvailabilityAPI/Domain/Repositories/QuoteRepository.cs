@@ -467,6 +467,108 @@ namespace ServiceAvailabilityAPI.Repositories
         }
 
         /// <summary>
+        /// Gets the Building Name from Partner Response Location Product Detail for the given address
+        /// </summary>
+        /// <param name="address">Street address</param>
+        /// <param name="city">City</param>
+        /// <param name="state">State</param>
+        /// <param name="zip">Zip or Postal Code</param>
+        /// <returns>String of building name or null if not found</returns>
+        public async Task<string> GetBuildingName(
+            string address,
+            string city,
+            string state,
+            string zip
+        )
+        {
+            var p = new DynamicParameters();
+
+            p.Add(
+                "@Address",
+                value: address,
+                DbType.String,
+                size: 150,
+                direction: ParameterDirection.Input
+            );
+
+            p.Add(
+                "@City",
+                value: city,
+                DbType.String,
+                size: 50,
+                direction: ParameterDirection.Input
+            );
+
+            p.Add(
+                "@State",
+                value: state,
+                DbType.String,
+                size: 50,
+                direction: ParameterDirection.Input
+            );
+
+            p.Add("@Zip", value: zip, DbType.String, size: 15, direction: ParameterDirection.Input);
+
+            p.Add(
+                "@AppCorrelationID",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@MachineName",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@ErrInfo",
+                dbType: DbType.String,
+                size: 4000,
+                direction: ParameterDirection.Output
+            );
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            var results = await cnn.QueryAsync<string>(
+                "Quoting.Serviceability.GetBuildingName",
+                param: p,
+                commandType: CommandType.StoredProcedure,
+                commandTimeout: 600
+            );
+            
+
+            if (p.Get<dynamic>("@ReturnCode") != null)
+            {
+                int errorCode = p.Get<int>("@ReturnCode");
+                string errorInfo = p.Get<string>("@ErrInfo");
+                if (errorCode != 0)
+                {
+                    _logger.LogError(
+                        $"Error in Getting Building Name for Address: {address}, {city}, {state} {zip} | calling QuoteDB: {errorInfo} Return Code: {errorCode}"
+                    );
+                }
+                return null;
+            }
+            else
+            {
+                var defaultResult = results.FirstOrDefault();
+                var resultNonNumeric = results.Where(x => !x.Any(z => char.IsDigit(z))).FirstOrDefault();
+
+                if (resultNonNumeric != null)
+                {
+                    return resultNonNumeric;
+                }
+                else
+                {
+                    return defaultResult;
+                }                
+            }
+        }
+
+        /// <summary>
         /// Asynchronously updates the status of a quote detail in the database using a stored procedure.
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The unique identifier of the quote detail to be updated.</param>

@@ -854,7 +854,7 @@ namespace ServiceAvailabilityAPI.Services
                             };
 
                             string BuildingName =
-                                await _networkIntelligenceService.QueryBuildingSilverApiForBuildingName(
+                                await _networkIntelligenceService.FetchBuildingName(
                                     context.QuoteRequesttId,
                                     context.ProductType,
                                     locationObj
