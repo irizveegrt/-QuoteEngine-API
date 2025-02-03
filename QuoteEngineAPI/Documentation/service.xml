@@ -35231,6 +35231,15 @@
             <param name="updateEvent">The IDs and Vendors with Speeds requested</param>
             <returns></returns>
         </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.FetchBuildingName(System.Int32,System.String,EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
+            <summary>
+            Attempts to find the Building Name from the Database first, if it isn't found, it will then attempt to get a Building Name from the Building Silver API.
+            </summary>
+            <param name="quoteRequestId">quoteRequestId for keeping details in log for tracking.</param>
+            <param name="productType">A string representing the product type for keeping details in log for tracking.</param>
+            <param name="location">location object for passing to for the query.</param>
+            <returns></returns>
+        </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryBuildingSilverApiForBuildingName(System.Int32,System.String,EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
             <summary>
             Queries the Building Silver API and returns BuildingName.
