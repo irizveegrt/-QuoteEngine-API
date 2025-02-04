@@ -4832,6 +4832,14 @@ namespace ServiceAvailabilityAPI.Services
                 ,
             };
 
+            /*
+             Grid BB              : Has a 'Tier Level'
+             Grid Expansion       : No 'Service Level Tier' and has 'Expansion'
+             Grid Proper          : No 'Service Level Tier' and not 'Expansion'
+             Walmart Tenant Access:'Provider name' is 'Tenant Access'
+             */
+
+            // For Grid BB record
             if (!string.IsNullOrEmpty(gridLevelTier))
             {
                 monthlyRecord.ServiceLevelTier = gridLevelTier;
@@ -4842,6 +4850,7 @@ namespace ServiceAvailabilityAPI.Services
                 monthlyRecord.UploadSpeedInKbps = null;
             }
 
+            // For Grid Expansion record
             if (
                 StringHelper.CompareString(
                     productAlias,
@@ -4853,6 +4862,19 @@ namespace ServiceAvailabilityAPI.Services
                 monthlyRecord.ProductAlias = productAlias;
             }
 
+            // For Grid Proper record
+            if (
+                !StringHelper.CompareString(
+                    productAlias,
+                    "Expansion",
+                    StringHelper.ComparisonType.Contains
+                ) && !isBBGrid
+            )
+            {
+                monthlyRecord.ProductAlias = "Grid";
+            }
+
+            // For Walmart Tenant Access record
             if (
                 !string.IsNullOrEmpty(providerName)
                 && (
@@ -12087,7 +12109,11 @@ namespace ServiceAvailabilityAPI.Services
 
                     // Remove all in PIM response that do not match the quote currency type
                     pimResponseData.RemoveAll(x =>
-                        !StringHelper.CompareString(x.currency, quoteCurrencyType, StringHelper.ComparisonType.Equals)
+                        !StringHelper.CompareString(
+                            x.currency,
+                            quoteCurrencyType,
+                            StringHelper.ComparisonType.Equals
+                        )
                     );
 
                     List<PimProduct> _simCarrierSelected = new();
