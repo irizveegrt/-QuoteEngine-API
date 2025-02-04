@@ -6513,7 +6513,8 @@ namespace ServiceAvailabilityAPI.Services
                         ProductType = "Equipment",
                         ProductDesc = "EPIK EDGE",
                         ProductDetail1 = "DEVICE",
-                        ProductCodeDesc = "EPIK - 4 Port",
+                        ProductCode = "G4-4S20",
+                        Country = "US",
                         ContractTerm = _term,
                     }
                 );
