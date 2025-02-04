@@ -88,6 +88,7 @@ AS
    15.2.15    01/07/2025    Bug#128620 JamesB       		Modified Broadband block to not return PIM Records from BB Update Quote
    15.2.16    01/22/2025    US#132557  JamesB       		Modified Broadband block to return PIM Records from OneIntake Quotes
    15.2.17    01/27/2025    US#134500  JamesB       		Adding RCF to HPBX
+   15.2.18    02/04/2025    US#136006  JamesB       		Updating Epik Edge Modem to return PIM product code desc in the product detail 3 field.
 ----
 
 exec [Quote].[GetA3QuoteOutput]  @QuoteRequestID = 2495
@@ -650,7 +651,7 @@ BEGIN
 			   END CurrencyType,
 			   pr.ProductDetail1,
 			   pr.ProductDetail2,
-			   pr.ProductDetail3,
+			   CASE WHEN UPPER(pr.ProductCode) = 'G4-4S20' AND UPPER(pr.ProductDetail1) = 'DEVICE' THEN pr.ProductCodeDesc ELSE pr.ProductDetail3 END ProductDetail3,
 			   CASE WHEN qlp.ProductType ='Equipment' THEN 'Equipment' 
 					 WHEN qlp.ProductType ='Epik'  AND pr.ProductType = 'Software'  THEN 'Monthly Service'
 					 WHEN 
