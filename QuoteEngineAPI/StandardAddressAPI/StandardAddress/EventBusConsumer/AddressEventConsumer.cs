@@ -1,4 +1,13 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Net;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using AutoMapper;
 using Domain.Model;
 using Elastic.Apm.Api;
 using EventBus.Messages.Core;
@@ -13,20 +22,11 @@ using RestSharp;
 using StandardAddress.Model;
 using StandardAddressAPI.Models;
 using StandardAddressDataAccess;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Net;
-using System.Reflection;
-using System.Text.Json;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace StandardAddressAPI.EventBusConsumer
 {
     /// <summary>
-    /// The AddressEventConsumer class is responsible for consuming events related to address standardization. 
+    /// The AddressEventConsumer class is responsible for consuming events related to address standardization.
     /// It implements the IConsumer interface for the AddressStandardizeEventList type.
     /// </summary>
     public class AddressEventConsumer : IConsumer<AddressStandardizeEventList>
@@ -80,21 +80,26 @@ namespace StandardAddressAPI.EventBusConsumer
         /// <param name="sendEndpointProvider">The ISendEndpointProvider instance.</param>
         /// <param name="config">The IOptionsMonitor instance for ServerConfiguration.</param>
         /// <exception cref="ArgumentNullException">Thrown when any of the parameters are null.</exception>
-        public AddressEventConsumer(IMapper mapper, ILogger<AddressEventConsumer> logger,
+        public AddressEventConsumer(
+            IMapper mapper,
+            ILogger<AddressEventConsumer> logger,
             StandardAddressRepository repository,
             ISendEndpointProvider sendEndpointProvider,
             IOptionsMonitor<ServerConfiguration> config
-            )
+        )
         {
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
+            _sendEndpointProvider =
+                sendEndpointProvider
+                ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
             _repository = repository;
             _config = config.CurrentValue;
-            Dependencies = new Dictionary<string, string>(){
-            { "QE_Service", _config.QEUrl},
-            { "Service_Availability_Service", _config.ServiceAvailabilityUrl}
-        };
+            Dependencies = new Dictionary<string, string>()
+            {
+                { "QE_Service", _config.QEUrl },
+                { "Service_Availability_Service", _config.ServiceAvailabilityUrl },
+            };
             if (stopWatch == null)
             {
                 stopWatch = new Stopwatch();
@@ -120,16 +125,21 @@ namespace StandardAddressAPI.EventBusConsumer
         /// <exception cref="Exception">Thrown when there is a failure in getting the RequestID or when an unhandled exception occurs.</exception>
         public async Task Consume(ConsumeContext<AddressStandardizeEventList> context)
         {
-            ITransaction transaction = APM.getTransaction("AddressStandardization", ApiConstants.TypeRequest);
+            ITransaction transaction = APM.getTransaction(
+                "AddressStandardization",
+                ApiConstants.TypeRequest
+            );
 
             AddressStandardizeResponseEventList addressResponses = null;
-            int maxRetries = 5; int retryCount = 0;
+            int maxRetries = 5;
+            int retryCount = 0;
             try
             {
-
                 if (string.IsNullOrEmpty(_config.MelissaDataCustomerID))
                 {
-                    throw new Exception("Melissa Data Customer ID not found - cannot authenticate with Melissa Data");
+                    throw new Exception(
+                        "Melissa Data Customer ID not found - cannot authenticate with Melissa Data"
+                    );
                 }
 
                 var _list = context.Message.eventlist;
@@ -143,14 +153,17 @@ namespace StandardAddressAPI.EventBusConsumer
                 var suitRegex = new Regex(@"\bsuit\b", RegexOptions.IgnoreCase);
                 foreach (Address address in requestAddress.Addresses)
                 {
-                    if (string.IsNullOrEmpty(address.AddressLine2) || string.IsNullOrWhiteSpace(address.AddressLine2))
+                    if (
+                        string.IsNullOrEmpty(address.AddressLine2)
+                        || string.IsNullOrWhiteSpace(address.AddressLine2)
+                    )
                     {
                         address.AddressLine2 = null;
                     }
                     else
                     {
                         address.AddressLine2 = suitRegex.Replace(address.AddressLine2, "STE");
-                    }                    
+                    }
                 }
                 #region Get RequestID
                 int requestID;
@@ -167,10 +180,14 @@ namespace StandardAddressAPI.EventBusConsumer
 
                 #endregion
 
-                #region Process to get StandardAddress- Direct MD 
+                #region Process to get StandardAddress- Direct MD
                 MelisaDataRequest melissaDataRequest = new MelisaDataRequest();
                 melissaDataRequest.CustomerID = _config.MelissaDataCustomerID;
-                melissaDataRequest.TransmissionReference = string.IsNullOrEmpty(requestAddress.requestRefernce) ? "" : requestAddress.requestRefernce;
+                melissaDataRequest.TransmissionReference = string.IsNullOrEmpty(
+                    requestAddress.requestRefernce
+                )
+                    ? ""
+                    : requestAddress.requestRefernce;
                 melissaDataRequest.Records = requestAddress.Addresses.ToArray();
 
                 var requestBodyJson = JsonConvert.SerializeObject(melissaDataRequest);
@@ -187,17 +204,20 @@ namespace StandardAddressAPI.EventBusConsumer
                 while (retryCount < maxRetries)
                 {
                     var cancellationTokenSource = new CancellationTokenSource();
-                    var response = await client.ExecuteAsync(request, cancellationTokenSource.Token);
+                    var response = await client.ExecuteAsync(
+                        request,
+                        cancellationTokenSource.Token
+                    );
                     var result = response.Content;
 
                     _logger.LogInformation($"Address Response: {result}");
 
                     if (
-                            response.StatusCode != HttpStatusCode.OK ||
-                            result == null || 
-                            string.IsNullOrEmpty(result.ToString()) || 
-                            !HelperClass.IsValidJson(result)
-                        )
+                        response.StatusCode != HttpStatusCode.OK
+                        || result == null
+                        || string.IsNullOrEmpty(result.ToString())
+                        || !HelperClass.IsValidJson(result)
+                    )
                     {
                         _logger.LogInformation("Address Response Invalid");
 
@@ -205,24 +225,39 @@ namespace StandardAddressAPI.EventBusConsumer
                         retryCount++;
                         if (retryCount >= maxRetries)
                         {
-                            throw new Exception($"All {maxRetries} retry attempts failed Address Call.");
+                            throw new Exception(
+                                $"All {maxRetries} retry attempts failed Address Call."
+                            );
                         }
                         continue; //Go for next try
                     }
 
-                    MelissaDataAddressResponse resultObj = JsonConvert.DeserializeObject<MelissaDataAddressResponse>(result);
+                    MelissaDataAddressResponse resultObj =
+                        JsonConvert.DeserializeObject<MelissaDataAddressResponse>(result);
 
                     foreach (var addressResponse in resultObj.Records)
                     {
-                        var properties = addressResponse.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance);
+                        var properties = addressResponse
+                            .GetType()
+                            .GetProperties(BindingFlags.Public | BindingFlags.Instance);
 
                         foreach (var property in properties)
                         {
-                            if (property.CanRead && property.CanWrite && property.PropertyType == typeof(string))
+                            if (
+                                property.CanRead
+                                && property.CanWrite
+                                && property.PropertyType == typeof(string)
+                            )
                             {
                                 var stringValue = (string)property.GetValue(addressResponse);
 
-                                if (stringValue != null && (string.IsNullOrEmpty(stringValue) || string.IsNullOrWhiteSpace(stringValue)))
+                                if (
+                                    stringValue != null
+                                    && (
+                                        string.IsNullOrEmpty(stringValue)
+                                        || string.IsNullOrWhiteSpace(stringValue)
+                                    )
+                                )
                                 {
                                     property.SetValue(addressResponse, string.Empty);
                                 }
@@ -232,7 +267,7 @@ namespace StandardAddressAPI.EventBusConsumer
 
                     //Write to database
                     var returned = await _repository.SaveResponse(resultObj.Records, requestID);
-                    #endregion
+                #endregion
 
                     //send response back to Queue to QuoteEngineAPI
                     // SEND a request to process response to rabbit mq
@@ -240,14 +275,19 @@ namespace StandardAddressAPI.EventBusConsumer
 
                     foreach (var add in resultObj.Records)
                     {
-                        var addressEvent = _mapper.Map<StandardAddressResponse, AddressStandardizeResponseEvent>(add);
+                        var addressEvent = _mapper.Map<
+                            StandardAddressResponse,
+                            AddressStandardizeResponseEvent
+                        >(add);
                         addressResponses.eventlist.Add(addressEvent);
                     }
-                    
-                    _logger.LogInformation("Address Standardize Event consumed successfully. {0}", returned.ToString());
-                    break;
 
-                }//End While Loop
+                    _logger.LogInformation(
+                        "Address Standardize Event consumed successfully. {0}",
+                        returned.ToString()
+                    );
+                    break;
+                } //End While Loop
             }
             catch (Exception ex)
             {
@@ -255,12 +295,20 @@ namespace StandardAddressAPI.EventBusConsumer
                 // unhandled exception.
                 if (ex.GetType() == typeof(OperationCanceledException))
                 {
-                    _logger.LogCritical("HTTP Request Operation Was Cancelled Exception: Address Event Consumer : {0} | {1} ", ex.Message, ex.StackTrace);
-                } 
+                    _logger.LogCritical(
+                        "HTTP Request Operation Was Cancelled Exception: Address Event Consumer : {0} | {1} ",
+                        ex.Message,
+                        ex.StackTrace
+                    );
+                }
                 else
                 {
-                    _logger.LogCritical("Unhandled Exception: Address Event Consumer : {0} | {1} ", ex.Message, ex.StackTrace);
-                }                
+                    _logger.LogCritical(
+                        "Unhandled Exception: Address Event Consumer : {0} | {1} ",
+                        ex.Message,
+                        ex.StackTrace
+                    );
+                }
 
                 #region Prepare Response Object
                 addressResponses = new AddressStandardizeResponseEventList();
@@ -273,36 +321,36 @@ namespace StandardAddressAPI.EventBusConsumer
 
                     foreach (var add in _listRequestAdd)
                     {
-                        var addressEvent = _mapper.Map<AddressStandardizeEvent, AddressStandardizeResponseEvent>(add);
+                        var addressEvent = _mapper.Map<
+                            AddressStandardizeEvent,
+                            AddressStandardizeResponseEvent
+                        >(add);
                         addressEvent.Results = "AddressAPIResponseError";
                         addressResponses.eventlist.Add(addressEvent);
                     }
-
                 }
-                catch(Exception e)
+                catch (Exception e)
                 {
                     _logger.LogCritical("Unhandled");
                     APM.transactionCaptureException(transaction, e);
                 }
 
-                
-                #endregion 
+                #endregion
             }
             finally
             {
-
                 //check and wake up downstream APIs if not already awake.
                 AwakeDownstreamAPIs(_logger);
 
                 //Send response back to ResponseEvent
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.AddressResponseQueue));
+                var provider = await _sendEndpointProvider.GetSendEndpoint(
+                    new Uri("queue:" + EventBusConstants.AddressResponseQueue)
+                );
                 await provider.Send<AddressStandardizeResponseEventList>(addressResponses);
 
                 APM.endTransaction(transaction);
             }
-
         }
-
 
         /// <summary>
         /// This static method is used to awaken downstream APIs if they have been idle for more than 20 minutes.
@@ -344,7 +392,9 @@ namespace StandardAddressAPI.EventBusConsumer
             {
                 foreach (var key in Dependencies.Keys)
                 {
-                    _logger.LogInformation("Starting call to awaken- " + key + " " + Dependencies[key]);
+                    _logger.LogInformation(
+                        "Starting call to awaken- " + key + " " + Dependencies[key]
+                    );
 
                     var client = new RestClient(Dependencies[key]);
                     var restRequest = new RestRequest("hc", Method.Get);
@@ -359,18 +409,16 @@ namespace StandardAddressAPI.EventBusConsumer
                     }
                     else
                     {
-                        _logger.LogInformation("error calling awaken - " + key + " " + Dependencies[key]);
+                        _logger.LogInformation(
+                            "error calling awaken - " + key + " " + Dependencies[key]
+                        );
                     }
                 }
-
-
             }
             catch (Exception e)
             {
-               _logger.LogCritical("Error with awaken call ", e.Message.ToString());
-
+                _logger.LogCritical("Error with awaken call ", e.Message.ToString());
             }
         }
-
     }
 }

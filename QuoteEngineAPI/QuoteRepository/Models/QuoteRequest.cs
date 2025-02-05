@@ -4,7 +4,6 @@ using System.ComponentModel;
 
 namespace DomainQE.Models
 {
-
     /// <summary>
     /// The QuoteRequestResult class represents the result of a quote request operation.
     /// </summary>
@@ -105,6 +104,11 @@ namespace DomainQE.Models
         public string businessUnit { get; set; }
 
         /// <summary>
+        /// For the OneTake quoting process, that differs from A3 quotes
+        /// </summary>
+        public bool OneIntake { get; set; } = false;
+
+        /// <summary>
         /// Gets or sets the currencyType associated with the quote request. Is Nullable and default is USD
         /// </summary>
         public CurrencyTypeEnum currencyType { get; set; }
@@ -112,7 +116,7 @@ namespace DomainQE.Models
         /// <summary>
         /// Gets or sets the list of locations associated with the products in the quote request.
         /// </summary>
-       public new List<Location> quoteLocationProducts { get; set; }
+        public new List<Location> quoteLocationProducts { get; set; }
     }
 
     /// <summary>
@@ -178,7 +182,6 @@ namespace DomainQE.Models
 
         [DefaultValue(false)]
         public Boolean GridConfirmed { get; set; }
-        
     }
 
     /// <summary>
@@ -186,10 +189,11 @@ namespace DomainQE.Models
     /// </summary>
     public enum CurrencyTypeEnum
     {
-        /// <remarks>US Dollar</remarks> 
-       USD,
-        /// <remarks>Canadian Dollar</remarks> 
-        CAD
+        /// <remarks>US Dollar</remarks>
+        USD,
+
+        /// <remarks>Canadian Dollar</remarks>
+        CAD,
     }
 
     /// <summary>
@@ -446,7 +450,7 @@ namespace DomainQE.Models
     }
 
     /// <summary>
-    /// The QuoteRequestUIMap class is a model that represents the structure of a quote request in the application. 
+    /// The QuoteRequestUIMap class is a model that represents the structure of a quote request in the application.
     /// It includes properties related to the quote request, the customer, the location, and the product.
     /// </summary>
     /// <remarks>
@@ -691,7 +695,7 @@ namespace DomainQE.Models
     }
 
     /// <summary>
-    /// The RouterUI class is a model class that represents the user interface for a router. 
+    /// The RouterUI class is a model class that represents the user interface for a router.
     /// It contains properties for the router's part number and model number.
     /// </summary>
     /// <remarks>

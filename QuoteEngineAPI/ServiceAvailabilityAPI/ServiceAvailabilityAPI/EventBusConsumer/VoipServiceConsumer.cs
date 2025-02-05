@@ -1,6 +1,12 @@
-﻿using Domain.Configuration;
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Threading.Tasks;
+using Domain.Configuration;
 using Domain.Model;
-using ServiceAvailabilityAPI.Repositories;
+using DomainQE.Models;
+using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -9,13 +15,8 @@ using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using QE.Business.Entities;
 using RestSharp;
+using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Threading.Tasks;
-using Elastic.Apm.Api;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
@@ -87,9 +88,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <exception cref="ArgumentNullException">Thrown when the sendEndpointProvider is null.</exception>
         public VoipServiceConsumer(
             IOptionsMonitor<ServerConfiguration> config,
-             ISendEndpointProvider sendEndpointProvider,
+            ISendEndpointProvider sendEndpointProvider,
             ILogger<VoipServiceConsumer> logger,
-            PimService pimService, 
+            PimService pimService,
             CmsService cmsService,
             QuoteRepository quoteRepository
         )
@@ -98,7 +99,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _logger = logger;
             _pimService = pimService;
             _cmsService = cmsService;
-            _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
+            _sendEndpointProvider =
+                sendEndpointProvider
+                ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
             _quoteRepository = quoteRepository;
             if (stopWatch == null)
             {
@@ -130,40 +133,86 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             try
             {
-                _logger.LogInformation("VoIPConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+                _logger.LogInformation(
+                    "VoIPConsumer.Consume ENTER {0}",
+                    JsonConvert.SerializeObject(context)
+                );
 
-                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}");
+                transaction.SetLabel(
+                    "Quote-Info",
+                    $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}"
+                );
                 transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
                 transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
                 transaction.SetLabel("QLP-ID", context.Message.QuoteRequestLocationProductId);
-                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+                transaction.SetLabel(
+                    "Company",
+                    $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}"
+                );
 
                 returnEventData.QuoteRequestId = context.Message.QuoteRequestId;
                 returnEventData.CompanyID = context.Message.CompanyID;
                 returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
-                returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
+                returnEventData.QuoteRequestLocationProductID = context
+                    .Message
+                    .QuoteRequestLocationProductId;
 
                 _logger.LogInformation("Calling PIM");
 
                 if (!string.IsNullOrEmpty(context.Message.Product.ProductType))
                 {
-                    var _pimResponse = context.Message.Product.ProductType.Equals("ePots", StringComparison.InvariantCultureIgnoreCase) 
-                        ? await _pimService.QueryPIMApiForEPots(context.Message.QuoteRequestLocationProductId, context.Message.Product, companyId: context.Message.CompanyID)
-                    : context.Message.Product.ProductType.Equals("HPBX", StringComparison.InvariantCultureIgnoreCase) 
-                        ? await _pimService.QueryPIMApiForHPBX(context.Message.QuoteRequestLocationProductId, context.Message.Product, companyId: context.Message.CompanyID)
-                    : context.Message.Product.ProductType.Equals("Business SIP", StringComparison.InvariantCultureIgnoreCase) 
-                        ? await _pimService.QueryPIMApiForBusinessSIP(context.Message.QuoteRequestLocationProductId, context.Message.Product, companyId: context.Message.CompanyID)
-                    : context.Message.Product.ProductType.Equals("Operator Connect for Microsoft Teams", StringComparison.InvariantCultureIgnoreCase)
-                        ? await _pimService.QueryPIMApiFor_OCMSTEAMS(quoteBusinessUnit: context.Message.QuoteBusinessUnit, context.Message.QuoteRequestLocationProductId, context.Message.Product)
-                    //Standalone
-                    //: ( context.Message.Product.ProductType.Equals("VOICEMAIL", StringComparison.InvariantCultureIgnoreCase)
-                    //    )   ? 
-                    : await _pimService.QueryPIMApiForVoip_Standalones(context.Message.QuoteRequestLocationProductId, context.Message.Product);
+                    var _pimResponse =
+                        context.Message.Product.ProductType.Equals(
+                            "ePots",
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                            ? await _pimService.QueryPIMApiForEPots(
+                                context.Message.QuoteRequestLocationProductId,
+                                context.Message.Product,
+                                companyId: context.Message.CompanyID
+                            )
+                        : context.Message.Product.ProductType.Equals(
+                            "HPBX",
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                            ? await _pimService.QueryPIMApiForHPBX(
+                                context.Message.QuoteRequestLocationProductId,
+                                context.Message.Product,
+                                companyId: context.Message.CompanyID
+                            )
+                        : context.Message.Product.ProductType.Equals(
+                            "Business SIP",
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                            ? await _pimService.QueryPIMApiForBusinessSIP(
+                                context.Message.QuoteRequestLocationProductId,
+                                context.Message.Product,
+                                companyId: context.Message.CompanyID
+                            )
+                        : context.Message.Product.ProductType.Equals(
+                            "Operator Connect for Microsoft Teams",
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                            ? await _pimService.QueryPIMApiFor_OCMSTEAMS(
+                                quoteBusinessUnit: context.Message.QuoteBusinessUnit,
+                                context.Message.QuoteRequestLocationProductId,
+                                context.Message.Product
+                            )
+                        //Standalone
+                        //: ( context.Message.Product.ProductType.Equals("VOICEMAIL", StringComparison.InvariantCultureIgnoreCase)
+                        //    )   ?
+                        : await _pimService.QueryPIMApiForVoip_Standalones(
+                            context.Message.QuoteRequestLocationProductId,
+                            context.Message.Product
+                        );
 
                     //CMS INVOCATION
-                    if (_pimResponse != null && HelperClass.IsA3OrDev(context.Message.CompanyID))
+                    if (_pimResponse != null && Shared.IsA3OrDev(context.Message.CompanyID))
                     {
-                        var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForAllVOIPs(context.Message.QuoteRequestLocationProductId, true);
+                        var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForAllVOIPs(
+                            context.Message.QuoteRequestLocationProductId,
+                            true
+                        );
                     }
                 }
             }
@@ -171,25 +220,36 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 // unhandled exception.
                 APM.transactionCaptureException(transaction, ex);
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (16e954d6-c567-40a0-9365-18bd2ee10904) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (16e954d6-c567-40a0-9365-18bd2ee10904) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    context.Message.QuoteRequestLocationProductId,
+                    QuoteDetailStatus.UnhandledException.ToString()
+                );
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 APM.transactionCaptureException(transaction, ex);
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (6a365449-611a-4c86-a9e4-d422964119a1) Unhandled Exception: {ex.Message}");
-                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (6a365449-611a-4c86-a9e4-d422964119a1) Unhandled Exception: {ex.Message}"
+                );
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    context.Message.QuoteRequestLocationProductId,
+                    QuoteDetailStatus.UnhandledException.ToString()
+                );
             }
             finally
             {
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
+                var provider = await _sendEndpointProvider.GetSendEndpoint(
+                    new Uri("queue:" + EventBusConstants.ServiceResponseQueue)
+                );
                 await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
 
-                await context.RespondAsync<MessageAccepted>(new
-                {
-                    Value = $"Received: {context.Message.Id}"
-                });
+                await context.RespondAsync<MessageAccepted>(
+                    new { Value = $"Received: {context.Message.Id}" }
+                );
 
                 APM.endTransaction(transaction);
             }
@@ -241,7 +301,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 foreach (var key in Dependencies.Keys)
                 {
-                    _logger.LogInformation("Starting call to awaken - " + key + " " + Dependencies[key]);
+                    _logger.LogInformation(
+                        "Starting call to awaken - " + key + " " + Dependencies[key]
+                    );
 
                     var client = new RestClient(Dependencies[key]);
                     var restRequest = new RestRequest("hc", Method.Get);
@@ -256,17 +318,23 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else
                     {
-                        _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
+                        _logger.LogInformation(
+                            "Error calling awaken - " + key + " " + Dependencies[key]
+                        );
                     }
                 }
             }
             catch (NullReferenceException ex)
             {
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (f033d0bc-85ff-43a4-80eb-80644c2f32d2) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (f033d0bc-85ff-43a4-80eb-80644c2f32d2) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
             }
             catch (Exception ex)
             {
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (282041d1-f228-4947-b0fe-07d75c015e79) Awaken Call Exception: {ex.Message}");
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (282041d1-f228-4947-b0fe-07d75c015e79) Awaken Call Exception: {ex.Message}"
+                );
             }
         }
     }

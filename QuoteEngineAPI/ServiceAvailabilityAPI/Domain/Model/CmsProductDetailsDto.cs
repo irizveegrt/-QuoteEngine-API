@@ -1,5 +1,4 @@
-﻿
-namespace Domain.Model
+﻿namespace Domain.Model
 {
     /// <summary>
     /// Represents the details of a product in the CMS (Content Management System).

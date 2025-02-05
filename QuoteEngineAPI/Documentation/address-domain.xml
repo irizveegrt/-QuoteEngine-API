@@ -1456,13 +1456,6 @@
             <param name="value">The nullable value to check.</param>
             <returns><c>true</c> if the value is not null; otherwise, <c>false</c>.</returns>
         </member>
-        <member name="M:Domain.Model.HelperClass.IsA3OrDev(System.String)">
-            <summary>
-            Determines if the Company ID is A3 (null or empty) or if it is a Dev quote
-            </summary>
-            <param name="companyId"></param>
-            <returns></returns>
-        </member>
         <member name="T:Domain.Model.ServiceRequestType">
             <summary>
             Enum representing the types of service requests that can be made in the Quoting Engine.
@@ -1582,36 +1575,6 @@
             </summary>
             <param name="callerName">The name of the calling method or property. This parameter is automatically populated by the compiler with the CallerMemberName attribute.</param>
             <returns>A string containing the name of the calling method or property.</returns>
-        </member>
-        <member name="T:Domain.Model.ComparisonType">
-            <summary>
-            Specifies the types of comparison operations.
-            </summary>
-        </member>
-        <member name="F:Domain.Model.ComparisonType.Contains">
-            <summary>
-            Indicates that the comparison should check for containment.
-            </summary>
-        </member>
-        <member name="F:Domain.Model.ComparisonType.Equals">
-            <summary>
-            Indicates that the comparison should check for equality.
-            </summary>
-        </member>
-        <member name="T:Domain.Model.StringHelper">
-            <summary>
-            Provides helper methods for string operations.
-            </summary>
-        </member>
-        <member name="M:Domain.Model.StringHelper.CompareString(System.Object,System.Object,Domain.Model.ComparisonType,System.Boolean)">
-            <summary>
-            Compares two objects based on the specified comparison type and case sensitivity.
-            </summary>
-            <param name="mainString">The mainString to be compared.</param>
-            <param name="searchString">The searchString to compare against the main object.</param>
-            <param name="comparisonType">The type of comparison to perform.</param>
-            <param name="caseSensitive">Determines whether the comparison is case-sensitive. Default is <c>false</c>.</param>
-            <returns><c>true</c> if the comparison matches according to the specified comparison type; otherwise, <c>false</c>.</returns>
         </member>
         <member name="T:Domain.Model.APM">
             <summary>
@@ -1884,6 +1847,26 @@
             Gets or sets the value of the currency.
             </summary>
         </member>
+        <member name="T:Domain.Model.BBPimDetails">
+            <summary>
+            Broadband PIM Details for specific Vendor and Speeds
+            </summary>
+        </member>
+        <member name="P:Domain.Model.BBPimDetails.vendor">
+            <summary>
+            The vendor for PIM, IE: Comcast
+            </summary>
+        </member>
+        <member name="P:Domain.Model.BBPimDetails.download">
+            <summary>
+            The download unit
+            </summary>
+        </member>
+        <member name="P:Domain.Model.BBPimDetails.upload">
+            <summary>
+            The upload unit
+            </summary>
+        </member>
         <member name="T:Domain.Model.GraniteSpeedAndUnit">
             <summary>
             Custom class for Granite Speed with the unit value stored and KBPS calculated for usage accordingly
@@ -1894,6 +1877,13 @@
             Main constructor for class, takes in string speed as such: 10M, 10 MBPS, 1.25G, or 5 GBPS etc.
             </summary>
             <param name="input"></param>
+        </member>
+        <member name="M:Domain.Model.GraniteSpeedAndUnit.#ctor(System.String,System.String)">
+            <summary>
+            For when the input is already in decimal and a unit type is specified
+            </summary>
+            <param name="input"></param>
+            <param name="unit"></param>
         </member>
         <member name="M:Domain.Model.GraniteSpeedAndUnit.getSpeedAndUnit">
             <summary>
@@ -2550,11 +2540,11 @@
             <param name="baseCurrency">The base currency for which the exchange rate is to be fetched.</param>
             <param name="currency">The currency to which the base currency is to be converted.</param>
             <returns>
-            A <see cref="T:System.Threading.Tasks.Task`1"/> representing the result of the asynchronous operation. 
+            A <see cref="T:System.Threading.Tasks.Task`1"/> representing the result of the asynchronous operation.
             The task result contains the exchange rate as a decimal.
             </returns>
             <remarks>
-            This method first tries to fetch the exchange rate from a stored procedure. If the stored procedure returns null, 
+            This method first tries to fetch the exchange rate from a stored procedure. If the stored procedure returns null,
             or if the exchange rate from the stored procedure is more than 30 days old, it fetches the exchange rate from an API.
             If the exchange rate from the API is greater than 0, it saves the exchange rate to the database and returns it.
             If the exchange rate from the stored procedure is less than or equal to 30 days old, it returns the exchange rate from the stored procedure.
@@ -2589,7 +2579,7 @@
             Returns a <see cref="T:Domain.Model.CurrencyExchange"/> object that contains the exchange rate information.
             </returns>
             <remarks>
-            This method fetches the exchange rate from the stored procedure '[InternalService].[GetExchangeRate]'. 
+            This method fetches the exchange rate from the stored procedure '[InternalService].[GetExchangeRate]'.
             It uses the provided base currency and the currency to which it is to be converted as parameters for the stored procedure.
             The method returns a <see cref="T:Domain.Model.CurrencyExchange"/> object that contains the exchange rate information.
             If the method fails to fetch the exchange rate, it logs the error and returns null.
@@ -3156,9 +3146,9 @@
             </summary>
         </member>
         <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering">
-            <summary>
+             <summary>
             
-            </summary>
+             </summary>
         </member>
         <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.name">
             <summary>
@@ -3196,9 +3186,9 @@
             </summary>
         </member>
         <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.newAddress">
-            <summary>
+             <summary>
             
-            </summary>
+             </summary>
         </member>
         <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.houseNumber">
             <summary>
@@ -3216,9 +3206,9 @@
             </summary>
         </member>
         <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.geographicSubAddress">
-            <summary>
+             <summary>
             
-            </summary>
+             </summary>
         </member>
         <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.FWAPrequalRequest.ProductOfferingQualificationItem.ProductOffering.Place.GeographicAddress.city">
             <summary>
@@ -5581,7 +5571,7 @@
         </member>
         <member name="T:ServiceAvailabilityAPI.Models.ProviderMappingDto">
             <summary>
-            The ProviderMappingDto class is a Data Transfer Object (DTO) that is used to map the provider and product information from the A3/Salesforce system to the Granite system. 
+            The ProviderMappingDto class is a Data Transfer Object (DTO) that is used to map the provider and product information from the A3/Salesforce system to the Granite system.
             This class is part of the Quoting Engine API, which is used to provide the best quote and product information to the customer.
             </summary>
         </member>
@@ -5851,12 +5841,12 @@
         </member>
         <member name="P:ServiceAvailabilityAPI.Models.VendorMappingDto.ProductType">
             <summary>
-            Get Product Type 
+            Get Product Type
             </summary>
         </member>
         <member name="P:ServiceAvailabilityAPI.Models.VendorMappingDto.GraniteProductGroup">
             <summary>
-            Get Granite Product Group 
+            Get Granite Product Group
             </summary>
         </member>
         <member name="T:ServiceAvailabilityAPI.Model.MarketTypeDtos">
@@ -6070,11 +6060,22 @@
             If there are no records found or an error occurs during the execution of the stored procedure, an exception is thrown and logged.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetCmsProductDetails(System.Int32,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetBroadbandPIMQuoteDetailsByVendor(System.Int32,System.String,Domain.Model.GraniteSpeedAndUnit,Domain.Model.GraniteSpeedAndUnit)">
+            <summary>
+            Gets the PIM Request Information for a specific vendor and speeds
+            </summary>
+            <param name="quoteRequestLocationProductId">The Quote Request Location Product ID</param>
+            <param name="vendor">The Vendor, IE: Comcast</param>
+            <param name="downloadSpeed">The download speed</param>
+            <param name="uploadSpeed">The Upload speed</param>
+            <returns>List of PIM Request details by Vendor and Speed</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetCmsProductDetails(System.Int32,DomainQE.Models.Shared.QuoteType)">
             <summary>
             Asynchronously retrieves a list of CmsProductDetailsDto objects based on the provided quoteRequestLocationProductId.
             </summary>
             <param name="quoteRequestLocationProductId">The ID of the quote request location product to fetch the CMS product details for.</param>
+            <param name="quoteType">The Quote Type to help build the CMS Details</param>
             <returns>A Task that represents the asynchronous operation, containing a list of CmsProductDetailsDto objects.</returns>
             <exception cref="T:System.NullReferenceException">Thrown when there is a null reference exception while processing the data.</exception>
             <exception cref="T:System.Exception">Thrown when there is an error while processing the data, or when the ErrInfo output parameter from the stored procedure is not empty.</exception>
@@ -6376,7 +6377,7 @@
             Maps a given provider name to either "OnNet" or "OffNet" based on the provider's presence in predefined lists of OnNet and OffNet providers.
             </summary>
             <param name="providerName">The name of the provider to be mapped.</param>
-            <returns>Returns "OnNet" if the provider is found in the OnNet list, "OffNet" if the provider is found in the OffNet list, or "OffNet" if the provider is not found in either list.</returns>	
+            <returns>Returns "OnNet" if the provider is found in the OnNet list, "OffNet" if the provider is found in the OffNet list, or "OffNet" if the provider is not found in either list.</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.ConvertToKBPS(System.String,System.String@)">
             <summary>
@@ -6589,7 +6590,7 @@
             A task that represents the asynchronous operation. The task result contains a boolean value that is true if the response was saved successfully; otherwise, false.
             </returns>
             <remarks>
-            This method saves the Telus prequalification response to the database using a stored procedure. 
+            This method saves the Telus prequalification response to the database using a stored procedure.
             It logs an error if the input is null or if the stored procedure returns an error.
             The stored procedure used is "Serviceability.SaveTelusPrequalResponse".
             </remarks>
@@ -6602,20 +6603,20 @@
             <returns>A bool representing if the save was successful or not</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.TelusTable">
-            <summary>
-            Creates and initializes a new DataTable with the structure required for storing Telus response data.
-            </summary>
-            <returns>
-            A <see cref="T:System.Data.DataTable"/> with predefined columns that correspond to the Telus response and additional product information.
-            </returns>
-            <remarks>
-            This method constructs a new DataTable and defines its schema by adding columns that are necessary to store
-            the Telus API response data and additional product information. The columns include identifiers, error messages,
-            address components, product names, types, statuses, and various other product details.
+             <summary>
+             Creates and initializes a new DataTable with the structure required for storing Telus response data.
+             </summary>
+             <returns>
+             A <see cref="T:System.Data.DataTable"/> with predefined columns that correspond to the Telus response and additional product information.
+             </returns>
+             <remarks>
+             This method constructs a new DataTable and defines its schema by adding columns that are necessary to store
+             the Telus API response data and additional product information. The columns include identifiers, error messages,
+             address components, product names, types, statuses, and various other product details.
             
-            The DataTable created by this method is typically used to aggregate data before it is persisted to a database
-            or used for further processing.
-            </remarks>
+             The DataTable created by this method is typically used to aggregate data before it is persisted to a database
+             or used for further processing.
+             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.VerizonFWATable">
             <summary>
@@ -7016,23 +7017,23 @@
             <param name="loggerFactory">The factory used to create the logger for the repository.</param>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.POTSRepository.GetNPANXXInfo(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,System.Boolean)">
-            <summary>
-            Asynchronously retrieves NPANXX information for a given POTS service availability event.
-            </summary>
-            <param name="newPOTSServiceAvailability">The ServiceAvailabilityPOTSResponseEvent object containing the POTS service availability information.</param>
-            <param name="IsCanada">Default = false tells state is USA and true is for Canada</param>
-            <returns>A Task that represents the asynchronous operation, with a NPANXXResponse object containing the NPANXX information.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Checks if the input parameter is null, logs an error if it is, and returns an empty NPANXXResponse object.
-            2. Creates a DataTable object containing the NPANXX data.
-            3. Sets up the required parameters for the stored procedure call.
-            4. Executes the stored procedure "[SelfServiceQuoting].[GetStateIlecByTN]" asynchronously.
-            5. Processes the results and populates the NPANXXResponse object.
-            6. Returns the populated NPANXXResponse object.
+             <summary>
+             Asynchronously retrieves NPANXX information for a given POTS service availability event.
+             </summary>
+             <param name="newPOTSServiceAvailability">The ServiceAvailabilityPOTSResponseEvent object containing the POTS service availability information.</param>
+             <param name="IsCanada">Default = false tells state is USA and true is for Canada</param>
+             <returns>A Task that represents the asynchronous operation, with a NPANXXResponse object containing the NPANXX information.</returns>
+             <remarks>
+             This method performs the following steps:
+             1. Checks if the input parameter is null, logs an error if it is, and returns an empty NPANXXResponse object.
+             2. Creates a DataTable object containing the NPANXX data.
+             3. Sets up the required parameters for the stored procedure call.
+             4. Executes the stored procedure "[SelfServiceQuoting].[GetStateIlecByTN]" asynchronously.
+             5. Processes the results and populates the NPANXXResponse object.
+             6. Returns the populated NPANXXResponse object.
             
-            If any exceptions are encountered during the process, they are logged and an empty NPANXXResponse object is returned.
-            </remarks>
+             If any exceptions are encountered during the process, they are logged and an empty NPANXXResponse object is returned.
+             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.POTSRepository.GetStateIlecByTN(EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,System.Boolean)">
             <summary>
@@ -7170,6 +7171,16 @@
             This method uses Dapper to execute a stored procedure named "Quoting.Addresses.GetStandardizedAddress" in the database.
             The stored procedure is expected to return a standardized address based on the provided quote location product ID.
             </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.GetBuildingName(System.String,System.String,System.String,System.String)">
+            <summary>
+            Gets the Building Name from Partner Response Location Product Detail for the given address
+            </summary>
+            <param name="address">Street address</param>
+            <param name="city">City</param>
+            <param name="state">State</param>
+            <param name="zip">Zip or Postal Code</param>
+            <returns>String of building name or null if not found</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.UpdateQuoteDetailStatus(System.Int32,System.String,System.Boolean,System.String)">
             <summary>

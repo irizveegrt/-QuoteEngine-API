@@ -33,6 +33,11 @@ namespace DomainQE.Models
         public string CompanyID { get; set; }
 
         /// <summary>
+        /// Flag for OneIntake quotes to use a different queue/process than other quotes
+        /// </summary>
+        public bool OneIntake { get; set; }
+
+        /// <summary>
         /// Gets or sets the customer information associated with the quote request.
         /// </summary>
         public customerInfo_DB customerInfo { get; set; }
@@ -146,7 +151,7 @@ namespace DomainQE.Models
         public string countryName { get; set; }
 
         /// <summary>
-        /// Gets or sets GridConfirmed boolean flag for Standalone Grid 
+        /// Gets or sets GridConfirmed boolean flag for Standalone Grid
         /// </summary>
         public bool GridConfirmed { get; set; }
     }

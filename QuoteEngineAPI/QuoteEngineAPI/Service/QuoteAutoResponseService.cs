@@ -1,22 +1,22 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using AutoMapper;
+using DomainQE.Configuration;
 using DomainQE.Repositories;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
-using QE.Business.Entities;
-using DomainQE.Configuration;
-using System;
-using System.Threading.Tasks;
-using System.Linq;
 using Microsoft.Extensions.Options;
-using System.Text;
-using System.Collections.Generic;
-using RestSharp;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using System.Text.Json;
+using QE.Business.Entities;
+using RestSharp;
 using ServiceAvailabilityAPI.Models;
-using System.Net;
 
 namespace QuoteEngineAPI.Service
 {
@@ -86,7 +86,11 @@ namespace QuoteEngineAPI.Service
         /// <param name="logger">The logger to be used by the service.</param>
         /// <param name="config">The configuration to be used by the service.</param>
         /// <param name="quoteRepository">The quote repository to be used by the service.</param>
-        public QuoteAutoResponseService(ILogger<QuoteAutoResponseService> logger, IOptionsMonitor<ServerConfiguration> config, QuoteRepository quoteRepository)
+        public QuoteAutoResponseService(
+            ILogger<QuoteAutoResponseService> logger,
+            IOptionsMonitor<ServerConfiguration> config,
+            QuoteRepository quoteRepository
+        )
         {
             _logger = logger;
             _config = config.CurrentValue;
@@ -107,7 +111,7 @@ namespace QuoteEngineAPI.Service
         /// "NotReadyYet" if the quote is not ready yet.
         /// </returns>
         /// <remarks>
-        /// This method first retrieves the quote from the database using the provided quoteId. It then checks if all products associated with the quote have a status of "CompletedPIM". 
+        /// This method first retrieves the quote from the database using the provided quoteId. It then checks if all products associated with the quote have a status of "CompletedPIM".
         /// If not, it checks if any product has a status that indicates it is pending. If all products are "CompletedPIM" or none are pending, the quote is added to the QuoteEngineAPI service.
         /// If the quote is successfully added, the method updates the quote status based on the product statuses. If all products are "CompletedPIM", the quote status is updated to "CompletedPricing".
         /// If not, the method removes all products of type "VOC" from the quote and checks if there are any products left. If there are no products left, the quote status is updated to "CompletedPricing".
@@ -117,27 +121,67 @@ namespace QuoteEngineAPI.Service
         /// <exception cref="Exception">Thrown when an error occurs during the process of checking the quote status and sending a response.</exception>
         public async Task<string> CheckAndSendQuoteResponse(int quoteId, bool isUpdateQuote = false)
         {
-            
             var quoteDbContext = _quoteRepository.GetQuoteService(quoteId).Result.ToList();
-            bool IsAllPimCallDone = quoteDbContext.All(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.CompletedPIM.ToString());
-
-            bool IsAnyPending = (
-                quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.Initiated.ToString())
-                || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.AddressStdPending.ToString())
-                || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.AddressStdSuccess.ToString())
-                || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingRFQ.ToString())
-                || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingGetQuoteDetails.ToString())
-                || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.ProductandPricingPending.ToString())
-                || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingNetworkIntelligence.ToString())
-                || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingBuildingSilver.ToString())
-                || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.NoProviderMappingFound.ToString())
-                || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingDirectCarrier.ToString())
-                || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.FootprintFailed.ToString()) //ebonded carriers
-                || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.EbondedCarrierFailed.ToString())
-                || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingNPANXX.ToString()) //POTS
-                || quoteDbContext.Any(lp => lp.product.QuoteLocationProductStatus == QuoteDetailStatus.SaveInternalPOTSResponse.ToString())
+            bool IsAllPimCallDone = quoteDbContext.All(lp =>
+                lp.product.QuoteLocationProductStatus == QuoteDetailStatus.CompletedPIM.ToString()
             );
 
+            bool IsAnyPending = (
+                quoteDbContext.Any(lp =>
+                    lp.product.QuoteLocationProductStatus == QuoteDetailStatus.Initiated.ToString()
+                )
+                || quoteDbContext.Any(lp =>
+                    lp.product.QuoteLocationProductStatus
+                    == QuoteDetailStatus.AddressStdPending.ToString()
+                )
+                || quoteDbContext.Any(lp =>
+                    lp.product.QuoteLocationProductStatus
+                    == QuoteDetailStatus.AddressStdSuccess.ToString()
+                )
+                || quoteDbContext.Any(lp =>
+                    lp.product.QuoteLocationProductStatus == QuoteDetailStatus.PendingRFQ.ToString()
+                )
+                || quoteDbContext.Any(lp =>
+                    lp.product.QuoteLocationProductStatus
+                    == QuoteDetailStatus.PendingGetQuoteDetails.ToString()
+                )
+                || quoteDbContext.Any(lp =>
+                    lp.product.QuoteLocationProductStatus
+                    == QuoteDetailStatus.ProductandPricingPending.ToString()
+                )
+                || quoteDbContext.Any(lp =>
+                    lp.product.QuoteLocationProductStatus
+                    == QuoteDetailStatus.PendingNetworkIntelligence.ToString()
+                )
+                || quoteDbContext.Any(lp =>
+                    lp.product.QuoteLocationProductStatus
+                    == QuoteDetailStatus.PendingBuildingSilver.ToString()
+                )
+                || quoteDbContext.Any(lp =>
+                    lp.product.QuoteLocationProductStatus
+                    == QuoteDetailStatus.NoProviderMappingFound.ToString()
+                )
+                || quoteDbContext.Any(lp =>
+                    lp.product.QuoteLocationProductStatus
+                    == QuoteDetailStatus.PendingDirectCarrier.ToString()
+                )
+                || quoteDbContext.Any(lp =>
+                    lp.product.QuoteLocationProductStatus
+                    == QuoteDetailStatus.FootprintFailed.ToString()
+                ) //ebonded carriers
+                || quoteDbContext.Any(lp =>
+                    lp.product.QuoteLocationProductStatus
+                    == QuoteDetailStatus.EbondedCarrierFailed.ToString()
+                )
+                || quoteDbContext.Any(lp =>
+                    lp.product.QuoteLocationProductStatus
+                    == QuoteDetailStatus.PendingNPANXX.ToString()
+                ) //POTS
+                || quoteDbContext.Any(lp =>
+                    lp.product.QuoteLocationProductStatus
+                    == QuoteDetailStatus.SaveInternalPOTSResponse.ToString()
+                )
+            );
 
             if (IsAllPimCallDone || IsAnyPending == false)
             {
@@ -146,18 +190,27 @@ namespace QuoteEngineAPI.Service
                     try
                     {
                         if (IsAllPimCallDone)
-                            await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.CompletedPricing.ToString());
+                            await _quoteRepository.UpdateQuoteStatus(
+                                quoteId,
+                                QuoteLevelStatus.CompletedPricing.ToString()
+                            );
                         else
                         {
                             #region Considering VOC NOT to count for ManualReview and Mark it as CompletedPricing (clean)
                             quoteDbContext.RemoveAll(lp => lp.product.ProductType == "VOC");
                             if (quoteDbContext.Count() == 0)
                             {
-                                await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.CompletedPricing.ToString());
+                                await _quoteRepository.UpdateQuoteStatus(
+                                    quoteId,
+                                    QuoteLevelStatus.CompletedPricing.ToString()
+                                );
                             }
                             #endregion
                             else
-                                await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.ManualReviewNeeded.ToString());
+                                await _quoteRepository.UpdateQuoteStatus(
+                                    quoteId,
+                                    QuoteLevelStatus.ManualReviewNeeded.ToString()
+                                );
                         }
 
                         #region Auto Push to A3
@@ -167,12 +220,15 @@ namespace QuoteEngineAPI.Service
                             var result = await GetQuoteA3Response(quoteId, isUpdateQuote);
                             if (result != null)
                             {
-                                await _quoteRepository.UpdateQuoteStatus(quoteId, QuoteLevelStatus.SentToA3.ToString());
+                                await _quoteRepository.UpdateQuoteStatus(
+                                    quoteId,
+                                    QuoteLevelStatus.SentToA3.ToString()
+                                );
                                 return "SentToA3";
                             }
                             else
                                 return "SendingtoA3Error";
-                        }                        
+                        }
 
                         #endregion
                     }
@@ -180,7 +236,6 @@ namespace QuoteEngineAPI.Service
                     {
                         return "ReadyButError";
                     }
-
             }
             return "NotReadyYet";
         }
@@ -206,15 +261,19 @@ namespace QuoteEngineAPI.Service
 
             try
             {
-                var result = !isUpdateQuote ? await _quoteRepository.GetQuoteOutput(quoteId) : await _quoteRepository.GetQuoteUpdateOutput(quoteId);//.Result;
+                var result = !isUpdateQuote
+                    ? await _quoteRepository.GetQuoteOutput(quoteId)
+                    : await _quoteRepository.GetQuoteUpdateOutput(quoteId); //.Result;
                 if (result != null && result.Count() > 0)
                 {
-                  
                     List<string> contentReturned = new();
                     List<A3Output> a3RequestBatch = BuildQuoteResponseList(result, isUpdateQuote);
                     var totalRecords = 0;
 
-                    string baseUrl = SetDataSubmissionURL(((dynamic)result.FirstOrDefault()).Environment?.ToString(), quoteId);
+                    string baseUrl = SetDataSubmissionURL(
+                        ((dynamic)result.FirstOrDefault()).Environment?.ToString(),
+                        quoteId
+                    );
                     var access_token = GetA3Token();
 
                     if (!string.IsNullOrEmpty(access_token))
@@ -223,59 +282,83 @@ namespace QuoteEngineAPI.Service
                         {
                             totalRecords += a3Request.records.Count();
                             var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
-                            _logger.LogInformation("QE- A3 Data Submission payload:{0} ", _a3RequestJson);
-                            using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
+                            _logger.LogInformation(
+                                "QE- A3 Data Submission payload:{0} ",
+                                _a3RequestJson
+                            );
+                            using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(
+                                _a3RequestJson
+                            );
                             JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
 
                             var client = new RestClient(baseUrl);
                             var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
                                 .AddHeader("Authorization", "Bearer " + access_token)
                                 .AddHeader("Content-Type", "application/json")
-                                .AddHeader("Origin", _config.SFOrigin == null ? " " : _config.SFOrigin)
+                                .AddHeader(
+                                    "Origin",
+                                    _config.SFOrigin == null ? " " : _config.SFOrigin
+                                )
                                 .AddJsonBody(_a3RequestBodyJsonElement);
 
-                            _logger.LogInformation("QE- A3 Data Submission calling: BaseUrl:{0} ---- ServiceRoute:{1} ", baseUrl.ToString(), _config.ServiceRoute);
+                            _logger.LogInformation(
+                                "QE- A3 Data Submission calling: BaseUrl:{0} ---- ServiceRoute:{1} ",
+                                baseUrl.ToString(),
+                                _config.ServiceRoute
+                            );
 
                             //var a3Response = await client.PostAsync<dynamic>(a3RestRequest);
                             var a3Response = await client.PostAsync(a3RestRequest);
 
-                            _logger.LogInformation($"A3 Response Status: {a3Response.StatusCode} - {a3Response.StatusDescription} | Error: {a3Response.ErrorMessage} | Content: {a3Response.Content}");                        
+                            _logger.LogInformation(
+                                $"A3 Response Status: {a3Response.StatusCode} - {a3Response.StatusDescription} | Error: {a3Response.ErrorMessage} | Content: {a3Response.Content}"
+                            );
 
                             contentReturned.Add(a3Response.Content);
                         }
 
                         // After all A3 Batches have finished sending and looping, send the status update
                         var clientStatus = new RestClient(baseUrl);
-                        var a3StatusUpdate = new RestRequest($"{_config.QuoteStatusRoute}/{quoteId}", Method.Patch)
+                        var a3StatusUpdate = new RestRequest(
+                            $"{_config.QuoteStatusRoute}/{quoteId}",
+                            Method.Patch
+                        )
                             .AddHeader("Authorization", "Bearer " + access_token)
                             .AddHeader("Content-Type", "application/json")
                             .AddHeader("Origin", _config.SFOrigin == null ? " " : _config.SFOrigin)
-                            .AddJsonBody(new
+                            .AddJsonBody(
+                                new
                                 {
                                     Status__c = "Load Complete",
-                                    Number_of_Records_to_Process__c = totalRecords
+                                    Number_of_Records_to_Process__c = totalRecords,
                                 }
                             );
 
-                        _logger.LogInformation($"QE- A3 Status Submission calling: BaseUrl:{baseUrl} ---- StatusRoute:{_config.QuoteStatusRoute}/{quoteId}");
+                        _logger.LogInformation(
+                            $"QE- A3 Status Submission calling: BaseUrl:{baseUrl} ---- StatusRoute:{_config.QuoteStatusRoute}/{quoteId}"
+                        );
                         var statusResponse = await clientStatus.PatchAsync(a3StatusUpdate);
 
-                        _logger.LogInformation("A3 Status Response Content: {0}", statusResponse.Content.ToString());
+                        _logger.LogInformation(
+                            "A3 Status Response Content: {0}",
+                            statusResponse.Content.ToString()
+                        );
 
-                        return contentReturned.Count>0 ? contentReturned : null;
+                        return contentReturned.Count > 0 ? contentReturned : null;
                     }
-                    
                 }
-
             }
-            catch (Exception e )
+            catch (Exception e)
             {
-                _logger.LogError("Error Submitting Quote to A3 :" + quoteId + " Exception - "+  e.Message.ToString());
+                _logger.LogError(
+                    "Error Submitting Quote to A3 :"
+                        + quoteId
+                        + " Exception - "
+                        + e.Message.ToString()
+                );
             }
-
 
             return null; // new { Error = "Requested Quote Response Failed", hasError = true };
-
         }
 
         #region Additional
@@ -287,8 +370,8 @@ namespace QuoteEngineAPI.Service
         /// Returns a string that represents the A3 token. If the request fails or an exception occurs, it returns an empty string.
         /// </returns>
         /// <remarks>
-        /// The method uses RestSharp library to send HTTP requests and Newtonsoft.Json library to parse the JSON response. 
-        /// The necessary parameters for the request are taken from the _config object. 
+        /// The method uses RestSharp library to send HTTP requests and Newtonsoft.Json library to parse the JSON response.
+        /// The necessary parameters for the request are taken from the _config object.
         /// The method is asynchronous and uses the async/await pattern.
         /// </remarks>
         /// <exception cref="Exception">
@@ -296,9 +379,14 @@ namespace QuoteEngineAPI.Service
         /// </exception>
         string GetA3Token()
         {
-            int maxRetries = 5; int retryCount = 0;
+            int maxRetries = 5;
+            int retryCount = 0;
 
-            string baseUrl; string userName; string password; string clientId; string clientSecret;
+            string baseUrl;
+            string userName;
+            string password;
+            string clientId;
+            string clientSecret;
 
             try
             {
@@ -321,7 +409,6 @@ namespace QuoteEngineAPI.Service
 
                 while (retryCount < maxRetries)
                 {
-
                     #region RestClient Request
                     var client = new RestClient(baseUrl);
                     var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
@@ -336,9 +423,11 @@ namespace QuoteEngineAPI.Service
 
                     if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
                     {
-                        var tokenResponse = JsonConvert.DeserializeObject<JObject>(restResult.Content.ToString());
+                        var tokenResponse = JsonConvert.DeserializeObject<JObject>(
+                            restResult.Content.ToString()
+                        );
                         var token = tokenResponse["access_token"].ToString();
-                        return token;// tokenResponse["access_token"].toString();
+                        return token; // tokenResponse["access_token"].toString();
                     }
                     #endregion
 
@@ -346,34 +435,38 @@ namespace QuoteEngineAPI.Service
                     retryCount++;
                     if (retryCount >= maxRetries)
                     {
-                        throw new Exception($"All {maxRetries} retry attempts failed for A3 token.");
+                        throw new Exception(
+                            $"All {maxRetries} retry attempts failed for A3 token."
+                        );
                     }
                 }
             }
             catch (Exception e)
             {
-                _logger.LogInformation("Bad Connection A3 token access failed ", e.Message.ToString());
+                _logger.LogInformation(
+                    "Bad Connection A3 token access failed ",
+                    e.Message.ToString()
+                );
             }
 
-            
             //Already retried above if still empty
             return string.Empty;
         }
 
         /// <summary>
-        /// This method is used to build a list of A3Output objects from a given list of dynamic objects (_quoteList). 
-        /// Each dynamic object in the list is converted into an A3Record object and added to a temporary list (_request). 
-        /// Once the temporary list reaches a size of 200, it is converted into an A3Output object and added to the final list (a3RequestBatch). 
-        /// This process is repeated until all dynamic objects in the input list have been processed. 
+        /// This method is used to build a list of A3Output objects from a given list of dynamic objects (_quoteList).
+        /// Each dynamic object in the list is converted into an A3Record object and added to a temporary list (_request).
+        /// Once the temporary list reaches a size of 200, it is converted into an A3Output object and added to the final list (a3RequestBatch).
+        /// This process is repeated until all dynamic objects in the input list have been processed.
         /// Any remaining A3Record objects in the temporary list are also converted into an A3Output object and added to the final list.
         /// </summary>
         /// <param name="_quoteList">An IEnumerable of dynamic objects to be converted into A3Output objects.</param>
         /// <returns>A list of A3Output objects built from the input list of dynamic objects.</returns>
         /// <remarks>
-        /// The method assumes that the dynamic objects in the input list have all the necessary properties to create an A3Record object. 
+        /// The method assumes that the dynamic objects in the input list have all the necessary properties to create an A3Record object.
         /// If a property is missing or null, the corresponding property in the A3Record object will be set to null.
         /// The method uses the RandomString function to generate a random string for the referenceId property of the A3Attributes object in each A3Record.
-        /// The method batches the A3Record objects into groups of 200 before converting them into A3Output objects. 
+        /// The method batches the A3Record objects into groups of 200 before converting them into A3Output objects.
         /// This is done to limit the size of each A3Output object and improve performance.
         /// </remarks>
         List<A3Output> BuildQuoteResponseList(IEnumerable<dynamic> _quoteList, bool isUpdateQuote)
@@ -389,8 +482,9 @@ namespace QuoteEngineAPI.Service
                         attributes = new A3Attributes()
                         {
                             type = "Quote_Request_Rates__c",
-                            url = "/services/data/v53.0/sobjects/Quote_Request_Rates__c/a9D0m0000004jC8EAI",
-                            referenceId = RandomString(5)
+                            url =
+                                "/services/data/v53.0/sobjects/Quote_Request_Rates__c/a9D0m0000004jC8EAI",
+                            referenceId = RandomString(5),
                         },
                         QuoteLocationOption = o.graniteQuoteLocationProductID.ToString(),
                         QuoteOptionItem = o.QuoteOptionItem,
@@ -411,7 +505,8 @@ namespace QuoteEngineAPI.Service
                         ReadFlag = (o.ReadFlag == "t" ? true : false),
                         CheapestProduct = (o.ReadFlag == "t" ? true : false),
                         RFQNumber = o.RFQNumber,
-                        PimProductPricingID = o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
+                        PimProductPricingID =
+                            o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
                         CMSCostItemID = o.CMSCostItemID == null ? null : o.CMSCostItemID.ToString(),
                         ProductFamily = o.ProductFamily,
                         ProductType = o.ProductType,
@@ -428,9 +523,16 @@ namespace QuoteEngineAPI.Service
                         ProductDetail2 = o.ProductDetail2,
                         ProductDetail3 = o.ProductDetail3,
                         ProductRateType = o.ProductRateType,
-                        ProductGrouping = o.ProductGrouping == null ? null : o.ProductGrouping.ToString(),
-                        DownloadSpeedInKbps = o.DownloadSpeedInKbps == null || o.DownloadSpeedInKbps == "N/A" ? null : o.DownloadSpeedInKbps.ToString(),
-                        UploadSpeedInKbps = o.UploadSpeedInKbps == null || o.UploadSpeedInKbps == "N/A" ? null : o.UploadSpeedInKbps.ToString(),
+                        ProductGrouping =
+                            o.ProductGrouping == null ? null : o.ProductGrouping.ToString(),
+                        DownloadSpeedInKbps =
+                            o.DownloadSpeedInKbps == null || o.DownloadSpeedInKbps == "N/A"
+                                ? null
+                                : o.DownloadSpeedInKbps.ToString(),
+                        UploadSpeedInKbps =
+                            o.UploadSpeedInKbps == null || o.UploadSpeedInKbps == "N/A"
+                                ? null
+                                : o.UploadSpeedInKbps.ToString(),
                         IpQuantity = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
                         ContractTerm = o.ContractTerm,
                         Market = o.Market,
@@ -443,7 +545,10 @@ namespace QuoteEngineAPI.Service
                         BuildingStatus = o.BuildingStatus,
                         PrequalResults = o.PrequalResults,
                         PrequalStatus = o.PrequalStatus,
-                        PrequalServiceAbilityID = o.PrequalServiceAbilityID == null ? null : o.PrequalServiceAbilityID.ToString(),
+                        PrequalServiceAbilityID =
+                            o.PrequalServiceAbilityID == null
+                                ? null
+                                : o.PrequalServiceAbilityID.ToString(),
 
                         HouseNumber = o.houseNumber,
                         HouseNumberSuffix = o.houseNumberSuffix,
@@ -470,19 +575,19 @@ namespace QuoteEngineAPI.Service
                         AddressPreDirection = o.AddressPreDirection,
                         AddressPostDirection = o.AddressPostDirection,
                         AddressExtras = o.AddressExtras,
-                        AddressValidation = o.AddressValidation,                        
+                        AddressValidation = o.AddressValidation,
                         ErrorCode = o.ErrorCode,
 
                         SurchargePercentage = o.SurchargePercentage,
                         SurchargeValue = o.SurchargeValue,
                         CarrierMaxDownloadSpeed = isUpdateQuote ? 0 : o.CarrierMaxDownloadSpeed,
                         CarrierMaxUploadSpeed = isUpdateQuote ? 0 : o.CarrierMaxUploadSpeed,
-                        BuildingName = o.BuildingName
+                        BuildingName = o.BuildingName,
                     }
                 );
 
                 //Batch by 200
-                if(_request.Count == 200)
+                if (_request.Count == 200)
                 {
                     A3Output a3Request = new A3Output();
                     a3Request.records = _request.ToList();
@@ -491,11 +596,10 @@ namespace QuoteEngineAPI.Service
                     //clear for next batch
                     _request.Clear();
                 }
-
             }
 
             //Batch remainings now
-            if(_request.Any())
+            if (_request.Any())
             {
                 A3Output a3Request = new A3Output();
                 a3Request.records = _request.ToList();
@@ -503,7 +607,6 @@ namespace QuoteEngineAPI.Service
             }
 
             return a3RequestBatch;
-
         }
 
         #region Random Generate
@@ -548,24 +651,66 @@ namespace QuoteEngineAPI.Service
                     if (!string.IsNullOrEmpty(_environment))
                     {
                         string defaultSitUrl = _config.BaseUrl;
-                        if (!_environment.Equals(defaultSitUrl) )// Checks if it's Original SIT or additional SIT A3 sandbox
+                        if (!_environment.Equals(defaultSitUrl)) // Checks if it's Original SIT or additional SIT A3 sandbox
                         {
                             _useCustomEnv = true;
-                            _logger.LogInformation("Environment 1- _config.Env1_BaseUrl -- {0}", _config.Env1_BaseUrl.ToString());
-                            _logger.LogInformation("Environments 2- _environment -- {0}", _environment.ToString());
+                            _logger.LogInformation(
+                                "Environment 1- _config.Env1_BaseUrl -- {0}",
+                                _config.Env1_BaseUrl.ToString()
+                            );
+                            _logger.LogInformation(
+                                "Environments 2- _environment -- {0}",
+                                _environment.ToString()
+                            );
 
-                            var envConfigs = new[]{
-                                                   new { BaseUrl = _config.Env1_BaseUrl, ClientID = _config.Env1_ClientID, ClientSecret = _config.Env1_ClientSecret, Username = _config.Env1_Username, Password = _config.Env1_Password },
-                                                   new { BaseUrl = _config.Env2_BaseUrl, ClientID = _config.Env2_ClientID, ClientSecret = _config.Env2_ClientSecret, Username = _config.Env2_Username, Password = _config.Env2_Password },
-                                                   new { BaseUrl = _config.Env3_BaseUrl, ClientID = _config.Env3_ClientID, ClientSecret = _config.Env3_ClientSecret, Username = _config.Env3_Username, Password = _config.Env3_Password },
-                                                   new { BaseUrl = _config.Env4_BaseUrl, ClientID = _config.Env4_ClientID, ClientSecret = _config.Env4_ClientSecret, Username = _config.Env4_Username, Password = _config.Env4_Password }
-                                                  };
+                            var envConfigs = new[]
+                            {
+                                new
+                                {
+                                    BaseUrl = _config.Env1_BaseUrl,
+                                    ClientID = _config.Env1_ClientID,
+                                    ClientSecret = _config.Env1_ClientSecret,
+                                    Username = _config.Env1_Username,
+                                    Password = _config.Env1_Password,
+                                },
+                                new
+                                {
+                                    BaseUrl = _config.Env2_BaseUrl,
+                                    ClientID = _config.Env2_ClientID,
+                                    ClientSecret = _config.Env2_ClientSecret,
+                                    Username = _config.Env2_Username,
+                                    Password = _config.Env2_Password,
+                                },
+                                new
+                                {
+                                    BaseUrl = _config.Env3_BaseUrl,
+                                    ClientID = _config.Env3_ClientID,
+                                    ClientSecret = _config.Env3_ClientSecret,
+                                    Username = _config.Env3_Username,
+                                    Password = _config.Env3_Password,
+                                },
+                                new
+                                {
+                                    BaseUrl = _config.Env4_BaseUrl,
+                                    ClientID = _config.Env4_ClientID,
+                                    ClientSecret = _config.Env4_ClientSecret,
+                                    Username = _config.Env4_Username,
+                                    Password = _config.Env4_Password,
+                                },
+                            };
 
                             foreach (var envConfig in envConfigs)
                             {
-                                if (!string.IsNullOrEmpty(envConfig.BaseUrl) && envConfig.BaseUrl.StartsWith(_environment))
+                                if (
+                                    !string.IsNullOrEmpty(envConfig.BaseUrl)
+                                    && envConfig.BaseUrl.StartsWith(_environment)
+                                )
                                 {
-                                    _logger.LogInformation("QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ", quoteId, _environment);
+                                    _logger.LogInformation(
+                                        "QE- A3 Data Submission to use dyn env quoteId:{0} env:{1} ",
+                                        quoteId,
+                                        _environment
+                                    );
 
                                     _useCustomEnv = true;
                                     Env_BaseUrl = envConfig.BaseUrl;
@@ -576,12 +721,16 @@ namespace QuoteEngineAPI.Service
 
                                     break;
                                 }
-                            }                            
+                            }
 
                             //Not found any environemnt that matched to config: use to default
-                            if(String.IsNullOrEmpty(Env_BaseUrl)) 
+                            if (String.IsNullOrEmpty(Env_BaseUrl))
                             {
-                                _logger.LogInformation("QE- A3 Data Submission to use dyn env Not found quoteId:{0} env:{1} ", quoteId, _environment);
+                                _logger.LogInformation(
+                                    "QE- A3 Data Submission to use dyn env Not found quoteId:{0} env:{1} ",
+                                    quoteId,
+                                    _environment
+                                );
                                 _useCustomEnv = false;
                             }
                             else
@@ -589,26 +738,30 @@ namespace QuoteEngineAPI.Service
                         }
                         else
                         {
-                            _logger.LogInformation("QE- A3 Data Submission quoteId:{0} env:{1} ", quoteId, _environment);
+                            _logger.LogInformation(
+                                "QE- A3 Data Submission quoteId:{0} env:{1} ",
+                                quoteId,
+                                _environment
+                            );
                             _useCustomEnv = false;
-                            
                         }
-
                     }
-                    
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogInformation("QE- A3 Data Submission Error trying to use dyn env quoteId:{0} error:{1} stack:{2} ", quoteId, ex.Message, ex.StackTrace);
+                _logger.LogInformation(
+                    "QE- A3 Data Submission Error trying to use dyn env quoteId:{0} error:{1} stack:{2} ",
+                    quoteId,
+                    ex.Message,
+                    ex.StackTrace
+                );
                 _useCustomEnv = false; //revert to default
             }
 
             return _config.BaseUrl; //Only for _useCustomEnv = false
-
         }
         #endregion
-
     }
 
     /// <summary>

@@ -1,28 +1,28 @@
 ﻿#region Using
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
+using Domain.Configuration;
+using Domain.Model;
+using DomainQE.Models;
+using EbondedCarrier.Services;
+using Elastic.Apm.Api;
+using EventBus.Messages.Core;
+using EventBus.Messages.Events;
+using MassTransit;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using MassTransit;
-using Domain.Configuration;
-using EventBus.Messages.Events;
 using NetworkIntelligence.Services;
-using ServiceAvailabilityAPI.Repositories;
-using QE.Business.Entities;
 using Newtonsoft.Json;
-using EbondedCarrier.Services;
-using System.Linq;
-using ServiceAvailabilityAPI.Services;
-using System.Diagnostics;
-using System;
+using QE.Business.Entities;
 using RestSharp;
-using EventBus.Messages.Core;
-using DomainQE.Models;
-using Domain.Model;
 using ServiceAvailabilityAPI.Models;
-using Microsoft.AspNetCore.Cors.Infrastructure;
-using Elastic.Apm.Api;
-using System.Text;
+using ServiceAvailabilityAPI.Repositories;
+using ServiceAvailabilityAPI.Services;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -110,13 +110,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="pimService">The PIM service.</param>
         /// <param name="cmsService">The CMS service.</param>
         public VocConsumer(
-            ILogger<NetworkIntelligenceConsumer> logger, 
-            IOptionsMonitor<ServerConfiguration> config, 
+            ILogger<NetworkIntelligenceConsumer> logger,
+            IOptionsMonitor<ServerConfiguration> config,
             ISendEndpointProvider sendEndpointProvider,
             NetworkIntelligenceService networkIntelligenceService,
-            QuoteRepository quoteRepository, 
-            CarriersService carrierService, 
-            PimService pimService, 
+            QuoteRepository quoteRepository,
+            CarriersService carrierService,
+            PimService pimService,
             CmsService cmsService
         )
         {
@@ -127,9 +127,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             _carrierService = carrierService;
             _pimService = pimService;
             _cmsService = cmsService;
-            Dependencies = new Dictionary<string, string>(){
-                { "QE_Service", _config.QEUrl},
-            };
+            Dependencies = new Dictionary<string, string>() { { "QE_Service", _config.QEUrl } };
             _quoteRepository = quoteRepository;
             if (stopWatch == null)
             {
@@ -161,18 +159,27 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             try
             {
-                _logger.LogInformation("VOCConsumer.Consume ENTER {0}", JsonConvert.SerializeObject(context));
+                _logger.LogInformation(
+                    "VOCConsumer.Consume ENTER {0}",
+                    JsonConvert.SerializeObject(context)
+                );
 
                 StringBuilder sb = new StringBuilder();
                 foreach (int item in context.Message.QuoteRequestLocationProductIds)
                 {
                     sb.Append(item).Append(" ");
                 }
-                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP IDs: {sb}");
+                transaction.SetLabel(
+                    "Quote-Info",
+                    $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP IDs: {sb}"
+                );
                 transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
                 transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
                 transaction.SetLabel("QLP-ID", sb.ToString());
-                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+                transaction.SetLabel(
+                    "Company",
+                    $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}"
+                );
 
                 SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
                 SAresponse.CompanyID = context.Message.CompanyID;
@@ -184,11 +191,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     context.Message.QuoteRequestLocationProductIds,
                     context.Message.Locations,
                     "VOC"
-                 );
+                );
 
                 //User Story 57446: Serviceability provider: Call Ebonded Carrier based on Footprint -VOC   and  User Story 57508: Serviceability Provider: Get Product Details for VOC
                 if (resultsNI.Status == "success")
-                {   
+                {
                     await _carrierService.QueryEbondedVendors(
                         context.Message.QuoteRequestLocationId,
                         context.Message.Locations,
@@ -197,44 +204,62 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     #region PIM and CMS Call invocation for each Product
 
-                    //PIM Call invocation: with Default Flag set with Cheapest product 
+                    //PIM Call invocation: with Default Flag set with Cheapest product
                     foreach (int productId in context.Message.QuoteRequestLocationProductIds)
                     {
-                        QuoteServicableDB quoteProduct = await _quoteRepository.GetQuoteServiceByProductLocation(productId);
+                        QuoteServicableDB quoteProduct =
+                            await _quoteRepository.GetQuoteServiceByProductLocation(productId);
                         Product_DB product_voc = quoteProduct.product;
 
-                        var _pimResponse = await _pimService.QueryForVOC(context.Message, productId, product_voc, companyId: context.Message.CompanyID);
+                        var _pimResponse = await _pimService.QueryForVOC(
+                            context.Message,
+                            productId,
+                            product_voc,
+                            companyId: context.Message.CompanyID
+                        );
                         if (_pimResponse != null)
                         {
                             await _networkIntelligenceService.FindCheapestProduct(productId);
-                            if (HelperClass.IsA3OrDev(context.Message.CompanyID))
+                            if (Shared.IsA3OrDev(context.Message.CompanyID))
                             {
                                 await _cmsService.QueryCmsApiForVOC(productId);
-                            }                            
+                            }
                         }
                     }
                     #endregion
-                } 
+                }
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 APM.transactionCaptureException(transaction, ex);
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (2AC2E9DF-7C59-4A21-94CE-4A2112747BE0) Unhandled Exception: {ex.Message}");
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (2AC2E9DF-7C59-4A21-94CE-4A2112747BE0) Unhandled Exception: {ex.Message}"
+                );
                 foreach (int productId in context.Message.QuoteRequestLocationProductIds)
                 {
-                    await _quoteRepository.UpdateQuoteDetailStatus(productId, QuoteDetailStatus.UnhandledException.ToString());
+                    await _quoteRepository.UpdateQuoteDetailStatus(
+                        productId,
+                        QuoteDetailStatus.UnhandledException.ToString()
+                    );
                 }
             }
             finally
             {
-                _logger.LogInformation("VOCConsumer.Consume EXIT {0}", JsonConvert.SerializeObject(context));
+                _logger.LogInformation(
+                    "VOCConsumer.Consume EXIT {0}",
+                    JsonConvert.SerializeObject(context)
+                );
 
                 // return data- but mostly for status changes.
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue));
+                var provider = await _sendEndpointProvider.GetSendEndpoint(
+                    new Uri("queue:" + EventBusConstants.ServiceResponseBBQueue)
+                );
                 await provider.Send<ConnectedToFiberBroadbandResponseEvent>(SAresponse);
 
-                await context.RespondAsync<MessageAccepted>(new { Value = $"Received: {context.Message.Id}" });
+                await context.RespondAsync<MessageAccepted>(
+                    new { Value = $"Received: {context.Message.Id}" }
+                );
 
                 APM.endTransaction(transaction);
             }
@@ -286,7 +311,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 foreach (var key in Dependencies.Keys)
                 {
-                    _logger.LogInformation("Starting call to awaken - " + key + " " + Dependencies[key]);
+                    _logger.LogInformation(
+                        "Starting call to awaken - " + key + " " + Dependencies[key]
+                    );
 
                     var client = new RestClient(Dependencies[key]);
                     var restRequest = new RestRequest("hc", Method.Get);
@@ -301,16 +328,17 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else
                     {
-                        _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
+                        _logger.LogInformation(
+                            "Error calling awaken - " + key + " " + Dependencies[key]
+                        );
                     }
                 }
-
-
             }
             catch (Exception ex)
             {
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (1C23A4C2-EBB2-47FB-A08E-572C562A4DF4) Awaken Call Exception: {ex.Message}");
-
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (1C23A4C2-EBB2-47FB-A08E-572C562A4DF4) Awaken Call Exception: {ex.Message}"
+                );
             }
         }
     }

@@ -1,6 +1,4 @@
-﻿using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -8,10 +6,11 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Elastic.Apm.Api;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Domain.Model
 {
-
     /// <summary>
     /// Represents a request to check the availability of a service at a specific location.
     /// </summary>
@@ -69,7 +68,6 @@ namespace Domain.Model
                 }
             }
             return Tuple.Create(num, unit);
-
         }
 
         /// <summary>
@@ -116,7 +114,6 @@ namespace Domain.Model
             }
         }
 
-
         /// <summary>
         /// Checks if the provided reference type object is not null.
         /// </summary>
@@ -133,18 +130,13 @@ namespace Domain.Model
         /// <typeparam name="T">The type of the value.</typeparam>
         /// <param name="value">The nullable value to check.</param>
         /// <returns><c>true</c> if the value is not null; otherwise, <c>false</c>.</returns>
-        public static bool NotNull<T>(T? value) where T : struct
+        public static bool NotNull<T>(T? value)
+            where T : struct
         {
             return value.HasValue;
         }
-
-        /// <summary>
-        /// Determines if the Company ID is A3 (null or empty) or if it is a Dev quote
-        /// </summary>
-        /// <param name="companyId"></param>
-        /// <returns></returns>
-        public static bool IsA3OrDev(string companyId) => string.IsNullOrEmpty(companyId) || StringHelper.CompareString(companyId, "Dev", ComparisonType.Equals);
     }
+
     /// <summary>
     /// Enum representing the types of service requests that can be made in the Quoting Engine.
     /// </summary>
@@ -222,7 +214,7 @@ namespace Domain.Model
         /// <summary>
         /// The Verizon FWA API for Wireless BB Prequal
         /// </summary>
-        VerizonFWA = 14
+        VerizonFWA = 14,
     }
 
     /// <summary>
@@ -238,7 +230,7 @@ namespace Domain.Model
         /// <summary>
         /// Represents the CMS source type. CMS stands for Cost Management System.
         /// </summary>
-        CMS = 2
+        CMS = 2,
     }
 
     /// <summary>
@@ -259,7 +251,7 @@ namespace Domain.Model
         /// <summary>
         /// Represents the PIP access type. PIP stands for Private IP.
         /// </summary>
-        PIP
+        PIP,
     }
 
     /// <summary>
@@ -279,72 +271,13 @@ namespace Domain.Model
     }
 
     /// <summary>
-    /// Specifies the types of comparison operations.
-    /// </summary>
-    public enum ComparisonType
-    {
-        /// <summary>
-        /// Indicates that the comparison should check for containment.
-        /// </summary>
-        Contains,
-
-        /// <summary>
-        /// Indicates that the comparison should check for equality.
-        /// </summary>
-        Equals
-    }
-
-
-    /// <summary>
-    /// Provides helper methods for string operations.
-    /// </summary>
-    public class StringHelper
-    {
-        /// <summary>
-        /// Compares two objects based on the specified comparison type and case sensitivity.
-        /// </summary>
-        /// <param name="mainString">The mainString to be compared.</param>
-        /// <param name="searchString">The searchString to compare against the main object.</param>
-        /// <param name="comparisonType">The type of comparison to perform.</param>
-        /// <param name="caseSensitive">Determines whether the comparison is case-sensitive. Default is <c>false</c>.</param>
-        /// <returns><c>true</c> if the comparison matches according to the specified comparison type; otherwise, <c>false</c>.</returns>
-        public static bool CompareString(object mainString, object searchString, ComparisonType comparisonType, bool caseSensitive = false)
-        {
-            // Convert objects to strings
-            string mainText = mainString?.ToString();
-            string searchText = searchString?.ToString();
-
-            // Check if either string is null
-            if (mainText == null || searchText == null)
-            {
-                return false;
-            }
-
-            // Perform the comparison based on the enum value and case sensitivity
-            StringComparison stringComparison = caseSensitive ? StringComparison.Ordinal : StringComparison.InvariantCultureIgnoreCase;
-
-            // Perform the comparison based on the enum value
-            switch (comparisonType)
-            {
-                case ComparisonType.Contains:
-                    return mainText.Contains(searchText, stringComparison);
-
-                case ComparisonType.Equals:
-                    return mainText.Equals(searchText, stringComparison);
-
-                default:
-                    return false;
-            }
-        }
-    }
-
-    /// <summary>
     /// The APM class provides methods to interact with the Elastic APM (Application Performance Monitoring) agent.
     /// It allows for starting and ending transactions and spans, as well as capturing exceptions within them.
     /// </summary>
     public class APM
     {
-        public static ITransaction getCurrentTransaction() => Elastic.Apm.Agent.Tracer.CurrentTransaction;
+        public static ITransaction getCurrentTransaction() =>
+            Elastic.Apm.Agent.Tracer.CurrentTransaction;
 
         /// <summary>
         /// Starts a new transaction with the specified name and type.
@@ -443,5 +376,4 @@ namespace Domain.Model
             }
         }
     }
-
 }

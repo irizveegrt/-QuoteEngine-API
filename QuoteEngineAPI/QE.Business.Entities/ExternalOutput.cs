@@ -9,9 +9,7 @@ namespace QE.Business.Entities
     /// <summary>
     /// Represents the external output class and inherits properties and methods from the base output class of type ExternalRecord.
     /// </summary>
-    public class ExternalOutput : BaseOutput<ExternalRecord>
-    {
-    }
+    public class ExternalOutput : BaseOutput<ExternalRecord> { }
 
     /// <summary>
     /// Represents a record that stores metadata for an external service or resource. Inherits properties and methods from the base record class.

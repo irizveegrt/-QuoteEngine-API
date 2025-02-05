@@ -1,4 +1,8 @@
-﻿using Domain.Configuration;
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading.Tasks;
+using Domain.Configuration;
 using Domain.Model;
 using Elastic.Apm.Api;
 using EventBus.Messages.Core;
@@ -11,10 +15,6 @@ using QE.Business.Entities;
 using RestSharp;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
@@ -25,7 +25,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
     /// </summary>
     /// <remarks>
     /// The ManagedStarlinkEventServiceConsumer class implements the IConsumer interface for consuming ServiceAvailabilityRequestEvent messages.
-    /// It initializes instances of ServerConfiguration, ILogger, PimService, and CmsService for further operations. 
+    /// It initializes instances of ServerConfiguration, ILogger, PimService, and CmsService for further operations.
     /// Implements Consume method to process incoming messages and two methods to handle the health checking of APIs.
     /// </remarks>
     public class ManagedStarlinkEventServiceConsumer : IConsumer<ServiceAvailabilityRequestEvent>
@@ -35,7 +35,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ServerConfiguration _config;
         private readonly ISendEndpointProvider _sendEndpointProvider;
         private readonly PimService _pimService;
-        private readonly CmsService _cmsService;        
+        private readonly CmsService _cmsService;
         private readonly QuoteRepository _quoteRepository;
         private static Stopwatch stopWatch;
         private static DateTime? lastCallTimeStamp = null;
@@ -49,24 +49,26 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// <param name="sendEndpointProvider">An instance of <see cref="ISendEndpointProvider"/> for sending messages to message endpoints.</param>
         /// <param name="logger">An instance of <see cref="ILogger{TCategoryName}"/> for logging messages in the <see cref="ManagedStarlinkEventServiceConsumer"/> class.</param>
         /// <param name="pimService">An instance of <see cref="PimService"/> for handling PIM (Product Information Management) service operations.</param>
-        /// <param name="cmsService">An instance of <see cref="CmsService"/> for handling CMS (Content Management System) service operations.</param>       
+        /// <param name="cmsService">An instance of <see cref="CmsService"/> for handling CMS (Content Management System) service operations.</param>
         /// <param name="quoteRepository">Quote Repo for updating Quote Status</param>
         /// <exception cref="ArgumentNullException">Thrown when the <paramref name="sendEndpointProvider"/> parameter is null.</exception>
         public ManagedStarlinkEventServiceConsumer(
             IOptionsMonitor<ServerConfiguration> config,
             ISendEndpointProvider sendEndpointProvider,
             ILogger<ManagedStarlinkEventServiceConsumer> logger,
-            PimService pimService, 
-            CmsService cmsService,           
+            PimService pimService,
+            CmsService cmsService,
             QuoteRepository quoteRepository
         )
         {
             _config = config.CurrentValue;
             _logger = logger;
             _pimService = pimService;
-            _cmsService = cmsService;           
+            _cmsService = cmsService;
             _quoteRepository = quoteRepository;
-            _sendEndpointProvider = sendEndpointProvider ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
+            _sendEndpointProvider =
+                sendEndpointProvider
+                ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
 
             if (stopWatch == null)
             {
@@ -74,7 +76,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 stopWatch.Start();
             }
         }
-       
+
         /// <summary>
         /// Asynchronously consumes a ServiceAvailabilityRequestEvent from the specified context and queries PIM API based on the product description.
         /// After retrieving the API response, publishes a ServiceAvailabilityResponseEvent to the ServiceResponseQueue and responds
@@ -82,70 +84,96 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </summary>
         /// <param name="context">ConsumeContext containing the ServiceAvailabilityRequestEvent to be processed.</param>
         /// <returns>A Task representing the asynchronous operation.</returns>
-        /// <exception cref="Exception">Throws an unhandled exception in case of critical failures.</exception>       
+        /// <exception cref="Exception">Throws an unhandled exception in case of critical failures.</exception>
         public async Task Consume(ConsumeContext<ServiceAvailabilityRequestEvent> context)
         {
             //check and wake up downstream APIs if not already awake. - this is case where Queue for DIA is backlogged for 20+ min address API will fall asleep.
             AwakeDownstreamAPIs(_logger);
 
             var returnEventData = new ServiceAvailabilityResponseEvent();
-            ITransaction transaction = APM.getTransaction("ManagedStarlink", ApiConstants.TypeRequest);
+            ITransaction transaction = APM.getTransaction(
+                "ManagedStarlink",
+                ApiConstants.TypeRequest
+            );
 
             try
             {
-                transaction.SetLabel("Quote-Info", $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}");
+                transaction.SetLabel(
+                    "Quote-Info",
+                    $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {context.Message.QuoteRequestLocationProductId}"
+                );
                 transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
                 transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
                 transaction.SetLabel("QLP-ID", context.Message.QuoteRequestLocationProductId);
-                transaction.SetLabel("Company", $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}");
+                transaction.SetLabel(
+                    "Company",
+                    $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}"
+                );
 
-                _logger.LogInformation("ManagedStarlinkConsumer.Consumer ENTER {0}", JsonConvert.SerializeObject(context));
+                _logger.LogInformation(
+                    "ManagedStarlinkConsumer.Consumer ENTER {0}",
+                    JsonConvert.SerializeObject(context)
+                );
 
                 returnEventData.QuoteRequestId = context.Message.QuoteRequestId;
                 returnEventData.CompanyID = context.Message.CompanyID;
                 returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
-                returnEventData.QuoteRequestLocationProductID = context.Message.QuoteRequestLocationProductId;
+                returnEventData.QuoteRequestLocationProductID = context
+                    .Message
+                    .QuoteRequestLocationProductId;
 
                 _logger.LogInformation("Calling PIM for ManagedStarlink");
                 PimResponse _pimResponse = null;
-                
+
                 _pimResponse = await _pimService.QueryPIMApiForManagedStarlink(
                     context.Message.QuoteBusinessUnit,
                     context.Message.QuoteRequestLocationProductId,
                     context.Message.Product,
                     companyId: context.Message.CompanyID
-                );               
-                
+                );
             }
             catch (NullReferenceException ex)
             {
                 // unhandled exception.
                 APM.transactionCaptureException(transaction, ex);
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (72ad0846-4ff7-4f99-b7c5-5b7b9719efea) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (72ad0846-4ff7-4f99-b7c5-5b7b9719efea) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    context.Message.QuoteRequestLocationProductId,
+                    QuoteDetailStatus.UnhandledException.ToString()
+                );
             }
             catch (Exception ex)
             {
                 // unhandled exception.
                 APM.transactionCaptureException(transaction, ex);
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (32b087e1-66e1-49b5-a27f-3802f6ad7d9f) Unhandled Exception: {ex.Message}");
-                await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.UnhandledException.ToString());
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (32b087e1-66e1-49b5-a27f-3802f6ad7d9f) Unhandled Exception: {ex.Message}"
+                );
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    context.Message.QuoteRequestLocationProductId,
+                    QuoteDetailStatus.UnhandledException.ToString()
+                );
             }
             finally
             {
-                _logger.LogInformation("ManagedStarlinkConsumer.Consumer EXIT {0}", JsonConvert.SerializeObject(context));
-                var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ServiceResponseQueue));
+                _logger.LogInformation(
+                    "ManagedStarlinkConsumer.Consumer EXIT {0}",
+                    JsonConvert.SerializeObject(context)
+                );
+                var provider = await _sendEndpointProvider.GetSendEndpoint(
+                    new Uri("queue:" + EventBusConstants.ServiceResponseQueue)
+                );
                 await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
 
-                await context.RespondAsync<MessageAccepted>(new
-                {
-                    Value = $"Received: {context.Message.Id}"
-                });
+                await context.RespondAsync<MessageAccepted>(
+                    new { Value = $"Received: {context.Message.Id}" }
+                );
 
                 APM.endTransaction(transaction);
             }
         }
-        
 
         /// <summary>
         /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
@@ -193,7 +221,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             {
                 foreach (var key in Dependencies.Keys)
                 {
-                    _logger.LogInformation("Starting call to awaken - " + key + " " + Dependencies[key]);
+                    _logger.LogInformation(
+                        "Starting call to awaken - " + key + " " + Dependencies[key]
+                    );
 
                     var client = new RestClient(Dependencies[key]);
                     var restRequest = new RestRequest("hc", Method.Get);
@@ -208,17 +238,23 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else
                     {
-                        _logger.LogInformation("Error calling awaken - " + key + " " + Dependencies[key]);
+                        _logger.LogInformation(
+                            "Error calling awaken - " + key + " " + Dependencies[key]
+                        );
                     }
                 }
             }
             catch (NullReferenceException ex)
             {
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (b25f9de1-98d1-4f0b-bdbd-27b84ad77928) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (b25f9de1-98d1-4f0b-bdbd-27b84ad77928) Awaken Call Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
             }
             catch (Exception ex)
             {
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (f07b801b-3745-44da-b42c-3c1a0b6f2d7b) Awaken Call Exception: {ex.Message}");
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (f07b801b-3745-44da-b42c-3c1a0b6f2d7b) Awaken Call Exception: {ex.Message}"
+                );
             }
         }
     }

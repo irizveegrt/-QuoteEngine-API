@@ -1,6 +1,6 @@
 ﻿using System;
-using Newtonsoft.Json;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 namespace ServiceAvailabilityAPI.Models
 {
@@ -215,7 +215,7 @@ namespace ServiceAvailabilityAPI.Models
                     public ProductOffering productOffering { get; set; }
 
                     /// <summary>
-                    /// 
+                    ///
                     /// </summary>
                     [Serializable]
                     public class ProductOffering
@@ -258,7 +258,7 @@ namespace ServiceAvailabilityAPI.Models
                             public class GeographicAddress
                             {
                                 /// <summary>
-                                /// 
+                                ///
                                 /// </summary>
                                 public string newAddress { get; set; }
 
@@ -278,7 +278,7 @@ namespace ServiceAvailabilityAPI.Models
                                 public string thoroughfare { get; set; }
 
                                 /// <summary>
-                                /// 
+                                ///
                                 /// </summary>
                                 public List<GeographicSubAddress> geographicSubAddress { get; set; }
 
@@ -320,8 +320,6 @@ namespace ServiceAvailabilityAPI.Models
                         }
                     }
                 }
-
-               
 
                 /// <summary>
                 /// The Product wrapper class with ID and Name

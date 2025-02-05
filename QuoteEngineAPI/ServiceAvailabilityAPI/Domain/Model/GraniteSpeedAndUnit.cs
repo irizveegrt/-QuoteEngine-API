@@ -8,6 +8,27 @@ using System.Threading.Tasks;
 namespace Domain.Model
 {
     /// <summary>
+    /// Broadband PIM Details for specific Vendor and Speeds
+    /// </summary>
+    public class BBPimDetails
+    {
+        /// <summary>
+        /// The vendor for PIM, IE: Comcast
+        /// </summary>
+        public string vendor { get; set; }
+
+        /// <summary>
+        /// The download unit
+        /// </summary>
+        public GraniteSpeedAndUnit download { get; set; }
+
+        /// <summary>
+        /// The upload unit
+        /// </summary>
+        public GraniteSpeedAndUnit upload { get; set; }
+    }
+
+    /// <summary>
     /// Custom class for Granite Speed with the unit value stored and KBPS calculated for usage accordingly
     /// </summary>
     public class GraniteSpeedAndUnit
@@ -20,7 +41,7 @@ namespace Domain.Model
         {
             this.input = input;
 
-            if (!string.IsNullOrEmpty(input))
+            if (!string.IsNullOrEmpty(this.input))
             {
                 getSpeedAndUnit();
             }
@@ -34,32 +55,69 @@ namespace Domain.Model
         }
 
         /// <summary>
+        /// For when the input is already in decimal and a unit type is specified
+        /// </summary>
+        /// <param name="input"></param>
+        /// <param name="unit"></param>
+        public GraniteSpeedAndUnit(string input, string unit)
+        {
+            this.input = input;
+            this.unit = unit;
+
+            if (!string.IsNullOrEmpty(this.input) && !string.IsNullOrEmpty(this.unit))
+            {
+                getSpeedAndUnit();
+            }
+            else
+            {
+                speed = 0;
+                speedInKbps = 0;
+                speedInMbps = 0;
+                speedInGbps = 0;
+                Console.WriteLine("Zero'd out");
+            }
+        }
+
+        /// <summary>
         /// Internal function to parse the inputted string and get the numeric/decimal speed and the unit value as a string. Calls Convert to KBPS if a decimal was parsed.
         /// </summary>
         private void getSpeedAndUnit()
         {
             string pattern = @"^(\d+(?:\.\d+)?)\s*([KMG](?:BPS)?)$";
-
             var mySplit = Regex.Match(input, pattern, RegexOptions.IgnoreCase);
+            decimal outSpeed;
 
-            if (mySplit.Success && mySplit.Groups.Count >= 3)
+            if (!string.IsNullOrEmpty(unit) && decimal.TryParse(input, out outSpeed))
+            {
+                if (unit.ToUpper().Contains("M"))
+                {
+                    unit = "M";
+                }
+                else if (unit.ToUpper().Contains("G"))
+                {
+                    unit = "G";
+                }
+                else if (unit.ToUpper().Contains("K"))
+                {
+                    unit = "K";
+                }
+
+                speed = outSpeed;
+                convertToKbps();
+                convertToMbps();
+                convertToGbps();
+            }
+            else if (mySplit.Success && mySplit.Groups.Count >= 3)
             {
                 unit = mySplit.Groups[2].ToString().ToUpper();
 
-                if (decimal.TryParse(mySplit.Groups[1].ToString(), out decimal outSpeed))
+                if (decimal.TryParse(mySplit.Groups[1].ToString(), out outSpeed))
                 {
                     speed = outSpeed;
 
                     convertToKbps();
                     convertToMbps();
                     convertToGbps();
-                }
-                else
-                {
-                    speed = 0;
-                    speedInKbps = 0;
-                    speedInMbps = 0;
-                    speedInGbps = 0;
                 }
             }
         }

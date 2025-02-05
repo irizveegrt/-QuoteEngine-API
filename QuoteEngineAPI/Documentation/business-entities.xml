@@ -424,7 +424,7 @@
         </member>
         <member name="P:QE.Business.Entities.A3Record.AddressValidation">
             <summary>
-            Gets or sets the AddressValidation flag. 
+            Gets or sets the AddressValidation flag.
             </summary>
         </member>
         <member name="T:QE.Business.Entities.A3Attributes">
@@ -1220,7 +1220,7 @@
         </member>
         <member name="P:QE.Business.Entities.PimProduct.IsActive">
             <summary>
-            Set Default True or False updated from the proc 
+            Set Default True or False updated from the proc
             Introduced in Edgeboot Bundle functionality in BB and DIA
             </summary>
         </member>

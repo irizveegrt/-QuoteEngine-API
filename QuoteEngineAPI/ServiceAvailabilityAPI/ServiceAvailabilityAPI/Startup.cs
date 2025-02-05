@@ -212,6 +212,11 @@ namespace ServiceAvailabilityAPI
                     e.ConcurrentMessageLimit = 8;
                     e.PrefetchCount = 8;
                 });
+                config.AddConsumer<OneIntakeEventConsumer>().Endpoint(e =>
+                {
+                    e.ConcurrentMessageLimit = 8;
+                    e.PrefetchCount = 8;
+                });
 
                 config.AddConsumer<GridConsumer>().Endpoint(e =>
                 {
@@ -291,6 +296,12 @@ namespace ServiceAvailabilityAPI
                         c.ConcurrentMessageLimit = 8;
                         c.PrefetchCount = 8;
                         c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
+                    });
+
+                    cfg.ReceiveEndpoint(EventBusConstants.OneIntakeBBQueue, c => {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<OneIntakeEventConsumer>(ctx);
                     });
 
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceBBQueue, c => {
@@ -408,6 +419,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<POTSRepository>();
             services.AddScoped<VocConsumer>();
             services.AddScoped<EdgebootEventServiceConsumer>();
+            services.AddScoped<OneIntakeEventConsumer>();
             services.AddScoped<ConnectBaseMappingConsumer>();
 
             services.AddScoped<BroadbandRepositoryExtCaching>();

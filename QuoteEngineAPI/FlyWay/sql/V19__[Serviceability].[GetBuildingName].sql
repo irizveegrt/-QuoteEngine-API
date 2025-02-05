@@ -17,14 +17,46 @@ BEGIN TRANSACTION
 GO
 IF @@ERROR <> 0 SET NOEXEC ON
 GO
-PRINT N'Update Frontier Connect Base Mapping'
+PRINT N'Creating [Serviceability].[GetBuildingName]'
+GO
+-- Alter procedure IE: create with parameters, headers and example
+
+
+CREATE OR ALTER     PROCEDURE [Serviceability].[GetBuildingName]( 
+	@SessionID              BIGINT = 0,  
+	@Address				VARCHAR(150),
+	@City					VARCHAR(50),
+	@State					VARCHAR(50),
+	@Zip					VARCHAR(15),
+	@MachineName            VARCHAR(100) = NULL,  
+    @AppCorrelationID       VARCHAR(100) = 'Serviceability.BuildingSilver',  
+    @ApplicationName        VARCHAR(100) = NULL,
+    @ErrInfo                VARCHAR(MAX) = NULL OUTPUT, 
+    @ReturnCode             INT   = 0 OUTPUT  )
+AS
+/*******************************************************************************
+   Ver        Date          ITPL/Inc    Author           Description
+   ---------  ----------    ---------   ---------------  ------------------------------------
+   1.0		  02/03/2025	US#127044   JBromley		  Setting up initial script to get building name
+   ----
+
 GO
 
+*********************************************************************************/
+
 BEGIN 
-	  UPDATE [Quoting].[Serviceability].[ConnectBaseProviderProductMapping]
-	  SET EbondedCarrier = 1
-	  WHERE UPPER(ProviderName) LIKE '%FRONTIER%'
-END TRY
+	SET NOCOUNT ON;	
+	BEGIN TRY
+
+	SELECT DISTINCT plp.BuildingName
+	FROM Serviceability.PartnerResponseLocationProductDetail plp
+	WHERE plp.BuildingName IS NOT NULL
+	AND UPPER(plp.Address) = UPPER(@Address)
+	AND UPPER(plp.City) = UPPER(@City)
+	AND UPPER(plp.State) = UPPER(@State)
+	AND plp.Zip = @Zip			
+	
+	END TRY
 BEGIN CATCH   
               IF @@TRANCOUNT > 0 ROLLBACK
 
@@ -64,6 +96,7 @@ BEGIN CATCH
 
 
 END
+
 
 
 

@@ -1,7 +1,7 @@
 ﻿namespace ServiceAvailabilityAPI.Models
 {
     /// <summary>
-    /// The ProviderMappingDto class is a Data Transfer Object (DTO) that is used to map the provider and product information from the A3/Salesforce system to the Granite system. 
+    /// The ProviderMappingDto class is a Data Transfer Object (DTO) that is used to map the provider and product information from the A3/Salesforce system to the Granite system.
     /// This class is part of the Quoting Engine API, which is used to provide the best quote and product information to the customer.
     /// </summary>
     public class ProviderMappingDto

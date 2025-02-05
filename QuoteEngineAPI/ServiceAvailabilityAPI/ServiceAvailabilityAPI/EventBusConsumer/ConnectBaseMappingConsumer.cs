@@ -1,11 +1,11 @@
-﻿using Domain.Model;
+﻿using System;
+using System.Threading.Tasks;
+using Domain.Model;
 using Domain.Repositories;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
-using System;
-using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
@@ -16,17 +16,19 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ConnectBaseMappingConsumer"/> class.
-        /// </summary>        
+        /// </summary>
         /// <param name="logger">The logger.</param>
         /// <param name="broadbandExt">Broadband repository class instance.</param>
         /// <exception cref="Exception">Throws if an Exception occurs during the processing of the event.</exception>
 
-        public ConnectBaseMappingConsumer(BroadbandRepositoryExtCaching broadbandExt, ILogger<ConnectBaseMappingEvent> logger)
+        public ConnectBaseMappingConsumer(
+            BroadbandRepositoryExtCaching broadbandExt,
+            ILogger<ConnectBaseMappingEvent> logger
+        )
         {
             _broadbandExt = broadbandExt;
             _logger = logger;
         }
-
 
         /// <summary>
         /// Asynchronously consumes the ConnectBaseMappingEvent message from the message bus, processes the requests, and generates appropriate responses.
@@ -36,7 +38,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// This method performs the following steps:
         /// 1. Logs the entry and received event data
         /// 2. Creates a new ConnectBaseMappingEvent object and populates its necessary properties from the received message
-        /// 3. Attempts to call the GetProviderMapping function by passing in Refresh cache message   
+        /// 3. Attempts to call the GetProviderMapping function by passing in Refresh cache message
         /// 4. Logs any exceptions that may have occurred during the processing and the exit event data
         /// </remarks>
         /// <exception cref="Exception">Throws if an Exception occurs during the processing of the event.</exception>
@@ -45,14 +47,18 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         {
             try
             {
-                _logger.LogInformation("ConnectBaseMappingConsumer(6bd4edd7-9e6a-49ae-95ce-99fac0c45ef0) - Consume. Request recieved - {0}", JsonConvert.SerializeObject(context));
+                _logger.LogInformation(
+                    "ConnectBaseMappingConsumer(6bd4edd7-9e6a-49ae-95ce-99fac0c45ef0) - Consume. Request recieved - {0}",
+                    JsonConvert.SerializeObject(context)
+                );
                 await _broadbandExt.GetProviderMapping(context.Message.RefreshCache);
             }
             catch (Exception ex)
             {
-                _logger.LogCritical($"{LoggingUtils.GetCallerName()} (fd610f03-3ab9-45a0-adf0-4c68473e79e9) Connect Base Mapping Consumer Exception: {ex.Message}");
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (fd610f03-3ab9-45a0-adf0-4c68473e79e9) Connect Base Mapping Consumer Exception: {ex.Message}"
+                );
             }
-                       
         }
     }
 }

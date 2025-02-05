@@ -14,7 +14,9 @@ namespace ServiceAvailabilityAPI.Models
         /// <summary>
         /// Default constructor for the NetworkIntelligenceResponseDto class.
         /// </summary>
-        public NetworkIntelligenceResponseDto() { /* NOP */ }
+        public NetworkIntelligenceResponseDto()
+        { /* NOP */
+        }
 
         /// <summary>
         /// Overloaded constructor for the NetworkIntelligenceResponseDto class.
@@ -24,7 +26,13 @@ namespace ServiceAvailabilityAPI.Models
         /// <param name="quoteRequestLocationId">The unique identifier for the location of the quote request.</param>
         /// <param name="location">The location object containing the address details.</param>
         /// <param name="productType">The type of product for which the quote is requested.</param>
-        public NetworkIntelligenceResponseDto(int requestId, int quoteRequestId, int quoteRequestLocationId, Location location, string productType)
+        public NetworkIntelligenceResponseDto(
+            int requestId,
+            int quoteRequestId,
+            int quoteRequestLocationId,
+            Location location,
+            string productType
+        )
         {
             RequestId = requestId;
             QuoteRequestId = quoteRequestId;
@@ -73,13 +81,17 @@ namespace ServiceAvailabilityAPI.Models
         /// <summary>
         /// Gets or sets the body of the response from the Network Intelligence API.
         /// </summary>
-        public NetworkIntelligenceResponseBody Body { get; set; } = new NetworkIntelligenceResponseBody();
+        public NetworkIntelligenceResponseBody Body { get; set; } =
+            new NetworkIntelligenceResponseBody();
 
         /// <summary>
         /// Gets a value indicating whether the request was successful.
         /// </summary>
         /// <returns>True if the request was successful; otherwise, false.</returns>
-        public bool IsSuccessful => !string.IsNullOrWhiteSpace(Status) && Status.Equals("success") && string.IsNullOrWhiteSpace(Message);
+        public bool IsSuccessful =>
+            !string.IsNullOrWhiteSpace(Status)
+            && Status.Equals("success")
+            && string.IsNullOrWhiteSpace(Message);
 
         /// <summary>
         /// The NetworkIntelligenceResponseBody class represents the body of the response from the Network Intelligence API.
@@ -89,12 +101,14 @@ namespace ServiceAvailabilityAPI.Models
             /// <summary>
             /// Gets or sets the location details in the response body.
             /// </summary>
-            public NetworkIntelligenceResponseLocation Location { get; set; } = new NetworkIntelligenceResponseLocation();
+            public NetworkIntelligenceResponseLocation Location { get; set; } =
+                new NetworkIntelligenceResponseLocation();
 
             /// <summary>
             /// Gets or sets the data in the response body.
             /// </summary>
-            public NetworkIntelligenceResponseData Data { get; set; } = new NetworkIntelligenceResponseData();
+            public NetworkIntelligenceResponseData Data { get; set; } =
+                new NetworkIntelligenceResponseData();
 
             /// <summary>
             /// The NetworkIntelligenceResponseLocation class represents the location details in the response from the Network Intelligence API.
@@ -145,32 +159,38 @@ namespace ServiceAvailabilityAPI.Models
                 /// <summary>
                 /// Gets or sets the Telco details in the response data.
                 /// </summary>
-                public NetworkIntelligenceResponseTelco Telco { get; set; } = new NetworkIntelligenceResponseTelco();
+                public NetworkIntelligenceResponseTelco Telco { get; set; } =
+                    new NetworkIntelligenceResponseTelco();
 
                 /// <summary>
                 /// Gets or sets the CableCo details in the response data.
                 /// </summary>
-                public NetworkIntelligenceResponseCableCo CableCo { get; set; } = new NetworkIntelligenceResponseCableCo();
+                public NetworkIntelligenceResponseCableCo CableCo { get; set; } =
+                    new NetworkIntelligenceResponseCableCo();
 
                 /// <summary>
                 /// Gets or sets the Wisp details in the response data.
                 /// </summary>
-                public NetworkIntelligenceResponseWisp Wisp { get; set; } = new NetworkIntelligenceResponseWisp();
+                public NetworkIntelligenceResponseWisp Wisp { get; set; } =
+                    new NetworkIntelligenceResponseWisp();
 
                 /// <summary>
                 /// Gets or sets the Broadband details in the response data.
                 /// </summary>
-                public NetworkIntelligenceResponseBroadband Broadband { get; set; } = new NetworkIntelligenceResponseBroadband();
+                public NetworkIntelligenceResponseBroadband Broadband { get; set; } =
+                    new NetworkIntelligenceResponseBroadband();
 
                 /// <summary>
                 /// Gets or sets the Onnet details in the response data.
                 /// </summary>
-                public NetworkIntelligenceResponseOnnet Onnet { get; set; } = new NetworkIntelligenceResponseOnnet();
+                public NetworkIntelligenceResponseOnnet Onnet { get; set; } =
+                    new NetworkIntelligenceResponseOnnet();
 
                 /// <summary>
                 /// Gets or sets the Nearnet details in the response data.
                 /// </summary>
-                public NetworkIntelligenceResponseNearnet Nearnet { get; set; } = new NetworkIntelligenceResponseNearnet();
+                public NetworkIntelligenceResponseNearnet Nearnet { get; set; } =
+                    new NetworkIntelligenceResponseNearnet();
 
                 /// <summary>
                 /// The NetworkIntelligenceResponseTelco class represents the Telco details in the response data.
@@ -246,7 +266,8 @@ namespace ServiceAvailabilityAPI.Models
                     /// Gets or sets the central office details of the Telco.
                     /// </summary>
                     [JsonProperty(PropertyName = "central_office_address")]
-                    public NetworkIntelligenceResponseCentralOffice CentralOffice { get; set; } = new NetworkIntelligenceResponseCentralOffice();
+                    public NetworkIntelligenceResponseCentralOffice CentralOffice { get; set; } =
+                        new NetworkIntelligenceResponseCentralOffice();
 
                     /// <summary>
                     /// The NetworkIntelligenceResponseCentralOffice class represents the central office details of the Telco.
@@ -286,7 +307,8 @@ namespace ServiceAvailabilityAPI.Models
                         /// <summary>
                         /// Gets a value indicating whether the central office details were successfully retrieved.
                         /// </summary>
-                        public bool IsSuccessful => !string.IsNullOrWhiteSpace(Status) && Status.Equals("success");
+                        public bool IsSuccessful =>
+                            !string.IsNullOrWhiteSpace(Status) && Status.Equals("success");
                     }
                 }
 
@@ -356,7 +378,8 @@ namespace ServiceAvailabilityAPI.Models
                     /// <summary>
                     /// Gets or sets the results of the Broadband.
                     /// </summary>
-                    public NetworkIntelligenceResponseBroadbandResult[] Result { get; set; } = { new NetworkIntelligenceResponseBroadbandResult() };
+                    public NetworkIntelligenceResponseBroadbandResult[] Result { get; set; } =
+                        { new NetworkIntelligenceResponseBroadbandResult() };
 
                     /// <summary>
                     /// The NetworkIntelligenceResponseBroadbandResult class represents the result details of the Broadband.
@@ -395,7 +418,7 @@ namespace ServiceAvailabilityAPI.Models
                         /// <summary>
                         /// Gets or sets the maximum Committed Information Rate (CIR) upload speed of the Broadband result.
                         /// </summary>
-                        public decimal MaxCirUp     { get; set; } = 0;
+                        public decimal MaxCirUp { get; set; } = 0;
 
                         /// <summary>
                         /// Gets or sets the name of the provider of the Broadband result.
