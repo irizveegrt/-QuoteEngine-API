@@ -2052,7 +2052,9 @@ namespace ServiceAvailabilityAPI.Services
                     int i = 0;
                     bool IsNotPIMProcessed = false;
 
-                    _connectFiberResponseList = _connectFiberResponseList.DistinctBy(r => new { r.GraniteVendor, r.GraniteProductAlias }).ToList();
+                    _connectFiberResponseList = _connectFiberResponseList
+                        .DistinctBy(r => new { r.GraniteVendor, r.GraniteProductAlias })
+                        .ToList();
 
                     foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                     {
@@ -11876,6 +11878,14 @@ namespace ServiceAvailabilityAPI.Services
                                 ? "MTM"
                                 : _term,
                             //sim_Carrier_Name = //Filter in Response
+                            VendorName =
+                                StringHelper.CompareString(
+                                    product.SimCarrierName,
+                                    "Granite Multi Carrier SIM",
+                                    StringHelper.ComparisonType.Equals
+                                ) && !IsDeviceAvailable
+                                    ? product.SimCarrierName
+                                    : null,
                         }
                     );
                 }
