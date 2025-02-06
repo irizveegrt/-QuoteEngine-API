@@ -5128,9 +5128,9 @@ namespace ServiceAvailabilityAPI.Services
                             item.PartnerResponseLocationProductID.ToString(),
                             _A3Term: _term,
                             _A3AccessType: item.GraniteAccessType,
-                            _A3DownSpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps)
+                            _A3DownSpeedInKbps: StringHelper.CompareString(product.ProductClass, "Expansion", StringHelper.ComparisonType.Contains) ? null : Convert.ToDecimal(item.DownloadCircuitSpeedinMbps)
                                 * 1024, //GraniteSpeed : 10M/10M , no syched speed now available e.g 10M/2M
-                            _A3UpSpeedInKbps: Convert.ToDecimal(item.UploadCircuitSpeedinMbps)
+                            _A3UpSpeedInKbps: StringHelper.CompareString(product.ProductClass, "Expansion", StringHelper.ComparisonType.Contains) ? null : Convert.ToDecimal(item.UploadCircuitSpeedinMbps)
                                 * 1024,
                             countPimCallId: ++countPimCall,
                             gridLevelTier: !string.IsNullOrEmpty(product?.GridLevelTier)
