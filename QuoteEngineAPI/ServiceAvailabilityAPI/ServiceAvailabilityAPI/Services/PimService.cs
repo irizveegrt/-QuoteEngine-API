@@ -11878,14 +11878,13 @@ namespace ServiceAvailabilityAPI.Services
                                 ? "MTM"
                                 : _term,
                             //sim_Carrier_Name = //Filter in Response
-                            VendorName =
-                                StringHelper.CompareString(
-                                    product.SimCarrierName,
-                                    "Granite Multi Carrier SIM",
-                                    StringHelper.ComparisonType.Equals
-                                ) && !IsDeviceAvailable
-                                    ? product.SimCarrierName
-                                    : null,
+                            VendorName = StringHelper.CompareString(
+                                product.SimCarrierName,
+                                "Granite Multi Carrier SIM",
+                                StringHelper.ComparisonType.Equals
+                            )
+                                ? product.SimCarrierName
+                                : null,
                         }
                     );
                 }
