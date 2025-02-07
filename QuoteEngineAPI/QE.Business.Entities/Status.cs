@@ -291,6 +291,11 @@ namespace QE.Business.Entities
         /// Location is not VOC eligible.
         /// </summary>
         NotVOCEligibleLocation,
+
+        /// <summary>
+        /// No Business Unit Found.
+        /// </summary>
+        NoBusinessUnitFound,
     }
 
     /// <summary>

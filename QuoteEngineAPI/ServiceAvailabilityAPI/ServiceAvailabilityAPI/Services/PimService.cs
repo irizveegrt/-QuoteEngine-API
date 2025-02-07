@@ -1579,11 +1579,30 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     SqlDataRecord record = new SqlDataRecord(metaData);
 
-                    record.SetValue(record.GetOrdinal("HasError"), pp.hasErrors);
-                    record.SetValue(
-                        record.GetOrdinal("RowError"),
-                        pp.errors.Length > 0 ? pp.errors[0].ToString() : ""
-                    );
+                    if (
+                        quoteBusinessUnit.Equals(
+                            "wholesale",
+                            StringComparison.InvariantCultureIgnoreCase
+                        )
+                        && ((pp.whsl_utilities_id ?? 0) == 0)
+                        && ((pp.price_wholesale ?? 0) == 0)
+                        && pp.hasErrors == false
+                    )
+                    {
+                        record.SetValue(record.GetOrdinal("HasError"), true);
+                        record.SetValue(
+                            record.GetOrdinal("RowError"),
+                            QuoteDetailStatus.NoBusinessUnitFound.ToString()
+                        );
+                    }
+                    else
+                    {
+                        record.SetValue(record.GetOrdinal("HasError"), pp.hasErrors);
+                        record.SetValue(
+                            record.GetOrdinal("RowError"),
+                            pp.errors.Length > 0 ? pp.errors[0].ToString() : ""
+                        );
+                    }
 
                     record.SetValue(
                         record.GetOrdinal("PartnerResponseLocationProductID"),

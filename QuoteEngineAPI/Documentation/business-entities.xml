@@ -2109,6 +2109,11 @@
             Location is not VOC eligible.
             </summary>
         </member>
+        <member name="F:QE.Business.Entities.QuoteDetailStatus.NoBusinessUnitFound">
+            <summary>
+            No Business Unit Found.
+            </summary>
+        </member>
         <member name="T:QE.Business.Entities.ProcessStatus">
             <summary>
             Enum representing the various statuses a process can have.
