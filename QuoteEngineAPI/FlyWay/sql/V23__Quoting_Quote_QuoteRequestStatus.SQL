@@ -30,6 +30,13 @@ VALUES
 	21936,                    --CreatedBy
 	GETDATE(),                --CreatedDate
 	2                         --QuoteRequestStatusTypeID
+),
+(
+	'UnhandledException',    --QuoteRequestStatus
+	'An Unhandled Exception Occured', --QuoteStatusDescription
+	28537,                    --CreatedBy
+	GETDATE(),                --CreatedDate
+	2                         --QuoteRequestStatusTypeID
 )
 
 GO
