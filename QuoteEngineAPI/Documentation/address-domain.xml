@@ -6328,7 +6328,7 @@
             It also logs an error if the partnerRequestID is 0, indicating that there is no request type present on the ServiceAvailability submitted.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.SaveAllQuoteDetailsPlusResponse(System.Int32,System.Int32,System.String,QE.Business.Entities.MSResponse,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.SaveAllQuoteDetailsPlusResponse(System.Int32,System.Int32,System.String,QE.Business.Entities.MSResponse,System.String,System.String,System.String)">
             <summary>
             Asynchronously saves all quote details and response information to the database using a stored procedure.
             </summary>
@@ -6337,13 +6337,14 @@
             <param name="rfqNumber">The RFQ number associated with the quote details.</param>
             <param name="quoteDetail">An MSResponse object containing the quote detail information.</param>
             <param name="productType">The product type associated with the quote details.</param>
+            <param name="accessType">The access type associated with the quote details.</param>
             <param name="errorMsg">(Optional) An error message to be saved with the quote details. Default is an empty string.</param>
             <returns>
             An integer representing the response ID of the saved quote details. Returns 0 if the partnerRequestID is 0 or if the response ID is null.
             Returns -99 if there are no sqlDataRecords.
             </returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.GetDIADetailResponseParameter(System.Int32,QE.Business.Entities.MSResponse,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.GetDIADetailResponseParameter(System.Int32,QE.Business.Entities.MSResponse,System.String,System.String,System.String)">
             <summary>
             Generates a list of SqlDataRecord objects containing quote details and related information.
             </summary>
@@ -6351,6 +6352,7 @@
             <param name="quoteDetail">An MSResponse object containing quote details.</param>
             <param name="rfqNumber">A string representing the RFQ (Request for Quote) number.</param>
             <param name="productType">A string representing the product type.</param>
+            <param name="accessType">A string representing the Access type.</param>
             <returns>A list of SqlDataRecord objects containing quote details and related information.</returns>
             <remarks>
             This function processes the quote details and related information from the MSResponse object and

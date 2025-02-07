@@ -307,6 +307,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <param name="rfqNumber">The RFQ number associated with the quote details.</param>
         /// <param name="quoteDetail">An MSResponse object containing the quote detail information.</param>
         /// <param name="productType">The product type associated with the quote details.</param>
+        /// <param name="accessType">The access type associated with the quote details.</param>
         /// <param name="errorMsg">(Optional) An error message to be saved with the quote details. Default is an empty string.</param>
         /// <returns>
         /// An integer representing the response ID of the saved quote details. Returns 0 if the partnerRequestID is 0 or if the response ID is null.
@@ -318,6 +319,7 @@ namespace ServiceAvailabilityAPI.Repositories
             string rfqNumber,
             MSResponse quoteDetail,
             string productType,
+            string accessType,
             string errorMsg = ""
         )
         {
@@ -362,7 +364,8 @@ namespace ServiceAvailabilityAPI.Repositories
                     quoteLocationProductID,
                     quoteDetail,
                     rfqNumber,
-                    productType
+                    productType,
+                    accessType
                 );
                 if (sqlDataRecords.Count > 0)
                     p.Add(
@@ -440,6 +443,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <param name="quoteDetail">An MSResponse object containing quote details.</param>
         /// <param name="rfqNumber">A string representing the RFQ (Request for Quote) number.</param>
         /// <param name="productType">A string representing the product type.</param>
+        /// <param name="accessType">A string representing the Access type.</param>
         /// <returns>A list of SqlDataRecord objects containing quote details and related information.</returns>
         /// <remarks>
         /// This function processes the quote details and related information from the MSResponse object and
@@ -450,7 +454,8 @@ namespace ServiceAvailabilityAPI.Repositories
             int quoteLocationProductID,
             MSResponse quoteDetail,
             string rfqNumber,
-            string productType
+            string productType,
+            string accessType
         )
         {
             var dataTable = new List<SqlDataRecord>();
@@ -584,7 +589,7 @@ namespace ServiceAvailabilityAPI.Repositories
                                 record.SetValue(
                                     record.GetOrdinal("ReadFlag"),
                                     _quote_location_info.show
-                                );
+                                );                              
 
                                 record.SetValue(record.GetOrdinal("ProductSku"), sku.sku);
                                 record.SetValue(record.GetOrdinal("ProductName"), sku.name);
@@ -658,6 +663,8 @@ namespace ServiceAvailabilityAPI.Repositories
                                     sku.promotion_code
                                 );
 
+                                /*
+
                                 //To Granite Transformation
                                 string[] strTransform = new string[] { }; //e.g: "subgroup": "100M FastE",
                                 var strAccess = string.Empty;
@@ -719,9 +726,36 @@ namespace ServiceAvailabilityAPI.Repositories
                                     continue;
                                 }
 
+                                */
+
+                                //To Granite Transformation
+                                string[] strTransform = new string[] { };                                
+
+                                var strSpeed = string.Empty;
+                                if (!string.IsNullOrEmpty(sku.subgroup))
+                                {
+                                    strTransform = sku.subgroup.Split(" ");                                  
+                                }
+
+                                if (strTransform.Length == 2)
+                                {
+                                    strSpeed = strTransform[0].Replace("M", "");
+                                }
+                                else if (
+                                    !string.IsNullOrEmpty(sku.subgroup)
+                                    && sku.subgroup.Equals("DS-1")
+                                ) //e.g "subgroup": "DS-1",
+                                {                                   
+                                    strSpeed = sku.type;
+                                }
+                                else
+                                {
+                                    continue;
+                                }
+
                                 /* Pim Category: Granite* fields used in Pim inputs */
 
-                                record.SetValue(record.GetOrdinal("GraniteAccessType"), strAccess);
+                                record.SetValue(record.GetOrdinal("GraniteAccessType"), accessType);
                                 record.SetValue(
                                     record.GetOrdinal("GraniteVendor"),
                                     DoMapVendor(pd.provider_name, productType)

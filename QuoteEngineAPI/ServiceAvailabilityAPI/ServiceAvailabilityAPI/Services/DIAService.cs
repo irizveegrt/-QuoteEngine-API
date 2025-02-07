@@ -641,6 +641,7 @@ namespace ServiceAvailabilityAPI.Services
                     _rfqTrackNum.ToString(),
                     null,
                     "",
+                    context.AccessType,
                     errorMsg: "TIMEOUT after 2 hours"
                 );
 
@@ -806,6 +807,7 @@ namespace ServiceAvailabilityAPI.Services
                                 _rfqTrackNum.ToString(),
                                 null,
                                 "",
+                                context.AccessType,
                                 errorMsg: _error
                             );
 
@@ -883,7 +885,8 @@ namespace ServiceAvailabilityAPI.Services
                                 returnEventData.QuoteRequestLocationProductID,
                                 _rfqTrackNum.ToString(),
                                 rootobject,
-                                productType: context.ProductType
+                                productType: context.ProductType,
+                                context.AccessType
                             );
 
                         if (returnPartnerResponseId == -99) //quote returned but no qualified to save
