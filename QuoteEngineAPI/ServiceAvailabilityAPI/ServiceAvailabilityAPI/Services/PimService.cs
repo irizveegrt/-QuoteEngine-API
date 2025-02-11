@@ -4842,7 +4842,21 @@ namespace ServiceAvailabilityAPI.Services
              */
 
             // For Grid BB record
-            if (!string.IsNullOrEmpty(gridLevelTier))
+            if (
+                !string.IsNullOrEmpty(gridLevelTier)
+                && (
+                    StringHelper.CompareString(
+                        gridLevelTier,
+                        "Tier 1",
+                        StringHelper.ComparisonType.Equals
+                    )
+                    || StringHelper.CompareString(
+                        gridLevelTier,
+                        "Tier 2",
+                        StringHelper.ComparisonType.Equals
+                    )
+                )
+            )
             {
                 monthlyRecord.ServiceLevelTier = gridLevelTier;
             }
@@ -5128,20 +5142,69 @@ namespace ServiceAvailabilityAPI.Services
                             item.PartnerResponseLocationProductID.ToString(),
                             _A3Term: _term,
                             _A3AccessType: item.GraniteAccessType,
-                            _A3DownSpeedInKbps: Convert.ToDecimal(item.DownloadCircuitSpeedinMbps)
-                                * 1024, //GraniteSpeed : 10M/10M , no syched speed now available e.g 10M/2M
-                            _A3UpSpeedInKbps: Convert.ToDecimal(item.UploadCircuitSpeedinMbps)
-                                * 1024,
-                            countPimCallId: ++countPimCall,
-                            gridLevelTier: !string.IsNullOrEmpty(product?.GridLevelTier)
-                            && !string.IsNullOrEmpty(item.AccessType)
-                            && item.AccessType.Equals(
+                            _A3DownSpeedInKbps: StringHelper.CompareString(
+                                product.ProductClass,
+                                "Expansion",
+                                StringHelper.ComparisonType.Contains
+                            )
+                            && !StringHelper.CompareString(
+                                item.AccessType,
                                 "BB",
-                                StringComparison.InvariantCultureIgnoreCase
+                                StringHelper.ComparisonType.Equals
+                            )
+                                ? null
+                                : Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed : 10M/10M , no syched speed now available e.g 10M/2M
+                            _A3UpSpeedInKbps: StringHelper.CompareString(
+                                product.ProductClass,
+                                "Expansion",
+                                StringHelper.ComparisonType.Contains
+                            )
+                            && !StringHelper.CompareString(
+                                item.AccessType,
+                                "BB",
+                                StringHelper.ComparisonType.Equals
+                            )
+                                ? null
+                                : Convert.ToDecimal(item.UploadCircuitSpeedinMbps) * 1024,
+                            countPimCallId: ++countPimCall,
+                            gridLevelTier: !string.IsNullOrEmpty(product?.GridLevelTier) &&
+                            StringHelper.CompareString(
+                                item.AccessType,
+                                "BB",
+                                StringHelper.ComparisonType.Equals
+                            )
+                            && (
+                                StringHelper.CompareString(
+                                    product?.GridLevelTier,
+                                    "Tier 1",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                || StringHelper.CompareString(
+                                    product?.GridLevelTier,
+                                    "Tier 2",
+                                    StringHelper.ComparisonType.Equals
+                                )
                             )
                                 ? product.GridLevelTier
                                 : "",
-                            productAlias: GetProductAlias(item.AccessType, product.ProductClass)
+                            productAlias: GetProductAlias(item.AccessType, product.ProductClass),
+                            isBBGrid: StringHelper.CompareString(
+                                item.AccessType,
+                                "BB",
+                                StringHelper.ComparisonType.Equals
+                            )
+                                && (
+                                    StringHelper.CompareString(
+                                        product?.GridLevelTier,
+                                        "Tier 1",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    || StringHelper.CompareString(
+                                        product?.GridLevelTier,
+                                        "Tier 2",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                )
                         )
                     );
 
