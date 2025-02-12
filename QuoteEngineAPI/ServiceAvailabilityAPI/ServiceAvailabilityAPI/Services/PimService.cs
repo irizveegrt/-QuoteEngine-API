@@ -1862,7 +1862,7 @@ namespace ServiceAvailabilityAPI.Services
                 List<Connected2FiberResponseDto> _connectFiberResponseList =
                     new List<Connected2FiberResponseDto>();
 
-                if (quoteType == QuoteType.A3)
+                if (quoteType == QuoteType.A3 || quoteType == QuoteType.Epik)
                 {
                     _connectFiberResponseList = await _broadbandRepository.GetPIMDetails(
                         quoteRequestLocationProductId
