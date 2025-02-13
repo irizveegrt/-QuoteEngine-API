@@ -3040,7 +3040,7 @@ namespace ServiceAvailabilityAPI.Services
                     if (quoteType == QuoteType.Epik)
                     {
                         // Lowest Cost for EPIK
-                        var cheapestRecord = pimResponseData
+                        _recordFilteredBySpeed = pimResponseData
                             .Where(r =>
                                 !string.IsNullOrEmpty(r.productType)
                                 && r.productType.ToUpper() == "SERVICE"
@@ -3050,13 +3050,13 @@ namespace ServiceAvailabilityAPI.Services
                             .OrderBy(x => x.price)
                             .FirstOrDefault();
 
-                        if (cheapestRecord != null)
+                        if (_recordFilteredBySpeed != null)
                         {
                             pimResponseData.RemoveAll(r =>
                                 !string.IsNullOrEmpty(r.productType)
                                 && r.productType.ToUpper() == "SERVICE"
                                 && r.productDetail2 == "MONTHLY SERVICE"
-                                && r.pricingId != cheapestRecord.pricingId
+                                && r.pricingId != _recordFilteredBySpeed.pricingId
                             );
                         }
                     }
