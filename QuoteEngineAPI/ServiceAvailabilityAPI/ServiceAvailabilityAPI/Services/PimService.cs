@@ -1896,6 +1896,24 @@ namespace ServiceAvailabilityAPI.Services
                             bBPimDetailsByVendor.download,
                             bBPimDetailsByVendor.upload
                         );
+
+                    if (_connectFiberResponseList.Any(x => StringHelper.CompareString(x.GraniteVendor, "/", StringHelper.ComparisonType.Contains)))
+                    {
+                        foreach(var item in _connectFiberResponseList.Where(x => StringHelper.CompareString(x.GraniteVendor, "/", StringHelper.ComparisonType.Contains)))
+                        {
+                            var vendorSplit = item.GraniteVendor.Split("/", StringSplitOptions.TrimEntries);
+
+                            if (vendorSplit.Length > 1)
+                            {
+                                var foundVendor = vendorSplit.Where(z => StringHelper.CompareString(z, bBPimDetailsByVendor.vendor, StringHelper.ComparisonType.Contains)).FirstOrDefault();
+
+                                if (foundVendor != null)
+                                {
+                                    item.GraniteVendor = foundVendor;
+                                }
+                            }
+                        }
+                    }
                 }
 
                 if (

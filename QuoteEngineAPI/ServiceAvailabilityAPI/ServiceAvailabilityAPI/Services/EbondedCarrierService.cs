@@ -1852,6 +1852,10 @@ namespace EbondedCarrier.Services
                             Serializer.SerializeToXmlString(clRequest)
                         );
                         LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
+
+                        _logger.LogInformation(
+                            $"Lumen Response: {Serializer.SerializeToXmlString(LumenResponse)}"
+                        );
                     }
 
                     if (
@@ -6152,6 +6156,7 @@ namespace EbondedCarrier.Services
             lpr.HDR = HDR;
             lpr.LOOP_QUAL_REQ = loop;
 
+            _logger.LogInformation($"Lumen Request: {Serializer.SerializeToXmlString(lpr)}");
             return lpr;
         }
 
