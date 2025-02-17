@@ -215,6 +215,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             );
                         }
                     }
+                    else
+                    {
+                        await _quoteRepository.UpdateQuoteDetailStatusList(
+                            context.Message.QuoteRequestLocationProductIds,
+                            QuoteDetailStatus.NoPIMProductFound.ToString()
+                        );
+                    }
                 }
                 #endregion
             }
