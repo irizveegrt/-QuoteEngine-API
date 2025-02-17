@@ -670,7 +670,7 @@ namespace ServiceAvailabilityAPI.Repositories
                                             "GraniteAccessType"
                                         ),
                                         GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
-
+                                        GraniteProductAlias = sqlDataReader.GetStringEx("ProductAlias"),
                                         MarketType = marketType,
                                         BusinessUnit = sqlDataReader.GetStringEx(
                                             "QuoteBusinessUnit"
