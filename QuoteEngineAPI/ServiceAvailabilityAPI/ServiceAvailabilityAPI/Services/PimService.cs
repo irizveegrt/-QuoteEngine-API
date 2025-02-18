@@ -1897,15 +1897,42 @@ namespace ServiceAvailabilityAPI.Services
                             bBPimDetailsByVendor.upload
                         );
 
-                    if (_connectFiberResponseList.Any(x => StringHelper.CompareString(x.GraniteVendor, "/", StringHelper.ComparisonType.Contains)))
+                    if (
+                        _connectFiberResponseList.Any(x =>
+                            StringHelper.CompareString(
+                                x.GraniteVendor,
+                                "/",
+                                StringHelper.ComparisonType.Contains
+                            )
+                        )
+                    )
                     {
-                        foreach(var item in _connectFiberResponseList.Where(x => StringHelper.CompareString(x.GraniteVendor, "/", StringHelper.ComparisonType.Contains)))
+                        foreach (
+                            var item in _connectFiberResponseList.Where(x =>
+                                StringHelper.CompareString(
+                                    x.GraniteVendor,
+                                    "/",
+                                    StringHelper.ComparisonType.Contains
+                                )
+                            )
+                        )
                         {
-                            var vendorSplit = item.GraniteVendor.Split("/", StringSplitOptions.TrimEntries);
+                            var vendorSplit = item.GraniteVendor.Split(
+                                "/",
+                                StringSplitOptions.TrimEntries
+                            );
 
                             if (vendorSplit.Length > 1)
                             {
-                                var foundVendor = vendorSplit.Where(z => StringHelper.CompareString(z, bBPimDetailsByVendor.vendor, StringHelper.ComparisonType.Contains)).FirstOrDefault();
+                                var foundVendor = vendorSplit
+                                    .Where(z =>
+                                        StringHelper.CompareString(
+                                            z,
+                                            bBPimDetailsByVendor.vendor,
+                                            StringHelper.ComparisonType.Contains
+                                        )
+                                    )
+                                    .FirstOrDefault();
 
                                 if (foundVendor != null)
                                 {
@@ -2114,7 +2141,7 @@ namespace ServiceAvailabilityAPI.Services
                         else
                         {
                             List<PimSearch> _listPimSearchRecord =
-                                await QueryForBB_GetPIMSearchRecord_BB(dto, marketType);
+                                await QueryForBB_GetPIMSearchRecord_BB(dto, marketType, quoteType);
 
                             _pimResponse = await QueryForBB_ProcessResponse_BB(
                                 quoteBusinessUnit: quoteBusinessUnit,
@@ -2359,7 +2386,11 @@ namespace ServiceAvailabilityAPI.Services
                                 marketType == null || !CarrierByMarket.Contains(itemGrtVendor)
                                     ? item.Market
                                     : marketType.MarketType,
-                            CostLevelTier = itemGrtVendor.StartsWith("Spectrum") ? "NEW VOL" : null,
+                            CostLevelTier =
+                                itemGrtVendor.StartsWith("Spectrum")
+                                && quoteType != QuoteType.OneIntake
+                                    ? "NEW VOL"
+                                    : null,
                             Country = item.Country,
                         }
                     );
@@ -2455,11 +2486,13 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "DEVICE",
                             VendorName = itemGrtVendor, //item.GraniteVendor,
                             ContractTerm = _term,
-                            ProductCode = item.Country.Equals(
-                                "Canada",
-                                StringComparison.InvariantCultureIgnoreCase
-                            )
-                                ? "BB_MO-001"
+                            ProductCode =
+                                quoteType == QuoteType.OneIntake ? null
+                                : item.Country.Equals(
+                                    "Canada",
+                                    StringComparison.InvariantCultureIgnoreCase
+                                )
+                                    ? "BB_MO-001"
                                 : "BB-MO-001",
                             Country = item.Country,
                         }
@@ -3043,13 +3076,17 @@ namespace ServiceAvailabilityAPI.Services
                     pimResponseData.RemoveAll(s =>
                         !string.IsNullOrEmpty(s.productAlias) && s.productAlias == "Teleworker"
                     );
-                    pimResponseData.RemoveAll(s =>
-                        !string.IsNullOrEmpty(s.productAlias)
-                        && s.productAlias.Equals(
-                            "EPIK Wireline Access",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
-                    );
+
+                    if (quoteType != QuoteType.OneIntake)
+                    {
+                        pimResponseData.RemoveAll(s =>
+                            !string.IsNullOrEmpty(s.productAlias)
+                            && s.productAlias.Equals(
+                                "EPIK Wireline Access",
+                                StringComparison.InvariantCultureIgnoreCase
+                            )
+                        );
+                    }
 
                     //1. Find Right min speed - MRC: looks for Carrier offer speed(less or equal) and Then greater than what A3 asked(QuoteRequest product)
                     List<PimProduct> _multipleRecords = null;
@@ -3499,13 +3536,32 @@ namespace ServiceAvailabilityAPI.Services
 
                     if (_multipleRecordsIPBlock != null && _recordFilteredBySpeed != null)
                     {
-                        var _recordFilteredByProductAlias = _multipleRecordsIPBlock
-                            .Where(p => p.productAlias == "N/A")
-                            .FirstOrDefault();
+                        PimProduct _recordFilteredByProductAlias;
+
+                        if (quoteType == QuoteType.OneIntake)
+                        {
+                            _recordFilteredByProductAlias = _multipleRecordsIPBlock
+                                .Where(p =>
+                                    StringHelper.CompareString(
+                                        p.productAlias,
+                                        _recordFilteredBySpeed.productAlias,
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                )
+                                .FirstOrDefault();
+                        }
+                        else
+                        {
+                            _recordFilteredByProductAlias = _multipleRecordsIPBlock
+                                .Where(p => p.productAlias == "N/A")
+                                .FirstOrDefault();
+                        }
 
                         if (_recordFilteredByProductAlias == null)
+                        {
                             _recordFilteredByProductAlias =
                                 _multipleRecordsIPBlock.FirstOrDefault();
+                        }
 
                         if (_recordFilteredByProductAlias != null)
                         {
@@ -3543,7 +3599,30 @@ namespace ServiceAvailabilityAPI.Services
 
                     if (_multipleRecordsModem != null && _recordFilteredBySpeed != null)
                     {
-                        var _recordFilteredByProductModem = _multipleRecordsModem.FirstOrDefault();
+                        PimProduct _recordFilteredByProductModem;
+
+                        if (quoteType == QuoteType.OneIntake)
+                        {
+                            _recordFilteredByProductModem = _multipleRecordsModem
+                                .Where(x =>
+                                    StringHelper.CompareString(
+                                        x.productAlias,
+                                        _recordFilteredBySpeed.productAlias,
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                )
+                                .FirstOrDefault();
+
+                            if (_recordFilteredByProductModem == null)
+                            {
+                                _recordFilteredByProductModem =
+                                    _multipleRecordsModem.FirstOrDefault();
+                            }
+                        }
+                        else
+                        {
+                            _recordFilteredByProductModem = _multipleRecordsModem.FirstOrDefault();
+                        }
 
                         pimResponseData.RemoveAll(s =>
                             s.productType != null
@@ -5204,8 +5283,8 @@ namespace ServiceAvailabilityAPI.Services
                                 ? null
                                 : Convert.ToDecimal(item.UploadCircuitSpeedinMbps) * 1024,
                             countPimCallId: ++countPimCall,
-                            gridLevelTier: !string.IsNullOrEmpty(product?.GridLevelTier) &&
-                            StringHelper.CompareString(
+                            gridLevelTier: !string.IsNullOrEmpty(product?.GridLevelTier)
+                            && StringHelper.CompareString(
                                 item.AccessType,
                                 "BB",
                                 StringHelper.ComparisonType.Equals
