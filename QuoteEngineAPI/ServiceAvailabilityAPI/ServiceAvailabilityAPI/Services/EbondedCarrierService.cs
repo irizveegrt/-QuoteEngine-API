@@ -1136,19 +1136,10 @@ namespace EbondedCarrier.Services
                     0
                 ];
 
-                await _spectrumPool.WaitAsync();
-
-                try
-                {
-                    dto = await QuerySpectrumPrequal(
-                        ebondedCarrierEvent.Locations,
-                        quoteRequestLocationProductId
-                    );
-                }
-                finally
-                {
-                    _spectrumPool.Release();
-                }
+                dto = await QuerySpectrumPrequal(
+                    ebondedCarrierEvent.Locations,
+                    quoteRequestLocationProductId
+                );
             }
             catch (NullReferenceException ex)
             {
@@ -1203,6 +1194,7 @@ namespace EbondedCarrier.Services
 
             try
             {
+                await _spectrumPool.WaitAsync();
                 // Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(
                     quoteRequestLocationProductId,
@@ -1382,6 +1374,7 @@ namespace EbondedCarrier.Services
             }
             finally
             {
+                _spectrumPool.Release();
                 APM.endSpan(childSpan);
             }
 
