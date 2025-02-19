@@ -1526,7 +1526,7 @@ namespace EbondedCarrier.Services
                 if (access_token != null)
                 {
                     LSR_PO_REQ clRequest = new LSR_PO_REQ();
-                    clRequest = LumenRequestMapper(location, quoteRequestLocationProductId);
+                    clRequest = await LumenRequestMapper(location, quoteRequestLocationProductId);
                     ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader _tmlHeader =
                         LumenHeaderMapper();
 
@@ -1807,7 +1807,7 @@ namespace EbondedCarrier.Services
                 if (access_token != null)
                 {
                     LSR_PO_REQ clRequest = new LSR_PO_REQ();
-                    clRequest = LumenRequestMapper(location, quoteRequestLocationProductId);
+                    clRequest = await LumenRequestMapper(location, quoteRequestLocationProductId, getStandardizedAddress: true);
                     ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader _tmlHeader =
                         LumenHeaderMapper();
 
@@ -6092,14 +6092,45 @@ namespace EbondedCarrier.Services
         /// </summary>
         /// <param name="location">A Location object containing address information.</param>
         /// <param name="quoteLocationProductID">An integer representing the quote location product ID.</param>
+        /// <param name="getStandardizedAddress">To determine if standardized address should be used for the location product ID.</param>
         /// <returns>A LSR_PO_REQ object containing the mapped information from the input parameters.</returns>
         /// <remarks>
         /// This function creates a new LSR_PO_REQ object and maps the input Location object and quoteLocationProductID
         /// to its properties. It also creates and maps other related objects such as EbondedCarrierRequest.Verizon.AddressInput,
         /// LSR_INQUIRY_HDR_Type, LOOP_QUAL_REQ, and SVC_ADDR_GRP.
         /// </remarks>
-        public LSR_PO_REQ LumenRequestMapper(Location location, int quoteLocationProductID)
+        public async Task<LSR_PO_REQ> LumenRequestMapper(
+            Location location,
+            int quoteLocationProductID,
+            bool getStandardizedAddress = false
+        )
         {
+            StandardizedAddress standardizedAddress = new StandardizedAddress();
+            string standardizedZip = "";
+
+            if (getStandardizedAddress)
+            {
+                standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteLocationProductID);
+
+                if (standardizedAddress == null)
+                {
+                    throw new NullReferenceException(
+                        $"Standardized address for Quote Location Product ID {quoteLocationProductID} was null. Could not map the Lumen Request."
+                    );
+                }
+
+                var zipList = standardizedAddress.ZipCode.Split(
+                    "-",
+                    StringSplitOptions.TrimEntries
+                );
+                standardizedZip = standardizedAddress.ZipCode;
+
+                if (zipList != null && zipList.Count() > 0)
+                {
+                    standardizedZip = zipList.FirstOrDefault();
+                }
+            }
+
             LSR_PO_REQ lpr = new LSR_PO_REQ();
             EbondedCarrierRequest.Verizon.AddressInput addressParts = VerizonAddressMapper(
                 location
@@ -6125,17 +6156,17 @@ namespace EbondedCarrier.Services
                 //RVER = "",
             };
 
-            LOOP_QUAL_REQ loop = new LOOP_QUAL_REQ { MS = "A" };
+            LOOP_QUAL_REQ loop = new LOOP_QUAL_REQ { MS = "A" };            
 
             SVC_ADDR_GRP addr = new SVC_ADDR_GRP
             {
-                ZIP = location.Zip,
-                STATE = location.State,
-                CITY = location.City,
-                SANO = addressParts.houseNumber,
-                SASN = addressParts.streetName,
+                ZIP = getStandardizedAddress ? standardizedZip : location.Zip,
+                STATE = getStandardizedAddress ? standardizedAddress.State : location.State,
+                CITY = getStandardizedAddress ? standardizedAddress.City : location.City,
+                SANO = getStandardizedAddress ? standardizedAddress.HouseNumber : addressParts.houseNumber,
+                SASN = getStandardizedAddress ?standardizedAddress.StreetName : addressParts.streetName,
                 SATH = addressParts.thoroughfare,
-                SASD = addressParts.streetPrefix,
+                SASD = getStandardizedAddress ? standardizedAddress.PreDirection : addressParts.streetPrefix,
                 SASS = addressParts.streetSuffix,
             };
 
