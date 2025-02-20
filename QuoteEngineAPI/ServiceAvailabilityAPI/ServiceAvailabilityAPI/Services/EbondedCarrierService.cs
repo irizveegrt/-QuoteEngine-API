@@ -1807,7 +1807,7 @@ namespace EbondedCarrier.Services
                 if (access_token != null)
                 {
                     LSR_PO_REQ clRequest = new LSR_PO_REQ();
-                    clRequest = await LumenRequestMapper(location, quoteRequestLocationProductId, getStandardizedAddress: true);
+                    clRequest = await LumenRequestMapper(location, quoteRequestLocationProductId);
                     ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader _tmlHeader =
                         LumenHeaderMapper();
 
@@ -6092,7 +6092,6 @@ namespace EbondedCarrier.Services
         /// </summary>
         /// <param name="location">A Location object containing address information.</param>
         /// <param name="quoteLocationProductID">An integer representing the quote location product ID.</param>
-        /// <param name="getStandardizedAddress">To determine if standardized address should be used for the location product ID.</param>
         /// <returns>A LSR_PO_REQ object containing the mapped information from the input parameters.</returns>
         /// <remarks>
         /// This function creates a new LSR_PO_REQ object and maps the input Location object and quoteLocationProductID
@@ -6101,8 +6100,7 @@ namespace EbondedCarrier.Services
         /// </remarks>
         public async Task<LSR_PO_REQ> LumenRequestMapper(
             Location location,
-            int quoteLocationProductID,
-            bool getStandardizedAddress = false
+            int quoteLocationProductID
         )
         {
             StandardizedAddress standardizedAddress = new StandardizedAddress();
@@ -6111,36 +6109,32 @@ namespace EbondedCarrier.Services
             Dictionary<string, string> sStreetIdentifiers = null;
             sStreetIdentifiers = _ebondedCarrierRepository.VerizonThoroughfare();
 
-            if (getStandardizedAddress)
+            standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteLocationProductID);
+
+            if (standardizedAddress == null)
             {
-                standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteLocationProductID);
-
-                if (standardizedAddress == null)
-                {
-                    throw new NullReferenceException(
-                        $"Standardized address for Quote Location Product ID {quoteLocationProductID} was null. Could not map the Lumen Request."
-                    );
-                }
-
-                var zipList = standardizedAddress.ZipCode.Split(
-                    "-",
-                    StringSplitOptions.TrimEntries
+                throw new NullReferenceException(
+                    $"Standardized address for Quote Location Product ID {quoteLocationProductID} was null. Could not map the Lumen Request."
                 );
-                standardizedZip = standardizedAddress.ZipCode;
-
-                if (zipList != null && zipList.Count() > 0)
-                {
-                    standardizedZip = zipList.FirstOrDefault();
-                }
-
-                sStreetIdentifiers.TryGetValue(
-                    standardizedAddress.StreetSuffix.ToUpper(),
-                    out standardizedThoroughfare
-                );              
-
-                standardizedThoroughfare = string.IsNullOrEmpty(standardizedThoroughfare) ? "" : standardizedAddress.StreetSuffix.ToUpper();
-
             }
+
+            var zipList = standardizedAddress.ZipCode.Split(
+                "-",
+                StringSplitOptions.TrimEntries
+            );
+            standardizedZip = standardizedAddress.ZipCode;
+
+            if (zipList != null && zipList.Count() > 0)
+            {
+                standardizedZip = zipList.FirstOrDefault();
+            }
+
+            sStreetIdentifiers.TryGetValue(
+                standardizedAddress.StreetSuffix.ToUpper(),
+                out standardizedThoroughfare
+            );
+
+            standardizedThoroughfare = string.IsNullOrEmpty(standardizedThoroughfare) ? "" : standardizedAddress.StreetSuffix.ToUpper();
 
             LSR_PO_REQ lpr = new LSR_PO_REQ();
             EbondedCarrierRequest.Verizon.AddressInput addressParts = VerizonAddressMapper(
@@ -6171,14 +6165,14 @@ namespace EbondedCarrier.Services
 
             SVC_ADDR_GRP addr = new SVC_ADDR_GRP
             {
-                ZIP = getStandardizedAddress ? standardizedZip : location.Zip,
-                STATE = getStandardizedAddress ? standardizedAddress.State : location.State,
-                CITY = getStandardizedAddress ? standardizedAddress.City : location.City,
-                SANO = getStandardizedAddress ? standardizedAddress.HouseNumber : addressParts.houseNumber,
-                SASN = getStandardizedAddress ? standardizedAddress.StreetName : addressParts.streetName,
-                SATH = getStandardizedAddress ? standardizedThoroughfare : addressParts.thoroughfare,
-                SASD = getStandardizedAddress ? standardizedAddress.PreDirection : addressParts.streetPrefix,
-                SASS = getStandardizedAddress ? standardizedAddress.PostDirection : addressParts.streetSuffix,
+                ZIP = standardizedZip,
+                STATE = standardizedAddress.State,
+                CITY = standardizedAddress.City,
+                SANO = standardizedAddress.HouseNumber,
+                SASN = standardizedAddress.StreetName,
+                SATH = standardizedThoroughfare,
+                SASD = standardizedAddress.PreDirection,
+                SASS = standardizedAddress.PostDirection,
             };
 
             if (!string.IsNullOrEmpty(location.Street2))
