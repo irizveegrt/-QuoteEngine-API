@@ -35855,6 +35855,7 @@
             </summary>
             <param name="location">A Location object containing address information.</param>
             <param name="quoteLocationProductID">An integer representing the quote location product ID.</param>
+            <param name="getStandardizedAddress">To determine if standardized address should be used for the location product ID.</param>
             <returns>A LSR_PO_REQ object containing the mapped information from the input parameters.</returns>
             <remarks>
             This function creates a new LSR_PO_REQ object and maps the input Location object and quoteLocationProductID
