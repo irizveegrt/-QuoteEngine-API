@@ -3959,7 +3959,7 @@ namespace EbondedCarrier.Services
             }
 
             return address;
-        }
+        }        
 
         /// <summary>
         /// Maps a VerizonResponse.ResponseObject to an EbondedCarrierRequest.Verizon.PrequalRequest object.
@@ -6107,6 +6107,9 @@ namespace EbondedCarrier.Services
         {
             StandardizedAddress standardizedAddress = new StandardizedAddress();
             string standardizedZip = "";
+            string standardizedThoroughfare = "";
+            Dictionary<string, string> sStreetIdentifiers = null;
+            sStreetIdentifiers = _ebondedCarrierRepository.VerizonThoroughfare();
 
             if (getStandardizedAddress)
             {
@@ -6129,6 +6132,14 @@ namespace EbondedCarrier.Services
                 {
                     standardizedZip = zipList.FirstOrDefault();
                 }
+
+                sStreetIdentifiers.TryGetValue(
+                    standardizedAddress.StreetSuffix.ToUpper(),
+                    out standardizedThoroughfare
+                );              
+
+                standardizedThoroughfare = string.IsNullOrEmpty(standardizedThoroughfare) ? "" : standardizedAddress.StreetSuffix.ToUpper();
+
             }
 
             LSR_PO_REQ lpr = new LSR_PO_REQ();
@@ -6156,7 +6167,7 @@ namespace EbondedCarrier.Services
                 //RVER = "",
             };
 
-            LOOP_QUAL_REQ loop = new LOOP_QUAL_REQ { MS = "A" };            
+            LOOP_QUAL_REQ loop = new LOOP_QUAL_REQ { MS = "A" };
 
             SVC_ADDR_GRP addr = new SVC_ADDR_GRP
             {
@@ -6164,10 +6175,10 @@ namespace EbondedCarrier.Services
                 STATE = getStandardizedAddress ? standardizedAddress.State : location.State,
                 CITY = getStandardizedAddress ? standardizedAddress.City : location.City,
                 SANO = getStandardizedAddress ? standardizedAddress.HouseNumber : addressParts.houseNumber,
-                SASN = getStandardizedAddress ?standardizedAddress.StreetName : addressParts.streetName,
-                SATH = addressParts.thoroughfare,
+                SASN = getStandardizedAddress ? standardizedAddress.StreetName : addressParts.streetName,
+                SATH = getStandardizedAddress ? standardizedThoroughfare : addressParts.thoroughfare,
                 SASD = getStandardizedAddress ? standardizedAddress.PreDirection : addressParts.streetPrefix,
-                SASS = addressParts.streetSuffix,
+                SASS = getStandardizedAddress ? standardizedAddress.PostDirection : addressParts.streetSuffix,
             };
 
             if (!string.IsNullOrEmpty(location.Street2))
