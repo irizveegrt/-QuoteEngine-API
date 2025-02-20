@@ -417,6 +417,48 @@ namespace ServiceAvailabilityAPI.Services
                                     _ipBlockRecord.vendorName = ProviderName;
                                     ipBlocks.Add(_ipBlockRecord);
                                 }
+
+                                var mrc = pimResponseData
+                                    .Where(i =>
+                                        i.vendorName.ToUpper() == "GRANITE"
+                                        && StringHelper.CompareString(
+                                            i.productDetail1,
+                                            "MONTHLY SERVICE",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                        && !string.IsNullOrEmpty(i.accessType)
+                                        && i.accessType.Equals(
+                                            GraniteAccessType,
+                                            StringComparison.InvariantCultureIgnoreCase
+                                        )
+                                    )
+                                    .FirstOrDefault();
+
+                                var activation = pimResponseData
+                                    .Where(i =>
+                                        i.vendorName.ToUpper() == "GRANITE"
+                                        && StringHelper.CompareString(
+                                            i.productDetail1,
+                                            "SERVICE ACTIVATION",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                        && !string.IsNullOrEmpty(i.accessType)
+                                        && i.accessType.Equals(
+                                            GraniteAccessType,
+                                            StringComparison.InvariantCultureIgnoreCase
+                                        )
+                                    )
+                                    .FirstOrDefault();
+
+                                if (mrc != null)
+                                {
+                                    mrc.vendorName = ProviderName;
+                                }
+
+                                if (activation != null)
+                                {
+                                    activation.vendorName = ProviderName;
+                                }
                             }
 
                             if (ipBlocks.Count > 0)
@@ -3971,6 +4013,52 @@ namespace ServiceAvailabilityAPI.Services
                                     item.price_Channel_Rate = 0;
                                 }
                             }
+                        }
+                    }
+
+                    #endregion
+
+                    #region Walmart Access Vendor Name Coding
+
+                    if (
+                        pimResponseData.Any(x =>
+                            StringHelper.CompareString(
+                                x.productAlias,
+                                "Tenant Broadband Access",
+                                StringHelper.ComparisonType.Equals
+                            )
+                        )
+                    )
+                    {
+                        foreach (
+                            var item in pimResponseData.Where(x =>
+                                StringHelper.CompareString(
+                                    x.vendorName,
+                                    "Granite",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                && (
+                                    StringHelper.CompareString(
+                                        x.productDetail1,
+                                        "SERVICE ACTIVATION",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    || StringHelper.CompareString(
+                                        x.productDetail1,
+                                        "MONTHLY SERVICE",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    || StringHelper.CompareString(
+                                        x.productDetail2,
+                                        "IP BLOCK",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                )
+                            )
+                        )
+                        {
+                            item.vendorName = "Walmart Access";
+                            item.productAlias = "Tenant Broadband Access";
                         }
                     }
 

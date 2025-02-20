@@ -220,12 +220,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             context.Message.ProductType
                         );
 
-                        returnEventData = await _diaService.CallPIMAPI(
-                            returnEventData,
-                            returnPartnerResponseId,
-                            context.Message.ProductType
-                        );
-
                         if (
                             returnEventData._pimResponse != null
                             && Shared.IsA3OrDev(context.Message.CompanyID)
