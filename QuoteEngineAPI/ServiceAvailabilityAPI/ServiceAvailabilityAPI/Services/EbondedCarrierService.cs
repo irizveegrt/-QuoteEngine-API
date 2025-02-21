@@ -6199,9 +6199,6 @@ namespace EbondedCarrier.Services
             standardizedThoroughfare = string.IsNullOrEmpty(standardizedThoroughfare) ? "" : standardizedAddress.StreetSuffix.ToUpper();
 
             LSR_PO_REQ lpr = new LSR_PO_REQ();
-            EbondedCarrierRequest.Verizon.AddressInput addressParts = VerizonAddressMapper(
-                location
-            );
 
             const int iRandomValue = 1;
 
