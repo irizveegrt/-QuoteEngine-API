@@ -19,6 +19,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
+using System.Xml;
 using Automatonymous;
 using Domain.Configuration;
 using Domain.Model;
@@ -26,6 +27,7 @@ using Elastic.Apm.Api;
 using EventBus.Messages.Events;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using MoreLinq.Extensions;
 using NAPService;
 using Newtonsoft.Json;
 using QE.Business.Entities;
@@ -37,6 +39,7 @@ using ServiceAvailabilityAPI.Repositories;
 using SpectrumSVC;
 using static DomainQE.Models.Shared;
 using static ServiceAvailabilityAPI.Models.EbondedCarrierRequest;
+using static ServiceAvailabilityAPI.Models.MobilityGatewayResponse;
 using static ServiceAvailabilityAPI.Models.TelusResponse;
 using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 #endregion
@@ -2088,6 +2091,16 @@ namespace EbondedCarrier.Services
                 FrontierSoapHeader.SecurityHeader securityHeader = FrontierHeaderSecurity();
                 ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader tmlHeader = FrontierHeaderTml();
 
+                string formattedRequestXml = FormatXmlForLogging(Serializer.SerializeToXmlString(lsr));
+                string formattedResponseXml = "";
+
+                _logger.LogInformation(
+                    "EbondedCarrierService:QueryFrontierPrequal - Request for QuoteRequestLocationProductId - "
+                        + quoteRequestLocationProductId
+                        + " - "
+                        + formattedRequestXml
+                );
+
                 X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
                 store.Open(OpenFlags.ReadOnly);
 
@@ -2134,7 +2147,16 @@ namespace EbondedCarrier.Services
                         );
                         FrontierResponse =
                             Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
+
+                        formattedResponseXml = FormatXmlForLogging(result);
                     }
+
+                    _logger.LogInformation(
+                        "EbondedCarrierService:QueryFrontierPrequal Response for QuoteRequestLocationProductId - "
+                            + quoteRequestLocationProductId
+                            + " - "
+                            + formattedResponseXml
+                    );
 
                     localserviceporesponseLoopqualificationdslresponse objResponseItem =
                         (localserviceporesponseLoopqualificationdslresponse)FrontierResponse.Item;
@@ -2239,6 +2261,30 @@ namespace EbondedCarrier.Services
 
             return dto;
         }
+
+        public static string FormatXmlForLogging(string xml)
+        {
+            var xmlDoc = new XmlDocument();
+            xmlDoc.LoadXml(xml);
+
+            var settings = new XmlWriterSettings
+            {
+                Indent = true,
+                IndentChars = "    ",
+                NewLineOnAttributes = false,
+            };
+
+            using (var stringWriter = new System.IO.StringWriter())
+            {
+                using (var xmlWriter = XmlWriter.Create(stringWriter, settings))
+                {
+                    xmlDoc.Save(xmlWriter);
+                }
+
+                return stringWriter.ToString();
+            }
+        }
+
         #endregion
         #region WindstreamPrequal
 
@@ -2379,12 +2425,16 @@ namespace EbondedCarrier.Services
                 );
                 string responseWS = string.Empty;
 
+                string windstreamRequestForLogging = jsonRequest
+                    .Replace(WSRequest.UserInfo.Username, "")
+                    .Replace(WSRequest.UserInfo.Password, "");
+
                 //used for debugging
                 _logger.LogInformation(
-                    "EbondedCarrierService:QueryWindstreamPrequal - "
+                    "EbondedCarrierService:QueryWindstreamPrequal - Request for QuoteRequestLocationProductId - "
                         + quoteRequestLocationProductId
-                        + "; jsonRequest - "
-                        + jsonRequest
+                        + " - "
+                        + windstreamRequestForLogging
                 );
 
                 using (var httpClient = new HttpClient())
@@ -2399,10 +2449,21 @@ namespace EbondedCarrier.Services
                         .Result.Content.ReadAsStringAsync()
                         .Result;
                 }
+                
+                _logger.LogInformation(
+                    "EbondedCarrierService:QueryWindstreamPrequal -  Response for QuoteRequestLocationProductId - "
+                        + quoteRequestLocationProductId
+                        + " - "
+                        + responseWS
+                );
 
                 if (HelperClass.IsValidJson(responseWS))
                 {
-                    if (responseWS.Contains("error") || responseWS.Contains("ERROR"))
+                    if (
+                        responseWS.Contains("error")
+                        || responseWS.Contains("ERROR")
+                        || responseWS.ToUpper().Contains("FAIL")
+                    )
                         responseWS = responseWS
                             .Replace("[]", "{}")
                             .Replace("\"addressInfo\":{}", "\"addressInfo\":[]");
@@ -3959,7 +4020,7 @@ namespace EbondedCarrier.Services
             }
 
             return address;
-        }        
+        }
 
         /// <summary>
         /// Maps a VerizonResponse.ResponseObject to an EbondedCarrierRequest.Verizon.PrequalRequest object.
@@ -6122,7 +6183,7 @@ namespace EbondedCarrier.Services
             var zipList = standardizedAddress.ZipCode.Split(
                 "-",
                 StringSplitOptions.TrimEntries
-            );
+            ); 
             standardizedZip = standardizedAddress.ZipCode;
 
             if (zipList != null && zipList.Count() > 0)
@@ -7281,7 +7342,7 @@ namespace EbondedCarrier.Services
             DataTable dt = _ebondedCarrierRepository.WindstreamResponse();
             DataRow dr = dt.NewRow();
 
-            if (Response.Status == "ERROR")
+            if (Response.Status == "ERROR" || Response.Status.ToUpper() == "FAIL")
             {
                 dr["RequestID"] = requestID;
                 dr["QuoteLocationProductID"] = locationProductID;
