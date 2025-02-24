@@ -73,9 +73,19 @@ namespace QE.Business.Entities
         public float? price_Channel_Rate { get; set; }
 
         /// <summary>
+        /// Standard System Availability. IE: Quoting, Ordering
+        /// </summary>
+        public string std_system_availability { get; set; }
+
+        /// <summary>
         /// Gets or sets the std_utilities_id of the product- not pots
         /// </summary>
         public int? std_utilities_id { get; set; }
+
+        /// <summary>
+        /// Wholesale System Availability. IE: QUoting, Ordering
+        /// </summary>
+        public string whsl_system_availability { get; set; }
 
         /// <summary>
         /// Gets or sets the whsl_utilities_id of the product- not pots
