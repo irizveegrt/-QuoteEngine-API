@@ -28503,11 +28503,13 @@
             This method is used in the Quoting Engine to convert the speed of internet service from Mbps to Kbps.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.ConnectPIMApi(System.Collections.Generic.List{Domain.Model.PimSearch})">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.ConnectPIMApi(System.Collections.Generic.List{Domain.Model.PimSearch},System.Boolean,System.String)">
             <summary>
             Connects to the PIM API and retrieves the PIM response for the given list of PimSearch objects.
             </summary>
             <param name="_pimSearchList">A list of PimSearch objects containing the search criteria for the PIM API.</param>
+            <param name="filterByAvailability">Optional flag to filter the PIM Response based on the System Availability Fields</param>
+            <param name="businessUnit">The Business Unit used in the Filtering by Availability</param>
             <returns>A Task that represents the asynchronous operation, containing the PimResponse object with the API results.</returns>
             <remarks>
             This method performs the following steps:
@@ -28521,6 +28523,14 @@
             8. Logs the PIM request JSON.
             9. Returns the PimResponse object.
             </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.FilterPimByAvailability(QE.Business.Entities.PimProduct[],System.String)">
+            <summary>
+            Function to filter the PIM Response based on either Standard or Wholesale System_Availability based on the Business Unit
+            </summary>
+            <param name="pimProducts">Array of Pim Products</param>
+            <param name="businessUnit">String representing the Business Unit: Standard or Wholesale supported</param>
+            <returns>All Pim Products that have Quoting in either the Standard or Wholesale System_Availability fields</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA(System.Int32,System.Int32,System.String,System.String,System.Boolean,System.Boolean,System.String,System.Decimal)">
             <summary>

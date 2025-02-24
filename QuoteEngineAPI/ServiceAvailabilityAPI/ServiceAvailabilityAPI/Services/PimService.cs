@@ -134,6 +134,8 @@ namespace ServiceAvailabilityAPI.Services
         /// Connects to the PIM API and retrieves the PIM response for the given list of PimSearch objects.
         /// </summary>
         /// <param name="_pimSearchList">A list of PimSearch objects containing the search criteria for the PIM API.</param>
+        /// <param name="filterByAvailability">Optional flag to filter the PIM Response based on the System Availability Fields</param>
+        /// <param name="businessUnit">The Business Unit used in the Filtering by Availability</param>
         /// <returns>A Task that represents the asynchronous operation, containing the PimResponse object with the API results.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -147,7 +149,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 8. Logs the PIM request JSON.
         /// 9. Returns the PimResponse object.
         /// </remarks>
-        protected async Task<PimResponse> ConnectPIMApi(List<PimSearch> _pimSearchList)
+        protected async Task<PimResponse> ConnectPIMApi(List<PimSearch> _pimSearchList, bool filterByAvailability = false, string businessUnit = "")
         {
             PimResponse pimResponse = null;
 
@@ -184,6 +186,11 @@ namespace ServiceAvailabilityAPI.Services
                 pimRequest.Timeout = 120000;
                 pimResponse = await pimClient.PostAsync<PimResponse>(pimRequest);
 
+                if (filterByAvailability && !string.IsNullOrEmpty(businessUnit))
+                {
+                    pimResponse.data = FilterPimByAvailability(pimResponse.data, businessUnit);
+                }
+
                 _logger.LogInformation(
                     "Pim Request JSON  {0}",
                     _pimRequestBodyJsonElement.ToString()
@@ -201,6 +208,25 @@ namespace ServiceAvailabilityAPI.Services
             }
 
             return pimResponse;
+        }
+
+        /// <summary>
+        /// Function to filter the PIM Response based on either Standard or Wholesale System_Availability based on the Business Unit
+        /// </summary>
+        /// <param name="pimProducts">Array of Pim Products</param>
+        /// <param name="businessUnit">String representing the Business Unit: Standard or Wholesale supported</param>
+        /// <returns>All Pim Products that have Quoting in either the Standard or Wholesale System_Availability fields</returns>
+        protected PimProduct[] FilterPimByAvailability(PimProduct[] pimProducts, string businessUnit)
+        {
+            if (StringHelper.CompareString(businessUnit, "Standard", StringHelper.ComparisonType.Equals))
+            {
+                pimProducts = Array.FindAll(pimProducts, x => StringHelper.CompareString(x.std_system_availability, "Quoting", StringHelper.ComparisonType.Contains));
+            }
+            else if (StringHelper.CompareString(businessUnit, "Wholesale", StringHelper.ComparisonType.Equals))
+            {
+                pimProducts = Array.FindAll(pimProducts, x => !StringHelper.CompareString(x.whsl_system_availability, "Quoting", StringHelper.ComparisonType.Contains));
+            }
+            return pimProducts;
         }
 
         #region DIA Access
@@ -3104,7 +3130,7 @@ namespace ServiceAvailabilityAPI.Services
                     "Pim Request JSON of BB {0}",
                     quoteRequestLocationProductID.ToString()
                 );
-                pimResponse = await ConnectPIMApi(_pimSearchList);
+                pimResponse = await ConnectPIMApi(_pimSearchList, true, quoteBusinessUnit);
 
                 //4 PIM API Response
                 #region Process for Response
@@ -4210,7 +4236,7 @@ namespace ServiceAvailabilityAPI.Services
                     "Pim Request JSON of BB ATT {0}",
                     quoteRequestLocationProductID.ToString()
                 );
-                pimResponse = await ConnectPIMApi(_pimSearchList);
+                pimResponse = await ConnectPIMApi(_pimSearchList, true, quoteBusinessUnit);
 
                 //4 PIM API Response
                 #region Process for Response

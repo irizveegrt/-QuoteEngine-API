@@ -1018,9 +1018,19 @@
             Gets or sets the channel rate price of the product.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.PimProduct.std_system_availability">
+            <summary>
+            Standard System Availability. IE: Quoting, Ordering
+            </summary>
+        </member>
         <member name="P:QE.Business.Entities.PimProduct.std_utilities_id">
             <summary>
             Gets or sets the std_utilities_id of the product- not pots
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.PimProduct.whsl_system_availability">
+            <summary>
+            Wholesale System Availability. IE: QUoting, Ordering
             </summary>
         </member>
         <member name="P:QE.Business.Entities.PimProduct.whsl_utilities_id">
