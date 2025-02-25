@@ -28693,7 +28693,7 @@
             3. Updates the quote detail status based on the success or failure of the PIM API call.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridActivation(System.String,System.String,System.String,System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridActivation(System.String,System.String,System.String,System.Int32,System.String)">
             /// <summary>
             This method is used to get the PIM (Price Information Management) search record for grid activation.
             </summary>

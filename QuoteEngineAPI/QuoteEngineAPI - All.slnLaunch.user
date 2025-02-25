@@ -1,0 +1,19 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "QuoteEngineAPI\\QuoteEngineAPI.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "ServiceAvailabilityAPI\\ServiceAvailabilityAPI\\ServiceAvailabilityAPI.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "StandardAddressAPI\\StandardAddress\\StandardAddressAPI.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
