@@ -1658,7 +1658,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
                 if (foundVendor != null)
                 {
-                    if (foundVendor.EbondedCarrier)
+                    if (foundVendor.EbondedCarrier && StringHelper.CompareString(productType, "Broadband", StringHelper.ComparisonType.Contains))
                     {
                         foundProduct = foundVendor;
                     }
@@ -1673,12 +1673,6 @@ namespace ServiceAvailabilityAPI.Repositories
                             .FirstOrDefault();
                     }
                 }
-
-                /*var bsProviderMap = providerMapping.Where(p =>
-                    p.ProviderName?.ToLower() == bsResult.provider?.ToLower() &&
-                    bsResult.accessMediums != null &&
-                    p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
-                ).FirstOrDefault();*/
 
                 if (
                     productType.Contains("GRID")

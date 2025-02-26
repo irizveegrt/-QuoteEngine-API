@@ -425,14 +425,7 @@ namespace ServiceAvailabilityAPI.Services
 
                                 if (StringHelper.CompareString(ProviderName, "Granite Grid", StringHelper.ComparisonType.Equals))
                                 {
-                                    if (StringHelper.CompareString(GraniteAccessType, "FE", StringHelper.ComparisonType.Contains))
-                                    {
-                                        ipAccessType = "FE TAIL";
-                                    }
-                                    else if (StringHelper.CompareString(GraniteAccessType, "GE", StringHelper.ComparisonType.Contains))
-                                    {
-                                        ipAccessType = "GE TAIL";
-                                    }
+                                    ipAccessType = GraniteAccessType;
                                 }
                                 else if (StringHelper.CompareString(ProviderName, "Walmart Tenant Access", StringHelper.ComparisonType.Equals))
                                 {
@@ -1020,16 +1013,9 @@ namespace ServiceAvailabilityAPI.Services
 
                         string ipAccessType = string.Empty;
 
-                        if (StringHelper.CompareString(item.GraniteVendor, "Granite", StringHelper.ComparisonType.Equals))
+                        if (StringHelper.CompareString(item.ProviderName, "Granite Grid", StringHelper.ComparisonType.Equals))
                         {
-                            if (StringHelper.CompareString(item.GraniteAccessType, "FE", StringHelper.ComparisonType.Contains))
-                            {
-                                ipAccessType = "FE TAIL";
-                            }
-                            else if (StringHelper.CompareString(item.GraniteAccessType, "GE", StringHelper.ComparisonType.Contains))
-                            {
-                                ipAccessType = "GE TAIL";
-                            }
+                            ipAccessType = item.GraniteAccessType;
                         }
                         else if (StringHelper.CompareString(item.ProviderName, "Walmart Tenant Access", StringHelper.ComparisonType.Equals) || StringHelper.CompareString(item.GraniteVendor, "Walmart Tenant Access", StringHelper.ComparisonType.Equals)) { 
                             ipAccessType = "GE TAIL";
