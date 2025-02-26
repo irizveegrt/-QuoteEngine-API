@@ -186,10 +186,10 @@ namespace ServiceAvailabilityAPI.Services
                 pimRequest.Timeout = 120000;
                 pimResponse = await pimClient.PostAsync<PimResponse>(pimRequest);
 
-                if (filterByAvailability && !string.IsNullOrEmpty(businessUnit))
+                /*if (filterByAvailability && !string.IsNullOrEmpty(businessUnit))
                 {
                     pimResponse.data = FilterPimByAvailability(pimResponse.data, businessUnit);
-                }
+                }*/
 
                 _logger.LogInformation(
                     "Pim Request JSON  {0}",
