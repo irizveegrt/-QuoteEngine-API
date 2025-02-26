@@ -1,6 +1,6 @@
 [
   {
-    "Name": "New Profile",
+    "Name": "Main",
     "Projects": [
       {
         "Path": "QuoteEngineAPI\\QuoteEngineAPI.csproj",
