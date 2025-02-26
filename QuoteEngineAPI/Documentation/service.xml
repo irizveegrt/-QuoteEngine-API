@@ -28693,7 +28693,7 @@
             3. Updates the quote detail status based on the success or failure of the PIM API call.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridActivation(System.String,System.String,System.String,System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridActivation(System.String,System.String,System.String,System.Int32,System.String)">
             /// <summary>
             This method is used to get the PIM (Price Information Management) search record for grid activation.
             </summary>
@@ -35133,8 +35133,12 @@
             <summary>
             Queries the Building Silver API with the provided IBBRequest and product type, and returns a BuildingSilverResponseDto object containing the API response.
             </summary>
-            <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing information about the fiber broadband event, such as QuoteRequestLocationProductIds, QuoteRequestLocationId, and Locations.</param>
+            <param name="quoteRequestId">The ID associated to the Quote Request</param>
+            <param name="quoteRequestLocationId">The Request Location ID</param>
+            <param name="quoteRequestLocationProductIds">The Product Location IDs</param>
+            <param name="location">The address/location info</param>
             <param name="productType">A string representing the product type for the query.</param>
+            <param name="parallel">Optional flag if function is being called in Parallel with Network Intelligence or not</param>
             <returns>A Task that represents the asynchronous operation, containing a BuildingSilverResponseDto object with the API response data.</returns>
             <remarks>
             This method performs the following steps:

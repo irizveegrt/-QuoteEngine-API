@@ -471,34 +471,6 @@ namespace NetworkIntelligence.Services
             return dto;
         }
 
-        public async Task<BuildingSilverResponseDto> QBuildingSilverApi(IBBRequest request)
-        {
-            return await QueryBuildingSilverApi(
-                request.QuoteRequestId,
-                request.QuoteRequestLocationId,
-                request.QuoteRequestLocationProductIds,
-                request.Locations,
-                "BROADBAND"
-            );
-        }
-
-        public async Task<BuildingSilverResponseDto> QBuildingSilverApi(
-            int quoteRequestId,
-            int quoteRequestLocationId,
-            List<int> quoteRequestLocationProductIds,
-            NetworkIntelligenceApiV6Location location,
-            string productType
-        )
-        {
-            return await QueryBuildingSilverApi(
-                quoteRequestId,
-                quoteRequestLocationId,
-                quoteRequestLocationProductIds,
-                location,
-                "BROADBAND"
-            );
-        }
-
         /// <summary>
         /// Updates the status of quote details to 'FailedBuildingSilver' for each product ID in the provided list.
         /// This method is used when the process of building a silver quote fails.
@@ -542,8 +514,12 @@ namespace NetworkIntelligence.Services
         /// <summary>
         /// Queries the Building Silver API with the provided IBBRequest and product type, and returns a BuildingSilverResponseDto object containing the API response.
         /// </summary>
-        /// <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing information about the fiber broadband event, such as QuoteRequestLocationProductIds, QuoteRequestLocationId, and Locations.</param>
+        /// <param name="quoteRequestId">The ID associated to the Quote Request</param>
+        /// <param name="quoteRequestLocationId">The Request Location ID</param>
+        /// <param name="quoteRequestLocationProductIds">The Product Location IDs</param>
+        /// <param name="location">The address/location info</param>
         /// <param name="productType">A string representing the product type for the query.</param>
+        /// <param name="parallel">Optional flag if function is being called in Parallel with Network Intelligence or not</param>
         /// <returns>A Task that represents the asynchronous operation, containing a BuildingSilverResponseDto object with the API response data.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -1345,25 +1321,6 @@ namespace NetworkIntelligence.Services
             await _carriersService.QueryEbondedVendors(
                 quoteRequestLocationId,
                 location,
-                "Broadband"
-            );
-
-            return true;
-        }
-
-        public async Task<bool> QueryBSAndDirect(IBBRequest connectedToFiberBroadbandEvent)
-        {
-            await QueryBuildingSilverApi(
-                connectedToFiberBroadbandEvent.QuoteRequestId,
-                connectedToFiberBroadbandEvent.QuoteRequestLocationId,
-                connectedToFiberBroadbandEvent.QuoteRequestLocationProductIds,
-                connectedToFiberBroadbandEvent.Locations,
-                "BROADBAND"
-            );
-
-            await _carriersService.QueryEbondedVendors(
-                connectedToFiberBroadbandEvent.QuoteRequestLocationId,
-                connectedToFiberBroadbandEvent.Locations,
                 "Broadband"
             );
 

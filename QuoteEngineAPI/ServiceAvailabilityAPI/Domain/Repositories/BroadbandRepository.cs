@@ -1540,6 +1540,7 @@ namespace ServiceAvailabilityAPI.Repositories
             DataTable bsDataTable = new DataTable();
             bsDataTable.Columns.Add("RequestID", typeof(int));
             bsDataTable.Columns.Add("QuoteLocationID", typeof(int));
+            bsDataTable.Columns.Add("ProductType", typeof(string));
             bsDataTable.Columns.Add("Address", typeof(string));
             bsDataTable.Columns.Add("City", typeof(string));
             bsDataTable.Columns.Add("State", typeof(string));
@@ -1588,6 +1589,14 @@ namespace ServiceAvailabilityAPI.Repositories
 
                 row["RequestID"] = bsResponse.RequestId;
                 row["QuoteLocationID"] = bsResponse.QuoteRequestLocationId;
+                string saveProductType = productType;
+
+                if (StringHelper.CompareString(saveProductType, "Grid", StringHelper.ComparisonType.Contains))
+                {
+                    saveProductType = "Grid";
+                }
+
+                row["ProductType"] = saveProductType;
 
                 row["Address"] = bsResult.street;
                 row["City"] = bsResult.city;
@@ -1606,7 +1615,6 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["Provider"] = bsResult.provider;
                 row["CustomProduct"] =
                     bsResult.provider.ToUpper() == "GRANITE TELECOMMUNICATIONS LLC"
-                    && (productType.ToUpper().Contains("GRID") || productType.ToUpper().Contains("BROADBAND"))
                     && (
                         (
                             !string.IsNullOrEmpty(bsResult.customField?.locationstype)
@@ -1637,8 +1645,6 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["GraniteVendor"] = providerMap?.GraniteProvider;
                 row["GraniteProductGroup"] = providerMap?.GraniteProductGroup;
 
-                // GRID Proper    ~ !bsResult.buildingname.StartsWith("CMTU")
-                // GRID Expansion ~ bsResult.buildingname.StartsWith("CMTU"))
                 if (bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC")
                 {
                     row["BuildingName"] = bsResult.buildingname;
@@ -1658,7 +1664,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
                 if (foundVendor != null)
                 {
-                    if (foundVendor.EbondedCarrier)
+                    if (foundVendor.EbondedCarrier && !StringHelper.CompareString(productType, "Grid", StringHelper.ComparisonType.Contains))
                     {
                         foundProduct = foundVendor;
                     }
@@ -1674,15 +1680,8 @@ namespace ServiceAvailabilityAPI.Repositories
                     }
                 }
 
-                /*var bsProviderMap = providerMapping.Where(p =>
-                    p.ProviderName?.ToLower() == bsResult.provider?.ToLower() &&
-                    bsResult.accessMediums != null &&
-                    p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
-                ).FirstOrDefault();*/
-
                 if (
-                    productType.Contains("GRID")
-                    && bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC"
+                    bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC"
                     && StringHelper.CompareString(
                         bsResult.customField.locationstype,
                         "Expansion",

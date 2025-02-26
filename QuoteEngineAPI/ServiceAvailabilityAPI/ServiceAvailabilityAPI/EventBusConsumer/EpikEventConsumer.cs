@@ -211,15 +211,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         context.Message.QuoteRequestLocationId,
                         new List<int>(context.Message.QuoteRequestLocationProductId),
                         context.Message.Locations,
-                        "BROADBAND"
-                    );
-
-                    await _networkIntelligenceService.QueryBuildingSilverApi(
-                        context.Message.QuoteRequestId,
-                        context.Message.QuoteRequestLocationId,
-                        new List<int>(context.Message.QuoteRequestLocationProductId),
-                        context.Message.Locations,
-                        "GRID-false"
+                        "Epik"
                     );
 
                     await _carriersService.QueryEbondedVendors(
@@ -341,6 +333,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
             finally
             {
+                _logger.LogInformation(
+                    "EpikEventConsumer.Consume EXIT {0}",
+                    JsonConvert.SerializeObject(context)
+                );
+
                 var provider = await _sendEndpointProvider.GetSendEndpoint(
                     new Uri("queue:" + EventBusConstants.ServiceResponseQueue)
                 );
