@@ -2062,7 +2062,7 @@ namespace EbondedCarrier.Services
             Location location,
             int quoteRequestLocationProductId
         )
-        {
+        {            
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Frontier", "EbondedCarrier");
 
@@ -2086,7 +2086,7 @@ namespace EbondedCarrier.Services
                 //Map request
                 localserviceporequestLoopqualificationdsl frontierRequest =
                     new localserviceporequestLoopqualificationdsl();
-                frontierRequest = frontierRequestMapper(location, quoteRequestLocationProductId);
+                frontierRequest = await frontierRequestMapper(location, quoteRequestLocationProductId);
                 localserviceporequest lsr = new localserviceporequest() { Item = frontierRequest };
                 FrontierSoapHeader.SecurityHeader securityHeader = FrontierHeaderSecurity();
                 ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader tmlHeader = FrontierHeaderTml();
@@ -2099,7 +2099,7 @@ namespace EbondedCarrier.Services
                         + quoteRequestLocationProductId
                         + " - "
                         + formattedRequestXml
-                );
+                );                
 
                 X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
                 store.Open(OpenFlags.ReadOnly);
@@ -6153,7 +6153,6 @@ namespace EbondedCarrier.Services
         /// </summary>
         /// <param name="location">A Location object containing address information.</param>
         /// <param name="quoteLocationProductID">An integer representing the quote location product ID.</param>
-        /// <param name="getStandardizedAddress">To determine if standardized address should be used for the location product ID.</param>
         /// <returns>A LSR_PO_REQ object containing the mapped information from the input parameters.</returns>
         /// <remarks>
         /// This function creates a new LSR_PO_REQ object and maps the input Location object and quoteLocationProductID
@@ -6196,7 +6195,7 @@ namespace EbondedCarrier.Services
                 out standardizedThoroughfare
             );
 
-            standardizedThoroughfare = string.IsNullOrEmpty(standardizedThoroughfare) ? "" : standardizedAddress.StreetSuffix.ToUpper();
+            standardizedThoroughfare = string.IsNullOrEmpty(standardizedThoroughfare) ? standardizedAddress.StreetSuffix.ToUpper() : standardizedThoroughfare;
 
             LSR_PO_REQ lpr = new LSR_PO_REQ();
 
@@ -6685,13 +6684,47 @@ namespace EbondedCarrier.Services
         /// This function takes a Location object, request ID as input and maps them to a new localserviceporequestLoopqualificationdsl object.
         /// The function also handles Frontier Fort Hill address exceptions and sets appropriate values for the mapped request object.
         /// </remarks>
-        public localserviceporequestLoopqualificationdsl frontierRequestMapper(
+        public async Task<localserviceporequestLoopqualificationdsl> frontierRequestMapper(
             Location location,
             int RequestID
         )
         {
             localserviceporequestLoopqualificationdsl mappedRequest =
                 new localserviceporequestLoopqualificationdsl();
+
+            StandardizedAddress standardizedAddress = new StandardizedAddress();
+            string standardizedZip = "";
+            string standardizedThoroughfare = "";
+            Dictionary<string, string> sStreetIdentifiers = null;
+            sStreetIdentifiers = _ebondedCarrierRepository.VerizonThoroughfare();
+            
+            standardizedAddress = await _quoteRepository.GetStandardizedAddress(RequestID);
+
+            if (standardizedAddress == null)
+            {
+                throw new NullReferenceException(
+                    $"Standardized address for Quote Location Product ID {RequestID} was null. Could not map the Lumen Request."
+                );
+            }
+
+            var zipList = standardizedAddress.ZipCode.Split(
+                "-",
+                StringSplitOptions.TrimEntries
+            );
+            standardizedZip = standardizedAddress.ZipCode;
+
+            if (zipList != null && zipList.Count() > 0)
+            {
+                standardizedZip = zipList.FirstOrDefault();
+            }
+
+            sStreetIdentifiers.TryGetValue(
+                standardizedAddress.StreetSuffix.ToUpper(),
+                out standardizedThoroughfare
+            );
+
+            standardizedThoroughfare = string.IsNullOrEmpty(standardizedThoroughfare) ? standardizedAddress.StreetSuffix.ToUpper() : standardizedThoroughfare;
+            
             EbondedCarrierRequest.Verizon.AddressInput addressParts = VerizonAddressMapper(
                 location
             );
@@ -6713,50 +6746,50 @@ namespace EbondedCarrier.Services
             localserviceporequestLoopqualificationdslLocation requestLocation =
                 new localserviceporequestLoopqualificationdslLocation();
             requestLocation.state = new localserviceporequestLoopqualificationdslLocationState();
-            requestLocation.aft = new localserviceporequestLoopqualificationdslLocationAft();
+            requestLocation.aft = new localserviceporequestLoopqualificationdslLocationAft();            
             requestLocation.state.Value = (STATE_VZE_Type)
-                Enum.Parse(typeof(STATE_VZE_Type), location.State);
+                Enum.Parse(typeof(STATE_VZE_Type), standardizedAddress.State);
             requestLocation.aft.Value = AFT_VZE_PO_Type.N;
 
             requestLocation.zip = new localserviceporequestLoopqualificationdslLocationZip();
-            requestLocation.city = new localserviceporequestLoopqualificationdslLocationCity();
-            requestLocation.zip.Value = location.Zip;
-            requestLocation.city.Value = location.City;
+            requestLocation.city = new localserviceporequestLoopqualificationdslLocationCity();            
+            requestLocation.zip.Value = standardizedZip;
+            requestLocation.city.Value = standardizedAddress.City;
 
             requestLocation.sano = new localserviceporequestLoopqualificationdslLocationSano();
-            requestLocation.sano.Value = addressParts.houseNumber; //ServiceAdddressNumber
+            requestLocation.sano.Value = standardizedAddress.HouseNumber; //ServiceAdddressNumber
             requestLocation.sasn = new localserviceporequestLoopqualificationdslLocationSasn();
-            requestLocation.sasn.Value = addressParts.streetName; //ServiceAddressStreetName
+            requestLocation.sasn.Value = standardizedAddress.StreetName.ToUpper(); //ServiceAddressStreetName
 
             requestLocation.sath = new localserviceporequestLoopqualificationdslLocationSath();
-            requestLocation.sath.Value = addressParts.thoroughfare; //ServiceAddressStreetType
+            requestLocation.sath.Value = standardizedThoroughfare; //ServiceAddressStreetType
 
             //Frontier Fort Hill Weirdness
             if (
-                addressParts.thoroughfare.ToUpper() == "HILL"
-                || addressParts.thoroughfare.ToUpper() == "HL"
+                 standardizedThoroughfare.ToUpper() == "HILL"
+                 || standardizedThoroughfare.ToUpper() == "HL"
             )
             {
-                requestLocation.sasn.Value += " " + addressParts.thoroughfare;
+                requestLocation.sasn.Value += " " + standardizedThoroughfare;
                 requestLocation.sath.Value = "";
             }
 
-            if (addressParts.streetPrefix != "")
+            if (standardizedAddress.PreDirection != "") 
             {
-                requestLocation.sasd = new localserviceporequestLoopqualificationdslLocationSasd();
+                requestLocation.sasd = new localserviceporequestLoopqualificationdslLocationSasd();                
                 requestLocation.sasd.Value = (SASD_Type)
-                    Enum.Parse(typeof(SASD_Type), addressParts.streetPrefix); //ServiceAddressStreetDirectionalPrefix
+                    Enum.Parse(typeof(SASD_Type), standardizedAddress.PreDirection.ToUpper()); //ServiceAddressStreetDirectionalPrefix
             }
-            if (addressParts.streetSuffix != "")
+            if (standardizedAddress.PostDirection != "")
             {
                 requestLocation.sass = new localserviceporequestLoopqualificationdslLocationSass();
                 requestLocation.sass.Value = (SASS_Type)
-                    Enum.Parse(typeof(SASS_Type), addressParts.streetSuffix); //ServiceAddressNumberSuffix
+                   Enum.Parse(typeof(SASS_Type), standardizedAddress.PostDirection.ToUpper()); //ServiceAddressNumberSuffix
             }
 
-            if (!string.IsNullOrEmpty(location.Street2))
+            if (!string.IsNullOrEmpty(standardizedAddress.Address2))
             {
-                FrontierAdditionalAddressMapper(location.Street2, ref requestLocation);
+                FrontierAdditionalAddressMapper(standardizedAddress.Address2, ref requestLocation);
             }
 
             mappedRequest.location = requestLocation;
