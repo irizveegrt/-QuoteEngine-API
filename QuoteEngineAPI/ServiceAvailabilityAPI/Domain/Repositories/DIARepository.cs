@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
 using QE.Business.Entities;
+using static DomainQE.Models.Shared;
 
 namespace ServiceAvailabilityAPI.Repositories
 {
@@ -663,71 +664,6 @@ namespace ServiceAvailabilityAPI.Repositories
                                     sku.promotion_code
                                 );
 
-                                /*
-
-                                //To Granite Transformation
-                                string[] strTransform = new string[] { }; //e.g: "subgroup": "100M FastE",
-                                var strAccess = string.Empty;
-
-                                var strSpeed = string.Empty;
-                                if (!string.IsNullOrEmpty(sku.subgroup))
-                                {
-                                    strTransform = sku.subgroup.Split(" ");
-                                    strAccess =
-                                        strTransform.Length > 0 ? strTransform[0] : string.Empty; //e.g  exceptional:  "subgroup": "Standard"
-                                }
-
-                                if (strTransform.Length == 2)
-                                {
-                                    strAccess =
-                                        strTransform[1]
-                                            .Equals("DS1", StringComparison.OrdinalIgnoreCase)
-                                            ? "T1"
-                                        : strTransform[1]
-                                            .Equals("ANY", StringComparison.OrdinalIgnoreCase)
-                                            ? "ANY"
-                                        : strTransform[1]
-                                            .Equals("EOC", StringComparison.OrdinalIgnoreCase)
-                                            ? "EOC"
-                                        : strTransform[1]
-                                            .Equals("EoFW", StringComparison.OrdinalIgnoreCase)
-                                            ? "FW"
-                                        : strTransform[1]
-                                            .Equals("FASTE", StringComparison.OrdinalIgnoreCase)
-                                            ? (
-                                                pd.provider_name.Equals("Granite Grid")
-                                                    ? "FE TAIL"
-                                                    : "FE"
-                                            )
-                                        : strTransform[1]
-                                            .Equals("GIGE", StringComparison.OrdinalIgnoreCase)
-                                            ? (
-                                                pd.provider_name.Equals("Granite Grid")
-                                                    ? "GE TAIL"
-                                                    : "GE"
-                                            )
-                                        : strTransform[1]
-                                            .Equals("FIBPLS", StringComparison.OrdinalIgnoreCase)
-                                            ? strTransform[1] //TBD
-                                        : strTransform[1];
-
-                                    strSpeed = strTransform[0].Replace("M", "");
-                                }
-                                else if (
-                                    !string.IsNullOrEmpty(sku.subgroup)
-                                    && sku.subgroup.Equals("DS-1")
-                                ) //e.g "subgroup": "DS-1",
-                                {
-                                    strAccess = "T1";
-                                    strSpeed = sku.type;
-                                }
-                                else
-                                {
-                                    continue;
-                                }
-
-                                */
-
                                 //To Granite Transformation
                                 string[] strTransform = new string[] { };                                
 
@@ -754,8 +690,21 @@ namespace ServiceAvailabilityAPI.Repositories
                                 }
 
                                 /* Pim Category: Granite* fields used in Pim inputs */
+                                string saveAccessType = accessType;
 
-                                record.SetValue(record.GetOrdinal("GraniteAccessType"), accessType);
+                                if (StringHelper.CompareString(pd.provider_name, "Granite Grid", StringHelper.ComparisonType.Equals))
+                                {
+                                    if (StringHelper.CompareString(saveAccessType, "FE", StringHelper.ComparisonType.Equals))
+                                    {
+                                        saveAccessType = "FE TAIL";
+                                    } 
+                                    else if (StringHelper.CompareString(saveAccessType, "GE", StringHelper.ComparisonType.Equals))
+                                    {
+                                        saveAccessType = "GE TAIL";
+                                    }
+                                }
+
+                                record.SetValue(record.GetOrdinal("GraniteAccessType"), saveAccessType);
                                 record.SetValue(
                                     record.GetOrdinal("GraniteVendor"),
                                     DoMapVendor(pd.provider_name, productType)

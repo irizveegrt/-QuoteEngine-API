@@ -421,17 +421,24 @@ namespace ServiceAvailabilityAPI.Services
                                 (string ProviderName, string GraniteAccessType) in _vendorsList
                             )
                             {
-                                bool isGrid = ProviderName.Equals(
-                                    "Granite Grid",
-                                    StringComparison.InvariantCultureIgnoreCase
-                                );
+                                string ipAccessType = "N/A";
+
+                                if (StringHelper.CompareString(ProviderName, "Granite Grid", StringHelper.ComparisonType.Equals))
+                                {
+                                    ipAccessType = GraniteAccessType;
+                                }
+                                else if (StringHelper.CompareString(ProviderName, "Walmart Tenant Access", StringHelper.ComparisonType.Equals))
+                                {
+                                    ipAccessType = "GE TAIL";
+                                }
+
                                 var _ipBlockRecord = _multipleRecordsIPBlock
                                     .Where(i =>
                                         i.vendorName.ToUpper() == "GRANITE"
                                         && i.ipQuantity <= A3ipQuantity
                                         && !string.IsNullOrEmpty(i.accessType)
                                         && i.accessType.Equals(
-                                            isGrid ? GraniteAccessType : "N/A",
+                                            ipAccessType,
                                             StringComparison.InvariantCultureIgnoreCase
                                         )
                                     )
@@ -454,7 +461,7 @@ namespace ServiceAvailabilityAPI.Services
                                         )
                                         && !string.IsNullOrEmpty(i.accessType)
                                         && i.accessType.Equals(
-                                            GraniteAccessType,
+                                            ipAccessType,
                                             StringComparison.InvariantCultureIgnoreCase
                                         )
                                     )
@@ -925,7 +932,8 @@ namespace ServiceAvailabilityAPI.Services
                                 item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
                                 _A3AccessType: item.GraniteAccessType.ToString(),
-                                countPimCallId: ++countMrc
+                                countPimCallId: ++countMrc,
+                                productDesc: "DIA"
                             )
                         );
                     }
@@ -1003,33 +1011,26 @@ namespace ServiceAvailabilityAPI.Services
                             )
                         );
 
-                        //2.IP Block
-                        listPimSearch.Add(
-                            GetPIMSearchRecord_GridIPBlock(
-                                item.PartnerResponseLocationProductID.ToString(),
-                                _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                _A3AccessType: (
-                                    (
-                                        !string.IsNullOrEmpty(item.ProviderName)
-                                        && item.ProviderName.Equals(
-                                            "Walmart Tenant Access",
-                                            StringComparison.InvariantCultureIgnoreCase
-                                        )
-                                    )
-                                    || (
-                                        !string.IsNullOrEmpty(item.GraniteVendor)
-                                        && item.GraniteVendor.Equals(
-                                            "Walmart Tenant Access",
-                                            StringComparison.InvariantCultureIgnoreCase
-                                        )
-                                    )
+                        string ipAccessType = string.Empty;
+
+                        if (StringHelper.CompareString(item.ProviderName, "Granite Grid", StringHelper.ComparisonType.Equals))
+                        {
+                            ipAccessType = item.GraniteAccessType;
+                        }
+                        else if (StringHelper.CompareString(item.ProviderName, "Walmart Tenant Access", StringHelper.ComparisonType.Equals) || StringHelper.CompareString(item.GraniteVendor, "Walmart Tenant Access", StringHelper.ComparisonType.Equals)) { 
+                            ipAccessType = "GE TAIL";
+                        }
+
+                            //2.IP Block
+                            listPimSearch.Add(
+                                GetPIMSearchRecord_GridIPBlock(
+                                    item.PartnerResponseLocationProductID.ToString(),
+                                    _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
+                                    _A3AccessType: ipAccessType,
+                                    _IPType: "STATIC",
+                                    countPimCallId: ++countMrc
                                 )
-                                    ? "GE TAIL"
-                                    : item.GraniteAccessType.ToString(),
-                                _IPType: "STATIC",
-                                countPimCallId: ++countMrc
-                            )
-                        );
+                            );
                     }
                     else if (item.AmountType == "MRC")
                     {
@@ -4974,7 +4975,8 @@ namespace ServiceAvailabilityAPI.Services
             string PartnerResponseLocationProductID,
             string _A3Term,
             string _A3AccessType,
-            int countPimCallId = 0
+            int countPimCallId = 0,
+            string productDesc = ""
         )
         {
             string GraniteVendor = "Granite";
@@ -4991,7 +4993,7 @@ namespace ServiceAvailabilityAPI.Services
                 ProductType = "SERVICE",
                 ProductGroup = "LAYER 3",
                 AccessType = _A3AccessType,
-
+                ProductDesc = productDesc,
                 ProductDetail1 = "SERVICE ACTIVATION",
                 ProductCodeDesc = "ACTIVATION",
                 VendorName = GraniteVendor,
@@ -5115,6 +5117,7 @@ namespace ServiceAvailabilityAPI.Services
                     "Expansion",
                     StringHelper.ComparisonType.Contains
                 ) && !isBBGrid
+                && StringHelper.CompareString(_A3AccessType, "GE TAIL", StringHelper.ComparisonType.Equals)
             )
             {
                 monthlyRecord.ProductAlias = "Grid";
