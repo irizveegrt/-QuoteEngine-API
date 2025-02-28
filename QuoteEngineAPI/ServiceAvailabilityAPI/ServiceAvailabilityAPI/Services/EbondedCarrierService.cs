@@ -6724,10 +6724,7 @@ namespace EbondedCarrier.Services
             );
 
             standardizedThoroughfare = string.IsNullOrEmpty(standardizedThoroughfare) ? standardizedAddress.StreetSuffix.ToUpper() : standardizedThoroughfare;
-            
-            EbondedCarrierRequest.Verizon.AddressInput addressParts = VerizonAddressMapper(
-                location
-            );
+                       
             mappedRequest.ccna = new localserviceporequestLoopqualificationdslCcna();
             mappedRequest.ccna.Value = "GIM";
             mappedRequest.dtsent = new localserviceporequestLoopqualificationdslDtsent();
