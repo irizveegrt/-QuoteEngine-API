@@ -402,7 +402,7 @@ namespace ServiceAvailabilityAPI.Services
                                 && r.hasErrors == false
                             )
                             .ToList();
-                        if (_multipleRecordsIPBlock != null && _multipleRecordsIPBlock.Count > 1)
+                        if (_multipleRecordsIPBlock != null && _multipleRecordsIPBlock.Count >= 1)
                         {
                             //First Remove irrelevant records
                             pimResponseData.RemoveAll(s =>
@@ -1082,7 +1082,7 @@ namespace ServiceAvailabilityAPI.Services
                                             : null,
                                     ProductDetail1 = "STATIC", // IP type = "STATIC" / dynamic
                                     ProductDetail2 = "IP BLOCK",
-                                    ProductAlias = null, //not WAN
+                                    ProductAlias = "N/A", //not WAN
                                     VendorName = "Granite",
                                     ContractTerm = string.Concat(
                                         Convert.ToInt32(item.TermMonth) / 12,
