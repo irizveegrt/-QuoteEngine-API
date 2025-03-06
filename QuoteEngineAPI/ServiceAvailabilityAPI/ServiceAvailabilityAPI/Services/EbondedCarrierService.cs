@@ -943,7 +943,7 @@ namespace EbondedCarrier.Services
                                         if (retryAfterSeconds > 0)
                                         {
                                             delayInMs = retryAfterSeconds * 1000;
-                                        }                                        
+                                        }
                                     }
                                     else if (DateTime.TryParse(firstRetryHeader, out retryAfterDate))
                                     {
@@ -994,8 +994,13 @@ namespace EbondedCarrier.Services
                             responseObject = await client.SendAsync(httpRequestMessage);
                             responseAtt = await responseObject.Content.ReadAsStringAsync();
 
-                            if (!StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) || !StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains))
+                            if (
+                                    !StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
+                                    || !StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
+                                )
+                            {
                                 break;
+                            }                                
                         }
                     }
 
