@@ -14511,7 +14511,7 @@ namespace ServiceAvailabilityAPI.Services
             List<PimSearch> _pimSearchList = new();
             PimResponse _pimResponse = null;
             int countPimCall = 0;
-            int additionalDataPlanInGB = 0;
+            decimal additionalDataPlan = 0;
 
             try
             {
@@ -14523,6 +14523,24 @@ namespace ServiceAvailabilityAPI.Services
                 var _term = product.Term.ToLower().Contains("mtm")
                     ? product.Term.ToUpper()
                     : string.Concat(product.Term.Trim(), " YR");
+
+                static string GetKitDetails(string productDesc)
+                {
+                    switch (productDesc.ToUpper())
+                    {
+                        case "ENTERPRISE KIT":
+                            return "STARLINK-ENT-BUNDLE";
+
+                        case "HIGH PERFORMANCE KIT":
+                            return "STARLINK-HPERF-BUNDLE";
+
+                        case "MINI KIT":
+                            return "STARLINK-MINI-KIT";
+
+                        default:
+                            return "";
+                    }
+                }
 
                 #region PIM Requests
 
@@ -14564,20 +14582,15 @@ namespace ServiceAvailabilityAPI.Services
                     )
                 )
                 {
-                    additionalDataPlanInGB = (
-                        int.TryParse(
-                            new string(
-                                product
-                                    .SecondarySIM.Split('-')[1]
-                                    .Trim()
-                                    .TakeWhile(char.IsDigit)
-                                    .ToArray()
-                            ),
-                            out int result
-                        )
+                    string extractedNumber = Regex
+                        .Match(product.SecondarySIM, @"(\d+(\.\d+)?)")
+                        .Value;
+
+                    additionalDataPlan = (
+                        decimal.TryParse(new string(extractedNumber), out decimal result)
                             ? result
                             : 0
-                    );
+                    );                    
 
                     _pimSearchList.Add(
                         new PimSearch()
@@ -14596,7 +14609,9 @@ namespace ServiceAvailabilityAPI.Services
                             ProductDetail1 = "USAGE",
                             ProductCode = "STARLINKDATA-001",
                             ProductCodeDesc = "Starlink Additional Data Plan",
-                            DataPlan = additionalDataPlanInGB + " GB",
+                            DataPlan =
+                                additionalDataPlan
+                                + (product.SecondarySIM.Contains("GB") ? " GB" : " TB"),
                             ContractTerm = _term,
                         }
                     );
@@ -14639,13 +14654,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductGroup = "PURCHASED",
                         AccessType = "N/A",
                         ProductDetail1 = "DEVICE",
-                        ProductCode = StringHelper.CompareString(
-                            product.ProductDesc,
-                            "Enterprise Kit",
-                            StringHelper.ComparisonType.Equals
-                        )
-                            ? "STARLINK-ENT-BUNDLE"
-                            : "STARLINK-HPERF-BUNDLE",
+                        ProductCode = GetKitDetails(product.ProductDesc)                     
                     }
                 );
 
