@@ -910,19 +910,57 @@ namespace EbondedCarrier.Services
 
                     ServicePointManager.Expect100Continue = true;
                     ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                    var responseAtt = client
-                        .SendAsync(httpRequestMessage)
-                        .Result.Content.ReadAsStringAsync()
-                        .Result;
+                    var responseObject = await client.SendAsync(httpRequestMessage);
+                    var headers = responseObject.Headers;
+
+                    var responseAtt = await responseObject.Content.ReadAsStringAsync();
 
                     AttReponse.attAltAddress altAddress = new AttReponse.attAltAddress();
                     AttReponse.AttQualResponse attReponse = new AttReponse.AttQualResponse();
 
-                    if (responseAtt.Contains("ApsException: Service not available"))
+                    if (StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) || StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains))
                     {
                         for (int i = 0; i < 5; i++)
                         {
-                            System.Threading.Thread.Sleep(10000);
+                            int delayInMs = 10000;
+
+                            if (StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains))
+                            {
+                                IEnumerable<string> retryAfterHeader;
+                                int retryAfterSeconds;
+                                DateTime retryAfterDate;
+
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName}: ATT Rate Limit Exceeded");
+
+                                if (headers.TryGetValues("Retry-After", out retryAfterHeader))
+                                {
+                                    var firstRetryHeader = retryAfterHeader.FirstOrDefault();
+
+                                    _logger.LogInformation($"{LoggingUtils.GetCallerName}: Received ATT Retry-After Header");
+
+                                    if (int.TryParse(firstRetryHeader, out retryAfterSeconds))
+                                    {
+                                        if (retryAfterSeconds > 0)
+                                        {
+                                            delayInMs = retryAfterSeconds * 1000;
+                                        }
+                                    }
+                                    else if (DateTime.TryParse(firstRetryHeader, out retryAfterDate))
+                                    {
+                                        DateTime currentDateTime = DateTime.Now;
+
+                                        retryAfterSeconds = (int)(retryAfterDate - currentDateTime).TotalSeconds;
+
+                                        if (retryAfterSeconds > 0)
+                                        {
+                                            delayInMs = retryAfterSeconds * 1000;
+                                        }
+                                    }
+                                }
+                            }
+
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName}: Waiting for {delayInMs}ms to Query ATT");
+                            Thread.Sleep(delayInMs);
 
                             httpRequestMessage = new HttpRequestMessage
                             {
@@ -953,14 +991,19 @@ namespace EbondedCarrier.Services
 
                             ServicePointManager.Expect100Continue = true;
                             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                            responseAtt = client
-                                .SendAsync(httpRequestMessage)
-                                .Result.Content.ReadAsStringAsync()
-                                .Result;
-                            if (!responseAtt.Contains("ApsException: Service not available"))
+                            responseObject = await client.SendAsync(httpRequestMessage);
+                            responseAtt = await responseObject.Content.ReadAsStringAsync();
+
+                            if (
+                                    !StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
+                                    || !StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
+                                )
+                            {
                                 break;
+                            }                                
                         }
                     }
+
                     if (responseAtt.Contains("upstream request timeout"))
                     {
                         dto = new();
@@ -1013,7 +1056,7 @@ namespace EbondedCarrier.Services
                         //dto.QuoteRequestId = requestId;
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
-                        dto.PrequalResponse = JsonConvert.SerializeObject(attReponse);
+                        dto.PrequalResponse = JsonConvert.SerializeObject(responseAtt);
                         dto.Status = "success";
                     }
                     else
