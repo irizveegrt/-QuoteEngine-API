@@ -441,6 +441,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                 Country = item.location.country,
                                                 CountryName = item.location.countryName,
                                                 QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
+                                                ProductType = item.product.ProductType,
+                                                ProductDesc = item.product.ProductDesc,
                                                 vendor = item.product.ProductVendor,
                                                 IPQty = item.product.IpQuantity ?? "",
                                                 DownloadCircuitSpeedinMbps = item.product.DownloadCircuitSpeedinMbps ?? "",

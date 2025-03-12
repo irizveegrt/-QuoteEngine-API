@@ -236,9 +236,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                 }
 
                                 if (
-                                    context.Message.ProductDesc.Contains(
+                                    StringHelper.CompareString(
+                                        context.Message.ProductDesc,
                                         "Managed Network Services",
-                                        StringComparison.InvariantCultureIgnoreCase
+                                        StringHelper.ComparisonType.Contains
                                     )
                                 )
                                 {
@@ -404,9 +405,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                 }
 
                                 if (
-                                    context.Message.ProductDesc.Contains(
+                                    StringHelper.CompareString(
+                                        context.Message.ProductDesc,
                                         "Managed Network Services",
-                                        StringComparison.InvariantCultureIgnoreCase
+                                        StringHelper.ComparisonType.Contains
                                     )
                                 )
                                 {

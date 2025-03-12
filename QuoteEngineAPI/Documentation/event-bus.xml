@@ -930,6 +930,16 @@
             The vendor the OneIntake requested
             </summary>
         </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.ProductDesc">
+            <summary>
+            For MNS Bundles in the Product Desc field
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.ProductType">
+            <summary>
+            Primarily for DIA, GSE, PIP
+            </summary>
+        </member>
         <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.QuoteRequestLocationProductId">
             <summary>
             The Quote Request Location Product ID

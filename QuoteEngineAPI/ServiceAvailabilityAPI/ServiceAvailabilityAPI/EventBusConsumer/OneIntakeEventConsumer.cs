@@ -315,11 +315,40 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     var pimResponse = await _pimService.QueryForDIA(
                         productLocation.QuoteRequestLocationProductId,
                         0,
-                        "DIA",
+                        productLocation.ProductType,
                         quoteType: QuoteType.OneIntake,
                         exactVendorRequested: productLocation.vendor,
                         exactSpeedRequested: decimal.Parse(productLocation.DownloadCircuitSpeedinMbps)
                     );
+
+                    if (
+                           pimResponse != null
+                            && Shared.IsA3OrDev(context.Message.CompanyID)
+                        )
+                    {
+                        if (!string.IsNullOrEmpty(productLocation.ProductDesc))
+                        {
+                            if (PimService.IsValidMNSService(productLocation.ProductDesc))
+                            {
+                                await _cmsService.QueryCmsApiForEdgeboot(
+                                    productLocation.QuoteRequestLocationProductId
+                                );
+                            }
+
+                            if (
+                                StringHelper.CompareString(
+                                        productLocation.ProductDesc,
+                                        "Managed Network Services",
+                                        StringHelper.ComparisonType.Contains
+                                )
+                            )
+                            {
+                                await _cmsService.QueryCmsApiForGuardianDIAAddon(
+                                    productLocation.QuoteRequestLocationProductId
+                                );
+                            }
+                        }
+                    }
                 }
                 #endregion
             }

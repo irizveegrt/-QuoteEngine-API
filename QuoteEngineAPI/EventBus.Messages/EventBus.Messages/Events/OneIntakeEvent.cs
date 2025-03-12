@@ -36,6 +36,16 @@ namespace EventBus.Messages.Events
         public string vendor { get; set; }
 
         /// <summary>
+        /// For MNS Bundles in the Product Desc field
+        /// </summary>
+        public string ProductDesc { get; set; }
+
+        /// <summary>
+        /// Primarily for DIA, GSE, PIP
+        /// </summary>
+        public string ProductType { get; set; }
+
+        /// <summary>
         /// The Quote Request Location Product ID
         /// </summary>
         public int QuoteRequestLocationProductId { get; set; }
