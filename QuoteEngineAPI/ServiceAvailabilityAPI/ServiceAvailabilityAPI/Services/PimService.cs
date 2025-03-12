@@ -781,8 +781,13 @@ namespace ServiceAvailabilityAPI.Services
                     }
 
                     #endregion
-
-                    // TODO: For OneIntake Quotes, perform the DoMapVendorToGrtNewtork for each PIM item and save it in the Product Detail 3 field.
+                    if (quoteType == QuoteType.OneIntake)
+                    {
+                        foreach (var pimResp in pimResponseData)
+                        {
+                            pimResp.productDetail3 = _diaRepository.DoMapVendorToGrtNewtork(_diaRepository.DoMapVendor(pimResp.vendorName, productType));
+                        }
+                    }                    
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                         RequestDbId,

@@ -433,7 +433,7 @@ BEGIN
 				END CurrencyType,
 				pr.ProductDetail1,
 				pr.ProductDetail2,
-				pr.ProductDetail3,
+				NULL ProductDetail3,
 				case when pr.ProductCode = 'edgeboot-Port' then 'PORTMRC' 
 					WHEN pr.ProductCodeDesc = 'edgeboot+' THEN 'DEVICE+'
 				ELSE    ISNULL(ISNULL(pr.ProductDetail2, pr.ProductDetail1),'Monthly Service') END ProductRateType, 
@@ -448,7 +448,10 @@ BEGIN
 				'' CarrierCity,
 				'' CarrierState,
 				'' CarrierZip,
-				''  BuildingStatus , -- TODO
+				CASE WHEN pr.ProductDetail3 = 'OnNet' THEN 'Yes'
+					WHEN pr.ProductDetail3 = 'OffNet' THEN 'No'
+				ELSE ''
+				END BuildingStatus,
 				'' PrequalResults,
 				'' PrequalStatus,
 				'' PartnerStatus,
