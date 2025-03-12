@@ -178,6 +178,11 @@ namespace ServiceAvailabilityAPI.Services
                 using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
                 JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
 
+                _logger.LogInformation(
+                    "Pim Request JSON  {0}",
+                    _pimRequestBodyJsonElement.ToString()
+                );
+
                 var pimClient = new RestClient(_config.PIMAPIConfig.PimBaseUrl);
                 var pimRequest = new RestRequest()
                     .AddHeader("Authorization", "Bearer " + access_token)
@@ -189,12 +194,7 @@ namespace ServiceAvailabilityAPI.Services
                 if (filterByAvailability && !string.IsNullOrEmpty(businessUnit))
                 {
                     pimResponse.data = FilterPimByAvailability(pimResponse.data, businessUnit);
-                }
-
-                _logger.LogInformation(
-                    "Pim Request JSON  {0}",
-                    _pimRequestBodyJsonElement.ToString()
-                );
+                }                
             }
             catch (Exception ex)
             {
@@ -224,7 +224,7 @@ namespace ServiceAvailabilityAPI.Services
             }
             else if (StringHelper.CompareString(businessUnit, "Wholesale", StringHelper.ComparisonType.Equals))
             {
-                pimProducts = Array.FindAll(pimProducts, x => !StringHelper.CompareString(x.whsl_system_availability, "Quoting", StringHelper.ComparisonType.Contains));
+                pimProducts = Array.FindAll(pimProducts, x => StringHelper.CompareString(x.whsl_system_availability, "Quoting", StringHelper.ComparisonType.Contains));
             }
             return pimProducts;
         }
