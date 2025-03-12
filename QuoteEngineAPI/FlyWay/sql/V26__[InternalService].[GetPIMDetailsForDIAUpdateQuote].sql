@@ -23,7 +23,7 @@ GO
 
 
 
-ALTER PROCEDURE [InternalService].[GetPIMDetailsForDIAUpdateQuote]( 
+CREATE OR ALTER PROCEDURE [InternalService].[GetPIMDetailsForDIAUpdateQuote]( 
     @QuoteLocationProductID     INT,
     @Vendor                     VARCHAR(100), 
 	@Speed						NUMERIC(14, 6),
@@ -88,7 +88,7 @@ BEGIN
 	
 	END TRY
 BEGIN CATCH   
-          --    IF @@TRANCOUNT > 0 ROLLBACK
+              IF @@TRANCOUNT > 0 ROLLBACK
 
               DECLARE @ErrCode VARCHAR(100) =  CAST(ERROR_NUMBER() AS VARCHAR(100)),
                      @ErrMessage VARCHAR(100) = CAST(ERROR_MESSAGE()AS VARCHAR(100)),
