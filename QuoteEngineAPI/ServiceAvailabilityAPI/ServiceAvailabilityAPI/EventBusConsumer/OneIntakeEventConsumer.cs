@@ -23,7 +23,7 @@ using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
-    public class OneIntakeEventConsumer : IConsumer<OneIntakeBroadbandEvent>
+    public class OneIntakeEventConsumer : IConsumer<OneIntakeBroadbandEvent>, IConsumer<OneIntakeDIAEvent>
     {
         #region Fields
         /// <summary>
@@ -153,7 +153,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 );
 
                 _logger.LogInformation(
-                    "OneIntakeEventConsumer.Consume ENTER {0}",
+                    "OneIntakeEventConsumer.Consume Broadband ENTER {0}",
                     JsonConvert.SerializeObject(context)
                 );
 
@@ -196,8 +196,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                     if (_pimResponse != null)
                     {
-                        //await FindCheapestProduct(productId);
-
                         if (
                             !_pimResponse.data.Any(x =>
                                 StringHelper.CompareString(
@@ -252,13 +250,113 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             finally
             {
                 _logger.LogInformation(
-                    "OneIntakeEventConsumer EXIT {0}",
+                    "OneIntakeEventConsumer Broadband EXIT {0}",
                     JsonConvert.SerializeObject(context)
                 );
                 var provider = await _sendEndpointProvider.GetSendEndpoint(
                     new Uri("queue:" + EventBusConstants.ServiceResponseQueue)
                 );
                 await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
+
+                await context.RespondAsync<MessageAccepted>(
+                    new { Value = $"Received: {context.Message.Id}" }
+                );
+
+                APM.endTransaction(transaction);
+            }
+        }
+
+        /// <summary>
+        /// Consumer for DIA Products that are OneIntake Force Prequalification
+        /// </summary>
+        /// <param name="context"></param>
+        /// <returns>Sends the response message back through the DIA Service Response Queue</returns>
+        public async Task Consume(ConsumeContext<OneIntakeDIAEvent> context)
+        {
+            var returnEventData = new ServiceAvailabilityDIAResponseEvent();
+            ITransaction transaction = APM.getTransaction("OneIntake-DIA", ApiConstants.TypeRequest);
+
+            try
+            {
+                StringBuilder sb = new StringBuilder();
+                foreach (int item in context.Message.QuoteRequestLocationProductIds)
+                {
+                    sb.Append(item).Append(" ");
+                }
+
+                transaction.SetLabel(
+                    "Quote-Info",
+                    $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {sb}"
+                );
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", sb.ToString());
+                transaction.SetLabel(
+                    "Company",
+                    $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}"
+                );
+
+                _logger.LogInformation(
+                    "OneIntakeEventConsumer.Consume DIA ENTER {0}",
+                    JsonConvert.SerializeObject(context)
+                );
+
+                returnEventData.QuoteRequestId = context.Message.QuoteRequestId;
+                returnEventData.CompanyID = context.Message.CompanyID;
+                returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
+
+                _logger.LogInformation("Calling PIM");
+
+                #region pim - FindCheapeastProduct and cms invocation
+
+                //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
+                foreach (var productLocation in context.Message.Locations)
+                {
+                    var pimResponse = await _pimService.QueryForDIA(
+                        productLocation.QuoteRequestLocationProductId,
+                        0,
+                        "DIA",
+                        quoteType: QuoteType.OneIntake,
+                        exactVendorRequested: productLocation.vendor,
+                        exactSpeedRequested: decimal.Parse(productLocation.DownloadCircuitSpeedinMbps)
+                    );
+                }
+                #endregion
+            }
+            catch (NullReferenceException ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (cde99942-657e-4f92-9866-f829a1877635) Unhandled Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
+                APM.transactionCaptureException(transaction, ex);
+                await _quoteRepository.UpdateQuoteDetailStatusList(
+                    context.Message.QuoteRequestLocationProductIds,
+                    QuoteDetailStatus.UnhandledException.ToString()
+                );
+            }
+            catch (Exception ex)
+            {
+                // unhandled exception.
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (d3709905-bf58-4524-ae44-23df56fefdeb) Unhandled Exception: {ex.Message}"
+                );
+                APM.transactionCaptureException(transaction, ex);
+                await _quoteRepository.UpdateQuoteDetailStatusList(
+                    context.Message.QuoteRequestLocationProductIds,
+                    QuoteDetailStatus.UnhandledException.ToString()
+                );
+            }
+            finally
+            {
+                _logger.LogInformation(
+                    "OneIntakeEventConsumer DIA EXIT {0}",
+                    JsonConvert.SerializeObject(context)
+                );
+                var provider = await _sendEndpointProvider.GetSendEndpoint(
+                    new Uri("queue:" + EventBusConstants.ServiceResponseDIAQueue)
+                );
+                await provider.Send<ServiceAvailabilityDIAResponseEvent>(returnEventData);
 
                 await context.RespondAsync<MessageAccepted>(
                     new { Value = $"Received: {context.Message.Id}" }

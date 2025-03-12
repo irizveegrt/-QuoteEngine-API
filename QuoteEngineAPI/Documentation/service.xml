@@ -7941,6 +7941,13 @@
             6. Handles NullReferenceException and other exceptions by logging critical errors with appropriate error codes.
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.OneIntakeDIAEvent})">
+            <summary>
+            Consumer for DIA Products that are OneIntake Force Prequalification
+            </summary>
+            <param name="context"></param>
+            <returns>Sends the response message back through the DIA Service Response Queue</returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer})">
             <summary>
             Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
@@ -28532,7 +28539,7 @@
             <param name="businessUnit">String representing the Business Unit: Standard or Wholesale supported</param>
             <returns>All Pim Products that have Quoting in either the Standard or Wholesale System_Availability fields</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA(System.Int32,System.Int32,System.String,System.String,System.Boolean,System.Boolean,System.String,System.Decimal)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA(System.Int32,System.Int32,System.String,System.String,System.Boolean,DomainQE.Models.Shared.QuoteType,System.String,System.Decimal)">
             <summary>
             Queries the PIM API for DIA, GSE, or PIP product types and processes the response.
             </summary>
@@ -28542,8 +28549,8 @@
             <param name="quoteCurrencyType">The type of currency on the quote, either USD or CAD</param>
             <param name="IsCallFromController">Optional flag to indicate if the call is from a controller. Default is false.</param>
             <param name="isUpdateQuote">Optional flag to dictate if the request is an update quote request or not</param>
-            <param name="updateVendor">If it is an update quote request, the vendor is sent for the specific update</param>
-            <param name="updateSpeed">The requested speed if an update quote request</param>
+            <param name="exactVendorRequested">If it is an update quote request, the vendor is sent for the specific update</param>
+            <param name="exactSpeedRequested">The requested speed if an update quote request</param>
             <returns>A task that represents the asynchronous operation. The task result contains the PimResponse object.</returns>
             <remarks>
             This method performs the following steps:

@@ -1241,7 +1241,6 @@ namespace ServiceAvailabilityAPI.Repositories
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
             using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
-            //var results = await cnn.QueryAsync<dynamic>("InternalService.GetPIMDetailsByReponse", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
             var results = await cnn.QueryMultipleAsync(
                 "InternalService.GetPIMDetailsByReponse",
                 param: p,
@@ -1261,7 +1260,6 @@ namespace ServiceAvailabilityAPI.Repositories
         )> GetDIAUpdateDetails(int quoteLocationProductID, string vendor, decimal speedInMbps)
         {
             var p = new DynamicParameters();
-            var mappedVendor = DoMapVendor(vendor, "");
             p.Add(
                 "@QuoteLocationProductID",
                 value: quoteLocationProductID,
@@ -1270,7 +1268,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add(
                 "@Vendor",
-                value: mappedVendor,
+                value: vendor,
                 dbType: DbType.String,
                 direction: ParameterDirection.Input
             );

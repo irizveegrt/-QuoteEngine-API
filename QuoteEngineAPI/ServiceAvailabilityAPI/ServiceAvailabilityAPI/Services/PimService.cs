@@ -239,9 +239,9 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="productType">The product type to query for (DIA, GSE, or PIP).</param>
         /// <param name="quoteCurrencyType">The type of currency on the quote, either USD or CAD</param>
         /// <param name="IsCallFromController">Optional flag to indicate if the call is from a controller. Default is false.</param>
-        /// <param name="isUpdateQuote">Optional flag to dictate if the request is an update quote request or not</param>
-        /// <param name="updateVendor">If it is an update quote request, the vendor is sent for the specific update</param>
-        /// <param name="updateSpeed">The requested speed if an update quote request</param>
+        /// <param name="quoteType">Optional ENUM to dictate if the request type. Namely for Update Quotes and OneIntake Quotes</param>
+        /// <param name="exactVendorRequested">If it is an update quote request, the vendor is sent for the specific update</param>
+        /// <param name="exactSpeedRequested">The requested speed if an update quote request</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the PimResponse object.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -259,9 +259,9 @@ namespace ServiceAvailabilityAPI.Services
             string productType,
             string quoteCurrencyType = "USD",
             bool IsCallFromController = false,
-            bool isUpdateQuote = false,
-            string updateVendor = "",
-            decimal updateSpeed = 0.0M
+            QuoteType quoteType = QuoteType.A3,
+            string exactVendorRequested = "",
+            decimal exactSpeedRequested = 0.0M
         )
         {
             ISpan span = APM.getSpan("DIA-PIM", "PIM");
@@ -294,19 +294,19 @@ namespace ServiceAvailabilityAPI.Services
                     );
                 }
 
-                if (!isUpdateQuote)
-                {
-                    (count, _searchList, graniteDefaultRateAndCostList) =
-                        await _diaRepository.GetServiceabilityResponse(partnerResponseId);
-                }
-                else
+                if (quoteType == QuoteType.QuoteUpdate || quoteType == QuoteType.OneIntake)
                 {
                     (count, _searchList, graniteDefaultRateAndCostList) =
                         await _diaRepository.GetDIAUpdateDetails(
                             quoteRequestLocationProductId,
-                            updateVendor,
-                            updateSpeed
+                            exactVendorRequested,
+                            exactSpeedRequested
                         );
+                }
+                else
+                {
+                    (count, _searchList, graniteDefaultRateAndCostList) =
+                        await _diaRepository.GetServiceabilityResponse(partnerResponseId);
                 }
 
                 if (productType == "DIA")
@@ -461,7 +461,7 @@ namespace ServiceAvailabilityAPI.Services
                                         )
                                         && !string.IsNullOrEmpty(i.accessType)
                                         && i.accessType.Equals(
-                                            ipAccessType,
+                                            GraniteAccessType,
                                             StringComparison.InvariantCultureIgnoreCase
                                         )
                                     )
@@ -782,6 +782,8 @@ namespace ServiceAvailabilityAPI.Services
 
                     #endregion
 
+                    // TODO: For OneIntake Quotes, perform the DoMapVendorToGrtNewtork for each PIM item and save it in the Product Detail 3 field.
+
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                         RequestDbId,
                         GetPIMDetailResponseParameter(
@@ -789,7 +791,7 @@ namespace ServiceAvailabilityAPI.Services
                             quoteRequestLocationProductId,
                             pimResponseData.ToList(),
                             _graniteDefaultRateAndCost,
-                            HasPartnerResponse: isUpdateQuote == false ? true : false
+                            HasPartnerResponse: quoteType != QuoteType.QuoteUpdate ? true : false
                         )
                     );
 
