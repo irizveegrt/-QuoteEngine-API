@@ -307,9 +307,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 _logger.LogInformation("Calling PIM");
 
-                #region pim - FindCheapeastProduct and cms invocation
-
-                //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
                 foreach (var productLocation in context.Message.Locations)
                 {
                     var pimResponse = await _pimService.QueryForDIA(
@@ -350,7 +347,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         }
                     }
                 }
-                #endregion
             }
             catch (NullReferenceException ex)
             {
