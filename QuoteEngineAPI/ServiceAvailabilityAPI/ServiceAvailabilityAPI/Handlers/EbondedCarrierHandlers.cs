@@ -67,14 +67,13 @@ namespace ServiceAvailabilityAPI.Handlers
         /// </remarks>
         /// <exception cref="NullReferenceException">Thrown when the server's response does not include an access token.</exception>
         /// <exception cref="Exception">Thrown when an error occurs while sending the request or processing the response.</exception>
-        public string GenerateOAuth2TokenAsync(string tokenURL, string clientID, string clientSecret, string scope, string grant)
+        public AccessToken GenerateOAuth2TokenAsync(string tokenURL, string clientID, string clientSecret, string scope, string grant)
         {
-            string returnToken = string.Empty;
+            AccessToken returnToken = new AccessToken();
             try
             {
                 using (var client = new HttpClient())
                 {
-
                     var settings = new List<KeyValuePair<string, string>>();
                     settings.Add(new KeyValuePair<string, string>("client_id", clientID));
                     settings.Add(new KeyValuePair<string, string>("client_secret", clientSecret));
@@ -88,10 +87,16 @@ namespace ServiceAvailabilityAPI.Handlers
                     var jsonResult = client.PostAsync(tokenURL, httpContent).Result.Content.ReadAsStringAsync().Result;
 
                     var token = JsonConvert.DeserializeObject<TokenResponse>(jsonResult);
+                    
+                    if (!string.IsNullOrEmpty(token.Access_token))
+                    {
+                        returnToken.token = token.Access_token;
+                    }
 
-                    //expiration = DateTime.Now.AddSeconds(Convert.ToInt32((token?.expires_in)));
-                    returnToken = token?.Access_token;
-
+                    if (!string.IsNullOrEmpty(token.expires_in))
+                    {
+                        returnToken.expires_in = token.expires_in;
+                    }
                 }
             }
             catch (NullReferenceException ex)
@@ -257,6 +262,22 @@ namespace ServiceAvailabilityAPI.Handlers
             }
             return returnToken;
         }
+    }
+
+    /// <summary>
+    /// Access Token class to house token and expires in
+    /// </summary>
+    public class AccessToken
+    {
+        /// <summary>
+        /// Actual token for auth
+        /// </summary>
+        public string token { get; set; }
+
+        /// <summary>
+        /// Expires in string, usually in format of int seconds but possible datetime format
+        /// </summary>
+        public string expires_in { get; set; }
     }
 
     /// <summary>

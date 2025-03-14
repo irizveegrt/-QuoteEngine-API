@@ -8417,6 +8417,21 @@
             <param name="clientSecret"></param>
             <returns></returns>
         </member>
+        <member name="T:ServiceAvailabilityAPI.Handlers.AccessToken">
+            <summary>
+            Access Token class to house token and expires in
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Handlers.AccessToken.token">
+            <summary>
+            Actual token for auth
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Handlers.AccessToken.expires_in">
+            <summary>
+            Expires in string, usually in format of int seconds but possible datetime format
+            </summary>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Handlers.Serializer">
             <summary>
             Serialize objects of different types to string.
@@ -35308,7 +35323,17 @@
             The Pool for Comcast load balancing, Comcast can handle about 6 max concurrent requests
             </summary>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.#ctor(Microsoft.Extensions.Logging.ILogger{EbondedCarrier.Services.EbondedCarrierService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers)">
+        <member name="F:EbondedCarrier.Services.EbondedCarrierService._memoryCache">
+            <summary>
+            An instance of IMemoryCache used for caching data.
+            </summary>
+        </member>
+        <member name="F:EbondedCarrier.Services.EbondedCarrierService._attTokenCachePool">
+            <summary>
+            Single request to get ATT Token and Cache it at a time
+            </summary>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.#ctor(Microsoft.Extensions.Logging.ILogger{EbondedCarrier.Services.EbondedCarrierService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers,Microsoft.Extensions.Caching.Memory.IMemoryCache)">
             <summary>
             Initializes a new instance of the <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/> class.
             </summary>
@@ -35317,6 +35342,7 @@
             <param name="quoteRepository">The repository that provides access to quote data.</param>
             <param name="ebondedCarrierRepository">The repository that provides access to ebonded carrier data.</param>
             <param name="ebondedCarrierHandlers">The handlers for ebonded carrier events.</param>
+            <param name="memoryCache">The memory cache used for caching data.</param>
             <remarks>
             This constructor is used to inject dependencies into the <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/> class.
             </remarks>
@@ -35381,6 +35407,12 @@
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification status, quote request location product ID, and any error messages if applicable.</returns>
             <exception cref="T:System.NullReferenceException">Thrown when a required property of the ConnectedToFiberBroadbandEvent object is null.</exception>
             <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the prequalification query.</exception>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.GetATTToken">
+            <summary>
+            Gets the ATT Token from the Memory Cache if it is cached, if not it will restrict 1 thread to get a new ATT Token and Cache the result
+            </summary>
+            <returns>Access Token</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryATTPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
             <summary>
