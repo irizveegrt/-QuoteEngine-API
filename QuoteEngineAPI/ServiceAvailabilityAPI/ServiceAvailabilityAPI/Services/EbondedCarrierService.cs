@@ -25,6 +25,7 @@ using Domain.Configuration;
 using Domain.Model;
 using Elastic.Apm.Api;
 using EventBus.Messages.Events;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MoreLinq.Extensions;
@@ -90,6 +91,16 @@ namespace EbondedCarrier.Services
         private static SemaphoreSlim _comcastPool = new SemaphoreSlim(6);
 
         /// <summary>
+        /// An instance of IMemoryCache used for caching data.
+        /// </summary>
+        private readonly IMemoryCache _memoryCache;
+
+        /// <summary>
+        /// Single request to get ATT Token and Cache it at a time
+        /// </summary>
+        private static SemaphoreSlim _attTokenCachePool = new SemaphoreSlim(1);
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="EbondedCarrierService"/> class.
         /// </summary>
         /// <param name="logger">The logger used for logging events in the application.</param>
@@ -97,6 +108,7 @@ namespace EbondedCarrier.Services
         /// <param name="quoteRepository">The repository that provides access to quote data.</param>
         /// <param name="ebondedCarrierRepository">The repository that provides access to ebonded carrier data.</param>
         /// <param name="ebondedCarrierHandlers">The handlers for ebonded carrier events.</param>
+        /// <param name="memoryCache">The memory cache used for caching data.</param>
         /// <remarks>
         /// This constructor is used to inject dependencies into the <see cref="EbondedCarrierService"/> class.
         /// </remarks>
@@ -105,7 +117,8 @@ namespace EbondedCarrier.Services
             IOptionsMonitor<ServerConfiguration> config,
             QuoteRepository quoteRepository,
             EbondedCarrierRepository ebondedCarrierRepository,
-            EbondedCarrierHandlers ebondedCarrierHandlers
+            EbondedCarrierHandlers ebondedCarrierHandlers,
+            IMemoryCache memoryCache
         )
         {
             _logger = logger;
@@ -113,6 +126,7 @@ namespace EbondedCarrier.Services
             _quoteRepository = quoteRepository;
             _ebondedCarrierRepository = ebondedCarrierRepository;
             _EbondedCarrierHandlers = ebondedCarrierHandlers;
+            _memoryCache = memoryCache;
         }
 
         /// <summary>
@@ -809,6 +823,67 @@ namespace EbondedCarrier.Services
         }
 
         /// <summary>
+        /// Gets the ATT Token from the Memory Cache if it is cached, if not it will restrict 1 thread to get a new ATT Token and Cache the result
+        /// </summary>
+        /// <returns>Access Token</returns>
+        public async Task<AccessToken> GetATTToken()
+        {
+            AccessToken returnToken = new AccessToken();
+
+            if (!_memoryCache.TryGetValue(TokenCacheKeys.ATT, out returnToken))
+            {
+                await _attTokenCachePool.WaitAsync();
+
+                try
+                {
+                    _logger.LogInformation("Getting New ATT Token");
+
+                    AccessToken access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(
+                        _config.AttAPIConfig.TokenUrl,
+                        _config.AttAPIConfig.ClientId,
+                        _config.AttAPIConfig.ClientSecret,
+                        _config.AttAPIConfig.Scope,
+                        _config.AttAPIConfig.GrantType
+                    );                   
+
+                    if (!string.IsNullOrEmpty(access_token.token))
+                    {
+                        returnToken = access_token;
+                        _logger.LogInformation("Got Valid ATT Token");
+
+                        if (!string.IsNullOrEmpty(access_token.expires_in) && int.TryParse(access_token.expires_in, out int expiresInSeconds))
+                        {
+                            _logger.LogInformation($"ATT Token Expires in Seconds: {expiresInSeconds}");
+                            if (expiresInSeconds > 0)
+                            {
+                                var cacheOptions = new MemoryCacheEntryOptions().SetSlidingExpiration(
+                                    TimeSpan.FromSeconds(expiresInSeconds)
+                                );
+
+                                _memoryCache.Set(TokenCacheKeys.ATT, returnToken, cacheOptions);
+                                _logger.LogInformation("ATT Token Cached");
+                            }
+                        }
+                    }
+                    else
+                    {
+                        _logger.LogInformation("Empty ATT Access Token");
+                    }
+                }
+                finally
+                {
+                    _attTokenCachePool.Release();
+                }                
+            }
+            else
+            {
+                _logger.LogInformation("Got ATT Token from Cache");
+            }
+
+            return returnToken;
+        }
+
+        /// <summary>
         /// Queries AT&amp;T Prequal API for a given location and quote request location product ID.
         /// </summary>
         /// <param name="location">The location object containing address information.</param>
@@ -858,15 +933,9 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
-                var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(
-                    _config.AttAPIConfig.TokenUrl,
-                    _config.AttAPIConfig.ClientId,
-                    _config.AttAPIConfig.ClientSecret,
-                    _config.AttAPIConfig.Scope,
-                    _config.AttAPIConfig.GrantType
-                );
+                AccessToken access_token = await GetATTToken();
 
-                if (access_token != null)
+                if (!string.IsNullOrEmpty(access_token.token))
                 {
                     //create Att Request
                     EbondedCarrierRequest.Att.AttPrequal prequalRequest = GetAttQualrequest(
@@ -885,7 +954,7 @@ namespace EbondedCarrier.Services
                         {
                             {
                                 HttpRequestHeader.Authorization.ToString(),
-                                "Bearer " + access_token
+                                "Bearer " + access_token.token
                             },
                             { "authType", "OAUTH" },
                         },
@@ -917,8 +986,6 @@ namespace EbondedCarrier.Services
 
                     AttReponse.attAltAddress altAddress = new AttReponse.attAltAddress();
                     AttReponse.AttQualResponse attReponse = new AttReponse.AttQualResponse();
-
-                    _logger.LogInformation($"ATT Response Status Code: {responseObject.StatusCode}");
 
                     if (
                         (responseObject.StatusCode != HttpStatusCode.OK && responseObject.StatusCode != HttpStatusCode.BadRequest)
@@ -967,6 +1034,9 @@ namespace EbondedCarrier.Services
                             _logger.LogInformation($"{LoggingUtils.GetCallerName}: Waiting for {delayInMs}ms to Query ATT");
                             Thread.Sleep(delayInMs);
 
+                            // Getting Token again incase it expired
+                            access_token = await GetATTToken();
+
                             httpRequestMessage = new HttpRequestMessage
                             {
                                 Method = HttpMethod.Post,
@@ -975,7 +1045,7 @@ namespace EbondedCarrier.Services
                                 {
                                     {
                                         HttpRequestHeader.Authorization.ToString(),
-                                        "Bearer " + access_token
+                                        "Bearer " + access_token.token
                                     },
                                     { "authType", "OAUTH" },
                                 },
@@ -1014,10 +1084,8 @@ namespace EbondedCarrier.Services
                     if (responseAtt.Contains("upstream request timeout"))
                     {
                         dto = new();
-                        //dto.QuoteRequestId = requestId;
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
-                        //dto.PrequalResponse = JsonConvert.SerializeObject(attReponse);
                         dto.PrequalResponse = false;
                         dto.Status = "failed";
                         return dto;
@@ -1060,7 +1128,6 @@ namespace EbondedCarrier.Services
                     )
                     {
                         dto = new();
-                        //dto.QuoteRequestId = requestId;
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.RequestId = requestId;
                         dto.PrequalResponse = JsonConvert.SerializeObject(responseAtt);
@@ -1568,7 +1635,7 @@ namespace EbondedCarrier.Services
                 );
 
                 //get Access Token
-                var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(
+                AccessToken access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(
                     _config.LumenAPIConfig.TokenUrl,
                     _config.LumenAPIConfig.ClientId,
                     _config.LumenAPIConfig.ClientSecret,
@@ -1576,7 +1643,7 @@ namespace EbondedCarrier.Services
                     _config.LumenAPIConfig.GrantType
                 );
 
-                if (access_token != null)
+                if (!string.IsNullOrEmpty(access_token.token))
                 {
                     LSR_PO_REQ clRequest = new LSR_PO_REQ();
                     clRequest = await LumenRequestMapper(location, quoteRequestLocationProductId);
@@ -1604,7 +1671,7 @@ namespace EbondedCarrier.Services
                         OperationContext.Current.OutgoingMessageHeaders.Add(tmlHeader);
                         request.Headers["Authorization"] = string.Format(
                             "Bearer {0}",
-                            access_token
+                            access_token.token
                         );
 
                         OperationContext.Current.OutgoingMessageProperties[
@@ -1849,7 +1916,7 @@ namespace EbondedCarrier.Services
                 );
 
                 //get Access Token
-                var access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(
+                AccessToken access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(
                     _config.LumenAPIConfig.TokenUrl,
                     _config.LumenAPIConfig.ClientId,
                     _config.LumenAPIConfig.ClientSecret,
@@ -1857,7 +1924,7 @@ namespace EbondedCarrier.Services
                     _config.LumenAPIConfig.GrantType
                 );
 
-                if (access_token != null)
+                if (!string.IsNullOrEmpty(access_token.token))
                 {
                     LSR_PO_REQ clRequest = new LSR_PO_REQ();
                     clRequest = await LumenRequestMapper(location, quoteRequestLocationProductId);
@@ -1885,7 +1952,7 @@ namespace EbondedCarrier.Services
                         OperationContext.Current.OutgoingMessageHeaders.Add(tmlHeader);
                         request.Headers["Authorization"] = string.Format(
                             "Bearer {0}",
-                            access_token
+                            access_token.token
                         );
 
                         OperationContext.Current.OutgoingMessageProperties[
