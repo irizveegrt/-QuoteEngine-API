@@ -918,7 +918,12 @@ namespace EbondedCarrier.Services
                     AttReponse.attAltAddress altAddress = new AttReponse.attAltAddress();
                     AttReponse.AttQualResponse attReponse = new AttReponse.AttQualResponse();
 
-                    if (StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) || StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains))
+                    _logger.LogInformation($"ATT Response Status Code: {responseObject.StatusCode}");
+
+                    if (
+                        (responseObject.StatusCode != HttpStatusCode.OK && responseObject.StatusCode != HttpStatusCode.BadRequest)
+                        || StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
+                        || StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains))
                     {
                         for (int i = 0; i < 5; i++)
                         {
@@ -995,7 +1000,9 @@ namespace EbondedCarrier.Services
                             responseAtt = await responseObject.Content.ReadAsStringAsync();
 
                             if (
-                                    !StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
+                                    responseObject.StatusCode == HttpStatusCode.OK 
+                                    || responseObject.StatusCode == HttpStatusCode.BadRequest
+                                    || !StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
                                     || !StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
                                 )
                             {
