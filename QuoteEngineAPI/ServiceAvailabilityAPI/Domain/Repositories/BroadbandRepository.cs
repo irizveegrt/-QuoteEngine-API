@@ -1934,7 +1934,8 @@ namespace ServiceAvailabilityAPI.Repositories
 
             void NIAddDataRow(
                 ProviderMappingDto providerMap,
-                NIBroadbandResult broadbandResult = null
+                NIBroadbandResult broadbandResult = null,
+                bool isEbondedCarrierProvider = false
             )
             {
                 var row = niDataTable.NewRow();
@@ -1949,7 +1950,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["Latitude"] = location.Latitude;
                 row["Longitude"] = location.Longitude;
                 row["NiProductType"] = null; // niResponse.IsSuccessful? telco.Type: null;
-                row["Provider"] = broadbandResult != null ? broadbandResult.ProviderName : null;
+                row["Provider"] = broadbandResult != null ? broadbandResult.ProviderName : isEbondedCarrierProvider ? providerMap.ProviderName : null;
                 row["BuildingClli"] = // niResponse.IsSuccessful? telco.BuildingClli: null;
                     row["SWCClli"] = // niResponse.IsSuccessful? telco.SwcClli: null;
                     row["LataName"] = // niResponse.IsSuccessful? telco.Lata: null;
@@ -1997,13 +1998,13 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["GraniteProductFamily"] = niResponse.ProductCallType; // "Broadband";
                 //row["GraniteProductType"]		 = "SERVICE";
                 row["GraniteProductDescription"] = "INTERNET ACCESS";
-                row["GraniteProductGroup"] =
-                    broadbandResult == null ? null : providerMap.GraniteProductGroup; // Teleco.lec specialization.
+                row["GraniteProductGroup"] = 
+                    (broadbandResult == null || !isEbondedCarrierProvider) ? null : providerMap.GraniteProductGroup; // Teleco.lec specialization.                
                 row["GraniteProductDetail1"] = null;
                 row["GraniteProductDetail2"] = "Monthly Service";
                 row["GraniteProductDetail3"] = null;
-                row["GraniteAccessType"] =
-                    broadbandResult == null ? null : providerMap.GraniteAccessType; // Teleco.lec specialization.
+                row["GraniteAccessType"] = 
+                    (broadbandResult == null || !isEbondedCarrierProvider) ? null : providerMap.GraniteAccessType; // Teleco.lec specialization.                
                 row["GraniteVendor"] = providerMap.GraniteProvider;
                 row["GraniteSpeed"] = null;
                 row["GraniteSpeedUnit"] = null;
@@ -2092,6 +2093,60 @@ namespace ServiceAvailabilityAPI.Repositories
                             NIAddDataRow(foundInternetProduct, broadbandResult);
                         }
                     }
+                }
+            }
+            #endregion
+
+            #region - NetworkIntellgience - Telco, CableCo, Onnet, Nearnet 
+            var providersReturnedByNI = new List<string>();
+
+            // Telco
+            if (!string.IsNullOrEmpty(niResponse.Body.Data.Telco.Lec))
+                providersReturnedByNI.Add(niResponse.Body.Data.Telco.Lec);
+
+            // CableCo
+            if (!string.IsNullOrEmpty(niResponse.Body.Data.CableCo.CableProvider))
+                providersReturnedByNI.Add(niResponse.Body.Data.CableCo.CableProvider);
+
+            // Onnet
+            providersReturnedByNI.AddRange(niResponse.Body.Data.Onnet.Providers);
+
+            // Nearnet
+            providersReturnedByNI.AddRange(niResponse.Body.Data.Nearnet.Providers);
+
+            providersReturnedByNI = providersReturnedByNI.Distinct().ToList();
+
+            foreach (var providerName in providersReturnedByNI)
+            {
+                if (string.IsNullOrWhiteSpace(providerName))
+                    continue;
+
+                ProviderMappingDto foundInternetProvider = providerMapping
+                    .Where(p => p.ProviderName?.ToLower() == providerName?.ToLower())
+                    .FirstOrDefault();
+
+                ProviderMappingDto foundInternetProduct = foundInternetProvider;
+
+                if (foundInternetProvider == null)
+                {
+                    _logger.LogWarning("No mapping found for Provider [" + providerName + "]");
+                    continue;
+                }
+
+                if (foundProviders.Contains(foundInternetProvider))
+                {
+                    _logger.LogWarning("Provider already accounted for [" + providerName + "]" + ", skipping...");
+                    continue;
+                }
+
+                if (foundInternetProvider.EbondedCarrier)
+                {
+                    foundProviders.Add(foundInternetProvider);
+                    NIAddDataRow(foundInternetProvider, null, isEbondedCarrierProvider: true);
+                }
+                else
+                {
+                    _logger.LogWarning("Provider not ebonded carrier [" + providerName + "]" + ", skipping...");
                 }
             }
             #endregion
