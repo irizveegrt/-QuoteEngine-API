@@ -28975,6 +28975,13 @@
             <param name="searchCode">The product code to search for in the list of product descriptions.</param>
             <returns>Returns true if the searchCode is found in any of the product descriptions, otherwise returns false.</returns>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetServiceLevelTierForVOIP(System.Collections.Generic.List{System.String})">
+            <summary>
+            Returns Service Level Tier based on Product Description
+            </summary>
+            <param name="A3productDescpList">A list of product descriptions, each containing product codes separated by "||".</param>
+            <returns>Returns string - Service Level Tier based on Product Description</returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.GetExternalIdForProductCodeDescAvailable(System.Collections.Generic.List{System.String},System.String)">
             <summary>
             Gets the external ID for a product based on the provided search code and product descriptions.

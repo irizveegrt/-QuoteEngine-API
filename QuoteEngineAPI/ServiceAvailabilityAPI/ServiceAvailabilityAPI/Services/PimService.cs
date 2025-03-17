@@ -8397,6 +8397,33 @@ namespace ServiceAvailabilityAPI.Services
             );
 
         /// <summary>
+        /// Returns Service Level Tier based on Product Description
+        /// </summary>
+        /// <param name="A3productDescpList">A list of product descriptions, each containing product codes separated by "||".</param>
+        /// <returns>Returns string - Service Level Tier based on Product Description</returns>
+
+        protected string GetServiceLevelTierForVOIP(List<string> A3productDescpList)
+        {
+            switch (true)
+            {
+                case bool _ when IsProductCodeAvailable(A3productDescpList, "Gold License"):
+                    return "GOLD";
+
+                case bool _ when IsProductCodeAvailable(A3productDescpList, "Silver  License"):
+                    return "SILVER";
+
+                case bool _ when IsProductCodeAvailable(A3productDescpList, "Platinum License"):
+                    return "PLATINUM";
+
+                case bool _ when IsProductCodeAvailable(A3productDescpList, "Retail IVR"):
+                    return "TELAGENT";
+
+                default:
+                    return "";
+            }
+        }
+
+        /// <summary>
         /// Gets the external ID for a product based on the provided search code and product descriptions.
         /// </summary>
         /// <param name="productDesc">A list of product descriptions, each containing the product code and external ID separated by "||".</param>
@@ -8968,6 +8995,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     //1. ACD Steering
                     if (IsProductCodeAvailable(A3productDescpList, "ACD Steering"))
+                    {
                         _pimSearchList.Add(
                             GetPIMSearchRecordForVoip_ACD(
                                 product.QuoteRequestLocationProductId.ToString(),
@@ -8975,6 +9003,29 @@ namespace ServiceAvailabilityAPI.Services
                                 _term
                             )
                         );
+
+                        _pimSearchList.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format(
+                                    "{0}-{1}-{2}",
+                                    product.QuoteRequestLocationProductId.ToString(),
+                                    "VoIP-Activation",
+                                    (++countPimCall)
+                                ),
+                                ProductFamily = "VoIP",
+                                AccessType = "N/A",
+                                ProductType = "SOFTWARE",
+                                ProductGroup = "PBX OBJECT",
+                                ProductDesc = "ACD",
+                                ProductCodeDesc = "Cloud Contact License Activation",
+                                ProductDetail1 = "LICENSE",
+                                ProductDetail2 = "SERVICE ACTIVATION",
+                                ServiceLevelTier = GetServiceLevelTierForVOIP(A3productDescpList)
+                            }
+                        );
+
+                    }
 
                     //2. GOLD
                     if (IsProductCodeAvailable(A3productDescpList, "Gold License"))
@@ -10847,6 +10898,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     //1. ACD Steering
                     if (IsProductCodeAvailable(A3productDescpList, "ACD Steering"))
+                    {
                         _pimSearchList.Add(
                             GetPIMSearchRecordForVoip_ACD(
                                 product.QuoteRequestLocationProductId.ToString(),
@@ -10854,6 +10906,30 @@ namespace ServiceAvailabilityAPI.Services
                                 _term
                             )
                         );
+
+
+                        _pimSearchList.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = string.Format(
+                                    "{0}-{1}-{2}",
+                                    product.QuoteRequestLocationProductId.ToString(),
+                                    "VoIP-Activation",
+                                    (++countPimCall)
+                                ),
+                                ProductFamily = "VoIP",
+                                AccessType = "N/A",
+                                ProductType = "SOFTWARE",
+                                ProductGroup = "PBX OBJECT",
+                                ProductDesc = "ACD",
+                                ProductCodeDesc = "Cloud Contact License Activation",
+                                ProductDetail1 = "LICENSE",
+                                ProductDetail2 = "SERVICE ACTIVATION",
+                                ServiceLevelTier = GetServiceLevelTierForVOIP(A3productDescpList)
+                            }
+                        );
+
+                    }
 
                     //2. GOLD
                     if (IsProductCodeAvailable(A3productDescpList, "Gold License"))
