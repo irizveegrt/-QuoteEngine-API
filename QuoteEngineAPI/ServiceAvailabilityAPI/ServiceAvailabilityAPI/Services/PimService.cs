@@ -8409,7 +8409,7 @@ namespace ServiceAvailabilityAPI.Services
                 case bool _ when IsProductCodeAvailable(A3productDescpList, "Gold License"):
                     return "GOLD";
 
-                case bool _ when IsProductCodeAvailable(A3productDescpList, "Silver  License"):
+                case bool _ when IsProductCodeAvailable(A3productDescpList, "Silver License"):
                     return "SILVER";
 
                 case bool _ when IsProductCodeAvailable(A3productDescpList, "Platinum License"):
