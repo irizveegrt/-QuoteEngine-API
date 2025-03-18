@@ -255,6 +255,17 @@ namespace Domain.Model
     }
 
     /// <summary>
+    /// Token Cache Keys for various Ebonded Carriers
+    /// </summary>
+    public class TokenCacheKeys
+    {
+        /// <summary>
+        /// ATT Token Cache Key
+        /// </summary>
+        public const string ATT = "ATT-Token";
+    }
+
+    /// <summary>
     /// A utility class containing methods related to logging.
     /// </summary>
     public static class LoggingUtils

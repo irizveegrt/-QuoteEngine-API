@@ -19,10 +19,8 @@ IF @@ERROR <> 0 SET NOEXEC ON
 GO
 PRINT N'Altering [Quote].[GetA3QuoteOutput]'
 GO
--- Alter procedure IE: create with parameters, headers and example
 
-
-CREATE OR ALTER PROCEDURE [Quote].[GetA3QuoteOutput]( 
+ALTER     PROCEDURE [Quote].[GetA3QuoteOutput]( 
 	@SessionID              BIGINT = 0,  
 	@QuoteRequestID		INT, 
 	@MachineName            VARCHAR(100) = NULL,  
@@ -89,7 +87,7 @@ AS
    15.2.16    01/22/2025    US#132557  JamesB       		Modified Broadband block to return PIM Records from OneIntake Quotes
    15.2.17    01/27/2025    US#134500  JamesB       		Adding RCF to HPBX
    15.2.18    02/04/2025    US#136006  JamesB       		Updating Epik Edge Modem to return PIM product code desc in the product detail 3 field.
-   15.3.18    03/11/2025    US#142156  JamesB       		Modifying DIA Output to handle OneIntake QRs
+   15.2.19    02/04/2025    US#143061  LoukikV       		Added condition in VOIP Block - For returning 'Activation' as ProductRateType for Service Activation, License and ACD combination.
 ----
 
 exec [Quote].[GetA3QuoteOutput]  @QuoteRequestID = 2495
@@ -1397,6 +1395,7 @@ BEGIN
 					WHEN qlp.ProductType ='Business SIP' AND pr.ProductDesc = 'BUSINESS SIP TRUNK'  AND pr.ProductDetail2 = 'BURSTING' THEN 'BURSTING'	 
 					WHEN qlp.ProductType ='Business SIP' AND pr.ProductCodeDesc = 'Cloud Contact Center' THEN 'CloudContact'
 					WHEN pr.ProductDesc = 'ACD' AND pr.ProductDetail1 = 'STEERING NUMBER' THEN 'ACDSteering'
+					WHEN pr.ProductDesc = 'ACD' AND pr.ProductDetail1 = 'LICENSE' AND ProductDetail2 = 'SERVICE ACTIVATION' AND Frequency = 'One-Time' THEN 'Activation'
 					WHEN pr.ProductDesc = 'ACD' AND pr.ProductDetail1 = 'LICENSE' THEN 'CloudContact'
 					
 					WHEN pr.productDesc = 'OC MS TEAMS' AND pr.ProductDetail1 = 'STEERING NUMBER'    THEN 'MONTHLY SERVICE'
@@ -1542,7 +1541,7 @@ BEGIN
 
 		ORDER BY QuoteRequestLocationProductId, VendorName,ProductGroup, ProductRateType
 
-END TRY
+	END TRY
 BEGIN CATCH   
               IF @@TRANCOUNT > 0 ROLLBACK
 
@@ -1553,9 +1552,9 @@ BEGIN CATCH
                      @ErrLine VARCHAR(10)= CAST(ERROR_LINE() AS VARCHAR),
                      @ErrComment VARCHAR(1000), 
                      @ErrDateTime DATETIME = CURRENT_TIMESTAMP  
-         
-              SET @ErrInfo = ' Failed while Executing '+@SourceProcess+ISNULL(' line#'+convert(varchar,@ErrLine),''); 
-			  SET @ApplicationName = IsNUll(@ApplicationName, 'Quoting') ;
+
+              SET @ErrInfo = ' Failed while Executing '+@SourceProcess+ISNULL(' line#'+CONVERT(VARCHAR,@ErrLine),''); 
+			  SET @ApplicationName = ISNULL(@ApplicationName, 'Quoting') ;
 
               -- Add to ErrorLog
               EXEC Error.ErrorLogAdd 
@@ -1573,13 +1572,17 @@ BEGIN CATCH
 					,@ErrInfo = @ErrInfo OUTPUT                   
 				--	,@SendMail = 0      
 				 -- ,@ApplicationName = @ApplicationName                          
-					    
-              
+
+
               -- Return failure code     
               SET @ReturnCode      = -1                   
  END CATCH
-
+ 
+ 
+ 
 END
+
+
 
 GO
 IF @@ERROR <> 0 SET NOEXEC ON
