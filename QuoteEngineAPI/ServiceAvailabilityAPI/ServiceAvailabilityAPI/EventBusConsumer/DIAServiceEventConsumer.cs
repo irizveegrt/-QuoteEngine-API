@@ -18,6 +18,7 @@ using QE.Business.Entities;
 using RestSharp;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using static DomainQE.Models.Shared;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
@@ -235,9 +236,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                 }
 
                                 if (
-                                    context.Message.ProductDesc.Contains(
+                                    StringHelper.CompareString(
+                                        context.Message.ProductDesc,
                                         "Managed Network Services",
-                                        StringComparison.InvariantCultureIgnoreCase
+                                        StringHelper.ComparisonType.Contains
                                     )
                                 )
                                 {
@@ -403,9 +405,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                 }
 
                                 if (
-                                    context.Message.ProductDesc.Contains(
+                                    StringHelper.CompareString(
+                                        context.Message.ProductDesc,
                                         "Managed Network Services",
-                                        StringComparison.InvariantCultureIgnoreCase
+                                        StringHelper.ComparisonType.Contains
                                     )
                                 )
                                 {
@@ -630,7 +633,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                 locationProduct.ProductType,
                                 "USD",
                                 true,
-                                true,
+                                quoteType: QuoteType.QuoteUpdate,
                                 locationProduct.Vendor,
                                 decimal.Parse(
                                     locationProduct.DownloadSpeedInMbps.Split(

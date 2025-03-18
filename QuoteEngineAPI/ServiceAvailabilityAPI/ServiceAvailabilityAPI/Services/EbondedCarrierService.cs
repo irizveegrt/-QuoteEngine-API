@@ -854,10 +854,10 @@ namespace EbondedCarrier.Services
                         if (!string.IsNullOrEmpty(access_token.expires_in) && int.TryParse(access_token.expires_in, out int expiresInSeconds))
                         {
                             _logger.LogInformation($"ATT Token Expires in Seconds: {expiresInSeconds}");
-                            if (expiresInSeconds > 0)
+                            if (expiresInSeconds > 1)
                             {
                                 var cacheOptions = new MemoryCacheEntryOptions().SetSlidingExpiration(
-                                    TimeSpan.FromSeconds(expiresInSeconds)
+                                    TimeSpan.FromSeconds(expiresInSeconds-1)
                                 );
 
                                 _memoryCache.Set(TokenCacheKeys.ATT, returnToken, cacheOptions);
@@ -992,7 +992,7 @@ namespace EbondedCarrier.Services
                         || StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
                         || StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains))
                     {
-                        for (int i = 0; i < 5; i++)
+                        for (int i = 0; i < 8; i++)
                         {
                             int delayInMs = 10000;
 
@@ -1002,13 +1002,13 @@ namespace EbondedCarrier.Services
                                 int retryAfterSeconds;
                                 DateTime retryAfterDate;
 
-                                _logger.LogInformation($"{LoggingUtils.GetCallerName}: ATT Rate Limit Exceeded");
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ATT Rate Limit Exceeded");
 
                                 if (headers.TryGetValues("Retry-After", out retryAfterHeader))
                                 {
                                     var firstRetryHeader = retryAfterHeader.FirstOrDefault();
 
-                                    _logger.LogInformation($"{LoggingUtils.GetCallerName}: Received ATT Retry-After Header");
+                                    _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Received ATT Retry-After Header");
 
                                     if (int.TryParse(firstRetryHeader, out retryAfterSeconds))
                                     {
@@ -1031,7 +1031,7 @@ namespace EbondedCarrier.Services
                                 }
                             }
 
-                            _logger.LogInformation($"{LoggingUtils.GetCallerName}: Waiting for {delayInMs}ms to Query ATT");
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Waiting for {delayInMs}ms to Query ATT | Retry Attempt #: {(i + 1)}");
                             Thread.Sleep(delayInMs);
 
                             // Getting Token again incase it expired

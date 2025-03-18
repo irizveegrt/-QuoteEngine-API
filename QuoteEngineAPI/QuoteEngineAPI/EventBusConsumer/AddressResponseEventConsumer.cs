@@ -408,7 +408,57 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                                 //3. Publish
                                 if (
-                                    !string.IsNullOrEmpty(item_DIA.CompanyID)
+                                        item_DIA != null
+                                        && item_DIA.OneIntake == true
+                                        && Shared.IsA3OrDev(item_DIA.CompanyID)
+                                    )
+                                {
+                                    var _oneIntakeDIA = new OneIntakeDIAEvent()
+                                    {
+                                        QuoteRequestId = item_DIA.QuoteRequestID,
+                                        CompanyID = item_DIA.CompanyID,
+                                        QuoteBusinessUnit = item_DIA.QuoteBusinessUnit,
+                                        QuoteCurrencyType = item_DIA.QuoteCurrencyType,
+                                        QuoteRequestLocationId = item_DIA.location.QuoteRequestLocationID,
+                                        QuoteRequestLocationProductIds = new List<int>(),
+                                        Locations = new List<OneIntakeNetworkIntelligenceApiV6Location>()
+                                    };
+
+                                    foreach (var item in quoteServicableDbContext_DIA)
+                                    {
+                                        _oneIntakeDIA.QuoteRequestLocationProductIds.Add(
+                                            item.product.QuoteRequestLocationProductId    
+                                        );
+
+                                        _oneIntakeDIA.Locations.Add(
+                                            new OneIntakeNetworkIntelligenceApiV6Location()
+                                            {
+                                                Street = item.location.street,
+                                                Street2 = item.location.street2,
+                                                City = item.location.city,
+                                                State = item.location.state,
+                                                Zip = item.location.zip,
+                                                Country = item.location.country,
+                                                CountryName = item.location.countryName,
+                                                QuoteRequestLocationProductId = item.product.QuoteRequestLocationProductId,
+                                                ProductType = item.product.ProductType,
+                                                ProductDesc = item.product.ProductDesc,
+                                                vendor = item.product.ProductVendor,
+                                                IPQty = item.product.IpQuantity ?? "",
+                                                DownloadCircuitSpeedinMbps = item.product.DownloadCircuitSpeedinMbps ?? "",
+                                                UploadCircuitSpeedinMbps = item.product.UploadCircuitSpeedinMbps ?? "",
+                                            }
+                                        );
+                                    }
+
+                                    var provider = await _sendEndpointProvider.GetSendEndpoint(
+                                        new Uri("queue:" + EventBusConstants.OneIntakeDIAQueue)
+                                    );
+                                    await provider.Send<OneIntakeDIAEvent>(_oneIntakeDIA);
+                                }
+                                else if (
+                                    item_DIA != null
+                                    && !string.IsNullOrEmpty(item_DIA.CompanyID)                                     
                                     && item_DIA.CompanyID.Contains(
                                         "grt",
                                         StringComparison.InvariantCultureIgnoreCase
@@ -416,7 +466,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                     && item_DIA.CompanyID.Contains(
                                         "g360",
                                         StringComparison.InvariantCultureIgnoreCase
-                                    )
+                                    )                                    
                                 )
                                 {
                                     ServiceAvailabilityDIARequestG360Event _objPublishDIAG360 =
@@ -479,7 +529,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                         _objPublishDIAG360
                                     );
                                 }
-                                else
+                                else if (item_DIA != null)
                                 {
                                     highPriority = !highPriority;
                                     if (highPriority)
@@ -649,7 +699,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                         QuoteCurrencyType = item_BB.QuoteCurrencyType,
                                         QuoteRequestLocationProductIds = new List<int>(),
                                         Locations =
-                                            new List<OneIntakeBroadbandEvent.OneIntakeNetworkIntelligenceApiV6Location>(),
+                                            new List<OneIntakeNetworkIntelligenceApiV6Location>(),
                                     };
 
                                     foreach (var item in quoteServicableDbContext_BB)
@@ -659,7 +709,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                         );
 
                                         _oneIntakeBB.Locations.Add(
-                                            new OneIntakeBroadbandEvent.OneIntakeNetworkIntelligenceApiV6Location()
+                                            new OneIntakeNetworkIntelligenceApiV6Location()
                                             {
                                                 City = item.location.city,
                                                 State = item.location.state,

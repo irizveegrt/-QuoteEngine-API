@@ -34,6 +34,11 @@
             The queue used to update quote request in DIA
             </summary>
         </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.OneIntakeDIAQueue">
+            <summary>
+            OneIntake DIA queue
+            </summary>
+        </member>
         <member name="F:EventBus.Messages.Core.EventBusConstants.OneIntakeBBQueue">
             <summary>
             OneIntake Broadband queue
@@ -304,31 +309,6 @@
             <summary>
             Gets or sets the RefreshCache property. This property represents request to refresh cache.
             </summary>       
-        </member>
-        <member name="T:EventBus.Messages.Events.OneIntakeBroadbandEvent">
-            <summary>
-            Override for the basic Broadband Event for OneIntake quotes
-            </summary>
-        </member>
-        <member name="P:EventBus.Messages.Events.OneIntakeBroadbandEvent.Locations">
-            <summary>
-            Represents the BB Circuit details
-            </summary>
-        </member>
-        <member name="T:EventBus.Messages.Events.OneIntakeBroadbandEvent.OneIntakeNetworkIntelligenceApiV6Location">
-            <summary>
-            The specific BB Location information for OneIntake locations
-            </summary>
-        </member>
-        <member name="P:EventBus.Messages.Events.OneIntakeBroadbandEvent.OneIntakeNetworkIntelligenceApiV6Location.vendor">
-            <summary>
-            The vendor the OneIntake requested
-            </summary>
-        </member>
-        <member name="P:EventBus.Messages.Events.OneIntakeBroadbandEvent.OneIntakeNetworkIntelligenceApiV6Location.QuoteRequestLocationProductId">
-            <summary>
-            The Quote Request Location Product ID
-            </summary>
         </member>
         <member name="T:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent">
             <summary>
@@ -924,6 +904,46 @@
             <returns>
             A boolean value indicating whether the message has been accepted or not.
             </returns>
+        </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeDIAEvent.Locations">
+            <summary>
+            Represents the BB Circuit details
+            </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.OneIntakeBroadbandEvent">
+            <summary>
+            Override for the basic Broadband Event for OneIntake quotes
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeBroadbandEvent.Locations">
+            <summary>
+            Represents the BB Circuit details
+            </summary>
+        </member>
+        <member name="T:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location">
+            <summary>
+            The specific BB Location information for OneIntake locations
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.vendor">
+            <summary>
+            The vendor the OneIntake requested
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.ProductDesc">
+            <summary>
+            For MNS Bundles in the Product Desc field
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.ProductType">
+            <summary>
+            Primarily for DIA, GSE, PIP
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.QuoteRequestLocationProductId">
+            <summary>
+            The Quote Request Location Product ID
+            </summary>
         </member>
         <member name="T:EventBus.Messages.Events.ResumableQuoteEventList">
             <summary>
