@@ -100,53 +100,28 @@ namespace QuoteEngineAPI.EventBusConsumer
                 {
                     if (context == null)
                     {
-                        _logger.LogInformation("Service Availability Event RESPONSE context null");
+                        _logger.LogInformation("DIA Service Availability Event RESPONSE context null");
                         return;
                     }
                     if (context.Message == null)
                     {
                         _logger.LogInformation(
-                            "Service Availability Event RESPONSE context message empty"
+                            "DIA Service Availability Event RESPONSE context message empty"
                         );
                         return;
                     }
 
                     _logger.LogInformation(
-                        "Service Availability Event RESPONSE consume started. {0}",
-                        context.Message
+                        $"DIA Service Availability Event RESPONSE consume started for Quote Request ID: {context.Message.QuoteRequestId}"
                     );
 
                     var result = await _quoteAutoResponseService.CheckAndSendQuoteResponse(
                         context.Message.QuoteRequestId
                     );
 
-                    if (context.Message != null && context.Message._msResponse != null)
-                    {
-                        _logger.LogInformation(
-                            "Service Availability Response Event consumed successfully. ms response:{0}",
-                            context.Message._msResponse
-                        );
-
-                        if (
-                            context.Message != null
-                            && context.Message._msResponse != null
-                            && context.Message._msResponse.rfqNotes != null
-                            && context.Message._msResponse.rfqStatus != null
-                        )
-                        {
-                            _logger.LogInformation(
-                                "Service Availability Response Event consumed successfully. notes:{0}, status:{1}",
-                                context.Message._msResponse.rfqNotes,
-                                context.Message._msResponse.rfqStatus
-                            );
-                        }
-                    }
-                    else
-                    {
-                        _logger.LogInformation(
-                            "Service Availability Response Event consumed successfully. MS response is null "
-                        );
-                    }
+                    _logger.LogInformation(
+                        "DIA Service Availability Response Event consumed successfully"
+                    );
                 });
             }
             catch (Exception ex)
