@@ -98,279 +98,269 @@ BEGIN
 	SET NOCOUNT ON;	
 	BEGIN TRY
 	
-	DECLARE @OneIntake BIT = 0;
+		CREATE TABLE #AccessResponseProductDetail (QuoteRequestLocationProductId int,
+											 PartnerResponseLocationProductID int,
+											 ReadFlag varchar(10),
+											 RFQNumber varchar(100),
+											 CarrierAddress varchar(150) ,
+										     CarrierCity varchar(100),
+										     CarrierState varchar(100),
+										     CarrierZip varchar(100),
+										     BuildingStatus varchar(255), 
+										     PrequalResults varchar(255),
+										     PrequalStatus varchar(255),
+										     PartnerStatus varchar(255),
+										     PartnerStatusCode varchar(255),
+											 Cost decimal(16,4),
+											 Total decimal(16,4),
+											 ProviderName varchar(150), 
+											 CreatedDate DateTime,
+											 houseNumber varchar(15),
+											 houseNumberSuffix varchar(15),
+											 streetPrefix varchar(15),
+											 streetName varchar(15),
+											 streetSuffix varchar(15),
+											 Thoroughfare varchar(15),
+											 unitType varchar(25),
+											 unitValue varchar(25),
+											 elevationType varchar(50),
+											 elevationValue varchar(50),
+											 structureType varchar(50),
+											 structureValue varchar(50),
+											 rangeStartNumber varchar(50),
+											 rangeEndNumber varchar(50),
+											 rangeSideType varchar(50),
+											 BuildingName varchar(255)
+											 )
 
-	SELECT TOP 1 @OneIntake = OneIntake
-	FROM Quote.QuoteRequest
-	WHERE QuoteRequestID = @QuoteRequestID
 
-	CREATE TABLE #AccessResponseProductDetail (QuoteRequestLocationProductId int,
-											PartnerResponseLocationProductID int,
-											ReadFlag varchar(10),
-											RFQNumber varchar(100),
-											CarrierAddress varchar(150) ,
-											CarrierCity varchar(100),
-											CarrierState varchar(100),
-											CarrierZip varchar(100),
-											BuildingStatus varchar(255), 
-											PrequalResults varchar(255),
-											PrequalStatus varchar(255),
-											PartnerStatus varchar(255),
-											PartnerStatusCode varchar(255),
-											Cost decimal(16,4),
-											Total decimal(16,4),
-											ProviderName varchar(150), 
-											CreatedDate DateTime,
-											houseNumber varchar(15),
-											houseNumberSuffix varchar(15),
-											streetPrefix varchar(15),
-											streetName varchar(15),
-											streetSuffix varchar(15),
-											Thoroughfare varchar(15),
-											unitType varchar(25),
-											unitValue varchar(25),
-											elevationType varchar(50),
-											elevationValue varchar(50),
-											structureType varchar(50),
-											structureValue varchar(50),
-											rangeStartNumber varchar(50),
-											rangeEndNumber varchar(50),
-											rangeSideType varchar(50),
-											BuildingName varchar(255)
+		INSERT INTO #AccessResponseProductDetail (QuoteRequestLocationProductId, 
+											PartnerResponseLocationProductID, 
+											ReadFlag,RFQNumber, 
+											CarrierAddress, 
+											CarrierCity,
+											CarrierState,
+											CarrierZip,
+											BuildingStatus,
+											PrequalResults,
+											PrequalStatus,
+											PartnerStatus,
+											PartnerStatusCode,
+											Cost,
+											Total,
+											ProviderName,
+											CreatedDate,
+											houseNumber,
+											houseNumberSuffix,
+											streetPrefix,
+											streetName,
+											streetSuffix,
+											Thoroughfare,
+											unitType,
+											unitValue,
+											elevationType,
+											elevationValue,
+											structureType,
+											structureValue,
+											rangeStartNumber,
+											rangeEndNumber,
+											rangeSideType,
+											BuildingName
 											)
 
-	IF (@OneIntake = 0)
-	BEGIN
-		INSERT INTO #AccessResponseProductDetail (QuoteRequestLocationProductId, 
-										PartnerResponseLocationProductID, 
-										ReadFlag,RFQNumber, 
-										CarrierAddress, 
-										CarrierCity,
-										CarrierState,
-										CarrierZip,
-										BuildingStatus,
-										PrequalResults,
-										PrequalStatus,
-										PartnerStatus,
-										PartnerStatusCode,
-										Cost,
-										Total,
-										ProviderName,
-										CreatedDate,
-										houseNumber,
-										houseNumberSuffix,
-										streetPrefix,
-										streetName,
-										streetSuffix,
-										Thoroughfare,
-										unitType,
-										unitValue,
-										elevationType,
-										elevationValue,
-										structureType,
-										structureValue,
-										rangeStartNumber,
-										rangeEndNumber,
-										rangeSideType,
-										BuildingName
-										)
-		
 					SELECT qlp.QuoteRequestLocationProductId, 
-						plp.PartnerResponseLocationProductID, 
-						ReadFlag,
-						RFQNumber, 
-						plp.Address, 
-						plp.City,
-						plp.State,
-						plp.Zip,
-						plp.GraniteNetworkStatus, --LocationServiceStatus,
-						PrequalResults,
-						PrequalStatus,
-						NULL PartnerStatus,
-						NULL PartnerStatusCode,
-						cost,
-						Total,
-						plp.ProviderName,
-						plp.CreatedDate,
-						plp.houseNumber,
-						plp.houseNumberSuffix,
-						plp.streetPrefix,
-						plp.streetName,
-						plp.streetSuffix,
-						plp.Thoroughfare,
-						plp.unitType,
-						plp.unitValue,
-						plp.elevationType,
-						plp.elevationValue,
-						plp.structureType,
-						plp.structureValue,
-						plp.rangeStartNumber,
-						plp.rangeEndNumber,
-						plp.rangeSideType,
-						plp.BuildingName
+							plp.PartnerResponseLocationProductID, 
+							ReadFlag,
+							RFQNumber, 
+							plp.Address, 
+							plp.City,
+							plp.State,
+							plp.Zip,
+							plp.GraniteNetworkStatus, --LocationServiceStatus,
+							PrequalResults,
+							PrequalStatus,
+							NULL PartnerStatus,
+							NULL PartnerStatusCode,
+							cost,
+							Total,
+							plp.ProviderName,
+							plp.CreatedDate,
+							plp.houseNumber,
+							plp.houseNumberSuffix,
+							plp.streetPrefix,
+							plp.streetName,
+							plp.streetSuffix,
+							plp.Thoroughfare,
+							plp.unitType,
+							plp.unitValue,
+							plp.elevationType,
+							plp.elevationValue,
+							plp.structureType,
+							plp.structureValue,
+							plp.rangeStartNumber,
+							plp.rangeEndNumber,
+							plp.rangeSideType,
+							plp.BuildingName
 					FROM Quote.QuoteRequest qr
 					JOIN Quote.QuoteRequestLocation qrl ON qr.QuoteRequestID = qrl.QuoteRequestID
 					JOIN Quote.QuoteRequestLocationProduct qlp ON qrl.QuoteRequestLocationID = qlp.QuoteRequestLocationID
 					JOIN Serviceability.PartnerResponseLocationProductDetail plp ON qlp.QuoteRequestLocationProductId = plp.QuoteLocationProductID
+					--LEFT JOIN Serviceability.PartnerResponseLocationProductLink lpl ON plp.PartnerResponseLocationProductID = lpl.PartnerResponseLocationProductID
+					--LEFT JOIN Serviceability.PartnerResponse prp ON lpl.PartnerResponseId = prp.PartnerResponseId
 					WHERE qr.QuoteRequestID = @QuoteRequestID
 					AND qlp.ProductType IN ('GSE','PIP','DIA')
-	END
-						
+					--and ReadFlag = 't'
 
-	CREATE TABLE #EmptyRecords (QuoteRequestLocationProductId INT,
-								ProductRateType VARCHAR(50),
-								ReadFlag VARCHAR(1))
+			CREATE TABLE #EmptyRecords (QuoteRequestLocationProductId INT,
+										ProductRateType VARCHAR(50),
+										ReadFlag VARCHAR(1))
 
-	IF (@OneIntake = 0)
-	BEGIN
-		INSERT INTO #EmptyRecords (QuoteRequestLocationProductId, ProductRateType,ReadFlag)
-		SELECT p.QuoteRequestLocationProductId, 'MONTHLY SERVICE', 't'
-		FROM Quote.QuoteRequestLocationProduct p
-		JOIN Quote.QuoteRequestLocation l ON p.QuoteRequestLocationID = l.QuoteRequestLocationID
-		JOIN Quote.QuoteRequestStatus s ON p.QuoteLocationProductStatusId = s.QuoteRequestStatusID
-		WHERE l.QuoteRequestID = @QuoteRequestID
-		AND p.ProductType = 'DIA'
-		AND s.QuoteRequestStatus <> 'CompletedPIM'
+			INSERT INTO #EmptyRecords (QuoteRequestLocationProductId, ProductRateType,ReadFlag)
+			SELECT p.QuoteRequestLocationProductId, 'MONTHLY SERVICE', 't'
+			FROM Quote.QuoteRequestLocationProduct p
+			JOIN Quote.QuoteRequestLocation l ON p.QuoteRequestLocationID = l.QuoteRequestLocationID
+			JOIN Quote.QuoteRequestStatus s ON p.QuoteLocationProductStatusId = s.QuoteRequestStatusID
+			WHERE l.QuoteRequestID = @QuoteRequestID
+			AND p.ProductType = 'DIA'
+			AND s.QuoteRequestStatus <> 'CompletedPIM'
 
-		INSERT INTO #EmptyRecords (QuoteRequestLocationProductId, ProductRateType,ReadFlag)
-		SELECT p.QuoteRequestLocationProductId, 'IP BLOCK', 't'
-		FROM Quote.QuoteRequestLocationProduct p
-		JOIN Quote.QuoteRequestLocation l ON p.QuoteRequestLocationID = l.QuoteRequestLocationID
-		JOIN Quote.QuoteRequestStatus s ON p.QuoteLocationProductStatusId = s.QuoteRequestStatusID
-		WHERE l.QuoteRequestID = @QuoteRequestID
-		AND p.ProductType = 'DIA'
-		AND s.QuoteRequestStatus IN ('CompletedPIM', 'CompletedCMS', 'NoQuoteFound', 'NoCMSCostFound', 'ErrorCMS', 'ManualReviewNeeded', 'SentToA3')
-		AND p.IpQuantity > 4
+			INSERT INTO #EmptyRecords (QuoteRequestLocationProductId, ProductRateType,ReadFlag)
+			SELECT p.QuoteRequestLocationProductId, 'IP BLOCK', 't'
+			FROM Quote.QuoteRequestLocationProduct p
+			JOIN Quote.QuoteRequestLocation l ON p.QuoteRequestLocationID = l.QuoteRequestLocationID
+			JOIN Quote.QuoteRequestStatus s ON p.QuoteLocationProductStatusId = s.QuoteRequestStatusID
+			WHERE l.QuoteRequestID = @QuoteRequestID
+			AND p.ProductType = 'DIA'
+			AND s.QuoteRequestStatus IN ('CompletedPIM', 'CompletedCMS', 'NoQuoteFound', 'NoCMSCostFound', 'ErrorCMS', 'ManualReviewNeeded', 'SentToA3')
+			AND p.IpQuantity > 4
 
-		INSERT INTO #EmptyRecords (QuoteRequestLocationProductId, ProductRateType,ReadFlag)
-		SELECT p.QuoteRequestLocationProductId, 'DEVICE', 't'
-		FROM Quote.QuoteRequestLocationProduct p
-		JOIN Quote.QuoteRequestLocation l ON p.QuoteRequestLocationID = l.QuoteRequestLocationID
-		JOIN Quote.QuoteRequestStatus s ON p.QuoteLocationProductStatusId = s.QuoteRequestStatusID
-		WHERE l.QuoteRequestID = @QuoteRequestID
-		AND p.ProductType = 'DIA'
-		AND s.QuoteRequestStatus <> 'CompletedPIM'
-		AND p.RouterRequested = 1
+			INSERT INTO #EmptyRecords (QuoteRequestLocationProductId, ProductRateType,ReadFlag)
+			SELECT p.QuoteRequestLocationProductId, 'DEVICE', 't'
+			FROM Quote.QuoteRequestLocationProduct p
+			JOIN Quote.QuoteRequestLocation l ON p.QuoteRequestLocationID = l.QuoteRequestLocationID
+			JOIN Quote.QuoteRequestStatus s ON p.QuoteLocationProductStatusId = s.QuoteRequestStatusID
+			WHERE l.QuoteRequestID = @QuoteRequestID
+			AND p.ProductType = 'DIA'
+			AND s.QuoteRequestStatus <> 'CompletedPIM'
+			AND p.RouterRequested = 1
 
-		INSERT INTO #EmptyRecords (QuoteRequestLocationProductId, ProductRateType,ReadFlag)
-		SELECT p.QuoteRequestLocationProductId, 'Service Activation', 't'
-		FROM Quote.QuoteRequestLocationProduct p
-		JOIN Quote.QuoteRequestLocation l ON p.QuoteRequestLocationID = l.QuoteRequestLocationID
-		JOIN Quote.QuoteRequestStatus s ON p.QuoteLocationProductStatusId = s.QuoteRequestStatusID
-		WHERE l.QuoteRequestID = @QuoteRequestID
-		AND p.ProductType = 'DIA'
-		AND s.QuoteRequestStatus <> 'CompletedPIM'
-	END
-		
+			INSERT INTO #EmptyRecords (QuoteRequestLocationProductId, ProductRateType,ReadFlag)
+			SELECT p.QuoteRequestLocationProductId, 'Service Activation', 't'
+			FROM Quote.QuoteRequestLocationProduct p
+			JOIN Quote.QuoteRequestLocation l ON p.QuoteRequestLocationID = l.QuoteRequestLocationID
+			JOIN Quote.QuoteRequestStatus s ON p.QuoteLocationProductStatusId = s.QuoteRequestStatusID
+			WHERE l.QuoteRequestID = @QuoteRequestID
+			AND p.ProductType = 'DIA'
+			AND s.QuoteRequestStatus <> 'CompletedPIM'		
 
 		SELECT * FROM(
 			SELECT  DISTINCT qr.QuoteRequestID,
-				qr.Environment,
-				qrs.QuoteRequestStatus,
-				qr.CompanyID,
-				qr.ExternalQuoteID,
-				qrl.QuoteRequestLocationID,
-				sr.Address1 StandardizedAddress,
-				sr.Address2 StandardizedAddress2,
-				sr.City StandardizedCity,
-				sr.State StandardizedState,
-				sr.ZipCode StandardizedZip,
-				sr.ExternalAddressKey MelissaDataAddressKey,
-				qlp.ExternalQuoteLocationProductID graniteQuoteLocationProductID,
-				qlp.QuoteRequestLocationProductId,
-				qrs2.QuoteRequestStatus QuoteRecordStatus,
-				CASE WHEN (pr.RowError IS NULL OR pr.RowError ='') AND qrs2.QuoteRequestStatus <> 'CompletedPIM' THEN qrs2.QuoteRequestStatus ELSE pr.RowError END  RecordErrorInfo,
-				CASE WHEN pr.ProductDetail2 = 'IP BLOCK' THEN ISNULL(ISNULL(er.ReadFlag,plp.ReadFlag),'t') ELSE ISNULL(ISNULL(plp.ReadFlag,er.ReadFlag),'t') END ReadFlag,
-				plp.RFQNumber , 
-				pr.PimProductPricingID,
-				CASE WHEN pr.ProductCodeDesc IN ('Advanced Monitoring - Access', 'edgeboot') OR pr.ProductCodeDesc LIKE 'Managed Network Services%' THEN cr.CostItemID
+			   qr.Environment,
+			   qrs.QuoteRequestStatus,
+			   qr.CompanyID,
+			   qr.ExternalQuoteID,
+			   qrl.QuoteRequestLocationID,
+			   sr.Address1 StandardizedAddress,
+			   sr.Address2 StandardizedAddress2,
+			   sr.City StandardizedCity,
+			   sr.State StandardizedState,
+			   sr.ZipCode StandardizedZip,
+			   sr.ExternalAddressKey MelissaDataAddressKey,
+			   qlp.ExternalQuoteLocationProductID graniteQuoteLocationProductID,
+			   qlp.QuoteRequestLocationProductId,
+			   qrs2.QuoteRequestStatus QuoteRecordStatus,
+			 CASE WHEN (pr.RowError IS NULL OR pr.RowError ='') AND qrs2.QuoteRequestStatus <> 'CompletedPIM' THEN qrs2.QuoteRequestStatus ELSE pr.RowError END  RecordErrorInfo,
+			   CASE WHEN pr.ProductDetail2 = 'IP BLOCK' THEN ISNULL(ISNULL(er.ReadFlag,plp.ReadFlag),'t') ELSE ISNULL(ISNULL(plp.ReadFlag,er.ReadFlag),'t') END ReadFlag,
+			   plp.RFQNumber , 
+			   pr.PimProductPricingID,
+			   CASE WHEN pr.ProductCodeDesc IN ('Advanced Monitoring - Access', 'edgeboot') OR pr.ProductCodeDesc LIKE 'Managed Network Services%' THEN cr.CostItemID
 					ELSE NULL
-				END CMSCostItemID, 
-				pr.ProductFamily,
-				pr.ProductType,
-				pr.AccessType,
-				pr.ProductDesc,
-				pr.ProductGroup,
-				CASE WHEN pr.ProductDetail1 = 'MONTHLY SERVICE' THEN plp.ProviderName
+			   END CMSCostItemID, 
+			   pr.ProductFamily,
+			   pr.ProductType,
+			   pr.AccessType,
+			   pr.ProductDesc,
+			   pr.ProductGroup,
+			   CASE WHEN pr.ProductDetail1 = 'MONTHLY SERVICE' THEN plp.ProviderName
 					ELSE pr.VendorName
 					END [VendorName],
-				pr.Frequency,
-				CASE WHEN pr.ProductDetail1 IN ('MONTHLY SERVICE','SERVICE ACTIVATION') AND pr.ExternalQuoteLocationProductID IS NULL THEN plp.Cost
+			   pr.Frequency,
+			   CASE WHEN pr.ProductDetail1 IN ('MONTHLY SERVICE','SERVICE ACTIVATION') AND pr.ExternalQuoteLocationProductID IS NULL THEN plp.Cost
 					WHEN pr.ProductCodeDesc LIKE 'Managed Network Services%' OR pr.ProductCodeDesc = 'edgeboot' THEN cr.Cost
-					ELSE pr.MappedCost
-				END Cost,
-				CASE WHEN pr.ProductDetail1 IN ('MONTHLY SERVICE','SERVICE ACTIVATION') AND pr.ExternalQuoteLocationProductID IS NULL THEN plp.Total
+				    ELSE pr.MappedCost
+			   END Cost,
+			   CASE WHEN pr.ProductDetail1 IN ('MONTHLY SERVICE','SERVICE ACTIVATION') AND pr.ExternalQuoteLocationProductID IS NULL THEN plp.Total
 					WHEN pr.ProductDetail2 = 'IP BLOCK' THEN (case when pr.Price = 0 then pr.MappedPrice else pr.Price END)
-					ELSE pr.Price
-				END Rate,
-				CASE WHEN qr.CurrencyType IS NULL THEN 'USD'
-					ELSE qr.CurrencyType
-				END CurrencyType,
-				pr.ProductDetail1,
-				pr.ProductDetail2,
-				pr.ProductDetail3,
-				case when pr.ProductCode = 'edgeboot-Port' then 'PORTMRC' 
-					WHEN pr.ProductCodeDesc = 'edgeboot+' THEN 'DEVICE+'
-				ELSE    ISNULL(ISNULL(ISNULL(pr.ProductDetail2, pr.ProductDetail1),er.ProductRateType),'Monthly Service') END ProductRateType, 
-				CASE WHEN pr.ExternalQuoteLocationProductID IS NOT NULL THEN pr.ExternalQuoteLocationProductID ELSE NULL END QuoteOptionItem,
-				UPPER(CAST(pr.DisplayDownloadSpeed AS VARCHAR)) DownloadSpeedInKbps,
-				UPPER(CAST(pr.DisplayUploadSpeed AS VARCHAR)) UploadSpeedInKbps,
-				pr.IpQuantity,
-				pr.ContractTerm,	 
-				NULL Market,
-				pr.MCU_Utilities_ID,
-				plp.CarrierAddress,
-				plp.CarrierCity,
-				plp.CarrierState,
-				plp.CarrierZip,
-				CASE WHEN plp.BuildingStatus = 'OnNet' THEN 'Yes'
-					WHEN plp.BuildingStatus = 'OffNet' THEN 'No'
+				    ELSE pr.Price
+			   END Rate,
+			   CASE WHEN qr.CurrencyType IS NULL THEN 'USD'
+				    ELSE qr.CurrencyType
+			   END CurrencyType,
+			   pr.ProductDetail1,
+			   pr.ProductDetail2,
+			   pr.ProductDetail3,
+			   case when pr.ProductCode = 'edgeboot-Port' then 'PORTMRC' 
+			        WHEN pr.ProductCodeDesc = 'edgeboot+' THEN 'DEVICE+'
+			   ELSE    ISNULL(ISNULL(ISNULL(pr.ProductDetail2, pr.ProductDetail1),er.ProductRateType),'Monthly Service') END ProductRateType, 
+			   CASE WHEN pr.ExternalQuoteLocationProductID IS NOT NULL THEN pr.ExternalQuoteLocationProductID ELSE NULL END QuoteOptionItem,
+			   UPPER(CAST(pr.DisplayDownloadSpeed AS VARCHAR)) DownloadSpeedInKbps,
+			   UPPER(CAST(pr.DisplayUploadSpeed AS VARCHAR)) UploadSpeedInKbps,
+			   pr.IpQuantity,
+			   pr.ContractTerm,	 
+			   NULL Market,
+			   pr.MCU_Utilities_ID,
+			   plp.CarrierAddress,
+			   plp.CarrierCity,
+			   plp.CarrierState,
+			   plp.CarrierZip,
+			   CASE WHEN plp.BuildingStatus = 'OnNet' THEN 'Yes'
+			        WHEN plp.BuildingStatus = 'OffNet' THEN 'No'
 				ELSE plp.BuildingStatus
-				END BuildingStatus , 
-				plp.PrequalResults,
-				plp.PrequalStatus,
-				plp.PartnerStatus,
-				plp.PartnerStatusCode,
-				NULL ServiceabilityID, 
-				plp.houseNumber [houseNumber]
-				,plp.houseNumberSuffix [houseNumberSuffix]
-				,plp.streetPrefix [streetPrefix]
-				,plp.[StreetName] [streetName]
-				,plp.[StreetSuffix] [streetSuffix]
-				,plp.[Thoroughfare]
-				,plp.[unitType]
-				,plp.[unitValue]
-				,plp.[elevationType]
-				,plp.[elevationValue]
-				,plp.[structureType]
-				,plp.[structureValue]
-				,plp.[rangeStartNumber]
-				,plp.[rangeEndNumber]
-				,plp.[rangeSideType]
-				,sr.HouseNumber [AddressHouseNumber]
-				,sr.StreetName [AddressStreetName]
-				,sr.StreetSuffix [AddressStreetSuffix]
-				,sr.Suite [AddressSuite]
-				,sr.SuiteName [AddressSuiteName]
-				,sr.SuiteNumber [AddressSuiteNumber]
-				,sr.PreDirection [AddressPreDirection]
-				,sr.PostDirection [AddressPostDirection]
-				,sr.AddressExtras [AddressExtras]
-				,sr.ErrorMessage [ErrorCode]
-				,DENSE_RANK()OVER(PARTITION BY qlp.QuoteRequestLocationProductID ORDER BY CASE 
-											WHEN pr.ProductDetail2 = 'IP BLOCK' THEN 
-												pr.VendorName
-												ELSE plp.ProviderName 
-											END) ProductGrouping
-				,RANK()OVER(PARTITION BY qlp.QuoteRequestLocationProductID   ORDER BY plp.createddate DESC, plp.RFQNumber DESC) Rank1
-				,CASE WHEN qlp.IsSurcharge = 1 AND qr.QuoteBusinessUnit <> 'Wholesale' THEN sm.SurchargePercentage ELSE NULL END SurchargePercentage
-				,CASE WHEN qlp.IsSurcharge = 1 AND qr.QuoteBusinessUnit <> 'Wholesale' THEN sm.SurchargeValue ELSE NULL END SurchargeValue
-				,NULL CarrierMaxDownloadSpeed
-				,NULL CarrierMaxUploadSpeed
-				,plp.BuildingName [BuildingName]
-				,NULL[CMSVendorTerm]
-				,NULL [GridLevelTier]
-				,qr.AddressValidation			  
+			   END BuildingStatus , 
+			   plp.PrequalResults,
+			   plp.PrequalStatus,
+			   plp.PartnerStatus,
+			   plp.PartnerStatusCode,
+			   NULL ServiceabilityID, 
+			  plp.houseNumber [houseNumber]
+			  ,plp.houseNumberSuffix [houseNumberSuffix]
+			  ,plp.streetPrefix [streetPrefix]
+			  ,plp.[StreetName] [streetName]
+			  ,plp.[StreetSuffix] [streetSuffix]
+			  ,plp.[Thoroughfare]
+			  ,plp.[unitType]
+			  ,plp.[unitValue]
+			  ,plp.[elevationType]
+			  ,plp.[elevationValue]
+			  ,plp.[structureType]
+			  ,plp.[structureValue]
+			  ,plp.[rangeStartNumber]
+			  ,plp.[rangeEndNumber]
+			  ,plp.[rangeSideType]
+			  ,sr.HouseNumber [AddressHouseNumber]
+			  ,sr.StreetName [AddressStreetName]
+			  ,sr.StreetSuffix [AddressStreetSuffix]
+			  ,sr.Suite [AddressSuite]
+			  ,sr.SuiteName [AddressSuiteName]
+			  ,sr.SuiteNumber [AddressSuiteNumber]
+			  ,sr.PreDirection [AddressPreDirection]
+			  ,sr.PostDirection [AddressPostDirection]
+			  ,sr.AddressExtras [AddressExtras]
+			  ,sr.ErrorMessage [ErrorCode]
+			  ,DENSE_RANK()OVER(PARTITION BY qlp.QuoteRequestLocationProductID ORDER BY CASE 
+										  WHEN pr.ProductDetail2 = 'IP BLOCK' THEN 
+											   pr.VendorName
+											   ELSE plp.ProviderName 
+										  END) ProductGrouping
+			  ,RANK()OVER(PARTITION BY qlp.QuoteRequestLocationProductID   ORDER BY plp.createddate DESC, plp.RFQNumber DESC) Rank1
+			  ,CASE WHEN qlp.IsSurcharge = 1 AND qr.QuoteBusinessUnit <> 'Wholesale' THEN sm.SurchargePercentage ELSE NULL END SurchargePercentage
+			  ,CASE WHEN qlp.IsSurcharge = 1 AND qr.QuoteBusinessUnit <> 'Wholesale' THEN sm.SurchargeValue ELSE NULL END SurchargeValue
+			  ,NULL CarrierMaxDownloadSpeed
+			  ,NULL CarrierMaxUploadSpeed
+			  ,plp.BuildingName [BuildingName]
+			  ,NULL[CMSVendorTerm]
+			  ,NULL [GridLevelTier]
+			  ,qr.AddressValidation			  
 		FROM Quote.QuoteRequest qr
 		JOIN Quote.QuoteRequestLocation qrl ON qr.QuoteRequestID = qrl.QuoteRequestID
 		JOIN Quote.QuoteRequestLocationProduct qlp ON qrl.QuoteRequestLocationID = qlp.QuoteRequestLocationID
@@ -378,131 +368,12 @@ BEGIN
 		JOIN Quote.QuoteRequestStatus qrs2 ON qlp.QuoteLocationProductStatusId = qrs2.QuoteRequestStatusID
 		LEFT JOIN Addresses.StandardizationResponse sr ON qrl.QuoteRequestLocationID = sr.QuoteRequestLocationID
 		LEFT JOIN #AccessResponseProductDetail plp ON qlp.QuoteRequestLocationProductId = plp.QuoteRequestLocationProductId
-		LEFT JOIN InternalService.PIMResponse pr ON plp.PartnerResponseLocationProductID = pr.PartnerResponseLocationProductID			
+		LEFT JOIN InternalService.PIMResponse pr ON plp.PartnerResponseLocationProductID = pr.PartnerResponseLocationProductID
 		LEFT JOIN InternalService.CMSResponse cr ON pr.PIMResponseId = cr.PIMResponseId
 		LEFT JOIN InternalService.SurchargeMatrix sm ON qrl.state = sm.StateCode AND sm.Product = 'Access'
 		LEFT JOIN #EmptyRecords er ON qlp.QuoteRequestLocationProductId = er.QuoteRequestLocationProductId
 		WHERE qr.QuoteRequestID = @QuoteRequestID
-		AND qr.OneIntake = 0
 		AND qlp.ProductType IN ('GSE','PIP','DIA'))a
-		WHERE a.rank1 = 1
-
-		UNION ALL
-
-		SELECT * FROM(
-			SELECT  DISTINCT qr.QuoteRequestID,
-				qr.Environment,
-				qrs.QuoteRequestStatus,
-				qr.CompanyID,
-				qr.ExternalQuoteID,
-				qrl.QuoteRequestLocationID,
-				sr.Address1 StandardizedAddress,
-				sr.Address2 StandardizedAddress2,
-				sr.City StandardizedCity,
-				sr.State StandardizedState,
-				sr.ZipCode StandardizedZip,
-				sr.ExternalAddressKey MelissaDataAddressKey,
-				qlp.ExternalQuoteLocationProductID graniteQuoteLocationProductID,
-				qlp.QuoteRequestLocationProductId,
-				qrs2.QuoteRequestStatus QuoteRecordStatus,
-				CASE WHEN (pr.RowError IS NULL OR pr.RowError ='') AND qrs2.QuoteRequestStatus <> 'CompletedPIM' THEN qrs2.QuoteRequestStatus ELSE pr.RowError END  RecordErrorInfo,
-				't' ReadFlag,
-				'' RFQNumber, 
-				pr.PimProductPricingID,
-				CASE WHEN pr.ProductCodeDesc IN ('Advanced Monitoring - Access', 'edgeboot') OR pr.ProductCodeDesc LIKE 'Managed Network Services%' THEN cr.CostItemID
-					ELSE NULL
-				END CMSCostItemID, 
-				pr.ProductFamily,
-				pr.ProductType,
-				pr.AccessType,
-				pr.ProductDesc,
-				pr.ProductGroup,
-				pr.VendorName [VendorName],
-				pr.Frequency,
-				CASE WHEN pr.ProductCodeDesc LIKE 'Managed Network Services%' OR pr.ProductCodeDesc = 'edgeboot' THEN cr.Cost
-					ELSE pr.MappedCost
-				END Cost,
-				CASE WHEN pr.ProductDetail1 IN ('MONTHLY SERVICE','SERVICE ACTIVATION') THEN pr.Price
-					WHEN pr.ProductDetail2 = 'IP BLOCK' THEN (case when pr.Price = 0 then pr.MappedPrice else pr.Price END)
-					ELSE pr.Price
-				END Rate,
-				CASE WHEN qr.CurrencyType IS NULL THEN 'USD'
-					ELSE qr.CurrencyType
-				END CurrencyType,
-				pr.ProductDetail1,
-				pr.ProductDetail2,
-				NULL ProductDetail3,
-				case when pr.ProductCode = 'edgeboot-Port' then 'PORTMRC' 
-					WHEN pr.ProductCodeDesc = 'edgeboot+' THEN 'DEVICE+'
-				ELSE    ISNULL(ISNULL(pr.ProductDetail2, pr.ProductDetail1),'Monthly Service') END ProductRateType, 
-				CASE WHEN pr.ExternalQuoteLocationProductID IS NOT NULL THEN pr.ExternalQuoteLocationProductID ELSE NULL END QuoteOptionItem,
-				UPPER(CAST(pr.DisplayDownloadSpeed AS VARCHAR)) DownloadSpeedInKbps,
-				UPPER(CAST(pr.DisplayUploadSpeed AS VARCHAR)) UploadSpeedInKbps,
-				pr.IpQuantity,
-				pr.ContractTerm,	 
-				NULL Market,
-				pr.MCU_Utilities_ID,
-				'' CarrierAddress,
-				'' CarrierCity,
-				'' CarrierState,
-				'' CarrierZip,
-				CASE WHEN pr.ProductDetail3 = 'OnNet' THEN 'Yes'
-					WHEN pr.ProductDetail3 = 'OffNet' THEN 'No'
-				ELSE ''
-				END BuildingStatus,
-				'' PrequalResults,
-				'' PrequalStatus,
-				'' PartnerStatus,
-				'' PartnerStatusCode,
-				NULL ServiceabilityID, 
-				'' [houseNumber]
-				,'' [houseNumberSuffix]
-				,'' [streetPrefix]
-				,'' [streetName]
-				,''  [streetSuffix]
-				,'' [Thoroughfare]
-				,'' [unitType]
-				,'' [unitValue]
-				,'' [elevationType]
-				,'' [elevationValue]
-				,'' [structureType]
-				,'' [structureValue]
-				,'' [rangeStartNumber]
-				,'' [rangeEndNumber]
-				,'' [rangeSideType]
-				,sr.HouseNumber [AddressHouseNumber]
-				,sr.StreetName [AddressStreetName]
-				,sr.StreetSuffix [AddressStreetSuffix]
-				,sr.Suite [AddressSuite]
-				,sr.SuiteName [AddressSuiteName]
-				,sr.SuiteNumber [AddressSuiteNumber]
-				,sr.PreDirection [AddressPreDirection]
-				,sr.PostDirection [AddressPostDirection]
-				,sr.AddressExtras [AddressExtras]
-				,sr.ErrorMessage [ErrorCode]
-				,DENSE_RANK()OVER(PARTITION BY qlp.QuoteRequestLocationProductID ORDER BY pr.VendorName) ProductGrouping
-				,RANK()OVER(PARTITION BY qlp.QuoteRequestLocationProductID   ORDER BY pr.createddate DESC) Rank1
-				,CASE WHEN qlp.IsSurcharge = 1 AND qr.QuoteBusinessUnit <> 'Wholesale' THEN sm.SurchargePercentage ELSE NULL END SurchargePercentage
-				,CASE WHEN qlp.IsSurcharge = 1 AND qr.QuoteBusinessUnit <> 'Wholesale' THEN sm.SurchargeValue ELSE NULL END SurchargeValue
-				,NULL CarrierMaxDownloadSpeed
-				,NULL CarrierMaxUploadSpeed
-				,'' [BuildingName]
-				,NULL[CMSVendorTerm]
-				,NULL [GridLevelTier]
-				,qr.AddressValidation			  
-			FROM Quote.QuoteRequest qr
-			JOIN Quote.QuoteRequestLocation qrl ON qr.QuoteRequestID = qrl.QuoteRequestID
-			JOIN Quote.QuoteRequestLocationProduct qlp ON qrl.QuoteRequestLocationID = qlp.QuoteRequestLocationID
-			JOIN Quote.QuoteRequestStatus qrs ON qr.QuoteRequestStatusID = qrs.QuoteRequestStatusID
-			JOIN Quote.QuoteRequestStatus qrs2 ON qlp.QuoteLocationProductStatusId = qrs2.QuoteRequestStatusID
-			LEFT JOIN Addresses.StandardizationResponse sr ON qrl.QuoteRequestLocationID = sr.QuoteRequestLocationID
-			LEFT JOIN InternalService.PIMResponse pr ON qlp.QuoteRequestLocationProductId = pr.QuoteLocationProductId
-			LEFT JOIN InternalService.CMSResponse cr ON pr.PIMResponseId = cr.PIMResponseId
-			LEFT JOIN InternalService.SurchargeMatrix sm ON qrl.state = sm.StateCode AND sm.Product = 'Access'
-			WHERE qr.QuoteRequestID = @QuoteRequestID
-			AND qr.OneIntake = 1
-			AND qlp.ProductType IN ('GSE','PIP','DIA')
-		)a
 		WHERE a.rank1 = 1
 
 		UNION ALL
