@@ -826,9 +826,14 @@ namespace EbondedCarrier.Services
         /// Gets the ATT Token from the Memory Cache if it is cached, if not it will restrict 1 thread to get a new ATT Token and Cache the result
         /// </summary>
         /// <returns>Access Token</returns>
-        public async Task<AccessToken> GetATTToken()
+        public async Task<AccessToken> GetATTToken(bool clearCache = false)
         {
             AccessToken returnToken = new AccessToken();
+
+            if (clearCache)
+            {
+                _memoryCache.Remove(TokenCacheKeys.ATT);
+            }
 
             if (!_memoryCache.TryGetValue(TokenCacheKeys.ATT, out returnToken))
             {
@@ -984,13 +989,17 @@ namespace EbondedCarrier.Services
 
                     var responseAtt = await responseObject.Content.ReadAsStringAsync();
 
+                    _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] ({responseObject.StatusCode}): {responseAtt}");
+
                     AttReponse.attAltAddress altAddress = new AttReponse.attAltAddress();
                     AttReponse.AttQualResponse attReponse = new AttReponse.AttQualResponse();
 
                     if (
-                        (responseObject.StatusCode != HttpStatusCode.OK && responseObject.StatusCode != HttpStatusCode.BadRequest)
+                        responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
+                        || (responseObject.StatusCode != HttpStatusCode.OK && responseObject.StatusCode != HttpStatusCode.BadRequest)
                         || StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
-                        || StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains))
+                        || StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)                        
+                    )
                     {
                         for (int i = 0; i < 8; i++)
                         {
@@ -1031,11 +1040,11 @@ namespace EbondedCarrier.Services
                                 }
                             }
 
-                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Waiting for {delayInMs}ms to Query ATT | Retry Attempt #: {(i + 1)}");
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: [{quoteRequestLocationProductId}] Waiting for {delayInMs}ms to Query ATT | Retry Attempt #: {(i + 1)}");
                             Thread.Sleep(delayInMs);
 
                             // Getting Token again incase it expired
-                            access_token = await GetATTToken();
+                            access_token = await GetATTToken(responseObject.StatusCode == HttpStatusCode.Unauthorized);
 
                             httpRequestMessage = new HttpRequestMessage
                             {
@@ -1069,19 +1078,25 @@ namespace EbondedCarrier.Services
                             responseObject = await client.SendAsync(httpRequestMessage);
                             responseAtt = await responseObject.Content.ReadAsStringAsync();
 
+                            _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] ({responseObject.StatusCode}): {responseAtt}");
+
                             if (
                                     responseObject.StatusCode == HttpStatusCode.OK 
                                     || responseObject.StatusCode == HttpStatusCode.BadRequest
-                                    || !StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
-                                    || !StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
-                                )
+                                    || (
+                                            !string.IsNullOrEmpty(responseAtt) && (
+                                                !StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains)
+                                                || !StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
+                                            )
+                                        )
+                            )
                             {
                                 break;
                             }                                
                         }
                     }
 
-                    if (responseAtt.Contains("upstream request timeout"))
+                    if (responseObject.StatusCode == HttpStatusCode.ServiceUnavailable || StringHelper.CompareString(responseAtt, "upstream request timeout", StringHelper.ComparisonType.Contains))
                     {
                         dto = new();
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
