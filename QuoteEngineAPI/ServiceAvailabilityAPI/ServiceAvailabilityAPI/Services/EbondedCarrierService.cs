@@ -984,13 +984,17 @@ namespace EbondedCarrier.Services
 
                     var responseAtt = await responseObject.Content.ReadAsStringAsync();
 
+                    _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] ({responseObject.StatusCode}): {responseAtt}");
+
                     AttReponse.attAltAddress altAddress = new AttReponse.attAltAddress();
                     AttReponse.AttQualResponse attReponse = new AttReponse.AttQualResponse();
 
                     if (
-                        (responseObject.StatusCode != HttpStatusCode.OK && responseObject.StatusCode != HttpStatusCode.BadRequest)
+                        responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
+                        || (responseObject.StatusCode != HttpStatusCode.OK && responseObject.StatusCode != HttpStatusCode.BadRequest)
                         || StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
-                        || StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains))
+                        || StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)                        
+                    )
                     {
                         for (int i = 0; i < 8; i++)
                         {
@@ -1031,7 +1035,7 @@ namespace EbondedCarrier.Services
                                 }
                             }
 
-                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Waiting for {delayInMs}ms to Query ATT | Retry Attempt #: {(i + 1)}");
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: [{quoteRequestLocationProductId}] Waiting for {delayInMs}ms to Query ATT | Retry Attempt #: {(i + 1)}");
                             Thread.Sleep(delayInMs);
 
                             // Getting Token again incase it expired
@@ -1069,19 +1073,25 @@ namespace EbondedCarrier.Services
                             responseObject = await client.SendAsync(httpRequestMessage);
                             responseAtt = await responseObject.Content.ReadAsStringAsync();
 
+                            _logger.LogInformation($"ATT Response ({responseObject.StatusCode}): {responseAtt}");
+
                             if (
                                     responseObject.StatusCode == HttpStatusCode.OK 
                                     || responseObject.StatusCode == HttpStatusCode.BadRequest
-                                    || !StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
-                                    || !StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
-                                )
+                                    || (
+                                            !string.IsNullOrEmpty(responseAtt) && (
+                                                !StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains)
+                                                || !StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
+                                            )
+                                        )
+                            )
                             {
                                 break;
                             }                                
                         }
                     }
 
-                    if (responseAtt.Contains("upstream request timeout"))
+                    if (responseObject.StatusCode == HttpStatusCode.ServiceUnavailable || StringHelper.CompareString(responseAtt, "upstream request timeout", StringHelper.ComparisonType.Contains))
                     {
                         dto = new();
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
