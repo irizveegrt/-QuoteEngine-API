@@ -826,9 +826,14 @@ namespace EbondedCarrier.Services
         /// Gets the ATT Token from the Memory Cache if it is cached, if not it will restrict 1 thread to get a new ATT Token and Cache the result
         /// </summary>
         /// <returns>Access Token</returns>
-        public async Task<AccessToken> GetATTToken()
+        public async Task<AccessToken> GetATTToken(bool clearCache = false)
         {
             AccessToken returnToken = new AccessToken();
+
+            if (clearCache)
+            {
+                _memoryCache.Remove(TokenCacheKeys.ATT);
+            }
 
             if (!_memoryCache.TryGetValue(TokenCacheKeys.ATT, out returnToken))
             {
@@ -1039,7 +1044,7 @@ namespace EbondedCarrier.Services
                             Thread.Sleep(delayInMs);
 
                             // Getting Token again incase it expired
-                            access_token = await GetATTToken();
+                            access_token = await GetATTToken(responseObject.StatusCode == HttpStatusCode.Unauthorized);
 
                             httpRequestMessage = new HttpRequestMessage
                             {
