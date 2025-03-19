@@ -1073,7 +1073,7 @@ namespace EbondedCarrier.Services
                             responseObject = await client.SendAsync(httpRequestMessage);
                             responseAtt = await responseObject.Content.ReadAsStringAsync();
 
-                            _logger.LogInformation($"ATT Response ({responseObject.StatusCode}): {responseAtt}");
+                            _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] ({responseObject.StatusCode}): {responseAtt}");
 
                             if (
                                     responseObject.StatusCode == HttpStatusCode.OK 
