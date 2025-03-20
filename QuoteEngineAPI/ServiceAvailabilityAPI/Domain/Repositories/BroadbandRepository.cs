@@ -1935,7 +1935,8 @@ namespace ServiceAvailabilityAPI.Repositories
             void NIAddDataRow(
                 ProviderMappingDto providerMap,
                 NIBroadbandResult broadbandResult = null,
-                bool isEbondedCarrierProvider = false
+                bool isEbondedCarrierProvider = false,
+                string NIProviderName = ""
             )
             {
                 var row = niDataTable.NewRow();
@@ -1950,7 +1951,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["Latitude"] = location.Latitude;
                 row["Longitude"] = location.Longitude;
                 row["NiProductType"] = null; // niResponse.IsSuccessful? telco.Type: null;
-                row["Provider"] = broadbandResult != null ? broadbandResult.ProviderName : isEbondedCarrierProvider ? providerMap.ProviderName : null;
+                row["Provider"] = broadbandResult != null ? broadbandResult.ProviderName : isEbondedCarrierProvider ? NIProviderName : null;
                 row["BuildingClli"] = // niResponse.IsSuccessful? telco.BuildingClli: null;
                     row["SWCClli"] = // niResponse.IsSuccessful? telco.SwcClli: null;
                     row["LataName"] = // niResponse.IsSuccessful? telco.Lata: null;
@@ -1997,14 +1998,14 @@ namespace ServiceAvailabilityAPI.Repositories
                 // Granite
                 row["GraniteProductFamily"] = niResponse.ProductCallType; // "Broadband";
                 //row["GraniteProductType"]		 = "SERVICE";
-                row["GraniteProductDescription"] = "INTERNET ACCESS";
+                row["GraniteProductDescription"] = "INTERNET ACCESS";                
                 row["GraniteProductGroup"] = 
-                    (broadbandResult == null || !isEbondedCarrierProvider) ? null : providerMap.GraniteProductGroup; // Teleco.lec specialization.                
+                    broadbandResult == null ? (isEbondedCarrierProvider ? providerMap.GraniteProductGroup : null) : providerMap.GraniteProductGroup; // Teleco.lec specialization.
                 row["GraniteProductDetail1"] = null;
                 row["GraniteProductDetail2"] = "Monthly Service";
-                row["GraniteProductDetail3"] = null;
+                row["GraniteProductDetail3"] = null;                
                 row["GraniteAccessType"] = 
-                    (broadbandResult == null || !isEbondedCarrierProvider) ? null : providerMap.GraniteAccessType; // Teleco.lec specialization.                
+                    broadbandResult == null ? (isEbondedCarrierProvider ? providerMap.GraniteAccessType : null) : providerMap.GraniteAccessType; // Teleco.lec specialization.
                 row["GraniteVendor"] = providerMap.GraniteProvider;
                 row["GraniteSpeed"] = null;
                 row["GraniteSpeedUnit"] = null;
@@ -2142,7 +2143,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 if (foundInternetProvider.EbondedCarrier)
                 {
                     foundProviders.Add(foundInternetProvider);
-                    NIAddDataRow(foundInternetProvider, null, isEbondedCarrierProvider: true);
+                    NIAddDataRow(foundInternetProvider, null, isEbondedCarrierProvider: true, NIProviderName: providerName);
                 }
                 else
                 {
