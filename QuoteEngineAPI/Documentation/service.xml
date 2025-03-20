@@ -35422,7 +35422,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when a required property of the ConnectedToFiberBroadbandEvent object is null.</exception>
             <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the prequalification query.</exception>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.GetATTToken">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.GetATTToken(System.Boolean)">
             <summary>
             Gets the ATT Token from the Memory Cache if it is cached, if not it will restrict 1 thread to get a new ATT Token and Cache the result
             </summary>
