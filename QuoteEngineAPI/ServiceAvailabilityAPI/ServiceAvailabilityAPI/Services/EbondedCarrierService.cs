@@ -5455,6 +5455,8 @@ namespace EbondedCarrier.Services
                                 download = extractedDownloadSpeed.ToString();
                             }
 
+                            extractedNumber = "";
+
                             extractedNumber = Regex.Match(service
                                  .characteristic.Where(x => x.name.Contains("uploadSpeed"))
                                  .FirstOrDefault()
