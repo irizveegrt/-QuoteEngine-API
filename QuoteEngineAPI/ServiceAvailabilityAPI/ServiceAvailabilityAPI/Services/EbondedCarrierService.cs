@@ -984,12 +984,21 @@ namespace EbondedCarrier.Services
 
                     ServicePointManager.Expect100Continue = true;
                     ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                    var responseObject = await client.SendAsync(httpRequestMessage);
+                    var responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
                     var headers = responseObject.Headers;
+                    string responseAtt = string.Empty;
 
-                    var responseAtt = await responseObject.Content.ReadAsStringAsync();
+                    _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] | Status: ({responseObject.StatusCode})");
 
-                    _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] ({responseObject.StatusCode}): {responseAtt}");
+                    if (
+                            responseObject.StatusCode == HttpStatusCode.OK
+                            || responseObject.StatusCode == HttpStatusCode.BadRequest
+                    )
+                    {
+                        responseAtt = await responseObject.Content.ReadAsStringAsync();
+
+                        _logger.LogInformation($"ATT Response Body [{quoteRequestLocationProductId}]: {responseAtt}");
+                    }                    
 
                     AttReponse.attAltAddress altAddress = new AttReponse.attAltAddress();
                     AttReponse.AttQualResponse attReponse = new AttReponse.AttQualResponse();
@@ -1075,24 +1084,30 @@ namespace EbondedCarrier.Services
 
                             ServicePointManager.Expect100Continue = true;
                             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                            responseObject = await client.SendAsync(httpRequestMessage);
-                            responseAtt = await responseObject.Content.ReadAsStringAsync();
+                            responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
 
-                            _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] ({responseObject.StatusCode}): {responseAtt}");
+                            _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] | Status: ({responseObject.StatusCode})");
 
                             if (
-                                    responseObject.StatusCode == HttpStatusCode.OK 
-                                    || responseObject.StatusCode == HttpStatusCode.BadRequest
-                                    || (
-                                            !string.IsNullOrEmpty(responseAtt) && (
-                                                !StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains)
-                                                || !StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
-                                            )
-                                        )
+                                responseObject.StatusCode == HttpStatusCode.OK
+                                || responseObject.StatusCode == HttpStatusCode.BadRequest
                             )
                             {
-                                break;
-                            }                                
+                                responseAtt = await responseObject.Content.ReadAsStringAsync();
+
+                                if (
+                                        !string.IsNullOrEmpty(responseAtt) && 
+                                        (
+                                            !StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains)
+                                            || !StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
+                                        )    
+                                )
+                                {
+                                    _logger.LogInformation($"ATT Response Body [{quoteRequestLocationProductId}]: {responseAtt}");
+
+                                    break;
+                                }
+                            }                                                          
                         }
                     }
 
