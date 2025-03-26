@@ -255,10 +255,6 @@ namespace ServiceAvailabilityAPI.Services
 
                                     if (cc_result != null)
                                     {
-                                        _logger.LogInformation(
-                                            "BroadbandServiceConsumer.Consume  Verizon call was  SUCCESS result: {0} ",
-                                            cc_result.Status
-                                        );
                                         cc_result.Carrier = EbondedCarriersEnum.VERIZON.ToString();
                                     }
                                     else
