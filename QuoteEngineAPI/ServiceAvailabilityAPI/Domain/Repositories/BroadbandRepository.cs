@@ -1579,6 +1579,18 @@ namespace ServiceAvailabilityAPI.Repositories
 
             #endregion
 
+            string BuildingSilverBuildingConnectionStatus(string BuildingSilverResponse)
+            {
+                return BuildingSilverResponse switch
+                {
+                    "OnNet" => "LIT",
+                    "NearNet" => "Near Net",
+                    "OffNet" => "N/A",
+                    "Prospect" => "N/A",
+                    _ => BuildingSilverResponse,
+                };
+            }
+
             void BSAddDataRow(
                 ProviderMappingDto providerMap,
                 BuildingSilverApiResponseResult bsResult
@@ -1607,7 +1619,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["Longitude"] = bsResult.longitude;
                 row["BuildingCategory"] = bsResult.buildingCategory.FirstOrDefault();
                 row["NetworkBuildStatus"] = bsResult.networkBuildStatus;
-                row["BuildingConnectionStatus"] = bsResult.buildingConnectionStatus;
+                row["BuildingConnectionStatus"] = BuildingSilverBuildingConnectionStatus(bsResult.buildingConnectionStatus);
                 row["ClliCode"] = bsResult.cllicode;
                 row["LataName"] = bsResult.lata;
 
