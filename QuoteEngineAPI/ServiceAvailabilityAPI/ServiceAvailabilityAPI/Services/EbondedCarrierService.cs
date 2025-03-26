@@ -5444,6 +5444,11 @@ namespace EbondedCarrier.Services
                                 .serviceAvailability.service[0]
                                 .serviceSpecification[i]
                                 .name.Contains("GPON")
+                           || attResponse
+                                .site[0]
+                                .serviceAvailability.service[0]
+                                .serviceSpecification[i]
+                                .name.Contains("Symmetric")
                         ) && !FTTBAdded
                     )
                     {
@@ -5451,7 +5456,7 @@ namespace EbondedCarrier.Services
                             .site[0]
                             .serviceAvailability.service[0]
                             .serviceSpecification.Where(x =>
-                                x.name.Contains("ABF") || x.name.Contains("GPON")
+                                x.name.Contains("ABF") || x.name.Contains("GPON") || x.name.Contains("Symmetric")
                             )
                             .ToList();
                         decimal downloadSpeed = 0;
@@ -5460,43 +5465,50 @@ namespace EbondedCarrier.Services
                         string upload = "";
                         foreach (AttReponse.ServiceSpecification service in speedlist)
                         {
+                            #region US # 146239 - ATT API: Handling updated responses.
+
                             var namestrs = service.name.Split(' ');
-                            if (
-                                downloadSpeed
-                                <= Convert.ToDecimal(
-                                    service
-                                        .characteristic.Where(x => x.name.Contains("downloadSpeed"))
-                                        .FirstOrDefault()
-                                        .value
-                                )
-                            )
+
+                            string extractedNumber = Regex.Match(service
+                                           .characteristic.Where(x => x.name.Contains("downloadSpeed"))
+                                           .FirstOrDefault()
+                                           .value, @"(\d+(\.\d+)?)").Value;
+
+                            var extractedDownloadSpeed = (decimal.TryParse(new string(extractedNumber), out decimal dowloadSpeedResult) ? dowloadSpeedResult : 0);
+
+                            if (downloadSpeed <= extractedDownloadSpeed)
                             {
-                                downloadSpeed = Convert.ToDecimal(
-                                    service
-                                        .characteristic.Where(x => x.name.Contains("downloadSpeed"))
-                                        .FirstOrDefault()
-                                        .value
-                                );
-                                download = namestrs[0].ToString();
+                                if (service.name.Contains("Symmetric"))
+                                {
+                                    download = namestrs[1].ToString();
+                                }
+                                else
+                                {
+                                    download = namestrs[0].ToString();
+                                }                               
                             }
-                            if (
-                                uploadSpeed
-                                <= Convert.ToDecimal(
-                                    service
-                                        .characteristic.Where(x => x.name.Contains("uploadSpeed"))
-                                        .FirstOrDefault()
-                                        .value
-                                )
-                            )
+
+                            extractedNumber = "";
+
+                            extractedNumber = Regex.Match(service
+                                 .characteristic.Where(x => x.name.Contains("uploadSpeed"))
+                                 .FirstOrDefault()
+                                 .value, @"(\d+(\.\d+)?)").Value;
+
+                            var extractedUploadSpeed = (decimal.TryParse(new string(extractedNumber), out decimal uploadSpeedResult) ? uploadSpeedResult : 0);
+
+                            if (uploadSpeed <= extractedUploadSpeed)
                             {
-                                uploadSpeed = Convert.ToDecimal(
-                                    service
-                                        .characteristic.Where(x => x.name.Contains("uploadSpeed"))
-                                        .FirstOrDefault()
-                                        .value
-                                );
-                                upload = namestrs[3].ToString();
+                                if(service.name.Contains("Symmetric")){
+                                    upload = namestrs[4].ToString();
+                                }
+                                else
+                                {
+                                    upload = namestrs[3].ToString();
+                                }                               
                             }
+
+                            #endregion
                         }
 
                         responseRow["ServiceType"] = attResponse
