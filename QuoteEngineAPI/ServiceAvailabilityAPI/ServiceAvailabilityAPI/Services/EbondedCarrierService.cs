@@ -649,6 +649,26 @@ namespace EbondedCarrier.Services
                         ServicePointManager.Expect100Continue = true;
                         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 
+                        verizonRequest = new HttpRequestMessage
+                        {
+                            Method = HttpMethod.Post,
+                            RequestUri = new Uri(_config.VerizonAPIConfig.APIUrl),
+                            Headers =
+                            {
+                                { "authType", _config.VerizonAPIConfig.authType },
+                                { "apiKey", _config.VerizonAPIConfig.apiKey },
+                            },
+                            Content = new StringContent(
+                                JsonConvert.SerializeObject(verizonPrequalRequest),
+                                Encoding.UTF8,
+                                "application/json"
+                            ),
+                        };
+
+                        verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                            "application/json"
+                        );
+
                         isSuccess = false;
                         retryAttempt = 0;
 
