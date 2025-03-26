@@ -5443,6 +5443,8 @@ namespace EbondedCarrier.Services
                         {
                             #region US # 146239 - ATT API: Handling updated responses.
 
+                            var namestrs = service.name.Split(' ');
+
                             string extractedNumber = Regex.Match(service
                                            .characteristic.Where(x => x.name.Contains("downloadSpeed"))
                                            .FirstOrDefault()
@@ -5452,7 +5454,14 @@ namespace EbondedCarrier.Services
 
                             if (downloadSpeed <= extractedDownloadSpeed)
                             {
-                                download = extractedDownloadSpeed.ToString();
+                                if (service.name.Contains("Symmetric"))
+                                {
+                                    download = namestrs[1].ToString();
+                                }
+                                else
+                                {
+                                    download = namestrs[0].ToString();
+                                }                               
                             }
 
                             extractedNumber = "";
@@ -5466,7 +5475,13 @@ namespace EbondedCarrier.Services
 
                             if (uploadSpeed <= extractedUploadSpeed)
                             {
-                                upload = extractedUploadSpeed.ToString();
+                                if(service.name.Contains("Symmetric")){
+                                    upload = namestrs[4].ToString();
+                                }
+                                else
+                                {
+                                    upload = namestrs[3].ToString();
+                                }                               
                             }
 
                             #endregion
