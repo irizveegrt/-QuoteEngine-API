@@ -599,13 +599,14 @@ namespace EbondedCarrier.Services
                     "application/json"
                 );
 
-                HttpResponseMessage apiResponse; 
+                HttpResponseMessage apiResponse;
 
                 bool isSuccess = false;
                 int retryAttempt = 0;
 
                 while (!isSuccess && retryAttempt < 5)
                 {
+                    retryAttempt++;
                     apiResponse = await client.SendAsync(verizonRequest);
 
                     if (
@@ -620,8 +621,6 @@ namespace EbondedCarrier.Services
                     }
                     else
                     {
-                        retryAttempt++;
-
                         verizonRequest = new HttpRequestMessage
                         {
                             Method = HttpMethod.Post,
@@ -700,6 +699,7 @@ namespace EbondedCarrier.Services
 
                         while (!isSuccess && retryAttempt < 5)
                         {
+                            retryAttempt++;
                             apiResponse = await client.SendAsync(verizonRequest);
 
                             if (
@@ -715,8 +715,6 @@ namespace EbondedCarrier.Services
                             }
                             else
                             {
-                                retryAttempt++;
-
                                 verizonRequest = new HttpRequestMessage
                                 {
                                     Method = HttpMethod.Post,

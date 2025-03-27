@@ -35337,6 +35337,11 @@
             The Pool for Comcast load balancing, Comcast can handle about 6 max concurrent requests
             </summary>
         </member>
+        <member name="F:EbondedCarrier.Services.EbondedCarrierService._attPool">
+            <summary>
+            ATT Pool for Load Balancing
+            </summary>
+        </member>
         <member name="F:EbondedCarrier.Services.EbondedCarrierService._memoryCache">
             <summary>
             An instance of IMemoryCache used for caching data.
