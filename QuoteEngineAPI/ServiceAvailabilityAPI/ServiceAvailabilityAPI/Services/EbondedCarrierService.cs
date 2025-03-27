@@ -983,8 +983,6 @@ namespace EbondedCarrier.Services
                         ),
                     };
 
-                    var test = JsonConvert.SerializeObject(prequalRequest);
-
                     httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
                         "application/json"
                     );
@@ -1024,6 +1022,38 @@ namespace EbondedCarrier.Services
                             if (StringHelper.CompareString(ex.Message, "copying content to a stream", StringHelper.ComparisonType.Contains))
                             {
                                 _logger.LogInformation($"{LoggingUtils.GetCallerName()} ATT Closed the Connection for [{quoteRequestLocationProductId}] | Retry Attempt #: {x + 1}");
+
+                                access_token = await GetATTToken();
+
+                                httpRequestMessage = new HttpRequestMessage
+                                {
+                                    Method = HttpMethod.Post,
+                                    RequestUri = new Uri(requestUrl),
+                                    Headers =
+                                    {
+                                        {
+                                            HttpRequestHeader.Authorization.ToString(),
+                                            "Bearer " + access_token.token
+                                        },
+                                        { "authType", "OAUTH" },
+                                    },
+                                    Content = new StringContent(
+                                        JsonConvert.SerializeObject(
+                                            prequalRequest,
+                                            new JsonSerializerSettings
+                                            {
+                                                NullValueHandling = NullValueHandling.Ignore,
+                                            }
+                                        ),
+                                        Encoding.UTF8,
+                                        "application/x-www-form-urlencoded"
+                                    ),
+                                };
+
+                                httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                                    "application/json"
+                                );
+
                                 continue;
                             }
                             else
