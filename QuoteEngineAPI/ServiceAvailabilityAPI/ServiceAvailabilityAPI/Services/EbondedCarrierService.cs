@@ -91,6 +91,11 @@ namespace EbondedCarrier.Services
         private static SemaphoreSlim _comcastPool = new SemaphoreSlim(6);
 
         /// <summary>
+        /// ATT Pool for Load Balancing
+        /// </summary>
+        private static SemaphoreSlim _attPool = new SemaphoreSlim(6);
+
+        /// <summary>
         /// An instance of IMemoryCache used for caching data.
         /// </summary>
         private readonly IMemoryCache _memoryCache;
@@ -649,7 +654,7 @@ namespace EbondedCarrier.Services
                                 .SendAsync(verizonRequest)
                                 .Result.Content.ReadAsStringAsync()
                                 .Result;
-                        }
+                            }
 
                         if (HelperClass.IsValidJson(apiResult))
                         {
@@ -927,6 +932,8 @@ namespace EbondedCarrier.Services
 
             try
             {
+                await _attPool.WaitAsync();
+
                 //Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(
                     quoteRequestLocationProductId,
@@ -984,30 +991,60 @@ namespace EbondedCarrier.Services
 
                     ServicePointManager.Expect100Continue = true;
                     ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                    var responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
-                    var headers = responseObject.Headers;
+                    HttpResponseMessage responseObject = null;
+                    HttpResponseHeaders headers = null;
                     string responseAtt = string.Empty;
 
-                    _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] | Status: ({responseObject.StatusCode})");
-
-                    if (
-                            responseObject.StatusCode == HttpStatusCode.OK
-                            || responseObject.StatusCode == HttpStatusCode.BadRequest
-                    )
+                    // Initial Request Error Loop
+                    // Sometimes, ATT closes the connection under load and an exception of: Error while copying content to a stream. is thrown
+                    // Handling on the initial request, all other retry logic falls into the generic retry.
+                    for (var x = 0; x < 3; x++)
                     {
-                        responseAtt = await responseObject.Content.ReadAsStringAsync();
+                        try
+                        {
+                            responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
+                            headers = responseObject.Headers;
 
-                        _logger.LogInformation($"ATT Response Body [{quoteRequestLocationProductId}]: {responseAtt}");
-                    }                    
+                            _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] | Status: ({responseObject.StatusCode})");
+
+                            if (
+                                    responseObject.StatusCode == HttpStatusCode.OK
+                                    || responseObject.StatusCode == HttpStatusCode.BadRequest
+                            )
+                            {
+                                responseAtt = await responseObject.Content.ReadAsStringAsync();
+
+                                _logger.LogInformation($"ATT Response Body [{quoteRequestLocationProductId}]: {responseAtt}");
+                            }
+
+                            break;
+                        }
+                        catch (Exception ex)
+                        {
+                            if (StringHelper.CompareString(ex.Message, "copying content to a stream", StringHelper.ComparisonType.Contains))
+                            {
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()} ATT Closed the Connection for [{quoteRequestLocationProductId}] | Retry Attempt #: {x + 1}");
+                                continue;
+                            }
+                            else
+                            {
+                                throw;
+                            }
+                        }
+                    }
 
                     AttReponse.attAltAddress altAddress = new AttReponse.attAltAddress();
                     AttReponse.AttQualResponse attReponse = new AttReponse.AttQualResponse();
 
                     if (
-                        responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
-                        || (responseObject.StatusCode != HttpStatusCode.OK && responseObject.StatusCode != HttpStatusCode.BadRequest)
-                        || StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
-                        || StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)                        
+                        responseObject != null
+                        &&
+                        (
+                            responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
+                            || (responseObject.StatusCode != HttpStatusCode.OK && responseObject.StatusCode != HttpStatusCode.BadRequest)
+                            || StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
+                            || StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
+                        )
                     )
                     {
                         for (int i = 0; i < 8; i++)
@@ -1022,7 +1059,7 @@ namespace EbondedCarrier.Services
 
                                 _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ATT Rate Limit Exceeded");
 
-                                if (headers.TryGetValues("Retry-After", out retryAfterHeader))
+                                if (headers != null && headers.TryGetValues("Retry-After", out retryAfterHeader))
                                 {
                                     var firstRetryHeader = retryAfterHeader.FirstOrDefault();
 
@@ -1084,30 +1121,48 @@ namespace EbondedCarrier.Services
 
                             ServicePointManager.Expect100Continue = true;
                             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                            responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
 
-                            _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] | Status: ({responseObject.StatusCode})");
-
-                            if (
-                                responseObject.StatusCode == HttpStatusCode.OK
-                                || responseObject.StatusCode == HttpStatusCode.BadRequest
-                            )
+                            try
                             {
-                                responseAtt = await responseObject.Content.ReadAsStringAsync();
+                                responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
+                                headers = responseObject.Headers;
+
+                                _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] | Status: ({responseObject.StatusCode})");
 
                                 if (
-                                        !string.IsNullOrEmpty(responseAtt) && 
-                                        (
-                                            !StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains)
-                                            || !StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
-                                        )    
+                                    responseObject.StatusCode == HttpStatusCode.OK
+                                    || responseObject.StatusCode == HttpStatusCode.BadRequest
                                 )
                                 {
-                                    _logger.LogInformation($"ATT Response Body [{quoteRequestLocationProductId}]: {responseAtt}");
+                                    responseAtt = await responseObject.Content.ReadAsStringAsync();
 
-                                    break;
+                                    if (
+                                            !string.IsNullOrEmpty(responseAtt) &&
+                                            (
+                                                !StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains)
+                                                || !StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
+                                            )
+                                    )
+                                    {
+                                        _logger.LogInformation($"ATT Response Body [{quoteRequestLocationProductId}]: {responseAtt}");
+
+                                        break;
+                                    }
                                 }
-                            }                                                          
+                            }
+                            catch (Exception ex)
+                            {
+                                if (StringHelper.CompareString(ex.Message, "copying content to a stream", StringHelper.ComparisonType.Contains))
+                                {
+                                    _logger.LogInformation($"{LoggingUtils.GetCallerName()} ATT Closed the Connection for [{quoteRequestLocationProductId}]");
+
+                                    continue;
+                                }
+                                else
+                                {
+                                    throw;
+                                }
+                            }                                                                                      
                         }
                     }
 
@@ -1231,6 +1286,8 @@ namespace EbondedCarrier.Services
             }
             finally
             {
+                _attPool.Release();
+
                 APM.endSpan(childSpan);
             }
             return dto;
