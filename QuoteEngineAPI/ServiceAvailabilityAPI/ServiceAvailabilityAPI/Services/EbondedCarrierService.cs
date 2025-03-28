@@ -641,6 +641,10 @@ namespace EbondedCarrier.Services
                             "application/json"
                         );
 
+                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon Again");
+
+                        Thread.Sleep(5000);
+
                         _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon Retry Attempt #: {retryAttempt}");
                     }
                 }
@@ -734,6 +738,10 @@ namespace EbondedCarrier.Services
                                 verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
                                     "application/json"
                                 );
+
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon Again");
+
+                                Thread.Sleep(5000);
 
                                 _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon Retry Attempt #: {retryAttempt}");
                             }
