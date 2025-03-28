@@ -2114,18 +2114,24 @@ namespace ServiceAvailabilityAPI.Repositories
             var providersReturnedByNI = new List<string>();
 
             // Telco
-            if (!string.IsNullOrEmpty(niResponse.Body.Data.Telco.Lec))
+            if (!string.IsNullOrWhiteSpace(niResponse?.Body?.Data?.Telco?.Lec))
                 providersReturnedByNI.Add(niResponse.Body.Data.Telco.Lec);
 
             // CableCo
-            if (!string.IsNullOrEmpty(niResponse.Body.Data.CableCo.CableProvider))
+            if (!string.IsNullOrWhiteSpace(niResponse?.Body?.Data?.CableCo?.CableProvider))
                 providersReturnedByNI.Add(niResponse.Body.Data.CableCo.CableProvider);
 
             // Onnet
-            providersReturnedByNI.AddRange(niResponse.Body.Data.Onnet.Providers);
+            if (niResponse?.Body?.Data?.Onnet?.Providers != null)
+            {
+                providersReturnedByNI.AddRange(niResponse.Body.Data.Onnet.Providers);
+            }
 
             // Nearnet
-            providersReturnedByNI.AddRange(niResponse.Body.Data.Nearnet.Providers);
+            if (niResponse?.Body?.Data?.Nearnet?.Providers != null)
+            {
+                providersReturnedByNI.AddRange(niResponse.Body.Data.Nearnet.Providers);
+            }
 
             providersReturnedByNI = providersReturnedByNI.Distinct().ToList();
 
