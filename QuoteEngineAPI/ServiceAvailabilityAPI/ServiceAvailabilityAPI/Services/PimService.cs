@@ -2193,7 +2193,7 @@ namespace ServiceAvailabilityAPI.Services
                     bool IsNotPIMProcessed = false;
 
                     _connectFiberResponseList = _connectFiberResponseList
-                        .DistinctBy(r => new { r.GraniteVendor, r.GraniteProductAlias })
+                        .DistinctBy(r => new { r.GraniteVendor, r.GraniteAccessType, r.GraniteProductGroup, r.GraniteProductAlias })
                         .ToList();
 
                     foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
