@@ -575,37 +575,84 @@ namespace EbondedCarrier.Services
                 string apiResult = "";
 
                 //Call Verizon API
-                using (var client = new HttpClient(handler))
+                var client = new HttpClient(handler);
+
+                ServicePointManager.Expect100Continue = true;
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                var verizonRequest = new HttpRequestMessage
                 {
-                    ServicePointManager.Expect100Continue = true;
-                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                    var verizonRequest = new HttpRequestMessage
+                    Method = HttpMethod.Post,
+                    RequestUri = new Uri(_config.VerizonAPIConfig.APIUrl),
+                    Headers =
                     {
-                        Method = HttpMethod.Post,
-                        RequestUri = new Uri(_config.VerizonAPIConfig.APIUrl),
-                        Headers =
-                        {
-                            { "authType", _config.VerizonAPIConfig.authType },
-                            { "apiKey", _config.VerizonAPIConfig.apiKey },
-                        },
-                        Content = new StringContent(
-                            JsonConvert.SerializeObject(verizonPrequalRequest),
-                            Encoding.UTF8,
-                            "application/json"
-                        ),
-                    };
-
-                    verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                        { "authType", _config.VerizonAPIConfig.authType },
+                        { "apiKey", _config.VerizonAPIConfig.apiKey },
+                    },
+                    Content = new StringContent(
+                        JsonConvert.SerializeObject(verizonPrequalRequest),
+                        Encoding.UTF8,
                         "application/json"
-                    );
+                    ),
+                };
 
-                    apiResult = client
-                        .SendAsync(verizonRequest)
-                        .Result.Content.ReadAsStringAsync()
-                        .Result;
+                verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                    "application/json"
+                );
+
+                HttpResponseMessage apiResponse;
+
+                bool isSuccess = false;
+                int retryAttempt = 0;
+
+                while (!isSuccess && retryAttempt < 5)
+                {
+                    retryAttempt++;
+                    apiResponse = await client.SendAsync(verizonRequest);
+
+                    if (
+                        apiResponse.StatusCode == HttpStatusCode.OK
+                        || apiResponse.StatusCode == HttpStatusCode.BadRequest
+                    )
+                    {
+                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon Request was Successful");
+                        isSuccess = true;
+                        apiResult = await apiResponse.Content.ReadAsStringAsync();
+                        break;
+                    }
+                    else
+                    {
+                        verizonRequest = new HttpRequestMessage
+                        {
+                            Method = HttpMethod.Post,
+                            RequestUri = new Uri(_config.VerizonAPIConfig.APIUrl),
+                            Headers =
+                            {
+                                { "authType", _config.VerizonAPIConfig.authType },
+                                { "apiKey", _config.VerizonAPIConfig.apiKey },
+                            },
+                            Content = new StringContent(
+                                JsonConvert.SerializeObject(verizonPrequalRequest),
+                                Encoding.UTF8,
+                                "application/json"
+                            ),
+                        };
+
+                        verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                            "application/json"
+                        );
+
+                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon Again");
+
+                        Thread.Sleep(5000);
+
+                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon Retry Attempt #: {retryAttempt}");
+                    }
                 }
 
-                if (HelperClass.IsValidJson(apiResult))
+                if (
+                    isSuccess
+                    && HelperClass.IsValidJson(apiResult)
+                )
                 {
                     VerizonResponse.ResponseObject result =
                         JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(apiResult);
@@ -626,37 +673,84 @@ namespace EbondedCarrier.Services
                         handler.ClientCertificates.Add(cert);
 
                         // Call Verizon API
-                        using (var client = new HttpClient(handler))
+                        client = new HttpClient(handler);
+                        
+                        ServicePointManager.Expect100Continue = true;
+                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+
+                        verizonRequest = new HttpRequestMessage
                         {
-                            ServicePointManager.Expect100Continue = true;
-                            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                            var verizonRequest = new HttpRequestMessage
+                            Method = HttpMethod.Post,
+                            RequestUri = new Uri(_config.VerizonAPIConfig.APIUrl),
+                            Headers =
                             {
-                                Method = HttpMethod.Post,
-                                RequestUri = new Uri(_config.VerizonAPIConfig.APIUrl),
-                                Headers =
-                                {
-                                    { "authType", _config.VerizonAPIConfig.authType },
-                                    { "apiKey", _config.VerizonAPIConfig.apiKey },
-                                },
-                                Content = new StringContent(
-                                    JsonConvert.SerializeObject(verizonPrequalRequest),
-                                    Encoding.UTF8,
-                                    "application/json"
-                                ),
-                            };
-
-                            verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                                { "authType", _config.VerizonAPIConfig.authType },
+                                { "apiKey", _config.VerizonAPIConfig.apiKey },
+                            },
+                            Content = new StringContent(
+                                JsonConvert.SerializeObject(verizonPrequalRequest),
+                                Encoding.UTF8,
                                 "application/json"
-                            );
+                            ),
+                        };
 
-                            apiResult = client
-                                .SendAsync(verizonRequest)
-                                .Result.Content.ReadAsStringAsync()
-                                .Result;
+                        verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                            "application/json"
+                        );
+
+                        isSuccess = false;
+                        retryAttempt = 0;
+
+                        while (!isSuccess && retryAttempt < 5)
+                        {
+                            retryAttempt++;
+                            apiResponse = await client.SendAsync(verizonRequest);
+
+                            if (
+                                apiResponse.StatusCode == HttpStatusCode.OK
+                                || apiResponse.StatusCode == HttpStatusCode.BadRequest
+                            )
+                            {
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon Request was Successful");
+
+                                isSuccess = true;
+                                apiResult = await apiResponse.Content.ReadAsStringAsync();
+                                break;
                             }
+                            else
+                            {
+                                verizonRequest = new HttpRequestMessage
+                                {
+                                    Method = HttpMethod.Post,
+                                    RequestUri = new Uri(_config.VerizonAPIConfig.APIUrl),
+                                    Headers =
+                                    {
+                                        { "authType", _config.VerizonAPIConfig.authType },
+                                        { "apiKey", _config.VerizonAPIConfig.apiKey },
+                                    },
+                                    Content = new StringContent(
+                                        JsonConvert.SerializeObject(verizonPrequalRequest),
+                                        Encoding.UTF8,
+                                        "application/json"
+                                    ),
+                                };
 
-                        if (HelperClass.IsValidJson(apiResult))
+                                verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                                    "application/json"
+                                );
+
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon Again");
+
+                                Thread.Sleep(5000);
+
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon Retry Attempt #: {retryAttempt}");
+                            }
+                        }
+
+                        if (
+                            isSuccess
+                            && HelperClass.IsValidJson(apiResult)
+                        )
                         {
                             result = JsonConvert.DeserializeObject<VerizonResponse.ResponseObject>(
                                 apiResult
