@@ -2245,7 +2245,7 @@ namespace EbondedCarrier.Services
 
                                 result = await serviceClient.processSyncRequestAsync(
                                     Serializer.SerializeToXmlString(clRequest)
-                                );
+                               );
 
                                 if (!string.IsNullOrEmpty(result))
                                 {
@@ -2284,7 +2284,8 @@ namespace EbondedCarrier.Services
                     );
                     
                     if (
-                        LumenResponse?.ADDR_VAL_RESP != null
+                        isSuccess
+                        && LumenResponse?.ADDR_VAL_RESP != null
                         && LumenResponse?.ADDR_VAL_RESP?.SVC_ADDR_INFO?.SVC_ADDR_RANGE?.Length > 0
                     )
                     {
