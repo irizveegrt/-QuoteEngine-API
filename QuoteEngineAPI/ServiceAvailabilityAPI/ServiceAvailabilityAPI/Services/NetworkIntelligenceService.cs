@@ -209,8 +209,8 @@ namespace NetworkIntelligence.Services
 
                 gotoExecute:
                 // var responseJson = (await client.ExecuteAsync(request)).Content;
-                var restResponse = client.ExecuteAsync(request);
-                var restResult = restResponse.Result;
+                var restResponse = await client.ExecuteAsync(request);
+                var restResult = restResponse;
                 var responseJson = restResult.Content;
                 _logger.LogInformation(
                     "NetworkIntelligenceService:QueryNetworkIntelligenceApi "
