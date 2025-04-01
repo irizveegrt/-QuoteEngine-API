@@ -2268,7 +2268,9 @@ namespace EbondedCarrier.Services
                             }
                             else
                             {
-                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Got Error from Lumen: {ex.Message}");
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Got Error from Lumen: {ex.Message} | Waiting for 5s before Querying again");
+
+                                Thread.Sleep(5000);
                             }
 
                             retryCount++;
