@@ -2179,10 +2179,7 @@ namespace EbondedCarrier.Services
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Lumen", "EbondedCarrier");
 
-            _logger.LogInformation(
-                "EbondedCarrierService:QueryLumenPrequal - {0}",
-                quoteRequestLocationProductId
-            );
+            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: {quoteRequestLocationProductId}");
 
             try
             {
@@ -2262,18 +2259,20 @@ namespace EbondedCarrier.Services
                         {
                             if (StringHelper.CompareString(ex.Message, "unauthorized", StringHelper.ComparisonType.Contains))
                             {
-                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Got Un-Authorized from Lumen Error: {ex.Message}");
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: {quoteRequestLocationProductId} | Got Un-Authorized from Lumen Error: {ex.Message}");
 
                                 access_token = await GetLumenToken(true);
                             }
                             else
                             {
-                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Got Error from Lumen: {ex.Message} | Waiting for 5s before Querying again");
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: {quoteRequestLocationProductId} | Got Error from Lumen: {ex.Message} | Waiting for 5s before Querying again");
 
                                 Thread.Sleep(5000);
                             }
 
                             retryCount++;
+
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: {quoteRequestLocationProductId} | Retry Attempt #: {retryCount}");
                         }
                     }
 
@@ -2282,7 +2281,7 @@ namespace EbondedCarrier.Services
                     channelFactory.Close();
 
                     _logger.LogInformation(
-                        $"Lumen Response: {Serializer.SerializeToXmlString(LumenResponse)}"
+                        $"Lumen Response: {quoteRequestLocationProductId} | {Serializer.SerializeToXmlString(LumenResponse)}"
                     );
                     
                     if (
@@ -2338,7 +2337,7 @@ namespace EbondedCarrier.Services
             catch (NullReferenceException ex)
             {
                 _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()} (4fdf3496-5108-47f4-9d9b-7446e3c24cd6) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                    $"{LoggingUtils.GetCallerName()} (4fdf3496-5108-47f4-9d9b-7446e3c24cd6) {quoteRequestLocationProductId} | Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
                 );
 
                 //Update status: FootprintFailed
@@ -2360,7 +2359,7 @@ namespace EbondedCarrier.Services
             catch (Exception ex)
             {
                 _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()} (690b5c43-68c4-4f7d-bcae-b49a924af144) Exception: {ex.Message}"
+                    $"{LoggingUtils.GetCallerName()} (690b5c43-68c4-4f7d-bcae-b49a924af144) {quoteRequestLocationProductId} | Exception: {ex.Message}"
                 );
 
                 //Update status: FootprintFailed
@@ -6687,7 +6686,7 @@ namespace EbondedCarrier.Services
             lpr.HDR = HDR;
             lpr.LOOP_QUAL_REQ = loop;
 
-            _logger.LogInformation($"Lumen Request: {Serializer.SerializeToXmlString(lpr)}");
+            _logger.LogInformation($"Lumen Request: {quoteLocationProductID} | {Serializer.SerializeToXmlString(lpr)}");
             return lpr;
         }
 
