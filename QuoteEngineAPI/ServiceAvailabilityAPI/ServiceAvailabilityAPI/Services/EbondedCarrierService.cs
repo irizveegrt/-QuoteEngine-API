@@ -2498,7 +2498,7 @@ namespace EbondedCarrier.Services
             ISpan childSpan = APM.getChildSpan("Frontier", "EbondedCarrier");
 
             _logger.LogInformation(
-                "EbondedCarrierService:QueryFrontierPrequal - " + quoteRequestLocationProductId
+                $"{LoggingUtils.GetCallerName()} - {quoteRequestLocationProductId}"
             );
 
             try
@@ -2526,10 +2526,7 @@ namespace EbondedCarrier.Services
                 string formattedResponseXml = "";
 
                 _logger.LogInformation(
-                    "EbondedCarrierService:QueryFrontierPrequal - Request for QuoteRequestLocationProductId - "
-                        + quoteRequestLocationProductId
-                        + " - "
-                        + formattedRequestXml
+                    $"{LoggingUtils.GetCallerName()} - Request for QuoteRequestLocationProductId - {quoteRequestLocationProductId} - {formattedRequestXml}"
                 );                
 
                 X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
@@ -2537,7 +2534,7 @@ namespace EbondedCarrier.Services
 
                 var binding = new BasicHttpsBinding();
                 var endpoint = new EndpointAddress(new Uri(_config.FrontierAPIConfig.APIUrl));
-                dynamic channelFactory = new ChannelFactory<FrontierRequest.lsrport>(
+                var channelFactory = new ChannelFactory<FrontierRequest.lsrport>(
                     binding,
                     endpoint
                 );
@@ -2547,6 +2544,7 @@ namespace EbondedCarrier.Services
                     _config.FrontierAPIConfig.CertName,
                     true
                 );
+
                 if (cert.Count > 0)
                 {
                     channelFactory.Credentials.ClientCertificate.Certificate = cert[0];
@@ -2556,37 +2554,83 @@ namespace EbondedCarrier.Services
                         HttpClientCredentialType.Certificate;
                     localserviceporesponse FrontierResponse = new localserviceporesponse();
 
-                    using (new OperationContextScope((IClientChannel)serviceClient))
+                    bool isSuccess = false;
+                    int retryCount = 0;
+                    string result = string.Empty;
+                    while (!isSuccess && retryCount < 5)
                     {
-                        HttpRequestMessageProperty request = new HttpRequestMessageProperty();
+                        try
+                        {
+                            using (new OperationContextScope((IClientChannel)serviceClient))
+                            {
+                                MessageHeader SecurityHeader = MessageHeader.CreateHeader(
+                                    "Security",
+                                    "http://schemas.xmlsoap.org/ws/2002/07/secext",
+                                    securityHeader
+                                );
+                                OperationContext.Current.OutgoingMessageHeaders.Add(SecurityHeader);
 
-                        MessageHeader SecurityHeader = MessageHeader.CreateHeader(
-                            "Security",
-                            "http://schemas.xmlsoap.org/ws/2002/07/secext",
-                            securityHeader
-                        );
-                        OperationContext.Current.OutgoingMessageHeaders.Add(SecurityHeader);
+                                MessageHeader _tmlHeader = MessageHeader.CreateHeader(
+                                    "tMLHeader",
+                                    "http://tml.t1m1.org/tML.Transport.xsd",
+                                    tmlHeader
+                                );
+                                OperationContext.Current.OutgoingMessageHeaders.Add(_tmlHeader);
+                                result = await serviceClient.processSyncRequestAsync(
+                                    Serializer.SerializeToXmlString(lsr)
+                                );
+                                
+                                if (OperationContext.Current.IncomingMessageProperties.TryGetValue("httpResponse", out var responseObject))
+                                {
+                                    var getType = responseObject.GetType();
+                                    if (getType?.Name == "HttpResponseMessageProperty")
+                                    {
+                                        HttpResponseMessageProperty responseMessageProperty = (HttpResponseMessageProperty)responseObject;
 
-                        MessageHeader _tmlHeader = MessageHeader.CreateHeader(
-                            "tMLHeader",
-                            "http://tml.t1m1.org/tML.Transport.xsd",
-                            tmlHeader
-                        );
-                        OperationContext.Current.OutgoingMessageHeaders.Add(_tmlHeader);
-                        var result = await serviceClient.processSyncRequestAsync(
-                            Serializer.SerializeToXmlString(lsr)
-                        );
-                        FrontierResponse =
+                                        if (responseMessageProperty.StatusCode == HttpStatusCode.OK)
+                                        {
+                                            isSuccess = true;
+                                            break;
+                                        }
+                                    }
+                                }
+
+                                if (!string.IsNullOrEmpty(result))
+                                {
+                                    isSuccess = true;
+                                    break;
+                                }
+                                else
+                                {
+                                    retryCount++;
+
+                                    _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Got Empty Response from Frontier | Sleeping for 5s before Querying Frontier again");
+
+                                    Thread.Sleep(5000);
+                                    retryCount++;
+
+                                    _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Retry Attempt #: {retryCount}");
+                                }
+                            }
+                        }
+                        catch (Exception ex) when (ex is TimeoutException || ex is CommunicationException)
+                        {
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Got Error from Frontier: {ex.Message} | Sleeping for 5s before Querying Frontier again");
+
+                            Thread.Sleep(5000);
+                            retryCount++;
+
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Retry Attempt #: {retryCount}");
+                        }                        
+                    }                    
+
+                    FrontierResponse =
                             Serializer.DeserializeFromXmlString<localserviceporesponse>(result);
 
-                        formattedResponseXml = FormatXmlForLogging(result);
-                    }
+                    formattedResponseXml = FormatXmlForLogging(result);
 
                     _logger.LogInformation(
-                        "EbondedCarrierService:QueryFrontierPrequal Response for QuoteRequestLocationProductId - "
-                            + quoteRequestLocationProductId
-                            + " - "
-                            + formattedResponseXml
+                        $"{LoggingUtils.GetCallerName()} Response for QuoteRequestLocationProductId - {quoteRequestLocationProductId} - {formattedResponseXml}"
                     );
 
                     localserviceporesponseLoopqualificationdslresponse objResponseItem =
@@ -2598,7 +2642,6 @@ namespace EbondedCarrier.Services
                     {
                         alternateAddress = MapFrontierAltAddress(objResponseItem.location);
                     }
-                    ;
 
                     //Save frontier Response
                     if (
@@ -2631,8 +2674,7 @@ namespace EbondedCarrier.Services
                 else
                 {
                     _logger.LogInformation(
-                        "EbondedCarrierService Failed QueryFrontierPrequal: No Certificate Found "
-                            + _config.FrontierAPIConfig.CertName
+                        $"{LoggingUtils.GetCallerName()} ({quoteRequestLocationProductId}) Failed: No Certificate Found {_config.FrontierAPIConfig.CertName}"
                     );
                     dto = new();
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
@@ -2644,7 +2686,7 @@ namespace EbondedCarrier.Services
             catch (NullReferenceException ex)
             {
                 _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()} (ded181d8-ff4e-46c3-89e1-78fb976bb68d) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                    $"{LoggingUtils.GetCallerName()} (ded181d8-ff4e-46c3-89e1-78fb976bb68d) ({quoteRequestLocationProductId}) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
                 );
 
                 //Update status: FootprintFailed
@@ -2666,7 +2708,7 @@ namespace EbondedCarrier.Services
             catch (Exception ex)
             {
                 _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()} (094e4236-fd75-4e62-a30e-c0f8c37d28ce) Exception: {ex.Message}"
+                    $"{LoggingUtils.GetCallerName()} (094e4236-fd75-4e62-a30e-c0f8c37d28ce) ({quoteRequestLocationProductId}) Exception: {ex.Message}"
                 );
 
                 //Update status: FootprintFailed
