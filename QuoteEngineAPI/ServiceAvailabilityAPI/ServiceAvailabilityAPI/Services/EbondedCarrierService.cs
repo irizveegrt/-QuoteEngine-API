@@ -2887,41 +2887,62 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
+                bool isSuccess = false;
+                int retryCount = 0;
                 EbondedCarrierRequest.Windstream.WindstreamRequest WSRequest =
                     WindstreamRequestMapper(location);
                 WindstreamResponse.WindstreamPrequalResponse WindstreamResponse =
                     new WindstreamResponse.WindstreamPrequalResponse();
-
-                string jsonRequest = JsonConvert.SerializeObject(
-                    WSRequest,
-                    new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
-                );
                 string responseWS = string.Empty;
 
-                string windstreamRequestForLogging = jsonRequest
-                    .Replace(WSRequest.UserInfo.Username, "")
-                    .Replace(WSRequest.UserInfo.Password, "");
-
-                //used for debugging
-                _logger.LogInformation(
-                    "EbondedCarrierService:QueryWindstreamPrequal - Request for QuoteRequestLocationProductId - "
-                        + quoteRequestLocationProductId
-                        + " - "
-                        + windstreamRequestForLogging
-                );
-
-                using (var httpClient = new HttpClient())
+                while (!isSuccess && retryCount < 5)
                 {
-                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    string jsonRequest = JsonConvert.SerializeObject(
+                        WSRequest,
+                        new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
+                    );                   
 
-                    ServicePointManager.Expect100Continue = true;
-                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                    var content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
-                    responseWS = httpClient
-                        .PostAsync(_config.WindstreamAPIConfig.APIUrl, content)
-                        .Result.Content.ReadAsStringAsync()
-                        .Result;
+                    string windstreamRequestForLogging = jsonRequest
+                        .Replace(WSRequest.UserInfo.Username, "")
+                        .Replace(WSRequest.UserInfo.Password, "");
+
+                    //used for debugging
+                    _logger.LogInformation(
+                        "EbondedCarrierService:QueryWindstreamPrequal - Request for QuoteRequestLocationProductId - "
+                            + quoteRequestLocationProductId
+                            + " - "
+                            + windstreamRequestForLogging
+                    );
+
+                    using (var httpClient = new HttpClient())
+                    {
+                        httpClient.DefaultRequestHeaders.Accept.Clear();
+
+                        ServicePointManager.Expect100Continue = true;
+                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                        var content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
+                        var responseObj = await httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content);
+
+                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Windstream Response Status: {responseObj.StatusCode}");
+
+                        if (responseObj.StatusCode == HttpStatusCode.OK)
+                        {
+                            isSuccess = true;
+                            responseWS = await responseObj.Content.ReadAsStringAsync();
+                            break;
+                        }
+                        else
+                        {
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Sleeping for 5s before Querying Windstream again");
+
+                            Thread.Sleep(5000);
+                            retryCount++;
+
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Retry Attempt #: {retryCount}");
+                        }
+                    }
                 }
+                
                 
                 _logger.LogInformation(
                     "EbondedCarrierService:QueryWindstreamPrequal -  Response for QuoteRequestLocationProductId - "
@@ -2977,7 +2998,7 @@ namespace EbondedCarrier.Services
             catch (NullReferenceException ex)
             {
                 _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()} (3a90cb8a-e029-42f7-9713-9c0f46b8dd04) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                    $"{LoggingUtils.GetCallerName()} (3a90cb8a-e029-42f7-9713-9c0f46b8dd04) ({quoteRequestLocationProductId}) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
                 );
 
                 //Update status: FootprintFailed
@@ -2999,7 +3020,7 @@ namespace EbondedCarrier.Services
             catch (Exception ex)
             {
                 _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()} (e3f9225b-c687-4746-870e-3f1583f3b230) Exception: {ex.Message}"
+                    $"{LoggingUtils.GetCallerName()} (e3f9225b-c687-4746-870e-3f1583f3b230) ({quoteRequestLocationProductId}) Exception: {ex.Message}"
                 );
 
                 //Update status: FootprintFailed
@@ -7823,10 +7844,22 @@ namespace EbondedCarrier.Services
 
             windstreamRequest.options = new EbondedCarrierRequest.Windstream.Options();
             windstreamRequest.options.Modem_rental = "Y";
-            //windstreamRequest.options.Bandwidth_needed = RequestLocation.Bandwidth_needed != "" ? RequestLocation.Bandwidth_needed + " MB" : "10 MB";
             windstreamRequest.options.Bandwidth_needed = "10 MB";
-            windstreamRequest.options.Static_ips =
-                RequestLocation.IPQty != "" ? RequestLocation.IPQty : "0";
+            string requestIpQty = "0";
+
+            if (RequestLocation.IPQty != "0" && int.TryParse(RequestLocation.IPQty, out int intQty))
+            {
+                if (intQty > 0 && intQty <= 2)
+                {
+                    requestIpQty = "2";
+                }
+                else if (intQty > 2)
+                {
+                    requestIpQty = "6";
+                }
+            }
+
+            windstreamRequest.options.Static_ips = requestIpQty;
 
             return windstreamRequest;
         }
