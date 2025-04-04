@@ -7053,7 +7053,7 @@ namespace ServiceAvailabilityAPI.Services
                     : term.ToLower().Contains("mtm") ? term.ToUpper()
                     : string.Concat(term.Trim(), " YR");
 
-                if (string.IsNullOrEmpty(carrier))
+                if (quoteType == QuoteType.A3 && string.IsNullOrEmpty(carrier))
                 {
                     // MRC
                     _pimSearchList.Add(
@@ -7255,7 +7255,7 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
                 _pimResponse = await ConnectPIMApi(_pimSearchList);
-                _logger.LogInformation("Received PIM Response EpikBB");
+                _logger.LogInformation($"Received PIM Response EpikBB ({quoteRequestLocationProductId})");
 
                 #region Process For Response
 
@@ -7383,7 +7383,7 @@ namespace ServiceAvailabilityAPI.Services
                     QuoteDetailStatus.ErrorPIM.ToString()
                 );
                 _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()} (86e15969-d6de-48b3-adae-51b5afc205bd) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                    $"{LoggingUtils.GetCallerName()} ({quoteRequestLocationProductId}) (86e15969-d6de-48b3-adae-51b5afc205bd) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
                 );
             }
             catch (Exception ex)
@@ -7395,7 +7395,7 @@ namespace ServiceAvailabilityAPI.Services
                     QuoteDetailStatus.ErrorPIM.ToString()
                 );
                 _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()} (7365081e-f268-40e6-ad31-18a0ae1b0915) Exception: {ex.Message}"
+                    $"{LoggingUtils.GetCallerName()} ({quoteRequestLocationProductId}) (7365081e-f268-40e6-ad31-18a0ae1b0915) Exception: {ex.Message}"
                 );
             }
             finally
