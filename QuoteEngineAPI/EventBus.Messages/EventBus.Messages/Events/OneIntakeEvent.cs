@@ -54,8 +54,14 @@ namespace EventBus.Messages.Events
         /// </summary>
         public string Term { get; set; }
 
+        /// <summary>
+        /// The Access Type for Epik OneIntake
+        /// </summary>
         public string AccessType { get; set; }
 
+        /// <summary>
+        /// For Epik OneIntake Quotes
+        /// </summary>
         public string ProductCodeDesc { get; set; }
 
         /// <summary>

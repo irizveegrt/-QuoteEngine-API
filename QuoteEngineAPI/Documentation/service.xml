@@ -7948,6 +7948,13 @@
             <param name="context"></param>
             <returns>Sends the response message back through the DIA Service Response Queue</returns>
         </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.OneIntakeEpikEvent})">
+            <summary>
+            Event Consumer for OneIntake Epik Quotes
+            </summary>
+            <param name="context"></param>
+            <returns>Sends the message back through the BB response Queue</returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer})">
             <summary>
             Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.

@@ -392,6 +392,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             }
         }
 
+        /// <summary>
+        /// Event Consumer for OneIntake Epik Quotes
+        /// </summary>
+        /// <param name="context"></param>
+        /// <returns>Sends the message back through the BB response Queue</returns>
         public async Task Consume(ConsumeContext<OneIntakeEpikEvent> context)
         {
             var returnEventData = new ConnectedToFiberBroadbandResponseEvent();

@@ -955,6 +955,16 @@
             Term from the Quote Request for the Product
             </summary>
         </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.AccessType">
+            <summary>
+            The Access Type for Epik OneIntake
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.ProductCodeDesc">
+            <summary>
+            For Epik OneIntake Quotes
+            </summary>
+        </member>
         <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.ProductDesc">
             <summary>
             For MNS Bundles in the Product Desc field
