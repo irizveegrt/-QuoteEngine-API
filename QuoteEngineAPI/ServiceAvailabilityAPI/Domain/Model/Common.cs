@@ -263,6 +263,11 @@ namespace Domain.Model
         /// ATT Token Cache Key
         /// </summary>
         public const string ATT = "ATT-Token";
+
+        /// <summary>
+        /// Lumen Token Cache Key
+        /// </summary>
+        public const string Lumen = "Lumen-Token";
     }
 
     /// <summary>

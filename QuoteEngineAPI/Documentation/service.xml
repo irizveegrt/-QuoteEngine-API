@@ -35352,6 +35352,11 @@
             Single request to get ATT Token and Cache it at a time
             </summary>
         </member>
+        <member name="F:EbondedCarrier.Services.EbondedCarrierService._lumenTokenCachePool">
+            <summary>
+            Single request to get Lumen Token and Cache it at a time
+            </summary>
+        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.#ctor(Microsoft.Extensions.Logging.ILogger{EbondedCarrier.Services.EbondedCarrierService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers,Microsoft.Extensions.Caching.Memory.IMemoryCache)">
             <summary>
             Initializes a new instance of the <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/> class.
@@ -35430,6 +35435,12 @@
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.GetATTToken(System.Boolean)">
             <summary>
             Gets the ATT Token from the Memory Cache if it is cached, if not it will restrict 1 thread to get a new ATT Token and Cache the result
+            </summary>
+            <returns>Access Token</returns>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.GetLumenToken(System.Boolean)">
+            <summary>
+            Gets the Lumen Token from the Memory Cache if it is cached, if not it will restrict 1 thread to get a new Lumen Token and Cache the result
             </summary>
             <returns>Access Token</returns>
         </member>
