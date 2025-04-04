@@ -6,10 +6,13 @@ using System.Threading.Tasks;
 
 namespace EventBus.Messages.Events
 {
+    /// <summary>
+    /// For DIA OneIntake force Prequal
+    /// </summary>
     public class OneIntakeDIAEvent : ConnectedToFiberBroadbandEvent
     {
         /// <summary>
-        /// Represents the BB Circuit details
+        /// Represents the DIA Circuit details
         /// </summary>
         public List<OneIntakeNetworkIntelligenceApiV6Location> Locations { get; set; } = new();
     }
@@ -26,6 +29,17 @@ namespace EventBus.Messages.Events
     }
 
     /// <summary>
+    /// Override for the basic Epik Event for OneIntake quotes
+    /// </summary>
+    public class OneIntakeEpikEvent : ConnectedToFiberBroadbandEvent
+    {
+        /// <summary>
+        /// Represents the Epik Circuit details
+        /// </summary>
+        public List<OneIntakeNetworkIntelligenceApiV6Location> Locations { get; set; } = new();
+    }
+
+    /// <summary>
     /// The specific BB Location information for OneIntake locations
     /// </summary>
     public class OneIntakeNetworkIntelligenceApiV6Location : NetworkIntelligenceApiV6Location
@@ -34,6 +48,15 @@ namespace EventBus.Messages.Events
         /// The vendor the OneIntake requested
         /// </summary>
         public string vendor { get; set; }
+
+        /// <summary>
+        /// Term from the Quote Request for the Product
+        /// </summary>
+        public string Term { get; set; }
+
+        public string AccessType { get; set; }
+
+        public string ProductCodeDesc { get; set; }
 
         /// <summary>
         /// For MNS Bundles in the Product Desc field

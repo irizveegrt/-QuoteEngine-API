@@ -7004,6 +7004,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="stateCode">The State of the quote</param>
         /// <param name="country">The Country requested, US or Canada</param>
         /// <param name="epikVendors">Epik Vendors list that prequal</param>
+        /// <param name="quoteType">Adding Quote Type for OneIntake Quotes</param>
         /// <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -7023,7 +7024,8 @@ namespace ServiceAvailabilityAPI.Services
             string carrier,
             string stateCode,
             string country,
-            List<VendorMappingDto> epikVendors
+            List<VendorMappingDto> epikVendors,
+            QuoteType quoteType = QuoteType.A3
         )
         {
             _logger.LogInformation(
@@ -7119,7 +7121,32 @@ namespace ServiceAvailabilityAPI.Services
                 }
                 else
                 {
-                    string[] grtVendors = carrier.Split('/'); // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision
+                    List<string> grtVendors = new List<string> { }; // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision
+
+                    if (quoteType == QuoteType.A3)
+                    {
+                        grtVendors.AddRange(carrier.Split('/'));
+                    }
+                    else
+                    {
+                        if (
+                            StringHelper.CompareString(carrier, "Charter", StringHelper.ComparisonType.Equals)
+                            || StringHelper.CompareString(carrier, "Time Warner", StringHelper.ComparisonType.Equals)
+                        )
+                        {
+                            carrier = $"Spectrum - {carrier}";
+                        }
+
+                        if (
+                            StringHelper.CompareString(carrier, "Cablevision", StringHelper.ComparisonType.Equals)
+                            || StringHelper.CompareString(carrier, "Suddenlink", StringHelper.ComparisonType.Equals)
+                        )
+                        {
+                            carrier = $"Altice - {carrier}";
+                        }
+
+                        grtVendors.Add(carrier);
+                    }
 
                     //iterate by Vendor
                     foreach (var itemGrtVendor in grtVendors)
@@ -7169,16 +7196,23 @@ namespace ServiceAvailabilityAPI.Services
 
                     List<string> vendorsForModem = new List<string>(); // Modem needs to be sent once, each for Altice, Spectrum vendors.
 
-                    foreach (var item in epikVendors)
+                    if (quoteType == QuoteType.A3)
                     {
-                        if (item.GraniteVendor.Contains('/'))
+                        foreach (var item in epikVendors)
                         {
-                            vendorsForModem.Add(item.GraniteVendor.Split('/').FirstOrDefault());
+                            if (item.GraniteVendor.Contains('/'))
+                            {
+                                vendorsForModem.Add(item.GraniteVendor.Split('/').FirstOrDefault());
+                            }
+                            else
+                            {
+                                vendorsForModem.Add(item.GraniteVendor);
+                            }
                         }
-                        else
-                        {
-                            vendorsForModem.Add(item.GraniteVendor);
-                        }
+                    }
+                    else
+                    {
+                        vendorsForModem.Add(carrier);
                     }
 
                     vendorsForModem = vendorsForModem.Distinct().ToList();
