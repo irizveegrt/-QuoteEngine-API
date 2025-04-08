@@ -128,6 +128,11 @@ namespace Domain.Model
         public string GraniteSpeedUnit { get; set; }
 
         /// <summary>
+        /// From Partner Response Table, Primarily for Spectrum Symmetrical
+        /// </summary>
+        public string GraniteProductDetail3 { get; set; }
+
+        /// <summary>
         /// Gets or sets the market of the product for Windstream Tiers
         /// </summary>
         public string Market { get; set; }

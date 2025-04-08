@@ -6280,13 +6280,9 @@ namespace EbondedCarrier.Services
                     .partnerresponseOut
                     .locationdesc
             );
+            // GREEN: on-net
             dr["PrequalResults"] =
-                spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.servindicator.ToString()
-                + ": "
-                + spectrumPrequalReponse
-                    .channelPartnerCoaxCheckResponseElement
-                    .partnerresponseOut
-                    .locationdesc;
+                $"{spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.servindicator}: {spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.locationdesc}";
 
             dr["GraniteProductFamily"] = "Broadband";
             dr["GraniteProductType"] = "";
