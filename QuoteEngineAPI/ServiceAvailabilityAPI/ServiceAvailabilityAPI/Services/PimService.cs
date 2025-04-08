@@ -1692,20 +1692,29 @@ namespace ServiceAvailabilityAPI.Services
                     record.SetValue(record.GetOrdinal("Currency"), pp.currency);
 
                     //Note: Currently Wholesale rate for BB only, Channels rate for Pots only and price- i.e std_rate is for All
+                    decimal price = 0;
+                    if (!pp.hasErrors)
+                    {
+                        if (StringHelper.CompareString(quoteBusinessUnit, "Wholesale", StringHelper.ComparisonType.Equals) && pp.price_wholesale != null)
+                        {
+                            price = Convert.ToDecimal(pp.price_wholesale);
+                        }
+                        else if (StringHelper.CompareString(quoteBusinessUnit, "Channels", StringHelper.ComparisonType.Equals)
+                                    && StringHelper.CompareString(pp.productGroup, "POTS", StringHelper.ComparisonType.Equals)
+                                    && pp.price_Channel_Rate != null
+                        )
+                        {
+                            price = Convert.ToDecimal(pp.price_Channel_Rate);
+                        }
+                        else
+                        {
+                            price = Convert.ToDecimal(pp.price);
+                        }
+                    }                    
+
                     record.SetValue(
                         record.GetOrdinal("Price"),
-                        quoteBusinessUnit.Equals(
-                                "wholesale",
-                                StringComparison.InvariantCultureIgnoreCase
-                            )
-                                ? Convert.ToDecimal(pp.price_wholesale)
-                            : quoteBusinessUnit.Equals(
-                                "channels",
-                                StringComparison.InvariantCultureIgnoreCase
-                            )
-                            && pp.productGroup.ToUpper() == "POTS"
-                                ? Convert.ToDecimal(pp.price_Channel_Rate)
-                            : Convert.ToDecimal(pp.price)
+                        price
                     );
 
                     record.SetValue(record.GetOrdinal("PimProductPricingID"), pp.pricingId);
