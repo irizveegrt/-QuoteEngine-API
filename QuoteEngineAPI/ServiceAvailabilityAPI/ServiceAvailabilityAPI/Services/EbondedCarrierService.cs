@@ -2900,9 +2900,11 @@ namespace EbondedCarrier.Services
                     string jsonRequest = JsonConvert.SerializeObject(
                         WSRequest,
                         new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
-                    );                   
+                    );
 
-                    string windstreamRequestForLogging = jsonRequest
+                    string windstreamRequestForLogging = jsonRequest;                    
+
+                    windstreamRequestForLogging = windstreamRequestForLogging
                         .Replace(WSRequest.UserInfo.Username, "")
                         .Replace(WSRequest.UserInfo.Password, "");
 
