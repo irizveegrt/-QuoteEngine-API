@@ -47,6 +47,11 @@ namespace EventBus.Messages.Core
         public const string OneIntakeBBQueue = "oneintake-bb-queue";
 
         /// <summary>
+        /// OneIntake Epik queue
+        /// </summary>
+        public const string OneIntakeEpikQueue = "oneintake-epik-queue";
+
+        /// <summary>
         /// Represents the name of the address response queue.
         /// </summary>
         public const string AddressResponseQueue = "address-queue-response";

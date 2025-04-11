@@ -310,6 +310,12 @@ namespace ServiceAvailabilityAPI
                         c.ConfigureConsumer<OneIntakeEventConsumer>(ctx);
                     });
 
+                    cfg.ReceiveEndpoint(EventBusConstants.OneIntakeEpikQueue, c => {
+                        c.ConcurrentMessageLimit = 8;
+                        c.PrefetchCount = 8;
+                        c.ConfigureConsumer<OneIntakeEventConsumer>(ctx);
+                    });
+
                     cfg.ReceiveEndpoint(EventBusConstants.ServiceBBQueue, c => {
                         c.ConcurrentMessageLimit = 8;
                         c.PrefetchCount = 8;

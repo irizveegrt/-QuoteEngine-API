@@ -16,6 +16,7 @@ using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using QE.Business.Entities;
 using RestSharp;
+using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
 using static DomainQE.Models.Shared;
@@ -23,13 +24,13 @@ using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {
-    public class OneIntakeEventConsumer : IConsumer<OneIntakeBroadbandEvent>, IConsumer<OneIntakeDIAEvent>
+    public class OneIntakeEventConsumer : IConsumer<OneIntakeBroadbandEvent>, IConsumer<OneIntakeDIAEvent>, IConsumer<OneIntakeEpikEvent>
     {
         #region Fields
         /// <summary>
-        /// The logger used to log events, errors, or messages related to the EdgebootEventServiceConsumer.
+        /// The logger used to log events, errors, or messages related to the OneIntakeEventConsumer.
         /// </summary>
-        private readonly ILogger<EdgebootEventServiceConsumer> _logger;
+        private readonly ILogger<OneIntakeEventConsumer> _logger;
 
         /// <summary>
         /// The configuration settings for the server.
@@ -80,7 +81,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </summary>
         /// <param name="config">The configuration settings for the server.</param>
         /// <param name="sendEndpointProvider">The provider for sending messages to an endpoint.</param>
-        /// <param name="logger">The logger used to log events, errors, or messages related to the EdgebootEventServiceConsumer.</param>
+        /// <param name="logger">The logger used to log events, errors, or messages related to the OneIntakeEventConsumer.</param>
         /// <param name="pimService">The service used to interact with the Product Information Management (PIM) system.</param>
         /// <param name="cmsService">The service used to interact with the Content Management System (CMS).</param>
         /// <param name="quoteRepository">Quote Repo for unhandled exceptions</param>
@@ -89,7 +90,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         public OneIntakeEventConsumer(
             IOptionsMonitor<ServerConfiguration> config,
             ISendEndpointProvider sendEndpointProvider,
-            ILogger<EdgebootEventServiceConsumer> logger,
+            ILogger<OneIntakeEventConsumer> logger,
             PimService pimService,
             CmsService cmsService,
             QuoteRepository quoteRepository,
@@ -161,13 +162,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 returnEventData.CompanyID = context.Message.CompanyID;
                 returnEventData.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
-                _logger.LogInformation("Calling PIM");
-
                 #region pim - FindCheapeastProduct and cms invocation
 
                 //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
                 foreach (var productLocation in context.Message.Locations)
                 {
+                    _logger.LogInformation($"Calling PIM for {productLocation.QuoteRequestLocationProductId}");
+
                     var marketType = await QueryBBMarketType(
                         productLocation.Zip,
                         _broadbandRepository
@@ -305,10 +306,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 returnEventData.CompanyID = context.Message.CompanyID;
                 returnEventData.QuoteRequestLocationId = context.Message.QuoteRequestLocationId;
 
-                _logger.LogInformation("Calling PIM");
-
                 foreach (var productLocation in context.Message.Locations)
                 {
+                    _logger.LogInformation($"Calling PIM for {productLocation.QuoteRequestLocationProductId}");
+
                     var pimResponse = await _pimService.QueryForDIA(
                         productLocation.QuoteRequestLocationProductId,
                         0,
@@ -392,15 +393,153 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         }
 
         /// <summary>
+        /// Event Consumer for OneIntake Epik Quotes
+        /// </summary>
+        /// <param name="context"></param>
+        /// <returns>Sends the message back through the BB response Queue</returns>
+        public async Task Consume(ConsumeContext<OneIntakeEpikEvent> context)
+        {
+            var returnEventData = new ConnectedToFiberBroadbandResponseEvent();
+            ITransaction transaction = APM.getTransaction("OneIntake-Epik", ApiConstants.TypeRequest);
+
+            try
+            {
+                StringBuilder sb = new StringBuilder();
+                foreach (int item in context.Message.QuoteRequestLocationProductIds)
+                {
+                    sb.Append(item).Append(" ");
+                }
+
+                transaction.SetLabel(
+                    "Quote-Info",
+                    $"QE ID: {context.Message.QuoteRequestId} | QRL ID: {context.Message.QuoteRequestLocationId} | QLP ID: {sb}"
+                );
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestId);
+                transaction.SetLabel("QRL-ID", context.Message.QuoteRequestLocationId);
+                transaction.SetLabel("QLP-ID", sb.ToString());
+                transaction.SetLabel(
+                    "Company",
+                    $"{(string.IsNullOrEmpty(context.Message.CompanyID) ? "A3" : context.Message.CompanyID)}"
+                );
+
+                _logger.LogInformation(
+                    "OneIntakeEventConsumer.Consume Epik ENTER {0}",
+                    JsonConvert.SerializeObject(context)
+                );
+
+                returnEventData.QuoteRequestId = context.Message.QuoteRequestId;
+                returnEventData.CompanyID = context.Message.CompanyID;
+                returnEventData.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
+
+                #region pim - FindCheapeastProduct and cms invocation
+
+                //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
+                foreach (var productLocation in context.Message.Locations)
+                {
+                    _logger.LogInformation($"Calling PIM for {productLocation.QuoteRequestLocationProductId}");
+
+                    if (StringHelper.CompareString(productLocation.AccessType, "Granite Provided", StringHelper.ComparisonType.Equals)
+                        && StringHelper.CompareString(productLocation.ProductCodeDesc, "Yes", StringHelper.ComparisonType.Equals)    
+                    )
+                    {
+                        #region Epik BB
+
+                        var _pimResponseEpikBB = await _pimService.QueryForEpikBB(
+                            productLocation.QuoteRequestLocationProductId,
+                            productLocation.Term,
+                            context.Message.QuoteBusinessUnit,
+                            context.Message.QuoteCurrencyType,
+                            productLocation.vendor,
+                            productLocation.State,
+                            productLocation.Country,
+                            new List<VendorMappingDto>(),
+                            QuoteType.OneIntake
+                        );
+
+                        if (_pimResponseEpikBB != null && Shared.IsA3OrDev(context.Message.CompanyID))
+                        {
+                            await _cmsService.QueryCmsApiForEpikWireline(productLocation.QuoteRequestLocationProductId);
+                        }
+                        else
+                        {
+                            await _quoteRepository.UpdateQuoteDetailStatusList(
+                                context.Message.QuoteRequestLocationProductIds,
+                                QuoteDetailStatus.NoPIMProductFound.ToString()
+                            );
+                        }
+
+                        #endregion
+                    }
+
+                    #region Epik Edge
+
+                    var _pimResponseEpikEdge = await _pimService.QueryForEpik(
+                        productLocation.QuoteRequestLocationProductId,
+                        productLocation.Term,
+                        context.Message.QuoteBusinessUnit,
+                        context.Message.CompanyID
+                    );
+
+                    if (_pimResponseEpikEdge != null && Shared.IsA3OrDev(context.Message.CompanyID))
+                    {
+                        await _cmsService.QueryCmsApiForEpik(productLocation.QuoteRequestLocationProductId);
+                    }
+
+                    #endregion
+                }
+                #endregion
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (a50fa1dc-6bd5-45db-b274-7f3e28842fa0) ({context.Message.QuoteRequestId}) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
+                APM.transactionCaptureException(transaction, ex);
+                await _quoteRepository.UpdateQuoteDetailStatusList(
+                    context.Message.QuoteRequestLocationProductIds,
+                    QuoteDetailStatus.UnhandledException.ToString()
+                );
+            }
+            catch (Exception ex)
+            {
+                _logger.LogCritical(
+                    $"{LoggingUtils.GetCallerName()} (bf2a80c2-ac89-4d32-b155-1ed6bd7c18cd) ({context.Message.QuoteRequestId}) Exception: {ex.Message}"
+                );
+                APM.transactionCaptureException(transaction, ex);
+                await _quoteRepository.UpdateQuoteDetailStatusList(
+                    context.Message.QuoteRequestLocationProductIds,
+                    QuoteDetailStatus.UnhandledException.ToString()
+                );
+            }
+            finally
+            {
+                _logger.LogInformation(
+                    "OneIntakeEventConsumer Epik EXIT {0}",
+                    JsonConvert.SerializeObject(context)
+                );
+                var provider = await _sendEndpointProvider.GetSendEndpoint(
+                    new Uri("queue:" + EventBusConstants.ServiceResponseQueue)
+                );
+                await provider.Send<ServiceAvailabilityResponseEvent>(returnEventData);
+
+                await context.RespondAsync<MessageAccepted>(
+                    new { Value = $"Received: {context.Message.Id}" }
+                );
+
+                APM.endTransaction(transaction);
+            }
+        }
+
+        /// <summary>
         /// Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
         /// </summary>
-        /// <param name="_logger">An ILogger instance for logging information related to EdgebootEventServiceConsumer.</param>
+        /// <param name="_logger">An ILogger instance for logging information related to OneIntakeEventConsumer.</param>
         /// <remarks>
         /// This function serves to keep the downstream APIs alive and check their health regularly.
         /// If the last call timestamp is not set, it calls the health checking API.
         /// If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
         /// </remarks>
-        public static void AwakeDownstreamAPIs(ILogger<EdgebootEventServiceConsumer> _logger)
+        public static void AwakeDownstreamAPIs(ILogger<OneIntakeEventConsumer> _logger)
         {
             if (lastCallTimeStamp == null)
             {
@@ -431,7 +570,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         /// </remarks>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the health check process.</exception>
         /// <exception cref="Exception">Thrown when any unhandled exception occurs during the health check process.</exception>
-        static void callHealthCheckAPIS(ILogger<EdgebootEventServiceConsumer> _logger)
+        static void callHealthCheckAPIS(ILogger<OneIntakeEventConsumer> _logger)
         {
             try
             {

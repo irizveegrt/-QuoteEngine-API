@@ -7869,7 +7869,7 @@
         </member>
         <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer._logger">
             <summary>
-            The logger used to log events, errors, or messages related to the EdgebootEventServiceConsumer.
+            The logger used to log events, errors, or messages related to the OneIntakeEventConsumer.
             </summary>
         </member>
         <member name="F:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer._config">
@@ -7912,13 +7912,13 @@
             A dictionary to store dependencies.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer"/> class.
             </summary>
             <param name="config">The configuration settings for the server.</param>
             <param name="sendEndpointProvider">The provider for sending messages to an endpoint.</param>
-            <param name="logger">The logger used to log events, errors, or messages related to the EdgebootEventServiceConsumer.</param>
+            <param name="logger">The logger used to log events, errors, or messages related to the OneIntakeEventConsumer.</param>
             <param name="pimService">The service used to interact with the Product Information Management (PIM) system.</param>
             <param name="cmsService">The service used to interact with the Content Management System (CMS).</param>
             <param name="quoteRepository">Quote Repo for unhandled exceptions</param>
@@ -7948,18 +7948,25 @@
             <param name="context"></param>
             <returns>Sends the response message back through the DIA Service Response Queue</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer})">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.OneIntakeEpikEvent})">
+            <summary>
+            Event Consumer for OneIntake Epik Quotes
+            </summary>
+            <param name="context"></param>
+            <returns>Sends the message back through the BB response Queue</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.AwakeDownstreamAPIs(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer})">
             <summary>
             Awakens and checks the health of downstream APIs if last call timestamp is not set or if it has been more than 20 minutes since the last call.
             </summary>
-            <param name="_logger">An ILogger instance for logging information related to EdgebootEventServiceConsumer.</param>
+            <param name="_logger">An ILogger instance for logging information related to OneIntakeEventConsumer.</param>
             <remarks>
             This function serves to keep the downstream APIs alive and check their health regularly.
             If the last call timestamp is not set, it calls the health checking API.
             If more than 20 minutes have passed since the last API call, it resets the last call timestamp and restarts the stopwatch, then calls the health checking API.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.callHealthCheckAPIS(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer})">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.callHealthCheckAPIS(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer})">
             <summary>
             Iteratively checks the health of specified API endpoints by calling their designated health check path and logs the results.
             </summary>
@@ -28145,12 +28152,11 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered in the operation.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified error occurs during the operation.</exception>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForEpik(System.Int32,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.CmsService.QueryCmsApiForEpik(System.Int32)">
             <summary>
             Queries the CMS API for EPIK product details based on the provided quote request location product ID.
             </summary>
             <param name="quoteRequestLocationProductId">The quote request location product ID to query for EPIK product details.</param>
-            <param name="updateSql">Optional parameter to update the SQL database with the results. Default value is true.</param>
             <returns>A Task&lt;bool&gt; representing the asynchronous operation. Returns true if the query and update operations are successful, otherwise returns false.</returns>
             <remarks>
             This method performs the following steps:
@@ -28890,7 +28896,7 @@
             7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpikBB(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.Collections.Generic.List{ServiceAvailabilityAPI.Models.VendorMappingDto})">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpikBB(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.Collections.Generic.List{ServiceAvailabilityAPI.Models.VendorMappingDto},DomainQE.Models.Shared.QuoteType)">
             <summary>
             Queries the PIM API for EPIK product information and updates the quote detail status accordingly.
             </summary>
@@ -28902,6 +28908,7 @@
             <param name="stateCode">The State of the quote</param>
             <param name="country">The Country requested, US or Canada</param>
             <param name="epikVendors">Epik Vendors list that prequal</param>
+            <param name="quoteType">Adding Quote Type for OneIntake Quotes</param>
             <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
             <remarks>
             This method performs the following steps:
