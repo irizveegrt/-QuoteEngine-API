@@ -8,6 +8,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Domain.Configuration;
 using Domain.Model;
+using DomainQE.Models;
 using Domain.Repositories;
 using Domain.SARepositories.Extensions;
 using Elastic.Apm.Api;
