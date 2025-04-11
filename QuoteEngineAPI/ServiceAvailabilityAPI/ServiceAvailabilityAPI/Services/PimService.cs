@@ -3414,8 +3414,8 @@ namespace ServiceAvailabilityAPI.Services
                                             r.productAlias.Equals("Tenant Broadband Access")
                                             || StringHelper.CompareString(
                                                 r.productAlias,
-                                                "Grid Broadband",
-                                                StringHelper.ComparisonType.Equals
+                                                "Grid",
+                                                StringHelper.ComparisonType.Contains
                                             )
                                         )
                                         && r.productDetail1.Equals(
@@ -3609,7 +3609,7 @@ namespace ServiceAvailabilityAPI.Services
                     }
 
                     //3. Find Installation ProductAlias=null
-                    var _multipleRecordsIPBlock = pimResponseData
+                    var _multipleRecordsInstallation = pimResponseData
                         .Where(r =>
                             !string.IsNullOrEmpty(r.productType)
                             && r.productType.ToUpper() == "SERVICE"
@@ -3619,13 +3619,13 @@ namespace ServiceAvailabilityAPI.Services
                         )
                         .ToList();
 
-                    if (_multipleRecordsIPBlock != null && _recordFilteredBySpeed != null)
+                    if (_multipleRecordsInstallation != null && _recordFilteredBySpeed != null)
                     {
                         PimProduct _recordFilteredByProductAlias;
 
                         if (quoteType == QuoteType.OneIntake)
                         {
-                            _recordFilteredByProductAlias = _multipleRecordsIPBlock
+                            _recordFilteredByProductAlias = _multipleRecordsInstallation
                                 .Where(p =>
                                     StringHelper.CompareString(
                                         p.productAlias,
@@ -3637,7 +3637,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else
                         {
-                            _recordFilteredByProductAlias = _multipleRecordsIPBlock
+                            _recordFilteredByProductAlias = _multipleRecordsInstallation
                                 .Where(p => p.productAlias == "N/A")
                                 .FirstOrDefault();
                         }
@@ -3645,7 +3645,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (_recordFilteredByProductAlias == null)
                         {
                             _recordFilteredByProductAlias =
-                                _multipleRecordsIPBlock.FirstOrDefault();
+                                _multipleRecordsInstallation.FirstOrDefault();
                         }
 
                         if (_recordFilteredByProductAlias != null)

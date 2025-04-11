@@ -1222,38 +1222,19 @@ where qr.QuoteRequestID = @QuoteRequestID"
                                         noSpaceSpeedArray[0] = noSpaceSpeedArray[0]
                                             .Replace("BB-", "", StringComparison.InvariantCulture);
                                     }
-                                    var speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[0]);
-                                    downloadSpeedInMBPS = ConvertToMBPS(
-                                        speedAndUnit.Item1,
-                                        speedAndUnit.Item2
-                                    );
 
-                                    speedAndUnit = GetSpeedAndUnit(noSpaceSpeedArray[1]);
-                                    uploadSpeedInMBPS = ConvertToMBPS(
-                                        speedAndUnit.Item1,
-                                        speedAndUnit.Item2
-                                    );
+                                    var downloadSpeedAndUnit = new GraniteSpeedAndUnit(noSpaceSpeedArray[0]);
+                                    downloadSpeedInMBPS = downloadSpeedAndUnit.getSpeedInMbps();
+
+                                    var uploadSpeedAndUnit = new GraniteSpeedAndUnit(noSpaceSpeedArray[1]);
+                                    uploadSpeedInMBPS = uploadSpeedAndUnit.getSpeedInMbps();
                                 }
                             }
                             else //Single speed e.g 1000MBPS 0r 1000M
                             {
-                                var speedAndUnit = GetSpeedAndUnit(productSpeedNoSpace);
-                                if (
-                                    speedAndUnit.Item2.Equals("GBPS")
-                                    || speedAndUnit.Item2.Equals("G")
-                                )
-                                    downloadSpeedInMBPS =
-                                        uploadSpeedInMBPS =
-                                        downloadSpeedInMBPS =
-                                            ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
-                                else if (
-                                    speedAndUnit.Item2.Equals("MBPS")
-                                    || speedAndUnit.Item2.Equals("M")
-                                ) // default as MBPS
-                                    downloadSpeedInMBPS =
-                                        uploadSpeedInMBPS =
-                                        downloadSpeedInMBPS =
-                                            ConvertToMBPS(speedAndUnit.Item1, speedAndUnit.Item2);
+                                var speedAndUnit = new GraniteSpeedAndUnit(productSpeedNoSpace);
+                                downloadSpeedInMBPS = speedAndUnit.getSpeedInMbps();
+                                uploadSpeedInMBPS = downloadSpeedInMBPS;
                             }
                         }
                         catch (Exception)
