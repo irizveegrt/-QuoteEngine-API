@@ -23,14 +23,6 @@
         public string ProductName { get; set; }
 
         /// <summary>
-        /// Gets or sets the technology of the product from the A3/Salesforce system.
-        /// </summary>
-        /// <value>
-        /// The technology of the product.
-        /// </value>
-        public string ProductTech { get; set; }
-
-        /// <summary>
         /// Gets or sets the name of the provider in the Granite system.
         /// </summary>
         /// <value>

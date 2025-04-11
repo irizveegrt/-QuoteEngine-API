@@ -5523,14 +5523,6 @@
             The name of the product.
             </value>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.ProviderMappingDto.ProductTech">
-            <summary>
-            Gets or sets the technology of the product from the A3/Salesforce system.
-            </summary>
-            <value>
-            The technology of the product.
-            </value>
-        </member>
         <member name="P:ServiceAvailabilityAPI.Models.ProviderMappingDto.GraniteProvider">
             <summary>
             Gets or sets the name of the provider in the Granite system.
@@ -6793,7 +6785,7 @@
             - State (string)
             - ZipCode (string)
             - MessageID (string)
-            - InteractionDate (DateTime)
+            - InteractionDate (string)
             - CompanyCode (string)
             - TXNUM (string)
             - TXTYP (string)

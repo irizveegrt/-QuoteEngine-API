@@ -1347,7 +1347,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// - State (string)
         /// - ZipCode (string)
         /// - MessageID (string)
-        /// - InteractionDate (DateTime)
+        /// - InteractionDate (string)
         /// - CompanyCode (string)
         /// - TXNUM (string)
         /// - TXTYP (string)
@@ -1387,7 +1387,7 @@ namespace ServiceAvailabilityAPI.Repositories
             dt.Columns.Add("State", typeof(string));
             dt.Columns.Add("ZipCode", typeof(string));
             dt.Columns.Add("MessageID", typeof(string));
-            dt.Columns.Add("InteractionDate", typeof(DateTime));
+            dt.Columns.Add("InteractionDate", typeof(string));
             dt.Columns.Add("CompanyCode", typeof(string));
             dt.Columns.Add("TXNUM", typeof(string));
             dt.Columns.Add("TXTYP", typeof(string));

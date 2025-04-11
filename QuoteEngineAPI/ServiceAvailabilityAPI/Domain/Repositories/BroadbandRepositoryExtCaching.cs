@@ -89,7 +89,7 @@ namespace Domain.Repositories
                 $"{LoggingUtils.GetCallerName()}: Attempting to retrieve the cache"
             );
 
-            if (!_memoryCache.TryGetValue("ProviderMapping", out dtos) || refreshCache)
+            if (refreshCache || !_memoryCache.TryGetValue("ProviderMapping", out dtos))
             {
                 try
                 {
@@ -150,7 +150,7 @@ namespace Domain.Repositories
                     dtos =
                         (List<ProviderMappingDto>)
                             await sqlConnection.QueryAsync<ProviderMappingDto>(
-                                "[Serviceability].[GetConnectBaseMapping]",
+                                "[Serviceability].[GetConnectBaseMapping_dev]",
                                 parameters,
                                 commandType: CommandType.StoredProcedure
                             );
