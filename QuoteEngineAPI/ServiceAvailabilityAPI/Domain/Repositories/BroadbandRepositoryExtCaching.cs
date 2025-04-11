@@ -150,7 +150,7 @@ namespace Domain.Repositories
                     dtos =
                         (List<ProviderMappingDto>)
                             await sqlConnection.QueryAsync<ProviderMappingDto>(
-                                "[Serviceability].[GetConnectBaseMapping_dev]",
+                                "[Serviceability].[GetConnectBaseMapping]",
                                 parameters,
                                 commandType: CommandType.StoredProcedure
                             );
