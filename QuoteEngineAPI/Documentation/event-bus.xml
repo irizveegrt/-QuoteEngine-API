@@ -44,6 +44,11 @@
             OneIntake Broadband queue
             </summary>
         </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.OneIntakeEpikQueue">
+            <summary>
+            OneIntake Epik queue
+            </summary>
+        </member>
         <member name="F:EventBus.Messages.Core.EventBusConstants.AddressResponseQueue">
             <summary>
             Represents the name of the address response queue.
@@ -905,9 +910,14 @@
             A boolean value indicating whether the message has been accepted or not.
             </returns>
         </member>
+        <member name="T:EventBus.Messages.Events.OneIntakeDIAEvent">
+            <summary>
+            For DIA OneIntake force Prequal
+            </summary>
+        </member>
         <member name="P:EventBus.Messages.Events.OneIntakeDIAEvent.Locations">
             <summary>
-            Represents the BB Circuit details
+            Represents the DIA Circuit details
             </summary>
         </member>
         <member name="T:EventBus.Messages.Events.OneIntakeBroadbandEvent">
@@ -920,6 +930,16 @@
             Represents the BB Circuit details
             </summary>
         </member>
+        <member name="T:EventBus.Messages.Events.OneIntakeEpikEvent">
+            <summary>
+            Override for the basic Epik Event for OneIntake quotes
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeEpikEvent.Locations">
+            <summary>
+            Represents the Epik Circuit details
+            </summary>
+        </member>
         <member name="T:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location">
             <summary>
             The specific BB Location information for OneIntake locations
@@ -928,6 +948,21 @@
         <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.vendor">
             <summary>
             The vendor the OneIntake requested
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.Term">
+            <summary>
+            Term from the Quote Request for the Product
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.AccessType">
+            <summary>
+            The Access Type for Epik OneIntake
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.ProductCodeDesc">
+            <summary>
+            For Epik OneIntake Quotes
             </summary>
         </member>
         <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.ProductDesc">

@@ -3514,8 +3514,8 @@ namespace ServiceAvailabilityAPI.Services
                                             r.productAlias.Equals("Tenant Broadband Access")
                                             || StringHelper.CompareString(
                                                 r.productAlias,
-                                                "Grid Broadband",
-                                                StringHelper.ComparisonType.Equals
+                                                "Grid",
+                                                StringHelper.ComparisonType.Contains
                                             )
                                         )
                                         && r.productDetail1.Equals(
@@ -3709,7 +3709,7 @@ namespace ServiceAvailabilityAPI.Services
                     }
 
                     //3. Find Installation ProductAlias=null
-                    var _multipleRecordsIPBlock = pimResponseData
+                    var _multipleRecordsInstallation = pimResponseData
                         .Where(r =>
                             !string.IsNullOrEmpty(r.productType)
                             && r.productType.ToUpper() == "SERVICE"
@@ -3719,13 +3719,13 @@ namespace ServiceAvailabilityAPI.Services
                         )
                         .ToList();
 
-                    if (_multipleRecordsIPBlock != null && _recordFilteredBySpeed != null)
+                    if (_multipleRecordsInstallation != null && _recordFilteredBySpeed != null)
                     {
                         PimProduct _recordFilteredByProductAlias;
 
                         if (quoteType == QuoteType.OneIntake)
                         {
-                            _recordFilteredByProductAlias = _multipleRecordsIPBlock
+                            _recordFilteredByProductAlias = _multipleRecordsInstallation
                                 .Where(p =>
                                     StringHelper.CompareString(
                                         p.productAlias,
@@ -3737,7 +3737,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                         else
                         {
-                            _recordFilteredByProductAlias = _multipleRecordsIPBlock
+                            _recordFilteredByProductAlias = _multipleRecordsInstallation
                                 .Where(p => p.productAlias == "N/A")
                                 .FirstOrDefault();
                         }
@@ -3745,7 +3745,7 @@ namespace ServiceAvailabilityAPI.Services
                         if (_recordFilteredByProductAlias == null)
                         {
                             _recordFilteredByProductAlias =
-                                _multipleRecordsIPBlock.FirstOrDefault();
+                                _multipleRecordsInstallation.FirstOrDefault();
                         }
 
                         if (_recordFilteredByProductAlias != null)
@@ -7113,6 +7113,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="stateCode">The State of the quote</param>
         /// <param name="country">The Country requested, US or Canada</param>
         /// <param name="epikVendors">Epik Vendors list that prequal</param>
+        /// <param name="quoteType">Adding Quote Type for OneIntake Quotes</param>
         /// <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -7132,7 +7133,8 @@ namespace ServiceAvailabilityAPI.Services
             string carrier,
             string stateCode,
             string country,
-            List<VendorMappingDto> epikVendors
+            List<VendorMappingDto> epikVendors,
+            QuoteType quoteType = QuoteType.A3
         )
         {
             _logger.LogInformation(
@@ -7160,7 +7162,7 @@ namespace ServiceAvailabilityAPI.Services
                     : term.ToLower().Contains("mtm") ? term.ToUpper()
                     : string.Concat(term.Trim(), " YR");
 
-                if (string.IsNullOrEmpty(carrier))
+                if (quoteType == QuoteType.A3 && string.IsNullOrEmpty(carrier))
                 {
                     // MRC
                     _pimSearchList.Add(
@@ -7228,7 +7230,32 @@ namespace ServiceAvailabilityAPI.Services
                 }
                 else
                 {
-                    string[] grtVendors = carrier.Split('/'); // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision
+                    List<string> grtVendors = new List<string> { }; // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision
+
+                    if (quoteType == QuoteType.A3)
+                    {
+                        grtVendors.AddRange(carrier.Split('/'));
+                    }
+                    else
+                    {
+                        if (
+                            StringHelper.CompareString(carrier, "Charter", StringHelper.ComparisonType.Equals)
+                            || StringHelper.CompareString(carrier, "Time Warner", StringHelper.ComparisonType.Equals)
+                        )
+                        {
+                            carrier = $"Spectrum - {carrier}";
+                        }
+
+                        if (
+                            StringHelper.CompareString(carrier, "Cablevision", StringHelper.ComparisonType.Equals)
+                            || StringHelper.CompareString(carrier, "Suddenlink", StringHelper.ComparisonType.Equals)
+                        )
+                        {
+                            carrier = $"Altice - {carrier}";
+                        }
+
+                        grtVendors.Add(carrier);
+                    }
 
                     //iterate by Vendor
                     foreach (var itemGrtVendor in grtVendors)
@@ -7278,16 +7305,23 @@ namespace ServiceAvailabilityAPI.Services
 
                     List<string> vendorsForModem = new List<string>(); // Modem needs to be sent once, each for Altice, Spectrum vendors.
 
-                    foreach (var item in epikVendors)
+                    if (quoteType == QuoteType.A3)
                     {
-                        if (item.GraniteVendor.Contains('/'))
+                        foreach (var item in epikVendors)
                         {
-                            vendorsForModem.Add(item.GraniteVendor.Split('/').FirstOrDefault());
+                            if (item.GraniteVendor.Contains('/'))
+                            {
+                                vendorsForModem.Add(item.GraniteVendor.Split('/').FirstOrDefault());
+                            }
+                            else
+                            {
+                                vendorsForModem.Add(item.GraniteVendor);
+                            }
                         }
-                        else
-                        {
-                            vendorsForModem.Add(item.GraniteVendor);
-                        }
+                    }
+                    else
+                    {
+                        vendorsForModem.Add(carrier);
                     }
 
                     vendorsForModem = vendorsForModem.Distinct().ToList();
@@ -7330,7 +7364,7 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
                 _pimResponse = await ConnectPIMApi(_pimSearchList);
-                _logger.LogInformation("Received PIM Response EpikBB");
+                _logger.LogInformation($"Received PIM Response EpikBB ({quoteRequestLocationProductId})");
 
                 #region Process For Response
 
@@ -7458,7 +7492,7 @@ namespace ServiceAvailabilityAPI.Services
                     QuoteDetailStatus.ErrorPIM.ToString()
                 );
                 _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()} (86e15969-d6de-48b3-adae-51b5afc205bd) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                    $"{LoggingUtils.GetCallerName()} ({quoteRequestLocationProductId}) (86e15969-d6de-48b3-adae-51b5afc205bd) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
                 );
             }
             catch (Exception ex)
@@ -7470,7 +7504,7 @@ namespace ServiceAvailabilityAPI.Services
                     QuoteDetailStatus.ErrorPIM.ToString()
                 );
                 _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()} (7365081e-f268-40e6-ad31-18a0ae1b0915) Exception: {ex.Message}"
+                    $"{LoggingUtils.GetCallerName()} ({quoteRequestLocationProductId}) (7365081e-f268-40e6-ad31-18a0ae1b0915) Exception: {ex.Message}"
                 );
             }
             finally

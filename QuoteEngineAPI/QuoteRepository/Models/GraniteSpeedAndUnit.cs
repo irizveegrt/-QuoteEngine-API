@@ -5,29 +5,8 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
-namespace Domain.Model
+namespace DomainQE.Models
 {
-    /// <summary>
-    /// Broadband PIM Details for specific Vendor and Speeds
-    /// </summary>
-    public class BBPimDetails
-    {
-        /// <summary>
-        /// The vendor for PIM, IE: Comcast
-        /// </summary>
-        public string vendor { get; set; }
-
-        /// <summary>
-        /// The download unit
-        /// </summary>
-        public GraniteSpeedAndUnit download { get; set; }
-
-        /// <summary>
-        /// The upload unit
-        /// </summary>
-        public GraniteSpeedAndUnit upload { get; set; }
-    }
-
     /// <summary>
     /// Custom class for Granite Speed with the unit value stored and KBPS calculated for usage accordingly
     /// </summary>
