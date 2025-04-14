@@ -314,7 +314,17 @@ namespace ServiceAvailabilityAPI.Models
         /// <summary>
         /// Gets or sets the Locations Type of Grid Details.
         /// </summary>
-        public string locationstype { get; set; }
+        public string locationstype { get; set; }        
+
+        /// <summary>
+        /// Gets or sets the Max Bandwidth.
+        /// </summary>
+        public decimal max_bandwidth { get; set; }
+
+        /// <summary>
+        /// Gets or sets the PON.
+        /// </summary>
+        public string pon { get; set; }        
     }
 
     /// <summary>
