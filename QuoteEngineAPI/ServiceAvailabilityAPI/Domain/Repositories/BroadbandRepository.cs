@@ -1576,19 +1576,38 @@ namespace ServiceAvailabilityAPI.Repositories
             bsDataTable.Columns.Add("BuildingName", typeof(string));
             bsDataTable.Columns.Add("ReadFlag", typeof(string));
             bsDataTable.Columns.Add("GridLevelTier", typeof(string));
+            bsDataTable.Columns.Add("MaxDownload", typeof(decimal));
+            bsDataTable.Columns.Add("MaxUpload", typeof(decimal));
 
             #endregion
 
-            string BuildingSilverBuildingConnectionStatus(string BuildingSilverResponse)
+            string BuildingSilverBuildingConnectionStatus(string BuildingSilverResponse, ProviderMappingDto providerMap = null,BuildingSilverApiResponseResult bsResult = null)
             {
-                return BuildingSilverResponse switch
+                var validProviders = new HashSet<string>{
+                                                        "CONSOLIDATED COMMUNICATIONS",
+                                                        "FAIRPOINT",
+                                                        "CONSOLIDATED"};
+                
+                if (validProviders.Contains(bsResult?.provider) || validProviders.Contains(providerMap?.GraniteProvider))
                 {
-                    "OnNet" => "LIT",
-                    "NearNet" => "Near Net",
-                    "OffNet" => "N/A",
-                    "Prospect" => "N/A",
-                    _ => BuildingSilverResponse,
-                };
+                    if (StringHelper.CompareString(bsResult?.customField?.pon, "Active", StringHelper.ComparisonType.Equals))
+                    {
+                        BuildingSilverResponse = "OnNet";
+                    }
+                    else if (StringHelper.CompareString(bsResult?.customField?.pon, "Augment", StringHelper.ComparisonType.Equals))
+                    {
+                        BuildingSilverResponse = "NearNet";
+                    }
+                }                   
+
+                return BuildingSilverResponse switch
+                    {
+                        "OnNet" => "LIT",
+                        "NearNet" => "Near Net",
+                        "OffNet" => "N/A",
+                        "Prospect" => "N/A",
+                        _ => BuildingSilverResponse,
+                    };                
             }
 
             void BSAddDataRow(
@@ -1619,7 +1638,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["Longitude"] = bsResult.longitude;
                 row["BuildingCategory"] = bsResult.buildingCategory.FirstOrDefault();
                 row["NetworkBuildStatus"] = bsResult.networkBuildStatus;
-                row["BuildingConnectionStatus"] = BuildingSilverBuildingConnectionStatus(bsResult.buildingConnectionStatus);
+                row["BuildingConnectionStatus"] = BuildingSilverBuildingConnectionStatus(bsResult.buildingConnectionStatus, providerMap, bsResult);
                 row["ClliCode"] = bsResult.cllicode;
                 row["LataName"] = bsResult.lata;
 
@@ -1663,6 +1682,21 @@ namespace ServiceAvailabilityAPI.Repositories
                     row["ReadFlag"] = "t";
 
                     row["GridLevelTier"] = bsResult.customPricingZone;
+                }
+
+                var validProviders = new HashSet<string>{
+                                                        "CONSOLIDATED COMMUNICATIONS",
+                                                        "FAIRPOINT",
+                                                        "CONSOLIDATED"};
+
+                if (validProviders.Contains(bsResult?.provider) || validProviders.Contains(providerMap?.GraniteProvider))
+                {
+                    if (StringHelper.CompareString(bsResult?.customField?.pon, "Active", StringHelper.ComparisonType.Equals) ||
+                       StringHelper.CompareString(bsResult?.customField?.pon, "Augment", StringHelper.ComparisonType.Equals))
+                    {
+                        row["MaxDownload"] = bsResult?.customField?.max_bandwidth;
+                        row["MaxUpload"] = bsResult?.customField?.max_bandwidth;
+                    }
                 }
             }
             bool blnGraniteTelcomAdded = false;
