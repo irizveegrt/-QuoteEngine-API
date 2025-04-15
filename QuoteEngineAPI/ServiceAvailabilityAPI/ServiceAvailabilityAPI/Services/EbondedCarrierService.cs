@@ -1188,6 +1188,7 @@ namespace EbondedCarrier.Services
                             if (
                                     responseObject.StatusCode == HttpStatusCode.OK
                                     || responseObject.StatusCode == HttpStatusCode.BadRequest
+                                    || responseObject.StatusCode == HttpStatusCode.Ambiguous
                             )
                             {
                                 responseAtt = await responseObject.Content.ReadAsStringAsync();
@@ -1251,7 +1252,7 @@ namespace EbondedCarrier.Services
                         &&
                         (
                             responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
-                            || (responseObject.StatusCode != HttpStatusCode.OK && responseObject.StatusCode != HttpStatusCode.BadRequest)
+                            || (responseObject.StatusCode != HttpStatusCode.OK && responseObject.StatusCode != HttpStatusCode.BadRequest && responseObject.StatusCode != HttpStatusCode.Ambiguous)
                             || StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
                             || StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
                         )
@@ -1342,6 +1343,7 @@ namespace EbondedCarrier.Services
                                 if (
                                     responseObject.StatusCode == HttpStatusCode.OK
                                     || responseObject.StatusCode == HttpStatusCode.BadRequest
+                                    || responseObject.StatusCode == HttpStatusCode.Ambiguous
                                 )
                                 {
                                     responseAtt = await responseObject.Content.ReadAsStringAsync();
