@@ -126,6 +126,11 @@ namespace EbondedCarrier.Services
         private static SemaphoreSlim _frontierPool = new SemaphoreSlim(20);
 
         /// <summary>
+        /// Verizon Pool for Load Balancing
+        /// </summary>
+        private static SemaphoreSlim _verizonPool = new SemaphoreSlim(5);
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="EbondedCarrierService"/> class.
         /// </summary>
         /// <param name="logger">The logger used for logging events in the application.</param>
@@ -533,6 +538,8 @@ namespace EbondedCarrier.Services
             string graniteProductGroup = ""
         )
         {
+            await _verizonPool.WaitAsync();
+
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Verizon", "EbondedCarrier");
 
@@ -767,6 +774,29 @@ namespace EbondedCarrier.Services
                             }
                         }
 
+                        string jsonRequest = JsonConvert.SerializeObject(
+                            verizonPrequalRequest,
+                            new JsonSerializerSettings
+                            {
+                                NullValueHandling = NullValueHandling.Ignore,
+                            }
+                        );
+
+                        //used for debugging
+                        _logger.LogInformation(
+                            "EbondedCarrierService:QueryVerizonPrequal - Request of QuoteRequestLocationProductId - "
+                                + quoteRequestLocationProductId
+                                + " - "
+                                + jsonRequest
+                        );
+
+                        _logger.LogInformation(
+                            "EbondedCarrierService:QueryVerizonPrequal - Response of QuoteRequestLocationProductId - "
+                                + quoteRequestLocationProductId
+                                + " - "
+                                + apiResult
+                        );
+
                         if (
                             isSuccess
                             && HelperClass.IsValidJson(apiResult)
@@ -861,6 +891,7 @@ namespace EbondedCarrier.Services
             finally
             {
                 APM.endSpan(childSpan);
+                _verizonPool.Release();
             }
             return dto;
         }
