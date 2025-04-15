@@ -1588,7 +1588,7 @@ namespace ServiceAvailabilityAPI.Repositories
                                                         "FAIRPOINT",
                                                         "CONSOLIDATED"};
                 
-                if (validProviders.Contains(bsResult?.provider) || validProviders.Contains(providerMap?.GraniteProvider))
+                if (validProviders.Contains(bsResult?.provider?.ToUpper()) || validProviders.Contains(providerMap?.GraniteProvider?.ToUpper()))
                 {
                     if (StringHelper.CompareString(bsResult?.customField?.pon, "Active", StringHelper.ComparisonType.Equals))
                     {
@@ -1689,7 +1689,7 @@ namespace ServiceAvailabilityAPI.Repositories
                                                         "FAIRPOINT",
                                                         "CONSOLIDATED"};
 
-                if (validProviders.Contains(bsResult?.provider) || validProviders.Contains(providerMap?.GraniteProvider))
+                if (validProviders.Contains(bsResult?.provider?.ToUpper()) || validProviders.Contains(providerMap?.GraniteProvider?.ToUpper()))
                 {
                     if (StringHelper.CompareString(bsResult?.customField?.pon, "Active", StringHelper.ComparisonType.Equals) ||
                        StringHelper.CompareString(bsResult?.customField?.pon, "Augment", StringHelper.ComparisonType.Equals))
