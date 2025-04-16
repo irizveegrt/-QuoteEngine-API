@@ -15,6 +15,9 @@ namespace EventBus.Messages.Events
             eventlist = new List<AddressStandardizeEvent>();
         }
 
+        /// <summary>
+        /// Company ID for A3 if null otherwise External partner Company ID
+        /// </summary>
         public string CompanyID { get; set; }
 
         /// <summary>
