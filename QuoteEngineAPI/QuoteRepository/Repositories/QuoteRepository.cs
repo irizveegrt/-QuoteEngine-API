@@ -12,6 +12,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
 using QE.Business.Entities;
+using Elastic.Apm.Api;
+//using Dom
 
 namespace DomainQE.Repositories
 {
@@ -1632,6 +1634,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
             Int32 quoteLocationId
         )
         {
+            //ISpan span = APM
             List<QuoteServicableDB> _listQuoteProducts = new List<QuoteServicableDB>();
             var p = new DynamicParameters();
 

@@ -6,8 +6,11 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using AutoMapper;
+using Domain.Model;
 using DomainQE.Configuration;
+using DomainQE.Models;
 using DomainQE.Repositories;
+using Elastic.Apm.Api;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
@@ -121,6 +124,8 @@ namespace QuoteEngineAPI.Service
         /// <exception cref="Exception">Thrown when an error occurs during the process of checking the quote status and sending a response.</exception>
         public async Task<string> CheckAndSendQuoteResponse(int quoteId, bool isUpdateQuote = false)
         {
+            ITransaction transaction = APM.getTransaction("ResponseService-CheckAndSend", ApiConstants.TypeRequest);
+
             var quoteDbContext = _quoteRepository.GetQuoteService(quoteId).Result.ToList();
             bool IsAllPimCallDone = quoteDbContext.All(lp =>
                 lp.product.QuoteLocationProductStatus == QuoteDetailStatus.CompletedPIM.ToString()
@@ -217,6 +222,11 @@ namespace QuoteEngineAPI.Service
 
                         if (quoteDbContext.All(x => string.IsNullOrEmpty(x.CompanyID)))
                         {
+                            transaction.SetLabel(
+                                "Company",
+                                "A3"
+                            );
+
                             var result = await GetQuoteA3Response(quoteId, isUpdateQuote);
                             if (result != null)
                             {
@@ -224,19 +234,44 @@ namespace QuoteEngineAPI.Service
                                     quoteId,
                                     QuoteLevelStatus.SentToA3.ToString()
                                 );
+
+                                APM.endTransaction(transaction);
+
                                 return "SentToA3";
                             }
                             else
+                            {
+                                APM.endTransaction(transaction);
+
                                 return "SendingtoA3Error";
+                            }                                
+                        }
+                        else
+                        {
+                            var firstItem = quoteDbContext.FirstOrDefault();
+
+                            if (firstItem != null && !string.IsNullOrEmpty(firstItem.CompanyID))
+                            {
+                                transaction.SetLabel(
+                                    "Company",
+                                    $"{(Shared.StringHelper.CompareString(firstItem.CompanyID, "g360", Shared.StringHelper.ComparisonType.Contains) ? "G360" : firstItem.CompanyID)}"
+                                );
+                            }                            
                         }
 
                         #endregion
                     }
-                    catch (Exception)
+                    catch (Exception ex)
                     {
+                        APM.transactionCaptureException(transaction, ex);
+                        APM.endTransaction(transaction);
+
                         return "ReadyButError";
                     }
             }
+
+            APM.endTransaction(transaction);
+
             return "NotReadyYet";
         }
 

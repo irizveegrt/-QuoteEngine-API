@@ -15,6 +15,8 @@ namespace EventBus.Messages.Events
             eventlist = new List<AddressStandardizeEvent>();
         }
 
+        public string CompanyID { get; set; }
+
         /// <summary>
         /// Gets or sets the list of AddressStandardizeEvent objects.
         /// </summary>
