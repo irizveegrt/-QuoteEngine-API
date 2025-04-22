@@ -517,7 +517,9 @@ namespace ServiceAvailabilityAPI.Repositories
                                         ProductServiceLevelTier = sqlDataReader.GetStringEx(
                                             "ProductServiceLevelTier"
                                         ),
-
+                                        GraniteProductDetail3 = sqlDataReader.GetStringEx(
+                                            "GraniteProductDetail3"
+                                        ),
                                         //market needed for windstream tiers
                                         Market = sqlDataReader.GetStringEx("GraniteMarket"),
                                         GridLevelTier = sqlDataReader.GetStringEx("GridLevelTier"),
