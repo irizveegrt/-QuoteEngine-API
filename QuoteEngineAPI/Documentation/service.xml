@@ -35767,6 +35767,13 @@
             <param name="quoteRequestLocationProductId"></param>
             <returns>The mapped version of the FWA Prequal Request</returns>
         </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.NewVerizonAddressMapper(System.Int32)">
+            <summary>
+            New Verizon Address Mapper that uses Melissa Data Standardized Address and Sub Location Unit Parsing.
+            </summary>
+            <param name="quoteLocationProductID">The Quote Location Product ID</param>
+            <returns>Address formatted for Verizon Request</returns>
+        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonAddressMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
             <summary>
             Maps a given prequalLocation object to a VerizonAddressMapper object by parsing and processing the address components.
