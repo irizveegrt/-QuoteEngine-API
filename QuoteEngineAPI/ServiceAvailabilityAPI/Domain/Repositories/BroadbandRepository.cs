@@ -518,7 +518,9 @@ namespace ServiceAvailabilityAPI.Repositories
                                         ProductServiceLevelTier = sqlDataReader.GetStringEx(
                                             "ProductServiceLevelTier"
                                         ),
-
+                                        GraniteProductDetail3 = sqlDataReader.GetStringEx(
+                                            "GraniteProductDetail3"
+                                        ),
                                         //market needed for windstream tiers
                                         Market = sqlDataReader.GetStringEx("GraniteMarket"),
                                         GridLevelTier = sqlDataReader.GetStringEx("GridLevelTier"),
@@ -1580,16 +1582,11 @@ namespace ServiceAvailabilityAPI.Repositories
             bsDataTable.Columns.Add("MaxDownload", typeof(decimal));
             bsDataTable.Columns.Add("MaxUpload", typeof(decimal));
 
-            #endregion
+            #endregion          
 
             string BuildingSilverBuildingConnectionStatus(string BuildingSilverResponse, ProviderMappingDto providerMap = null,BuildingSilverApiResponseResult bsResult = null)
             {
-                var validProviders = new HashSet<string>{
-                                                        "CONSOLIDATED COMMUNICATIONS",
-                                                        "FAIRPOINT",
-                                                        "CONSOLIDATED"};
-                
-                if (validProviders.Contains(bsResult?.provider) || validProviders.Contains(providerMap?.GraniteProvider))
+                if (IsProviderConsolidated(bsResult?.provider, providerMap?.GraniteProvider))
                 {
                     if (StringHelper.CompareString(bsResult?.customField?.pon, "Active", StringHelper.ComparisonType.Equals))
                     {
@@ -1599,16 +1596,29 @@ namespace ServiceAvailabilityAPI.Repositories
                     {
                         BuildingSilverResponse = "NearNet";
                     }
-                }                   
+                }
 
                 return BuildingSilverResponse switch
-                    {
-                        "OnNet" => "LIT",
-                        "NearNet" => "Near Net",
-                        "OffNet" => "N/A",
-                        "Prospect" => "N/A",
-                        _ => BuildingSilverResponse,
-                    };                
+                {
+                    "OnNet" => "LIT",
+                    "NearNet" => "Near Net",
+                    "OffNet" => "N/A",
+                    "Prospect" => "N/A",
+                    _ => BuildingSilverResponse,
+                };
+            }
+
+            bool IsProviderConsolidated(string provider, string graniteProvider)
+            {
+                var validProviders = new HashSet<string>
+                {
+                    "CONSOLIDATED COMMUNICATIONS",
+                    "FAIRPOINT",
+                    "CONSOLIDATED",
+                };               
+
+                return validProviders.Contains(provider?.ToUpper())
+                    || validProviders.Contains(graniteProvider?.ToUpper());
             }
 
             void BSAddDataRow(
@@ -1683,17 +1693,12 @@ namespace ServiceAvailabilityAPI.Repositories
                     row["ReadFlag"] = "t";
 
                     row["GridLevelTier"] = bsResult.customPricingZone;
-                }
+                }               
 
-                var validProviders = new HashSet<string>{
-                                                        "CONSOLIDATED COMMUNICATIONS",
-                                                        "FAIRPOINT",
-                                                        "CONSOLIDATED"};
-
-                if (validProviders.Contains(bsResult?.provider) || validProviders.Contains(providerMap?.GraniteProvider))
+                if (IsProviderConsolidated(bsResult?.provider, providerMap?.GraniteProvider))
                 {
                     if (StringHelper.CompareString(bsResult?.customField?.pon, "Active", StringHelper.ComparisonType.Equals) ||
-                       StringHelper.CompareString(bsResult?.customField?.pon, "Augment", StringHelper.ComparisonType.Equals))
+                        StringHelper.CompareString(bsResult?.customField?.pon, "Augment", StringHelper.ComparisonType.Equals))
                     {
                         row["MaxDownload"] = bsResult?.customField?.max_bandwidth;
                         row["MaxUpload"] = bsResult?.customField?.max_bandwidth;
@@ -1866,6 +1871,17 @@ namespace ServiceAvailabilityAPI.Repositories
                         $"Provider already accounted for BS [\"{bsResult?.provider} \"]"
                     );
                     continue;
+                }
+
+                if (IsProviderConsolidated(bsResult?.provider, foundProduct?.GraniteProvider))
+                {
+                    if (string.IsNullOrEmpty(bsResult?.customField?.pon))
+                    {
+                        _logger.LogWarning(
+                            $"Provider [\"{bsResult?.provider} \"] is having PON field as null or empty, so skipping..."
+                        );
+                        continue;
+                    }
                 }
 
                 BSAddDataRow(foundProduct, bsResult);
@@ -2045,13 +2061,13 @@ namespace ServiceAvailabilityAPI.Repositories
                 // Granite
                 row["GraniteProductFamily"] = niResponse.ProductCallType; // "Broadband";
                 //row["GraniteProductType"]		 = "SERVICE";
-                row["GraniteProductDescription"] = "INTERNET ACCESS";                
-                row["GraniteProductGroup"] = 
+                row["GraniteProductDescription"] = "INTERNET ACCESS";
+                row["GraniteProductGroup"] =
                     broadbandResult == null ? (isEbondedCarrierProvider ? providerMap.GraniteProductGroup : null) : providerMap.GraniteProductGroup; // Teleco.lec specialization.
                 row["GraniteProductDetail1"] = null;
                 row["GraniteProductDetail2"] = "Monthly Service";
-                row["GraniteProductDetail3"] = null;                
-                row["GraniteAccessType"] = 
+                row["GraniteProductDetail3"] = null;
+                row["GraniteAccessType"] =
                     broadbandResult == null ? (isEbondedCarrierProvider ? providerMap.GraniteAccessType : null) : providerMap.GraniteAccessType; // Teleco.lec specialization.
                 row["GraniteVendor"] = providerMap.GraniteProvider;
                 row["GraniteSpeed"] = null;
@@ -2141,7 +2157,7 @@ namespace ServiceAvailabilityAPI.Repositories
             }
             #endregion
 
-            #region - NetworkIntellgience - Telco, CableCo, Onnet, Nearnet 
+            #region - NetworkIntellgience - Telco, CableCo, Onnet, Nearnet
             var providersReturnedByNI = new List<string>();
 
             // Telco

@@ -123,5 +123,10 @@ namespace Domain.Model
         /// The suite number of the address.
         /// </value>
         public string SuiteNumber { get; set; }
+
+        /// <summary>
+        /// Address Extras from Melissa Data
+        /// </summary>
+        public string AddressExtras { get; set; }
     }
 }
