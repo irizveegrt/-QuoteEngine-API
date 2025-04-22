@@ -194,7 +194,7 @@ namespace ServiceAvailabilityAPI.Services
                 if (filterByAvailability && !string.IsNullOrEmpty(businessUnit))
                 {
                     pimResponse.data = FilterPimByAvailability(pimResponse.data, businessUnit);
-                }                
+                }
             }
             catch (Exception ex)
             {
@@ -3395,6 +3395,106 @@ namespace ServiceAvailabilityAPI.Services
                             )
                             && !relevantCoxRecords.Contains(item)
                         );
+
+                        #endregion
+
+                        #region Spectrum Symmetrical
+
+                        if (StringHelper.CompareString(connectedResponse.GraniteVendor, "Spectrum", StringHelper.ComparisonType.Contains))
+                        {
+                            List<PimProduct> relevantSpectrumRecords;
+                            if (StringHelper.CompareString(connectedResponse.GraniteProductDetail3, "SYMMETRICAL", StringHelper.ComparisonType.Equals))
+                            {
+                                // Only Symmetrical
+                                relevantSpectrumRecords = pimResponseData
+                                .Where(item =>
+                                    StringHelper.CompareString(
+                                        item.vendorName,
+                                        "Spectrum",
+                                        StringHelper.ComparisonType.Contains
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.frequency,
+                                        "Monthly",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productType,
+                                        "Service",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productDetail2,
+                                        "MONTHLY SERVICE",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && item.downloadSpeedInKbps > 0
+                                    && item.uploadSpeedInKbps > 0
+                                    && item.downloadSpeedInKbps == item.uploadSpeedInKbps
+                                )
+                                .ToList();                                
+                            }
+                            else
+                            {
+                                // Asymmetrical
+                                relevantSpectrumRecords = pimResponseData
+                                .Where(item =>
+                                    StringHelper.CompareString(
+                                        item.vendorName,
+                                        "Spectrum",
+                                        StringHelper.ComparisonType.Contains
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.frequency,
+                                        "Monthly",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productType,
+                                        "Service",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productDetail2,
+                                        "MONTHLY SERVICE",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && item.downloadSpeedInKbps > 0
+                                    && item.uploadSpeedInKbps > 0
+                                    && item.downloadSpeedInKbps != item.uploadSpeedInKbps
+                                )
+                                .ToList();
+                            }
+
+                            if (relevantSpectrumRecords.Count > 0)
+                            {
+                                pimResponseData.RemoveAll(item =>
+                                    StringHelper.CompareString(
+                                        item.vendorName,
+                                        "Spectrum",
+                                        StringHelper.ComparisonType.Contains
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.frequency,
+                                        "Monthly",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productType,
+                                        "Service",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productDetail2,
+                                        "MONTHLY SERVICE",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && item.downloadSpeedInKbps > 0
+                                    && item.uploadSpeedInKbps > 0
+                                    && !relevantSpectrumRecords.Contains(item)
+                                );
+                            }                            
+                        }
 
                         #endregion
 

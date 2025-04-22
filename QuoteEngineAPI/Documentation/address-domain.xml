@@ -1787,6 +1787,11 @@
             The Speed Unit for Granite Speed, IE MBPS - Granite Speed + Granite Speed Unit = 50 MBPS
             </summary>
         </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.GraniteProductDetail3">
+            <summary>
+            From Partner Response Table, Primarily for Spectrum Symmetrical
+            </summary>
+        </member>
         <member name="P:Domain.Model.Connected2FiberResponseDto.Market">
             <summary>
             Gets or sets the market of the product for Windstream Tiers
