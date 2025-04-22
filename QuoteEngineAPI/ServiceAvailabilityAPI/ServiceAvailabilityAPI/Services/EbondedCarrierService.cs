@@ -126,6 +126,11 @@ namespace EbondedCarrier.Services
         private static SemaphoreSlim _frontierPool = new SemaphoreSlim(20);
 
         /// <summary>
+        /// Verizon Pool for Load Balancing
+        /// </summary>
+        private static SemaphoreSlim _verizonPool = new SemaphoreSlim(5);
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="EbondedCarrierService"/> class.
         /// </summary>
         /// <param name="logger">The logger used for logging events in the application.</param>
@@ -533,6 +538,8 @@ namespace EbondedCarrier.Services
             string graniteProductGroup = ""
         )
         {
+            await _verizonPool.WaitAsync();
+
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Verizon", "EbondedCarrier");
 
@@ -563,7 +570,7 @@ namespace EbondedCarrier.Services
                     new EbondedCarrierRequest.Verizon.PrequalRequest();
 
                 //map verizon request
-                verizonPrequalRequest = VerizonRequestMapper(
+                verizonPrequalRequest = await VerizonRequestMapper(
                     location,
                     1,
                     quoteRequestLocationProductId
@@ -767,6 +774,29 @@ namespace EbondedCarrier.Services
                             }
                         }
 
+                        string jsonRequest = JsonConvert.SerializeObject(
+                            verizonPrequalRequest,
+                            new JsonSerializerSettings
+                            {
+                                NullValueHandling = NullValueHandling.Ignore,
+                            }
+                        );
+
+                        //used for debugging
+                        _logger.LogInformation(
+                            "EbondedCarrierService:QueryVerizonPrequal - Request of QuoteRequestLocationProductId - "
+                                + quoteRequestLocationProductId
+                                + " - "
+                                + jsonRequest
+                        );
+
+                        _logger.LogInformation(
+                            "EbondedCarrierService:QueryVerizonPrequal - Response of QuoteRequestLocationProductId - "
+                                + quoteRequestLocationProductId
+                                + " - "
+                                + apiResult
+                        );
+
                         if (
                             isSuccess
                             && HelperClass.IsValidJson(apiResult)
@@ -861,6 +891,7 @@ namespace EbondedCarrier.Services
             finally
             {
                 APM.endSpan(childSpan);
+                _verizonPool.Release();
             }
             return dto;
         }
@@ -1188,6 +1219,7 @@ namespace EbondedCarrier.Services
                             if (
                                     responseObject.StatusCode == HttpStatusCode.OK
                                     || responseObject.StatusCode == HttpStatusCode.BadRequest
+                                    || responseObject.StatusCode == HttpStatusCode.Ambiguous
                             )
                             {
                                 responseAtt = await responseObject.Content.ReadAsStringAsync();
@@ -1251,7 +1283,7 @@ namespace EbondedCarrier.Services
                         &&
                         (
                             responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
-                            || (responseObject.StatusCode != HttpStatusCode.OK && responseObject.StatusCode != HttpStatusCode.BadRequest)
+                            || (responseObject.StatusCode != HttpStatusCode.OK && responseObject.StatusCode != HttpStatusCode.BadRequest && responseObject.StatusCode != HttpStatusCode.Ambiguous)
                             || StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
                             || StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
                         )
@@ -1342,6 +1374,7 @@ namespace EbondedCarrier.Services
                                 if (
                                     responseObject.StatusCode == HttpStatusCode.OK
                                     || responseObject.StatusCode == HttpStatusCode.BadRequest
+                                    || responseObject.StatusCode == HttpStatusCode.Ambiguous
                                 )
                                 {
                                     responseAtt = await responseObject.Content.ReadAsStringAsync();
@@ -3951,7 +3984,7 @@ namespace EbondedCarrier.Services
         /// <param name="quoteID">An integer representing the quote ID.</param>
         /// <param name="quotelocationID">An integer representing the quote location ID.</param>
         /// <returns>A Verizon PrequalRequest object with the mapped information from the input parameters.</returns>
-        public EbondedCarrierRequest.Verizon.PrequalRequest VerizonRequestMapper(
+        public async Task<EbondedCarrierRequest.Verizon.PrequalRequest> VerizonRequestMapper(
             Location location,
             int quoteID,
             int quotelocationID
@@ -3965,8 +3998,8 @@ namespace EbondedCarrier.Services
             VerizonRequestMapped.companyCode = "GIM";
             VerizonRequestMapped.stateOrProvince = location.State;
             VerizonRequestMapped.workingTelephoneNumber = null;
-
-            VerizonRequestMapped.address = VerizonAddressMapper(location);
+            var vzAddr = await NewVerizonAddressMapper(quotelocationID);
+            VerizonRequestMapped.address = vzAddr;
 
             return VerizonRequestMapped;
         }
@@ -4082,6 +4115,89 @@ namespace EbondedCarrier.Services
             return fwaRequest;
         }
 
+        /// <summary>
+        /// New Verizon Address Mapper that uses Melissa Data Standardized Address and Sub Location Unit Parsing.
+        /// </summary>
+        /// <param name="quoteLocationProductID">The Quote Location Product ID</param>
+        /// <returns>Address formatted for Verizon Request</returns>
+        public async Task<Verizon.AddressInput> NewVerizonAddressMapper(
+            int quoteLocationProductID
+        )
+        {
+            Verizon.AddressInput address = new Verizon.AddressInput();
+
+            var standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteLocationProductID);
+            var verizonThoroughfare = _ebondedCarrierRepository.VerizonThoroughfare();
+
+            var houseNumSplit = standardizedAddress.HouseNumber.Split(" ", StringSplitOptions.TrimEntries);
+
+            if (houseNumSplit.Length > 0)
+            {
+                address.houseNumber = houseNumSplit[0];
+
+                if (houseNumSplit.Length > 1 && !string.IsNullOrEmpty(houseNumSplit[1]))
+                {
+                    address.houseNumberSuffix = houseNumSplit[1];
+                }
+            }
+            
+            address.streetPrefix = standardizedAddress.PreDirection ?? "";
+            address.streetName = standardizedAddress.StreetName;
+            
+            var streetNameThoroughfare = verizonThoroughfare.Where(val => 
+                StringHelper.CompareString(standardizedAddress.StreetName, val.Key, StringHelper.ComparisonType.Contains)
+                || StringHelper.CompareString(standardizedAddress.StreetName, val.Value, StringHelper.ComparisonType.Contains)
+            ).FirstOrDefault();
+
+            var streetSuffixThoroughfare = verizonThoroughfare.Where(val =>
+                StringHelper.CompareString(standardizedAddress.StreetSuffix, val.Key, StringHelper.ComparisonType.Contains)
+                || StringHelper.CompareString(standardizedAddress.StreetSuffix, val.Value, StringHelper.ComparisonType.Contains)
+            ).FirstOrDefault();
+
+            if (streetSuffixThoroughfare.Value != null)
+            {
+                address.thoroughfare = streetSuffixThoroughfare.Value;
+            }
+            else if (streetNameThoroughfare.Value != null)
+            {
+                address.thoroughfare = streetNameThoroughfare.Value;
+                address.streetSuffix = standardizedAddress.StreetSuffix ?? "";
+            }            
+
+            address.city = standardizedAddress.City;
+
+            if (!string.IsNullOrEmpty(standardizedAddress.ZipCode) && standardizedAddress.ZipCode.Contains("-"))
+            {
+                var splitZip = standardizedAddress.ZipCode.Split("-", StringSplitOptions.TrimEntries);
+
+                if (splitZip.Length > 0)
+                {
+                    address.zipCode = splitZip[0];
+                }
+            }
+            else if (!string.IsNullOrEmpty(standardizedAddress.ZipCode) && !standardizedAddress.ZipCode.Contains("-"))
+            {
+                address.zipCode = standardizedAddress.ZipCode;
+            }
+
+            // Sub Location
+            SubLocation subLocations = new SubLocation(standardizedAddress.SuiteName, standardizedAddress.SuiteNumber, standardizedAddress.AddressExtras);
+            SubLocationUnit firstUnit = subLocations.Units.FirstOrDefault();
+
+            address.structureType = subLocations.StructureType ?? "";
+            address.structureValue = subLocations.StructureValue ?? "";
+
+            address.elevationType = subLocations.LevelType ?? "";
+            address.elevationValue = subLocations.LevelValue ?? "";
+
+            if (firstUnit != null && !string.IsNullOrEmpty(firstUnit.UnitType) && !string.IsNullOrEmpty(firstUnit.UnitValue))
+            {
+                address.unitType = firstUnit.UnitType;
+                address.unitValue = firstUnit.UnitValue;
+            }
+
+            return address;
+        }
         /// <summary>
         /// Maps a given prequalLocation object to a VerizonAddressMapper object by parsing and processing the address components.
         /// </summary>

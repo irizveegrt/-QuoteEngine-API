@@ -2176,6 +2176,107 @@
             The suite number of the address.
             </value>
         </member>
+        <member name="P:Domain.Model.StandardizedAddress.AddressExtras">
+            <summary>
+            Address Extras from Melissa Data
+            </summary>
+        </member>
+        <member name="T:Domain.Model.SubLocationUnit">
+            <summary>
+            Class for Sub Location Units like Suite, Room, etc.
+            </summary>
+        </member>
+        <member name="M:Domain.Model.SubLocationUnit.#ctor(System.String,System.String)">
+            <summary>
+            Constructor that sets the Unit Type and Value
+            </summary>
+            <param name="inputType"></param>
+            <param name="inputValue"></param>
+        </member>
+        <member name="P:Domain.Model.SubLocationUnit.UnitType">
+            <summary>
+            Type of Unit, IE: Ste, Room etc.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.SubLocationUnit.UnitValue">
+            <summary>
+            The value of the Unit, A, 102 etc.
+            </summary>
+        </member>
+        <member name="T:Domain.Model.SubLocation">
+            <summary>
+            Holds the various sub locations of an address
+            </summary>
+        </member>
+        <member name="M:Domain.Model.SubLocation.#ctor(System.String,System.String,System.String)">
+            <summary>
+            Constructor to initialize the values and load the accordingly.
+            </summary>
+            <param name="suiteName"></param>
+            <param name="suiteNumber"></param>
+            <param name="addressExtras"></param>
+        </member>
+        <member name="P:Domain.Model.SubLocation.StructureType">
+            <summary>
+            Type of Structure, IE: Bldg, Pier, Basement
+            </summary>
+        </member>
+        <member name="P:Domain.Model.SubLocation.StructureValue">
+            <summary>
+            Value of for Structure, IE: 2, 23A
+            </summary>
+        </member>
+        <member name="P:Domain.Model.SubLocation.LevelType">
+            <summary>
+            Type of Level, IE: Floor, FRNT, Side
+            </summary>
+        </member>
+        <member name="P:Domain.Model.SubLocation.LevelValue">
+            <summary>
+            Value of IE Floor: 2
+            </summary>
+        </member>
+        <member name="P:Domain.Model.SubLocation.Units">
+            <summary>
+            List of Units, could be: Ste A, Ste 125 Rm A etc.
+            </summary>
+        </member>
+        <member name="F:Domain.Model.SubLocation.TypesOfStructures">
+            <summary>
+            List of Valid Structure Types
+            </summary>
+        </member>
+        <member name="F:Domain.Model.SubLocation.TypesOfLevels">
+            <summary>
+            List of Valid Level Types
+            </summary>
+        </member>
+        <member name="F:Domain.Model.SubLocation.TypesOfUnits">
+            <summary>
+            List of Valid Unit Types
+            </summary>
+        </member>
+        <member name="M:Domain.Model.SubLocation.loadValues(System.String,System.String,System.String)">
+            <summary>
+            Loads the values into the Sub Location Types and Values accordingly
+            </summary>
+            <param name="suiteName">IE: Ste</param>
+            <param name="suiteNumber">Value of Ste, IE: 250</param>
+            <param name="addressExtras">Anything extra from Melissa Data, IE: Fl 1 Ste 2</param>
+        </member>
+        <member name="M:Domain.Model.SubLocation.GetSuiteTypeAndValue(System.String,System.String)">
+            <summary>
+            Parses and Loads the Suite Fields
+            </summary>
+            <param name="suiteName"></param>
+            <param name="suiteValue"></param>
+        </member>
+        <member name="M:Domain.Model.SubLocation.GetAddressExtrasTypeAndValue(System.String)">
+            <summary>
+            Parses and Loads the Address Extras
+            </summary>
+            <param name="addressExtras"></param>
+        </member>
         <member name="T:Domain.SAModel.ServiceAvailabilityResponse">
             <summary>
             The ServiceAvailabilityResponse class represents the response from the service availability check.
@@ -2840,6 +2941,16 @@
         <member name="P:ServiceAvailabilityAPI.Models.Customfield.locationstype">
             <summary>
             Gets or sets the Locations Type of Grid Details.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.Customfield.max_bandwidth">
+            <summary>
+            Gets or sets the Max Bandwidth.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.Customfield.pon">
+            <summary>
+            Gets or sets the PON.
             </summary>
         </member>
         <member name="T:ServiceAvailabilityAPI.Models.Servicespeedlist">
