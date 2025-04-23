@@ -152,7 +152,7 @@ namespace NetworkIntelligence.Services
         /// <param name="quoteRequestLocationProductIds"></param>
         /// <param name="location"></param>
         /// <param name="productType"></param>
-        /// <param name="updateSql"></param>
+        /// <param name="parallel">Optional flag to indicate if Network Intelligence and Building Silver were called in parallel. If true, saving occurs in Caller</param>
         /// <returns></returns>
         public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(
             int quoteRequestId,
@@ -221,7 +221,7 @@ namespace NetworkIntelligence.Services
 
                 if (restResult.StatusCode != System.Net.HttpStatusCode.OK)
                 {
-                    if ((int)restResult.StatusCode == 504) //>=400
+                    if (restResult.StatusCode != System.Net.HttpStatusCode.NotFound)
                     {
                         _logger.LogInformation(
                             "NetworkIntelligenceService:QueryNetworkIntelligenceApi Response: "
@@ -237,6 +237,8 @@ namespace NetworkIntelligence.Services
                                 "NetworkIntelligence-Polling",
                                 "ConnectBase"
                             );
+
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: QRL: [{quoteRequestLocationId}] | Retry Count {cntRetry} | Sleeping for 10s");
 
                             Thread.Sleep(10000);
 
@@ -602,26 +604,22 @@ namespace NetworkIntelligence.Services
                         responseDescription = restResult.StatusDescription;
 
                         _logger.LogInformation(
-                            "NetworkIntelligenceService:QueryBuildingSilverApi "
-                                + quoteRequestLocationId
-                                + " Response: "
-                                + responseJson
+                            $"NetworkIntelligenceService:QueryBuildingSilverApi [{quoteRequestLocationId}] - Response: {responseJson}"
                         );
 
                         if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
                         {
                             isSuccessful = true;
                         }
-                        else if ((int)restResult.StatusCode == 504) //>=400
+                        else if (restResult.StatusCode != System.Net.HttpStatusCode.NotFound)
                         {
-                            _logger.LogInformation(
-                                "NetworkIntelligenceService:QueryBuildingSilverApi "
-                                    + quoteRequestLocationId
-                                    + " Response: "
-                                    + responseJson
-                            );
-
                             cntRetry++;
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: [{quoteRequestLocationId}] - Retry Count {cntRetry}");
+
+                            request = new RestRequest(requestUrl, Method.Get);
+                            request.AddHeader("Accept", "application/json;odata=verbose");
+                            request.AddHeader("Body", string.Empty);
+                            request.Timeout = 120000;                            
                         }
                         else
                         {
