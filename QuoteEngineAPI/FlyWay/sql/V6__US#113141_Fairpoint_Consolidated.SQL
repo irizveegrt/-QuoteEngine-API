@@ -124,6 +124,7 @@ AS
    3.0		  6/26/2024	     US#89017    LVardhave		  Added column to capture GridLevelTier
    3.1		  2/26/2025	     BG#140666   JBromley		  Updating insert to be based on product type of the quote from the api
    3.2		  4/11/2025	     US#113141   LVardhave		  Added MaxUpload and MaxDownload column for Consolidated and Fairpoint providers.
+   3.3		  4/23/2025	     BG#150534   JBromley		  Remove Speed Calculation
 ----
 USE [Quoting]
 GO
@@ -261,8 +262,8 @@ BEGIN
 																						  ,[BuildingName]
 																						  ,'BuildingSilver'
 																						  ,[GridLevelTier]
-																						  ,[MaxDownload] * 1024
-																						  ,[MaxUpload] * 1024
+																						  ,[MaxDownload]
+																						  ,[MaxUpload]
 																					FROM @ResponseDetails d
 																					join Quote.QuoteRequestLocationProduct r ON r.QuoteRequestLocationID = d.QuoteLocationID
 																					Where UPPER(r.ProductType) = d.ProductType

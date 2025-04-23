@@ -1700,8 +1700,11 @@ namespace ServiceAvailabilityAPI.Repositories
                     if (StringHelper.CompareString(bsResult?.customField?.pon, "Active", StringHelper.ComparisonType.Equals) ||
                         StringHelper.CompareString(bsResult?.customField?.pon, "Augment", StringHelper.ComparisonType.Equals))
                     {
-                        row["MaxDownload"] = bsResult?.customField?.max_bandwidth;
-                        row["MaxUpload"] = bsResult?.customField?.max_bandwidth;
+                        GraniteSpeedAndUnit convertedMaxBandwidth = new GraniteSpeedAndUnit(bsResult?.customField?.max_bandwidth.ToString() + "M");
+                        var speedInKbps = convertedMaxBandwidth.getSpeedInKbps();
+
+                        row["MaxDownload"] = speedInKbps;
+                        row["MaxUpload"] = speedInKbps;
                     }
                 }
             }
