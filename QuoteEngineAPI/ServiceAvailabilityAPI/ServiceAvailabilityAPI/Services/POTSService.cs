@@ -162,10 +162,11 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
         /// <param name="returnEventData">The event data containing the quote request information and the response from the PIM API.</param>
         /// <param name="pots">The POTS response object containing the service availability information.</param>
+        /// <param name="callEpikPIM">This variable is for determining PIM call to be made to EPIK or POTs.</param>
         /// <returns>A Task&lt;ServiceAvailabilityPOTSResponseEvent&gt; representing the updated return event data with the PIM API response.</returns>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the PIM API call.</exception>
         /// <exception cref="Exception">Thrown when any other exception occurs during the PIM API call.</exception>
-        public async Task<ServiceAvailabilityPOTSResponseEvent> CallPIMAPI(string quoteBusinessUnit, string quoteCurrencyType, ServiceAvailabilityPOTSResponseEvent returnEventData, PotsResponse pots, string companyId = "")
+        public async Task<ServiceAvailabilityPOTSResponseEvent> CallPIMAPI(string quoteBusinessUnit, string quoteCurrencyType, ServiceAvailabilityPOTSResponseEvent returnEventData, PotsResponse pots, string companyId = "", bool callEpikPIM = false)
         {
             PimResponse pimResponse = null;
 
@@ -173,7 +174,14 @@ namespace ServiceAvailabilityAPI.Services
 
             try
             {
-                pimResponse = await _pimService.QueryPIMApiForPOTS(quoteBusinessUnit, quoteCurrencyType, returnEventData.QuoteRequestLocationProductId, pots, companyId: companyId);
+                if (callEpikPIM)
+                {
+                    pimResponse = await _pimService.QueryForEpik(returnEventData.QuoteRequestLocationProductId, "3", quoteBusinessUnit, companyId: companyId);                   
+                }
+                else
+                {
+                    pimResponse = await _pimService.QueryPIMApiForPOTS(quoteBusinessUnit, quoteCurrencyType, returnEventData.QuoteRequestLocationProductId, pots, companyId: companyId);
+                }
 
             }
             catch (NullReferenceException ex)

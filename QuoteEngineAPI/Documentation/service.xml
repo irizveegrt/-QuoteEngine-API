@@ -29446,7 +29446,7 @@
             3. Updates the quote detail status to SaveInternalPOTSResponse and then to PendingNPANXX using the UpdateQuoteDetailStatus method of the _quoteRepository.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.POTSService.CallPIMAPI(System.String,System.String,EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,EventBus.Messages.Events.PotsResponse,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Services.POTSService.CallPIMAPI(System.String,System.String,EventBus.Messages.Events.ServiceAvailabilityPOTSResponseEvent,EventBus.Messages.Events.PotsResponse,System.String,System.Boolean)">
             <summary>
             Calls the PIM API to query for POTS service availability and updates the return event data with the response.
             </summary>
@@ -29454,6 +29454,7 @@
             <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
             <param name="returnEventData">The event data containing the quote request information and the response from the PIM API.</param>
             <param name="pots">The POTS response object containing the service availability information.</param>
+            <param name="callEpikPIM">This variable is for determining PIM call to be made to EPIK or POTs.</param>
             <returns>A Task&lt;ServiceAvailabilityPOTSResponseEvent&gt; representing the updated return event data with the PIM API response.</returns>
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the PIM API call.</exception>
             <exception cref="T:System.Exception">Thrown when any other exception occurs during the PIM API call.</exception>
