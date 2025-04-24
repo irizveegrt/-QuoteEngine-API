@@ -152,7 +152,7 @@ namespace NetworkIntelligence.Services
         /// <param name="quoteRequestLocationProductIds"></param>
         /// <param name="location"></param>
         /// <param name="productType"></param>
-        /// <param name="updateSql"></param>
+        /// <param name="parallel">Optional flag to indicate if Network Intelligence and Building Silver were called in parallel. If true, saving occurs in Caller</param>
         /// <returns></returns>
         public async Task<NetworkIntelligenceResponseDto> QueryNetworkIntelligenceApi(
             int quoteRequestId,
@@ -171,6 +171,7 @@ namespace NetworkIntelligence.Services
 
             NetworkIntelligenceResponseDto dto = new NetworkIntelligenceResponseDto();
             int cntRetry = 0;
+            bool isSuccess = false;
 
             // Update status: PendingNetworkIntelligence
             await PendingNetworkIntelligence(quoteRequestLocationProductIds);
@@ -207,91 +208,98 @@ namespace NetworkIntelligence.Services
                 request.AddHeader("Body", string.Empty);
                 request.Timeout = 120000;
 
-                gotoExecute:
-                // var responseJson = (await client.ExecuteAsync(request)).Content;
-                var restResponse = await client.ExecuteAsync(request);
-                var restResult = restResponse;
-                var responseJson = restResult.Content;
-                _logger.LogInformation(
-                    "NetworkIntelligenceService:QueryNetworkIntelligenceApi "
-                        + quoteRequestLocationId
-                        + " Response: "
-                        + responseJson
-                );
+                RestResponse restResponse;
+                string responseJson = string.Empty;
+                
 
-                if (restResult.StatusCode != System.Net.HttpStatusCode.OK)
+                while (!isSuccess && cntRetry < 5)
                 {
-                    if ((int)restResult.StatusCode == 504) //>=400
-                    {
-                        _logger.LogInformation(
-                            "NetworkIntelligenceService:QueryNetworkIntelligenceApi Response: "
-                                + responseJson
-                        );
+                    restResponse = await client.ExecuteAsync(request);
+                    responseJson = restResponse.Content;
 
-                        #region retry logic
-                        cntRetry++;
-
-                        if (cntRetry < 5)
-                        {
-                            ISpan childSpan = APM.getChildSpan(
-                                "NetworkIntelligence-Polling",
-                                "ConnectBase"
-                            );
-
-                            Thread.Sleep(10000);
-
-                            APM.endSpan(childSpan);
-
-                            goto gotoExecute;
-                        }
-
-                        throw new TimeoutException(
-                            "Fail Retry attempt in QueryNetworkIntelligenceApi: "
-                                + quoteRequestLocationId
-                                + " statusCode: "
-                                + restResult.StatusCode.ToString()
-                                + " description:"
-                                + restResult.StatusDescription
-                        );
-                        #endregion
-                    }
-                    else
-                    {
-                        string niResponseMessage =
-                            "Fail response in QueryNetworkIntelligenceApi "
+                    _logger.LogInformation(
+                        "NetworkIntelligenceService:QueryNetworkIntelligenceApi "
                             + quoteRequestLocationId
-                            + " statusCode: "
-                            + restResult.StatusCode.ToString()
-                            + " description:"
-                            + restResult.StatusDescription;
-                        if (
-                            restResult.StatusDescription.Contains(
-                                "Not Found",
-                                StringComparison.InvariantCultureIgnoreCase
-                            )
-                        )
-                        {
-                            niResponseMessage = niResponseMessage.Replace(
-                                "Fail",
-                                restResult.StatusDescription,
-                                StringComparison.InvariantCultureIgnoreCase
-                            );
-                            _logger.LogInformation(niResponseMessage);
-                            dto.Message = niResponseMessage;
-                            dto.Status = "Fail";
+                            + " Response: "
+                            + responseJson
+                    );
 
-                            await NoAddressNetworkIntelligence(quoteRequestLocationProductIds);
-                            return dto;
+                    if (restResponse.StatusCode != System.Net.HttpStatusCode.OK)
+                    {
+                        if (restResponse.StatusCode != System.Net.HttpStatusCode.NotFound)
+                        {
+                            _logger.LogInformation(
+                                "NetworkIntelligenceService:QueryNetworkIntelligenceApi Response: "
+                                    + responseJson
+                            );
+
+                            #region retry logic
+                            cntRetry++;
+
+                            if (cntRetry < 5)
+                            {
+                                ISpan childSpan = APM.getChildSpan(
+                                    "NetworkIntelligence-Polling",
+                                    "ConnectBase"
+                                );
+                                request = new RestRequest(requestUrl, Method.Get);
+                                request.AddHeader("Accept", "application/json;odata=verbose");
+                                request.AddHeader("Body", string.Empty);
+                                request.Timeout = 120000;
+
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: QRL: [{quoteRequestLocationId}] | Retry Count {cntRetry} | Sleeping for 10s");
+
+                                Thread.Sleep(10000);
+
+                                APM.endSpan(childSpan);
+                            }
+                            #endregion
                         }
                         else
                         {
-                            throw new Exception(niResponseMessage);
+                            string niResponseMessage =
+                                "Fail response in QueryNetworkIntelligenceApi "
+                                + quoteRequestLocationId
+                                + " statusCode: "
+                                + restResponse.StatusCode.ToString()
+                                + " description:"
+                                + restResponse.StatusDescription;
+                            if (
+                                restResponse.StatusDescription.Contains(
+                                    "Not Found",
+                                    StringComparison.InvariantCultureIgnoreCase
+                                )
+                            )
+                            {
+                                niResponseMessage = niResponseMessage.Replace(
+                                    "Fail",
+                                    restResponse.StatusDescription,
+                                    StringComparison.InvariantCultureIgnoreCase
+                                );
+                                _logger.LogInformation(niResponseMessage);
+                                dto.Message = niResponseMessage;
+                                dto.Status = "Fail";
+
+                                await NoAddressNetworkIntelligence(quoteRequestLocationProductIds);
+                                return dto;
+                            }
+                            else
+                            {
+                                throw new Exception(niResponseMessage);
+                            }
                         }
                     }
-                }
+                    else
+                    {
+                        isSuccess = true;
+                        break;
+                    }
+                }                
 
-                if (responseJson == null)
+                if (string.IsNullOrEmpty(responseJson) && !isSuccess)
+                {
                     throw new Exception("Failed API call [" + requestUrl + "]");
+                }                    
 
                 dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(
                     responseJson,
@@ -602,26 +610,22 @@ namespace NetworkIntelligence.Services
                         responseDescription = restResult.StatusDescription;
 
                         _logger.LogInformation(
-                            "NetworkIntelligenceService:QueryBuildingSilverApi "
-                                + quoteRequestLocationId
-                                + " Response: "
-                                + responseJson
+                            $"NetworkIntelligenceService:QueryBuildingSilverApi [{quoteRequestLocationId}] - Response: {responseJson}"
                         );
 
                         if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
                         {
                             isSuccessful = true;
                         }
-                        else if ((int)restResult.StatusCode == 504) //>=400
+                        else if (restResult.StatusCode != System.Net.HttpStatusCode.NotFound)
                         {
-                            _logger.LogInformation(
-                                "NetworkIntelligenceService:QueryBuildingSilverApi "
-                                    + quoteRequestLocationId
-                                    + " Response: "
-                                    + responseJson
-                            );
-
                             cntRetry++;
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: [{quoteRequestLocationId}] - Retry Count {cntRetry}");
+
+                            request = new RestRequest(requestUrl, Method.Get);
+                            request.AddHeader("Accept", "application/json;odata=verbose");
+                            request.AddHeader("Body", string.Empty);
+                            request.Timeout = 120000;                            
                         }
                         else
                         {

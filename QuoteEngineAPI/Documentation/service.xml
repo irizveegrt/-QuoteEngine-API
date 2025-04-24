@@ -35136,7 +35136,7 @@
             <param name="quoteRequestLocationProductIds"></param>
             <param name="location"></param>
             <param name="productType"></param>
-            <param name="updateSql"></param>
+            <param name="parallel">Optional flag to indicate if Network Intelligence and Building Silver were called in parallel. If true, saving occurs in Caller</param>
             <returns></returns>
         </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.FailedBuildingSilver(System.Collections.Generic.List{System.Int32})">
