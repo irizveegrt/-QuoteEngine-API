@@ -169,6 +169,11 @@
             Initializes a new instance of the AddressStandardizeEventList class.
             </summary>
         </member>
+        <member name="P:EventBus.Messages.Events.AddressStandardizeEventList.CompanyID">
+            <summary>
+            Company ID for A3 if null otherwise External partner Company ID
+            </summary>
+        </member>
         <member name="P:EventBus.Messages.Events.AddressStandardizeEventList.eventlist">
             <summary>
             Gets or sets the list of AddressStandardizeEvent objects.

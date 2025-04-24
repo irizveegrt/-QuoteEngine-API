@@ -106,6 +106,7 @@ namespace QuoteEngineAPI.Service
         /// This asynchronous method checks the status of a quote and sends a response based on the status.
         /// </summary>
         /// <param name="quoteId">The unique identifier of the quote to be checked.</param>
+        /// <param name="isUpdateQuote">Optional flag if it is an Update Quote or Not (Normal Quote)</param>
         /// <returns>
         /// A task that represents the asynchronous operation. The task result contains a string that indicates the status of the quote:
         /// "SentToA3" if the quote has been sent to A3,
@@ -125,6 +126,8 @@ namespace QuoteEngineAPI.Service
         public async Task<string> CheckAndSendQuoteResponse(int quoteId, bool isUpdateQuote = false)
         {
             ITransaction transaction = APM.getTransaction("ResponseService-CheckAndSend", ApiConstants.TypeRequest);
+            transaction.SetLabel("QE ID", quoteId);
+            transaction.SetLabel("UpdateQuote", isUpdateQuote);
 
             var quoteDbContext = _quoteRepository.GetQuoteService(quoteId).Result.ToList();
             bool IsAllPimCallDone = quoteDbContext.All(lp =>
@@ -293,6 +296,7 @@ namespace QuoteEngineAPI.Service
         public async Task<object> GetQuoteA3Response(int quoteId, bool isUpdateQuote = false)
         {
             _logger.LogInformation("QE- A3 Data Submission Requested quoteId:{0} ", quoteId);
+            ISpan span = APM.getSpan("GetQuoteA3Response", "Output");
 
             try
             {
@@ -391,6 +395,12 @@ namespace QuoteEngineAPI.Service
                         + " Exception - "
                         + e.Message.ToString()
                 );
+
+                APM.spanCaptureException(span, e);
+            }
+            finally
+            {
+                APM.endSpan(span);
             }
 
             return null; // new { Error = "Requested Quote Response Failed", hasError = true };
