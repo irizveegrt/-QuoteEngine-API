@@ -897,8 +897,9 @@ BEGIN
 			CASE WHEN (UPPER(qlp.ProductType) ='POTS' AND UPPER(pr.ProductDesc) = 'EPIK EDGE' AND pr.VendorName = 'EPIK') THEN 'Granite'
 			ELSE pr.VendorName END VendorName,
 			pr.Frequency,
-			ISNULL(cm.Cost,0) Cost,
-			pr.Price Rate,
+			ISNULL(cm.Cost,0) Cost,			
+			CASE WHEN (UPPER(qlp.ProductType) = 'POTS' AND UPPER(pr.ProductDesc) = 'EPIK EDGE' AND UPPER(pr.VendorName) = 'EPIK' AND UPPER(pr.ProductType) = 'EQUIPMENT' AND UPPER(pr.ProductDetail1) = 'DEVICE') THEN 0
+			ELSE pr.Price END Rate,
 			CASE WHEN qr.CurrencyType IS NULL THEN 'USD'
 				ELSE qr.CurrencyType
 			END CurrencyType,
