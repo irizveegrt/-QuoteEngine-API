@@ -384,8 +384,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             if (_pimResponse != null && Shared.IsA3OrDev(companyId))
             {
                 var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEpik(
-                    quoteRequestLocationProductId,
-                    true
+                    quoteRequestLocationProductId
                 );
             }
             return true;

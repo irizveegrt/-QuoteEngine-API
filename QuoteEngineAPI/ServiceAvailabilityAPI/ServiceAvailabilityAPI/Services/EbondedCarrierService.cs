@@ -111,6 +111,26 @@ namespace EbondedCarrier.Services
         private static SemaphoreSlim _lumenTokenCachePool = new SemaphoreSlim(1);
 
         /// <summary>
+        /// Windstream Pool for Load Balancing
+        /// </summary>
+        private static SemaphoreSlim _windstreamPool = new SemaphoreSlim(8);
+
+        /// <summary>
+        /// Lumen Pool for Load Balancing
+        /// </summary>
+        private static SemaphoreSlim _lumenPool = new SemaphoreSlim(8);
+
+        /// <summary>
+        /// Frontier Pool for Load Balancing
+        /// </summary>
+        private static SemaphoreSlim _frontierPool = new SemaphoreSlim(20);
+
+        /// <summary>
+        /// Verizon Pool for Load Balancing
+        /// </summary>
+        private static SemaphoreSlim _verizonPool = new SemaphoreSlim(5);
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="EbondedCarrierService"/> class.
         /// </summary>
         /// <param name="logger">The logger used for logging events in the application.</param>
@@ -518,6 +538,8 @@ namespace EbondedCarrier.Services
             string graniteProductGroup = ""
         )
         {
+            await _verizonPool.WaitAsync();
+
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Verizon", "EbondedCarrier");
 
@@ -752,6 +774,29 @@ namespace EbondedCarrier.Services
                             }
                         }
 
+                        string jsonRequest = JsonConvert.SerializeObject(
+                            verizonPrequalRequest,
+                            new JsonSerializerSettings
+                            {
+                                NullValueHandling = NullValueHandling.Ignore,
+                            }
+                        );
+
+                        //used for debugging
+                        _logger.LogInformation(
+                            "EbondedCarrierService:QueryVerizonPrequal - Request of QuoteRequestLocationProductId - "
+                                + quoteRequestLocationProductId
+                                + " - "
+                                + jsonRequest
+                        );
+
+                        _logger.LogInformation(
+                            "EbondedCarrierService:QueryVerizonPrequal - Response of QuoteRequestLocationProductId - "
+                                + quoteRequestLocationProductId
+                                + " - "
+                                + apiResult
+                        );
+
                         if (
                             isSuccess
                             && HelperClass.IsValidJson(apiResult)
@@ -846,6 +891,7 @@ namespace EbondedCarrier.Services
             finally
             {
                 APM.endSpan(childSpan);
+                _verizonPool.Release();
             }
             return dto;
         }
@@ -2178,6 +2224,8 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId
         )
         {
+            await _lumenPool.WaitAsync();
+
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Lumen", "EbondedCarrier");
 
@@ -2210,7 +2258,7 @@ namespace EbondedCarrier.Services
                     var channelFactory = new ChannelFactory<CenturyLinkService.lsrport>(
                         binding,
                         endpoint
-                    );
+                    );                    
                     var serviceClient = channelFactory.CreateChannel();
                     LSR_PO_RESP LumenResponse = new LSR_PO_RESP();
 
@@ -2383,6 +2431,7 @@ namespace EbondedCarrier.Services
             finally
             {
                 APM.endSpan(childSpan);
+                _lumenPool.Release();
             }
             return dto;
         }
@@ -2495,7 +2544,10 @@ namespace EbondedCarrier.Services
             Location location,
             int quoteRequestLocationProductId
         )
-        {            
+        {
+
+            await _frontierPool.WaitAsync();
+
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Frontier", "EbondedCarrier");
 
@@ -2540,7 +2592,7 @@ namespace EbondedCarrier.Services
                     binding,
                     endpoint
                 );
-
+                
                 var cert = store.Certificates.Find(
                     X509FindType.FindBySubjectName,
                     _config.FrontierAPIConfig.CertName,
@@ -2551,7 +2603,7 @@ namespace EbondedCarrier.Services
                 {
                     channelFactory.Credentials.ClientCertificate.Certificate = cert[0];
 
-                    var serviceClient = channelFactory.CreateChannel();
+                    var serviceClient = channelFactory.CreateChannel();                  
                     binding.Security.Transport.ClientCredentialType =
                         HttpClientCredentialType.Certificate;
                     localserviceporesponse FrontierResponse = new localserviceporesponse();
@@ -2640,7 +2692,7 @@ namespace EbondedCarrier.Services
 
                     //frontier alt address
                     DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
-                    if (objResponseItem.location.Length > 1)
+                    if (objResponseItem?.location?.Length > 1)
                     {
                         alternateAddress = MapFrontierAltAddress(objResponseItem.location);
                     }
@@ -2732,6 +2784,7 @@ namespace EbondedCarrier.Services
             finally
             {
                 APM.endSpan(childSpan);
+                _frontierPool.Release();
             }
 
             return dto;
@@ -2869,6 +2922,9 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId
         )
         {
+
+            await _windstreamPool.WaitAsync();
+
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Windstream", "EbondedCarrier");
 
@@ -2931,9 +2987,25 @@ namespace EbondedCarrier.Services
 
                         if (responseObj.StatusCode == HttpStatusCode.OK)
                         {
-                            isSuccess = true;
+
                             responseWS = await responseObj.Content.ReadAsStringAsync();
-                            break;
+
+                            if (StringHelper.CompareString(responseWS, "502 Bad Gateway", StringHelper.ComparisonType.Contains))
+                            {
+                                isSuccess = false;
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) - API returned - 502 Bad Gateway. Sleeping for 5s before Querying Windstream again.");
+
+                                Thread.Sleep(5000);
+                                retryCount++;
+
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Retry Attempt #: {retryCount}");
+
+                            }
+                            else
+                            {
+                                isSuccess = true;
+                                break;
+                            }
                         }
                         else
                         {
@@ -3046,6 +3118,7 @@ namespace EbondedCarrier.Services
             finally
             {
                 APM.endSpan(childSpan);
+                _windstreamPool.Release();
             }
 
             return dto;
@@ -6365,6 +6438,7 @@ namespace EbondedCarrier.Services
                     .partnerresponseOut
                     .locationdesc
             );
+            // GREEN: on-net
             dr["PrequalResults"] =
                 $"{spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.servindicator}: {spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.locationdesc}";
 
@@ -7466,7 +7540,7 @@ namespace EbondedCarrier.Services
 
             string Carrier = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
 
-            if (FrontierPrequalReponse.loopdata[0] != null)
+            if (FrontierPrequalReponse?.loopdata[0] != null)
             {
                 if (FrontierPrequalReponse.loopdata[0].lsa != null)
                 {

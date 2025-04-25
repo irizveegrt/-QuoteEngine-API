@@ -194,7 +194,7 @@ namespace ServiceAvailabilityAPI.Services
                 if (filterByAvailability && !string.IsNullOrEmpty(businessUnit))
                 {
                     pimResponse.data = FilterPimByAvailability(pimResponse.data, businessUnit);
-                }                
+                }
             }
             catch (Exception ex)
             {
@@ -3495,6 +3495,106 @@ namespace ServiceAvailabilityAPI.Services
                             )
                             && !relevantCoxRecords.Contains(item)
                         );
+
+                        #endregion
+
+                        #region Spectrum Symmetrical
+
+                        if (StringHelper.CompareString(connectedResponse.GraniteVendor, "Spectrum", StringHelper.ComparisonType.Contains))
+                        {
+                            List<PimProduct> relevantSpectrumRecords;
+                            if (StringHelper.CompareString(connectedResponse.GraniteProductDetail3, "SYMMETRICAL", StringHelper.ComparisonType.Equals))
+                            {
+                                // Only Symmetrical
+                                relevantSpectrumRecords = pimResponseData
+                                .Where(item =>
+                                    StringHelper.CompareString(
+                                        item.vendorName,
+                                        "Spectrum",
+                                        StringHelper.ComparisonType.Contains
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.frequency,
+                                        "Monthly",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productType,
+                                        "Service",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productDetail2,
+                                        "MONTHLY SERVICE",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && item.downloadSpeedInKbps > 0
+                                    && item.uploadSpeedInKbps > 0
+                                    && item.downloadSpeedInKbps == item.uploadSpeedInKbps
+                                )
+                                .ToList();                                
+                            }
+                            else
+                            {
+                                // Asymmetrical
+                                relevantSpectrumRecords = pimResponseData
+                                .Where(item =>
+                                    StringHelper.CompareString(
+                                        item.vendorName,
+                                        "Spectrum",
+                                        StringHelper.ComparisonType.Contains
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.frequency,
+                                        "Monthly",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productType,
+                                        "Service",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productDetail2,
+                                        "MONTHLY SERVICE",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && item.downloadSpeedInKbps > 0
+                                    && item.uploadSpeedInKbps > 0
+                                    && item.downloadSpeedInKbps != item.uploadSpeedInKbps
+                                )
+                                .ToList();
+                            }
+
+                            if (relevantSpectrumRecords.Count > 0)
+                            {
+                                pimResponseData.RemoveAll(item =>
+                                    StringHelper.CompareString(
+                                        item.vendorName,
+                                        "Spectrum",
+                                        StringHelper.ComparisonType.Contains
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.frequency,
+                                        "Monthly",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productType,
+                                        "Service",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productDetail2,
+                                        "MONTHLY SERVICE",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && item.downloadSpeedInKbps > 0
+                                    && item.uploadSpeedInKbps > 0
+                                    && !relevantSpectrumRecords.Contains(item)
+                                );
+                            }                            
+                        }
 
                         #endregion
 
@@ -7113,6 +7213,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="stateCode">The State of the quote</param>
         /// <param name="country">The Country requested, US or Canada</param>
         /// <param name="epikVendors">Epik Vendors list that prequal</param>
+        /// <param name="quoteType">Adding Quote Type for OneIntake Quotes</param>
         /// <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -7132,7 +7233,8 @@ namespace ServiceAvailabilityAPI.Services
             string carrier,
             string stateCode,
             string country,
-            List<VendorMappingDto> epikVendors
+            List<VendorMappingDto> epikVendors,
+            QuoteType quoteType = QuoteType.A3
         )
         {
             _logger.LogInformation(
@@ -7160,7 +7262,7 @@ namespace ServiceAvailabilityAPI.Services
                     : term.ToLower().Contains("mtm") ? term.ToUpper()
                     : string.Concat(term.Trim(), " YR");
 
-                if (string.IsNullOrEmpty(carrier))
+                if (quoteType == QuoteType.A3 && string.IsNullOrEmpty(carrier))
                 {
                     // MRC
                     _pimSearchList.Add(
@@ -7228,7 +7330,32 @@ namespace ServiceAvailabilityAPI.Services
                 }
                 else
                 {
-                    string[] grtVendors = carrier.Split('/'); // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision
+                    List<string> grtVendors = new List<string> { }; // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision
+
+                    if (quoteType == QuoteType.A3)
+                    {
+                        grtVendors.AddRange(carrier.Split('/'));
+                    }
+                    else
+                    {
+                        if (
+                            StringHelper.CompareString(carrier, "Charter", StringHelper.ComparisonType.Equals)
+                            || StringHelper.CompareString(carrier, "Time Warner", StringHelper.ComparisonType.Equals)
+                        )
+                        {
+                            carrier = $"Spectrum - {carrier}";
+                        }
+
+                        if (
+                            StringHelper.CompareString(carrier, "Cablevision", StringHelper.ComparisonType.Equals)
+                            || StringHelper.CompareString(carrier, "Suddenlink", StringHelper.ComparisonType.Equals)
+                        )
+                        {
+                            carrier = $"Altice - {carrier}";
+                        }
+
+                        grtVendors.Add(carrier);
+                    }
 
                     //iterate by Vendor
                     foreach (var itemGrtVendor in grtVendors)
@@ -7278,16 +7405,23 @@ namespace ServiceAvailabilityAPI.Services
 
                     List<string> vendorsForModem = new List<string>(); // Modem needs to be sent once, each for Altice, Spectrum vendors.
 
-                    foreach (var item in epikVendors)
+                    if (quoteType == QuoteType.A3)
                     {
-                        if (item.GraniteVendor.Contains('/'))
+                        foreach (var item in epikVendors)
                         {
-                            vendorsForModem.Add(item.GraniteVendor.Split('/').FirstOrDefault());
+                            if (item.GraniteVendor.Contains('/'))
+                            {
+                                vendorsForModem.Add(item.GraniteVendor.Split('/').FirstOrDefault());
+                            }
+                            else
+                            {
+                                vendorsForModem.Add(item.GraniteVendor);
+                            }
                         }
-                        else
-                        {
-                            vendorsForModem.Add(item.GraniteVendor);
-                        }
+                    }
+                    else
+                    {
+                        vendorsForModem.Add(carrier);
                     }
 
                     vendorsForModem = vendorsForModem.Distinct().ToList();
@@ -7330,7 +7464,7 @@ namespace ServiceAvailabilityAPI.Services
                 #endregion
 
                 _pimResponse = await ConnectPIMApi(_pimSearchList);
-                _logger.LogInformation("Received PIM Response EpikBB");
+                _logger.LogInformation($"Received PIM Response EpikBB ({quoteRequestLocationProductId})");
 
                 #region Process For Response
 
@@ -7458,7 +7592,7 @@ namespace ServiceAvailabilityAPI.Services
                     QuoteDetailStatus.ErrorPIM.ToString()
                 );
                 _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()} (86e15969-d6de-48b3-adae-51b5afc205bd) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                    $"{LoggingUtils.GetCallerName()} ({quoteRequestLocationProductId}) (86e15969-d6de-48b3-adae-51b5afc205bd) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
                 );
             }
             catch (Exception ex)
@@ -7470,7 +7604,7 @@ namespace ServiceAvailabilityAPI.Services
                     QuoteDetailStatus.ErrorPIM.ToString()
                 );
                 _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()} (7365081e-f268-40e6-ad31-18a0ae1b0915) Exception: {ex.Message}"
+                    $"{LoggingUtils.GetCallerName()} ({quoteRequestLocationProductId}) (7365081e-f268-40e6-ad31-18a0ae1b0915) Exception: {ex.Message}"
                 );
             }
             finally
@@ -14831,24 +14965,51 @@ namespace ServiceAvailabilityAPI.Services
                     }
                 );
 
-                // Edgeboot Device & Service Bundle Details
-                _pimSearchList.Add(
-                    new PimSearch()
+                if (StringHelper.CompareString(product.ProductDesc, "Conversion", StringHelper.ComparisonType.Contains))
+                {
+                    if (!StringHelper.CompareString(product.ProductDesc, "false", StringHelper.ComparisonType.Contains))
                     {
-                        CallerQueryId = string.Format(
-                            "{0}-{1}-{2}",
-                            product.QuoteRequestLocationProductId.ToString(),
-                            "EDGEBOOT-DEVICE-AND-SERVICE",
-                            (++countPimCall)
-                        ),
-                        ProductFamily = "ACCESS",
-                        ProductType = "EQUIPMENT",
-                        ProductGroup = "PURCHASED",
-                        AccessType = "N/A",
-                        ProductDetail1 = "DEVICE",
-                        ProductCode = GetKitDetails(product.ProductDesc)                     
+                        // EdgebootPro Device
+                        _pimSearchList.Add(
+                         new PimSearch()
+                         {
+                             CallerQueryId = string.Format(
+                                "{0}-{1}-{2}",
+                                product.QuoteRequestLocationProductId.ToString(),
+                                "EDGEBOOTPRO-EQUIPMENT",
+                                (++countPimCall)
+                            ),
+                             ProductFamily = "Access",
+                             ProductType = "EQUIPMENT",
+                             ProductGroup = "RENTAL",
+                             AccessType = "N/A",
+                             ProductDesc = "Managed PDU",
+                             ProductDetail1 = "DEVICE",
+                             ProductCode = "edgebootPro-Starlink"
+                         });
                     }
-                );
+                }
+                else
+                {
+                    // Edgeboot Device & Service Bundle Details
+                    _pimSearchList.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format(
+                                "{0}-{1}-{2}",
+                                product.QuoteRequestLocationProductId.ToString(),
+                                "EDGEBOOT-DEVICE-AND-SERVICE",
+                                (++countPimCall)
+                            ),
+                            ProductFamily = "ACCESS",
+                            ProductType = "EQUIPMENT",
+                            ProductGroup = "PURCHASED",
+                            AccessType = "N/A",
+                            ProductDetail1 = "DEVICE",
+                            ProductCode = GetKitDetails(product.ProductDesc)
+                        }
+                    );
+                }
 
                 #endregion
 
@@ -14876,7 +15037,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     var edgebootRecords = pimResponseData
                         .Where(item =>
-                            StringHelper.CompareString(
+                            (StringHelper.CompareString(
                                 item.productDetail1,
                                 "DEVICE",
                                 StringHelper.ComparisonType.Equals
@@ -14890,7 +15051,22 @@ namespace ServiceAvailabilityAPI.Services
                                 item.productCodeDesc,
                                 "edgebootPro Bundle",
                                 StringHelper.ComparisonType.Contains
-                            )
+                            ))||                              
+                            (StringHelper.CompareString(
+                                item.productCodeDesc,
+                                "edgebootPro-Starlink",
+                                StringHelper.ComparisonType.Contains
+                            ) && StringHelper.CompareString(
+                                item.productDesc,
+                                "MANAGED PDU",
+                                StringHelper.ComparisonType.Equals
+                            ) &&
+                            StringHelper.CompareString(
+                                item.productDetail1,
+                                "DEVICE",
+                                StringHelper.ComparisonType.Equals
+                            ))
+
                         )
                         .ToList();
 

@@ -2453,7 +2453,6 @@ namespace ServiceAvailabilityAPI.Services
         /// Queries the CMS API for EPIK product details based on the provided quote request location product ID.
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID to query for EPIK product details.</param>
-        /// <param name="updateSql">Optional parameter to update the SQL database with the results. Default value is true.</param>
         /// <returns>A Task&lt;bool&gt; representing the asynchronous operation. Returns true if the query and update operations are successful, otherwise returns false.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -2465,8 +2464,7 @@ namespace ServiceAvailabilityAPI.Services
         /// 6. If any errors occur during the process, logs the errors and updates the quote detail status accordingly.
         /// </remarks>
         public async Task<bool> QueryCmsApiForEpik(
-            int quoteRequestLocationProductId,
-            bool updateSql = true
+            int quoteRequestLocationProductId
         )
         {
             _logger.LogInformation(

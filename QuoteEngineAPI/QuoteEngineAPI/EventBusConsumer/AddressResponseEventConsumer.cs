@@ -5,9 +5,11 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
+using Domain.Model;
 using DomainQE.Configuration;
 using DomainQE.Models;
 using DomainQE.Repositories;
+using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -204,6 +206,8 @@ namespace QuoteEngineAPI.EventBusConsumer
         /// <exception cref="Exception">Thrown when an unhandled exception occurs during the processing of the events.</exception>
         public async Task Consume(ConsumeContext<AddressStandardizeResponseEventList> context)
         {
+            ITransaction transaction = APM.getTransaction("AddressResponseConsumer", ApiConstants.TypeRequest);
+
             try
             {
                 _logger.LogInformation(
@@ -268,6 +272,26 @@ namespace QuoteEngineAPI.EventBusConsumer
                         !string.IsNullOrEmpty(x.CompanyID)
                     ); // True = External Partner | False = A3
                     isCanada = IsAddressCanadian(e, isExternalPartner);
+
+                    if (isExternalPartner)
+                    {
+                        var firstLocation = quoteServicableDbContext.FirstOrDefault();
+
+                        if (firstLocation != null && !string.IsNullOrEmpty(firstLocation.CompanyID))
+                        {
+                            transaction.SetLabel(
+                                "Company",
+                                $"{(Shared.StringHelper.CompareString(firstLocation.CompanyID, "g360", Shared.StringHelper.ComparisonType.Contains) ? "G360" : firstLocation.CompanyID)}"
+                            );
+                        }
+                    }
+                    else
+                    {
+                        transaction.SetLabel(
+                            "Company",
+                            "A3"
+                        );
+                    }
 
                     // TODO: refactor so that it works with groups of products/quotes batching for status updates. assumes just 1 quote/product/location.
                     await _repository.UpdateQuoteStatus(
@@ -914,52 +938,99 @@ namespace QuoteEngineAPI.EventBusConsumer
                             .Where(p => p.product.ProductType.ToUpper() == "EPIK")
                             .ToList<QuoteServicableDB>();
 
-                        foreach (var epikItem in quoteServicableDbContext_Epik)
-                        {
-                            if (!float.TryParse(epikItem.product.IpQuantity, out float ipQuantity))
-                            {
-                                // No Ip quantity / NO-OP
-                            }
-                            var _objPublishEpik = new EpikEvent()
-                            {
-                                QuoteRequestLocationId = epikItem.location.QuoteRequestLocationID,
+                        var firstEpik = quoteServicableDbContext_Epik.FirstOrDefault();
 
-                                QuoteRequestId = epikItem.QuoteRequestID,
-                                CompanyID = epikItem.CompanyID,
-                                QuoteBusinessUnit = epikItem.QuoteBusinessUnit,
-                                QuoteCurrencyType = epikItem.QuoteCurrencyType,
-                                QuoteRequestLocationProductId = epikItem
-                                    .product
-                                    .QuoteRequestLocationProductId,
-                                AccessType = epikItem.product.AccessType ?? "",
-                                IpType = epikItem.product.IpType,
-                                IpQuantity = ipQuantity,
-                                ProductCodeDesc = epikItem.product.ProductCodeDesc ?? "",
-                                Term = epikItem.product.Term ?? "",
-                                Locations = new NetworkIntelligenceApiV6Location()
-                                {
-                                    City = epikItem.location.city,
-                                    State = epikItem.location.state,
-                                    Street = epikItem.location.street,
-                                    Street2 = epikItem.location.street2,
-                                    Zip = epikItem.location.zip,
-                                    Country = epikItem.location.country,
-                                    CountryName = epikItem.location.countryName,
-                                    UploadCircuitSpeedinMbps =
-                                        epikItem.product.UploadCircuitSpeedinMbps ?? "",
-                                    IPQty = epikItem.product.IpQuantity ?? "",
-                                },
+                        if (firstEpik != null && firstEpik.OneIntake == true && Shared.IsA3OrDev(firstEpik.CompanyID))
+                        {
+                            var _objPubplishOneIntakeEpik = new OneIntakeEpikEvent()
+                            {
+                                QuoteRequestId = firstEpik.QuoteRequestID,
+                                QuoteRequestLocationId = firstEpik.location.QuoteRequestLocationID,
+                                CompanyID = firstEpik.CompanyID,
+                                QuoteBusinessUnit = firstEpik.QuoteBusinessUnit,
+                                QuoteCurrencyType = firstEpik.QuoteCurrencyType,
+                                QuoteRequestLocationProductIds = new List<int>(),
+                                Locations = new List<OneIntakeNetworkIntelligenceApiV6Location>()
                             };
 
+                            foreach (var epikItem in quoteServicableDbContext_Epik)
+                            {
+                                _objPubplishOneIntakeEpik.QuoteRequestLocationProductIds.Add(epikItem.product.QuoteRequestLocationProductId);
+
+                                _objPubplishOneIntakeEpik.Locations.Add(
+                                    new OneIntakeNetworkIntelligenceApiV6Location()
+                                    {
+                                        QuoteRequestLocationProductId = epikItem.product.QuoteRequestLocationProductId,
+                                        Street = epikItem.location.street,
+                                        Street2 = epikItem.location.street2,
+                                        City = epikItem.location.city,
+                                        State = epikItem.location.state,
+                                        Zip = epikItem.location.zip,
+                                        Country = epikItem.location.country,
+                                        CountryName = epikItem.location.countryName,
+                                        vendor = epikItem.product.ProductVendor,
+                                        Term = epikItem.product.Term,
+                                        IPQty = epikItem.product.IpQuantity ?? "",
+                                        AccessType = epikItem.product.AccessType,
+                                        ProductCodeDesc = epikItem.product.ProductCodeDesc                                        
+                                    }
+                                );
+                            }
+
                             var provider = await _sendEndpointProvider.GetSendEndpoint(
-                                new Uri("queue:" + EventBusConstants.EpikQueue)
-                            );
-                            await provider.Send<EpikEvent>(_objPublishEpik);
-                            await _repository.UpdateQuoteStatus(
-                                epikItem.QuoteRequestID,
-                                QuoteLevelStatus.PendingPrequalification.ToString()
-                            );
+                                        new Uri("queue:" + EventBusConstants.OneIntakeEpikQueue)
+                                    );
+                            await provider.Send<OneIntakeEpikEvent>(_objPubplishOneIntakeEpik);
                         }
+                        else if (firstEpik != null && firstEpik.OneIntake == false)
+                        {
+                            foreach (var epikItem in quoteServicableDbContext_Epik)
+                            {
+                                if (!float.TryParse(epikItem.product.IpQuantity, out float ipQuantity))
+                                {
+                                    // No Ip quantity / NO-OP
+                                }
+                                var _objPublishEpik = new EpikEvent()
+                                {
+                                    QuoteRequestLocationId = epikItem.location.QuoteRequestLocationID,
+
+                                    QuoteRequestId = epikItem.QuoteRequestID,
+                                    CompanyID = epikItem.CompanyID,
+                                    QuoteBusinessUnit = epikItem.QuoteBusinessUnit,
+                                    QuoteCurrencyType = epikItem.QuoteCurrencyType,
+                                    QuoteRequestLocationProductId = epikItem
+                                        .product
+                                        .QuoteRequestLocationProductId,
+                                    AccessType = epikItem.product.AccessType ?? "",
+                                    IpType = epikItem.product.IpType,
+                                    IpQuantity = ipQuantity,
+                                    ProductCodeDesc = epikItem.product.ProductCodeDesc ?? "",
+                                    Term = epikItem.product.Term ?? "",
+                                    Locations = new NetworkIntelligenceApiV6Location()
+                                    {
+                                        City = epikItem.location.city,
+                                        State = epikItem.location.state,
+                                        Street = epikItem.location.street,
+                                        Street2 = epikItem.location.street2,
+                                        Zip = epikItem.location.zip,
+                                        Country = epikItem.location.country,
+                                        CountryName = epikItem.location.countryName,
+                                        UploadCircuitSpeedinMbps =
+                                            epikItem.product.UploadCircuitSpeedinMbps ?? "",
+                                        IPQty = epikItem.product.IpQuantity ?? "",
+                                    },
+                                };
+
+                                var provider = await _sendEndpointProvider.GetSendEndpoint(
+                                    new Uri("queue:" + EventBusConstants.EpikQueue)
+                                );
+                                await provider.Send<EpikEvent>(_objPublishEpik);
+                                await _repository.UpdateQuoteStatus(
+                                    epikItem.QuoteRequestID,
+                                    QuoteLevelStatus.PendingPrequalification.ToString()
+                                );
+                            }
+                        }                           
 
                         #endregion
 
@@ -1337,8 +1408,14 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
             catch (Exception ex)
             {
+                APM.transactionCaptureException(transaction, ex);
+
                 // unhandled exception.
                 _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
+            }
+            finally
+            {
+                APM.endTransaction(transaction);
             }
         }
 

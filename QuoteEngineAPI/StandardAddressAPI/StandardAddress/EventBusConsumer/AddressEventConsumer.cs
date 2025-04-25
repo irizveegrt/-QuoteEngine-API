@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AutoMapper;
 using Domain.Model;
+using DomainQE.Models;
 using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
@@ -143,6 +144,21 @@ namespace StandardAddressAPI.EventBusConsumer
                 }
 
                 var _list = context.Message.eventlist;
+
+                if (string.IsNullOrEmpty(context.Message.CompanyID))
+                {
+                    transaction.SetLabel(
+                        "Company",
+                        "A3"
+                    );
+                }
+                else
+                {
+                    transaction.SetLabel(
+                        "Company",
+                        $"{(Shared.StringHelper.CompareString(context.Message.CompanyID, "g360", Shared.StringHelper.ComparisonType.Contains) ? "G360" : context.Message.CompanyID)}"
+                    );
+                }
 
                 RequestAddress requestAddress = new RequestAddress();
 
