@@ -14865,24 +14865,51 @@ namespace ServiceAvailabilityAPI.Services
                     }
                 );
 
-                // Edgeboot Device & Service Bundle Details
-                _pimSearchList.Add(
-                    new PimSearch()
+                if (StringHelper.CompareString(product.ProductDesc, "Conversion", StringHelper.ComparisonType.Contains))
+                {
+                    if (!StringHelper.CompareString(product.ProductDesc, "false", StringHelper.ComparisonType.Contains))
                     {
-                        CallerQueryId = string.Format(
-                            "{0}-{1}-{2}",
-                            product.QuoteRequestLocationProductId.ToString(),
-                            "EDGEBOOT-DEVICE-AND-SERVICE",
-                            (++countPimCall)
-                        ),
-                        ProductFamily = "ACCESS",
-                        ProductType = "EQUIPMENT",
-                        ProductGroup = "PURCHASED",
-                        AccessType = "N/A",
-                        ProductDetail1 = "DEVICE",
-                        ProductCode = GetKitDetails(product.ProductDesc)                     
+                        // EdgebootPro Device
+                        _pimSearchList.Add(
+                         new PimSearch()
+                         {
+                             CallerQueryId = string.Format(
+                                "{0}-{1}-{2}",
+                                product.QuoteRequestLocationProductId.ToString(),
+                                "EDGEBOOTPRO-EQUIPMENT",
+                                (++countPimCall)
+                            ),
+                             ProductFamily = "Access",
+                             ProductType = "EQUIPMENT",
+                             ProductGroup = "RENTAL",
+                             AccessType = "N/A",
+                             ProductDesc = "Managed PDU",
+                             ProductDetail1 = "DEVICE",
+                             ProductCode = "edgebootPro-Starlink"
+                         });
                     }
-                );
+                }
+                else
+                {
+                    // Edgeboot Device & Service Bundle Details
+                    _pimSearchList.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format(
+                                "{0}-{1}-{2}",
+                                product.QuoteRequestLocationProductId.ToString(),
+                                "EDGEBOOT-DEVICE-AND-SERVICE",
+                                (++countPimCall)
+                            ),
+                            ProductFamily = "ACCESS",
+                            ProductType = "EQUIPMENT",
+                            ProductGroup = "PURCHASED",
+                            AccessType = "N/A",
+                            ProductDetail1 = "DEVICE",
+                            ProductCode = GetKitDetails(product.ProductDesc)
+                        }
+                    );
+                }
 
                 #endregion
 
@@ -14910,7 +14937,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     var edgebootRecords = pimResponseData
                         .Where(item =>
-                            StringHelper.CompareString(
+                            (StringHelper.CompareString(
                                 item.productDetail1,
                                 "DEVICE",
                                 StringHelper.ComparisonType.Equals
@@ -14924,7 +14951,22 @@ namespace ServiceAvailabilityAPI.Services
                                 item.productCodeDesc,
                                 "edgebootPro Bundle",
                                 StringHelper.ComparisonType.Contains
-                            )
+                            ))||                              
+                            (StringHelper.CompareString(
+                                item.productCodeDesc,
+                                "edgebootPro-Starlink",
+                                StringHelper.ComparisonType.Contains
+                            ) && StringHelper.CompareString(
+                                item.productDesc,
+                                "MANAGED PDU",
+                                StringHelper.ComparisonType.Equals
+                            ) &&
+                            StringHelper.CompareString(
+                                item.productDetail1,
+                                "DEVICE",
+                                StringHelper.ComparisonType.Equals
+                            ))
+
                         )
                         .ToList();
 

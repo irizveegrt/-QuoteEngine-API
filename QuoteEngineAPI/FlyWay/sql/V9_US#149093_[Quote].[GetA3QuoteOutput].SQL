@@ -93,6 +93,7 @@ AS
    15.3.19    03/18/2025    US#142156  JamesB       		Modifying DIA Output to handle OneIntake QRs
    15.4.19    04/10/2025    BUG#148800 JamesB       		Changing Logic of Broadband Product Grouping Logic to handle Grid Grouping
    15.4.20    04/22/2025    US#149093  LoukikV       		Added logic to return EPIK when POTs prequal.
+   15.4.21    04/25/2025    US#150273  LoukikV       		Added EdgebootPro device for Managed Starlink(Conversion kit).
 ----
 
 exec [Quote].[GetA3QuoteOutput]  @QuoteRequestID = 2495
@@ -1251,11 +1252,13 @@ BEGIN
 			pr.ProductDetail1,
 			pr.ProductDetail2,
 			pr.ProductDetail3,
-		    CASE  WHEN pr.ProductDetail1 ='MANAGED SERVICES' THEN 'Monthly Service'             -- Main Plan Service 
-			        WHEN pr.ProductDetail1 ='USAGE' THEN 'AdditionalDataPlan'	                   -- Additional Data Plan
+		    CASE  WHEN pr.ProductDetail1 ='MANAGED SERVICES' THEN 'Monthly Service'              -- Main Plan Service 
+			        WHEN pr.ProductDetail1 ='USAGE' THEN 'AdditionalDataPlan'	                 -- Additional Data Plan
 				    WHEN pr.ProductDetail1 ='DEVICE' AND pr.ProductDesc ='ROUTER' 
-					AND pr.ProductCodeDesc LIKE '%edgebootPro Bundle%' THEN 'AddOnService'       -- Edgeboot Device & Service
-					WHEN pr.ProductDetail1 ='INSTALLATION' THEN 'Activation'                      -- Activation	 
+					 AND pr.ProductCodeDesc LIKE '%edgebootPro Bundle%' THEN 'AddOnService'      -- Edgeboot Device & Service
+					WHEN pr.ProductDetail1 ='INSTALLATION' THEN 'Activation'                     -- Activation	 
+					WHEN pr.ProductDetail1 ='DEVICE' 
+					 AND pr.ProductDesc ='MANAGED PDU' THEN 'Device'							 -- EdgebootPro Device(Conversion Kit)
 					ELSE qlp.ProductType
 			END ProductRateType, 
 			CASE WHEN pr.ExternalQuoteLocationProductID IS NOT NULL THEN pr.ExternalQuoteLocationProductID ELSE NULL END QuoteOptionItem,
