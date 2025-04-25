@@ -236,6 +236,36 @@
             Gets or sets the client secret of the fourth environment.
             </summary>
         </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.ElastAPMConfig">
+            <summary>
+            Config class for Elastic APM
+            </summary>
+        </member>
+        <member name="T:DomainQE.Configuration.ServerConfiguration.ElasticAPM">
+            <summary>
+            Class for Elastic Application Performance Metrics configuration to send metrics to Elastic
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.ElasticAPM.ServiceName">
+            <summary>
+            The name of the service to be tagged in Elastic, IE: QE-ServiceAvailability-API
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.ElasticAPM.SecretToken">
+            <summary>
+            Secret token for the APM Agent to use to authenticate
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.ElasticAPM.ServerUrl">
+            <summary>
+            Elastic endpoint URL for the APM Agent
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.ElasticAPM.Environment">
+            <summary>
+            UAT, Prod etc.
+            </summary>
+        </member>
         <member name="T:DomainQE.Models.GraniteSpeedAndUnit">
             <summary>
             Custom class for Granite Speed with the unit value stored and KBPS calculated for usage accordingly

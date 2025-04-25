@@ -16,6 +16,11 @@ namespace EventBus.Messages.Events
         }
 
         /// <summary>
+        /// Company ID for A3 if null otherwise External partner Company ID
+        /// </summary>
+        public string CompanyID { get; set; }
+
+        /// <summary>
         /// Gets or sets the list of AddressStandardizeEvent objects.
         /// </summary>
         /// <returns>

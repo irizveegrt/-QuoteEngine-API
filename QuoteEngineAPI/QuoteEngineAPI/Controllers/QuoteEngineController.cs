@@ -25,6 +25,7 @@ using Newtonsoft.Json.Linq;
 using QE.Business.Entities;
 using QuoteEngineAPI.Service;
 using RestSharp;
+using Elastic.Apm.Api;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -171,6 +172,7 @@ namespace QuoteEngineAPI.Controllers
         public async Task<IActionResult> SubmitQuote(QuoteRequest request)
         {
             var resultMessage = new QuoteRequestResult();
+            ITransaction transaction = APM.getTransaction("SaveQuoteRequest", ApiConstants.TypeRequest);
 
             try
             {
@@ -239,6 +241,18 @@ namespace QuoteEngineAPI.Controllers
                 if (!string.IsNullOrEmpty(request.CompanyID))
                 {
                     resultMessage.CompanyID = request.CompanyID;
+
+                    transaction.SetLabel(
+                        "Company",
+                        $"{(Shared.StringHelper.CompareString(resultMessage.CompanyID, "g360", Shared.StringHelper.ComparisonType.Contains) ? "G360" : resultMessage.CompanyID)}"
+                    );
+                }
+                else
+                {
+                    transaction.SetLabel(
+                        "Company",
+                        "A3"
+                    );
                 }
 
                 // SaveQuote in DB
@@ -267,6 +281,7 @@ namespace QuoteEngineAPI.Controllers
                     qId = result.Item1;
                     var locations = result.Item2;
                     resultMessage.QuoteRequestId = qId;
+                    transaction.SetLabel("QE-ID", qId);
 
                     //Queuing
                     try
@@ -279,7 +294,6 @@ namespace QuoteEngineAPI.Controllers
                                 new AddressStandardizeEvent()
                                 {
                                     RecordID = location.QuoteRequestLocationID.ToString(),
-                                    //QuoteID = qId,
                                     AddressLine1 = location.LocationAddress,
                                     AddressLine2 = string.Concat(
                                         location.BuildingApt == null
@@ -305,13 +319,15 @@ namespace QuoteEngineAPI.Controllers
                                     new AddressStandardizeEventList()
                                     {
                                         eventlist = new List<AddressStandardizeEvent>(),
+                                        CompanyID = resultMessage.CompanyID
                                     };
+
                                 _objPublish.eventlist = batch;
                                 var provider = await _sendEndpointProvider.GetSendEndpoint(
                                     new Uri("queue:" + EventBusConstants.AddressQueue)
                                 );
+
                                 await provider.Send<AddressStandardizeEventList>(_objPublish);
-                                //await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
                                 await _quoteRepository.UpdateQuoteStatus(
                                     qId,
                                     QuoteLevelStatus.AddressStdPending.ToString()
@@ -328,13 +344,15 @@ namespace QuoteEngineAPI.Controllers
                                 new AddressStandardizeEventList()
                                 {
                                     eventlist = new List<AddressStandardizeEvent>(),
+                                    CompanyID = resultMessage.CompanyID
                                 };
+
                             _objPublish.eventlist = batch;
                             var provider = await _sendEndpointProvider.GetSendEndpoint(
                                 new Uri("queue:" + EventBusConstants.AddressQueue)
                             );
+
                             await provider.Send<AddressStandardizeEventList>(_objPublish);
-                            //await _publishEndpoint.Publish<AddressStandardizeEventList>(_objPublish);
                             await _quoteRepository.UpdateQuoteStatus(
                                 qId,
                                 QuoteLevelStatus.AddressStdPending.ToString()
@@ -352,8 +370,8 @@ namespace QuoteEngineAPI.Controllers
                             qId,
                             QuoteLevelStatus.InitiatedFailed.ToString()
                         );
+
                         return Ok(resultMessage);
-                        // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
                     }
                     catch (Exception ex)
                     {
@@ -363,8 +381,8 @@ namespace QuoteEngineAPI.Controllers
                             qId,
                             QuoteLevelStatus.InitiatedFailed.ToString()
                         );
+
                         return Ok(resultMessage);
-                        // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
                     }
                 }
 
@@ -374,10 +392,8 @@ namespace QuoteEngineAPI.Controllers
                     qId,
                     QuoteLevelStatus.PrequalificationComplete.ToString()
                 );
+
                 return Ok(resultMessage);
-                //TODO Set error state
-                // _quoteRepository.UpdateQuoteStatus(result.Item1, QE.Business.Entities.QuoteLevelStatus.)
-                // return BadRequest();
             }
             catch (AggregateException aex)
             {
@@ -395,22 +411,32 @@ namespace QuoteEngineAPI.Controllers
                 }
                 resultMessage.Status = "error";
                 resultMessage.ErrorMessage = aex.Message;
+
+                APM.transactionCaptureException(transaction, aex);
+
                 return Ok(resultMessage);
-                // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
             catch (ValidationException vex)
             {
                 resultMessage.Status = "errorValidation";
                 resultMessage.ErrorMessage = vex.Message;
+
+                APM.transactionCaptureException(transaction, vex);
+
                 return Ok(resultMessage);
-                // return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
             catch (Exception ex)
             {
                 resultMessage.ErrorMessage = ex.Message;
                 resultMessage.Status = "error";
+
+                APM.transactionCaptureException(transaction, ex);
+
                 return Ok(resultMessage);
-                //return BadRequest(ex);
+            }
+            finally
+            {
+                APM.endTransaction(transaction);
             }
         }
 
