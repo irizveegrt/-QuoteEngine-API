@@ -288,7 +288,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         if (Shared.IsA3OrDev(context.Message.CompanyID))
                         {
                             var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEpik(
-                                returnEventData1.QuotelocationProductId
+                                returnEventData.QuoteRequestLocationProductId
                             );
                         }
                     }
