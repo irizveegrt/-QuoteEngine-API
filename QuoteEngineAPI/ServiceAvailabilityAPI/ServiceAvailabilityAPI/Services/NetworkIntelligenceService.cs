@@ -662,7 +662,7 @@ namespace NetworkIntelligence.Services
 
                     if (!isSuccessful)
                     {
-                        throw new TimeoutException(
+                        throw new Exception(
                             "Fail Retry attempt in QueryBuildingSilverApi"
                                 + quoteRequestLocationId
                                 + " statusCode: "

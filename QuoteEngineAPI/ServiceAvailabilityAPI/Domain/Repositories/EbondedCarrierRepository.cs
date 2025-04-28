@@ -1792,6 +1792,50 @@ namespace ServiceAvailabilityAPI.Repositories
 
             return returnDictionary;
         }
+
+        /// <summary>
+        /// Verizon valid structure values for sub location address values
+        /// </summary>
+        /// <returns>Dictionary key, value pair of valid structure values for Verizon</returns>
+        public Dictionary<string, string> VerizonStructureValues()
+        {
+            Dictionary<string, string> returnDictionary = new Dictionary<string, string>();
+            returnDictionary.Add("BUILDING", "BLDG");
+            returnDictionary.Add("PIER", "PIER ");
+            returnDictionary.Add("WING", "WNG");
+
+            return returnDictionary;
+        }
+
+        /// <summary>
+        /// Verizon valid elevation values for sub location address values
+        /// </summary>
+        /// <returns>Dictionary key, value pair of valid elevation values for Verizon</returns>
+        public Dictionary<string, string> VerizonElevationValues()
+        {
+            Dictionary<string, string> returnDictionary = new Dictionary<string, string>();
+            returnDictionary.Add("FLOOR", "FLR");
+
+            return returnDictionary;
+        }
+
+        /// <summary>
+        /// Verizon valid unit values for sub location address values
+        /// </summary>
+        /// <returns>Dictionary key, value pair of valid unit values for Verizon</returns>
+        public Dictionary<string, string> VerizonUnitValues()
+        {
+            Dictionary<string, string> returnDictionary = new Dictionary<string, string>();
+            returnDictionary.Add("APARTMENT", "APT");
+            returnDictionary.Add("LOT", "LOT");
+            returnDictionary.Add("ROOM", "RM");
+            returnDictionary.Add("SLIP", "SLIP");
+            returnDictionary.Add("SUITE", "SUIT");
+            returnDictionary.Add("STE", "SUIT");
+            returnDictionary.Add("UNIT", "UNIT");
+
+            return returnDictionary;
+        }
         #endregion
         #endregion
     }

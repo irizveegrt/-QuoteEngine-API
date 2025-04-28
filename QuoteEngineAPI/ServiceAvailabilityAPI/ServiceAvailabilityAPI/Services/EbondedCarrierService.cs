@@ -4198,6 +4198,124 @@ namespace EbondedCarrier.Services
 
             return address;
         }
+
+        /// <summary>
+        /// New Verizon Address Mapper that uses Melissa Data Standardized Address and Sub Location Unit Parsing.
+        /// </summary>
+        /// <param name="quoteLocationProductID">The Quote Location Product ID</param>
+        /// <returns>Address formatted for Verizon Request</returns>
+        public async Task<Verizon.V2AddressInput> NewV2VerizonAddressMapper(
+            int quoteLocationProductID
+        )
+        {
+            Verizon.V2AddressInput address = new Verizon.V2AddressInput();
+
+            var standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteLocationProductID);
+            var verizonThoroughfare = _ebondedCarrierRepository.VerizonThoroughfare();
+            var verizonStructures = _ebondedCarrierRepository.VerizonStructureValues();
+            var verizonLevels = _ebondedCarrierRepository.VerizonElevationValues();
+            var verizonUnits = _ebondedCarrierRepository.VerizonUnitValues();
+
+            var houseNumSplit = standardizedAddress.HouseNumber.Split(" ", StringSplitOptions.TrimEntries);
+
+            if (houseNumSplit.Length > 0)
+            {
+                address.houseNumber = houseNumSplit[0];
+
+                if (houseNumSplit.Length > 1 && !string.IsNullOrEmpty(houseNumSplit[1]))
+                {
+                    address.houseNumberSuffix = houseNumSplit[1];
+                }
+            }
+
+            address.streetPrefix = standardizedAddress.PreDirection ?? "";
+            address.streetName = standardizedAddress.StreetName;
+
+            var foundStreetNameThoroughfare = verizonThoroughfare.Where(val =>
+                StringHelper.CompareString(standardizedAddress.StreetName, val.Key, StringHelper.ComparisonType.Contains)
+                || StringHelper.CompareString(standardizedAddress.StreetName, val.Value, StringHelper.ComparisonType.Contains)
+            ).FirstOrDefault();
+
+            var foundStreetSuffixThoroughfare = verizonThoroughfare.Where(val =>
+                StringHelper.CompareString(standardizedAddress.StreetSuffix, val.Key, StringHelper.ComparisonType.Contains)
+                || StringHelper.CompareString(standardizedAddress.StreetSuffix, val.Value, StringHelper.ComparisonType.Contains)
+            ).FirstOrDefault();
+
+            if (foundStreetSuffixThoroughfare.Value != null)
+            {
+                address.thoroughfare = foundStreetSuffixThoroughfare.Value;
+            }
+            else if (foundStreetNameThoroughfare.Value != null)
+            {
+                address.thoroughfare = foundStreetNameThoroughfare.Value;
+                address.streetSuffix = standardizedAddress.StreetSuffix ?? "";
+            }
+
+            address.city = standardizedAddress.City;
+
+            if (!string.IsNullOrEmpty(standardizedAddress.ZipCode) && standardizedAddress.ZipCode.Contains("-"))
+            {
+                var splitZip = standardizedAddress.ZipCode.Split("-", StringSplitOptions.TrimEntries);
+
+                if (splitZip.Length > 0)
+                {
+                    address.zipCode = splitZip[0];
+                }
+            }
+            else if (!string.IsNullOrEmpty(standardizedAddress.ZipCode) && !standardizedAddress.ZipCode.Contains("-"))
+            {
+                address.zipCode = standardizedAddress.ZipCode;
+            }
+
+            // Sub Location
+            SubLocation subLocations = new SubLocation(standardizedAddress.SuiteName, standardizedAddress.SuiteNumber, standardizedAddress.AddressExtras);
+            SubLocationUnit firstUnit = subLocations.Units.FirstOrDefault();
+
+            // TODO: VZ Translation Logic
+            Verizon.V2AddressInput.GeographicSubLocationAddress v2AddressInputSubLoc = new Verizon.V2AddressInput.GeographicSubLocationAddress();
+
+            if (!string.IsNullOrEmpty(subLocations.StructureType) && !string.IsNullOrEmpty(subLocations.StructureValue))
+            {
+                var foundStructure = verizonStructures.Where(vzStruct =>
+                        StringHelper.CompareString(subLocations.StructureType, vzStruct.Key, StringHelper.ComparisonType.Contains)
+                        || StringHelper.CompareString(subLocations.StructureType, vzStruct.Value, StringHelper.ComparisonType.Contains)
+                ).FirstOrDefault();
+
+                if (foundStructure.Value != null)
+                {
+                    v2AddressInputSubLoc.structureType = foundStructure.Value;
+                    v2AddressInputSubLoc.structureValue = subLocations.StructureValue;
+                }               
+            }
+
+            if (!string.IsNullOrEmpty(subLocations.LevelType) && !string.IsNullOrEmpty(subLocations.LevelValue))
+            {
+                var foundLevel = verizonLevels.Where(vzLevel =>
+                        StringHelper.CompareString(subLocations.LevelType, vzLevel.Key, StringHelper.ComparisonType.Contains)
+                        || StringHelper.CompareString(subLocations.LevelValue, vzLevel.Value, StringHelper.ComparisonType.Contains)
+                ).FirstOrDefault();
+
+                if (foundLevel.Value != null)
+                {
+                    v2AddressInputSubLoc.structureType = foundLevel.Value;
+                    v2AddressInputSubLoc.structureValue = subLocations.LevelValue;
+                }
+            }
+
+            v2AddressInputSubLoc.levelType = subLocations.LevelType ?? "";
+            v2AddressInputSubLoc.levelNumber = subLocations.LevelValue ?? "";
+
+            // TODO
+
+            if (firstUnit != null && !string.IsNullOrEmpty(firstUnit.UnitType) && !string.IsNullOrEmpty(firstUnit.UnitValue))
+            {
+                v2AddressInputSubLoc.subUnitType = firstUnit.UnitType;
+                v2AddressInputSubLoc.subUnitValue = firstUnit.UnitValue;
+            }
+
+            return address;
+        }
+
         /// <summary>
         /// Maps a given prequalLocation object to a VerizonAddressMapper object by parsing and processing the address components.
         /// </summary>

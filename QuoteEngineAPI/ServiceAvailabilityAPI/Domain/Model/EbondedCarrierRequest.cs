@@ -134,6 +134,97 @@ namespace ServiceAvailabilityAPI.Models
             }
 
             /// <summary>
+            /// Represents the input address for a prequalification request to Verizon.
+            /// </summary>
+            [Serializable]
+            public class V2AddressInput
+            {
+                /// <summary>
+                /// Gets or sets the address ID.
+                /// </summary>
+                public string addressId { get; set; }
+
+                /// <summary>
+                /// Gets or sets the house number.
+                /// </summary>
+                public string houseNumber { get; set; }
+
+                /// <summary>
+                /// Gets or sets the house number suffix.
+                /// </summary>
+                public string houseNumberSuffix { get; set; }
+
+                /// <summary>
+                /// Gets or sets the street prefix.
+                /// </summary>
+                public string streetPrefix { get; set; }
+
+                /// <summary>
+                /// Gets or sets the street name.
+                /// </summary>
+                public string streetName { get; set; }
+
+                /// <summary>
+                /// Gets or sets the street suffix.
+                /// </summary>
+                public string streetSuffix { get; set; }
+
+                /// <summary>
+                /// Gets or sets the thoroughfare.
+                /// </summary>
+                public string thoroughfare { get; set; }
+
+                public List<GeographicSubLocationAddress> geographicSubAddress { get; set; }
+
+                public class GeographicSubLocationAddress
+                {
+                    /// <summary>
+                    /// Gets or sets the unit type.
+                    /// </summary>
+                    public string subUnitType { get; set; }
+
+                    /// <summary>
+                    /// Gets or sets the unit value.
+                    /// </summary>
+                    public string subUnitValue { get; set; }
+
+                    /// <summary>
+                    /// Gets or sets the elevation type.
+                    /// </summary>
+                    public string levelType { get; set; }
+
+                    /// <summary>
+                    /// Gets or sets the elevation value.
+                    /// </summary>
+                    public string levelNumber { get; set; }
+
+                    /// <summary>
+                    /// Gets or sets the structure type.
+                    /// </summary>
+                    public string structureType { get; set; }
+
+                    /// <summary>
+                    /// Gets or sets the structure value.
+                    /// </summary>
+                    public string structureValue { get; set; }
+                }                
+
+                /// <summary>
+                /// Gets or sets the city.
+                /// </summary>
+                public string city { get; set; }
+
+                /// <summary>
+                /// Gets or sets the zip code.
+                /// </summary>
+                public string zipCode { get; set; }
+
+                public string country { get; set; }
+
+                public string stateOrProvince { get; set; }
+            }
+
+            /// <summary>
             /// The Company related information specific to Granite
             /// </summary>
             [Serializable]
