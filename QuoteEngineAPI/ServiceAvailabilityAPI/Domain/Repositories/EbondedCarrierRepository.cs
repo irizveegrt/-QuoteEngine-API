@@ -1815,6 +1815,7 @@ namespace ServiceAvailabilityAPI.Repositories
         {
             Dictionary<string, string> returnDictionary = new Dictionary<string, string>();
             returnDictionary.Add("FLOOR", "FLR");
+            returnDictionary.Add("FL", "FLR");
 
             return returnDictionary;
         }

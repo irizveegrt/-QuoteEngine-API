@@ -291,6 +291,14 @@ namespace Domain.Configuration
         public VerizonAPI VerizonAPIConfig { get; set; }
 
         /// <summary>
+        /// Gets or sets the configuration for the Verizon V2 API.
+        /// </summary>
+        /// <value>
+        /// An object of type VerizonAPI representing the configuration for the Verizon V2 API.
+        /// </value>
+        public VerizonAPI VerizonV2APIConfig { get; set; }
+
+        /// <summary>
         /// For Verizon FWA (Wireless Broadband) prequalification
         /// </summary>
         public VerizonAPI VerizonFWAAPIConfig { get; set; }

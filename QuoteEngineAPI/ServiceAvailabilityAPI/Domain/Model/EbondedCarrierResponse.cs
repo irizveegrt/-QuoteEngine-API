@@ -1503,6 +1503,8 @@ namespace ServiceAvailabilityAPI.Models
 
         public List<BBProductOfferingQualificationItem> productOfferingQualificationItem { get; set; }
 
+        public List<EbondedCarrierRequest.Verizon.RelatedParty> relatedParty { get; set; }
+
         [Serializable]
         public class BBProductOfferingQualificationItem
         {
@@ -1512,8 +1514,11 @@ namespace ServiceAvailabilityAPI.Models
 
             public List<BBEligibilityUnavailabilityReason> eligibilityUnavailabilityReason { get; set; }
 
-            public List<BBProductOffering> productOffering { get; set; }
+            public BBProductOffering productOffering { get; set; }
 
+            public BBProduct product { get; set; }
+
+            [Serializable]
             public class BBEligibilityUnavailabilityReason
             {
                 public string code { get; set; }
@@ -1521,6 +1526,7 @@ namespace ServiceAvailabilityAPI.Models
                 public string label { get; set; }
             }
 
+            [Serializable]
             public class BBProductOffering
             {
                 public string id { get; set; }
@@ -1528,6 +1534,7 @@ namespace ServiceAvailabilityAPI.Models
                 public string name { get; set; }
             }
 
+            [Serializable]
             public class BBProduct
             {
                 public string id { get; set; }
@@ -1538,6 +1545,7 @@ namespace ServiceAvailabilityAPI.Models
 
                 public List<BBPlace> place { get; set; }
 
+                [Serializable]
                 public class BBProdConfiguration
                 {
                     public string fttiCapable { get; set; }
@@ -1549,6 +1557,7 @@ namespace ServiceAvailabilityAPI.Models
                     public string existingDataService { get; set; }
                 }
 
+                [Serializable]
                 public class BBPlace
                 {
                     public string role { get; set; }
@@ -1559,20 +1568,30 @@ namespace ServiceAvailabilityAPI.Models
 
                     public BBGeographicAddress geographicAddress { get; set; }
 
-                    public string uspAddress { get; set; }
+                    public string uspsAddress { get; set; }
 
+                    [Serializable]
                     public class BBGeographicAddress
                     {
                         public string addressId { get; set; }
 
+                        public string locusId { get; set; }
+
                         public string houseNumber { get; set; }
 
+                        public string houseNumberSuffix { get; set; }
+
+                        public string streetPrefix { get; set; }
+
                         public string streetName { get; set; }
+
+                        public string streetSuffix { get; set; }
 
                         public string thoroughfare { get; set; }
 
                         public List<BBGeographicSubAddress> geographicSubAddress { get; set; }
 
+                        [Serializable]
                         public class BBGeographicSubAddress
                         {
                             public string addressId { get; set; }
@@ -1583,7 +1602,25 @@ namespace ServiceAvailabilityAPI.Models
 
                             public string levelType { get; set; }
 
-                            public string levelValue { get; set; }
+                            public string levelNumber { get; set; }
+
+                            public string structureType { get; set; }
+
+                            public string structureValue { get; set; }
+                        }
+                        
+                        public List<BBGeographicLocation> geographicLocation { get; set; }
+
+                        public class BBGeographicLocation
+                        {
+                            public List<BBGeometry> geometry { get; set; }
+
+                            public class BBGeometry
+                            {
+                                public string latitude { get; set; }
+
+                                public string longitude { get; set; }
+                            }
                         }
 
                         public string city { get; set; }

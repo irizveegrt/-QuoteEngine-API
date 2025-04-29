@@ -338,6 +338,14 @@
             An object of type VerizonAPI representing the configuration for the Verizon API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.VerizonV2APIConfig">
+            <summary>
+            Gets or sets the configuration for the Verizon V2 API.
+            </summary>
+            <value>
+            An object of type VerizonAPI representing the configuration for the Verizon V2 API.
+            </value>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.VerizonFWAAPIConfig">
             <summary>
             For Verizon FWA (Wireless Broadband) prequalification
@@ -3117,6 +3125,140 @@
             <summary>
             Gets or sets the zip code.
             </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2PrequalRequest">
+            <summary>
+            Represents a prequalification request to Verizon.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2PrequalRequest.messageId">
+            <summary>
+            Gets or sets the message ID.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2PrequalRequest.originIndicator">
+            <summary>
+            Gets or sets the company code.
+            </summary>
+            <value>B2B</value>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2PrequalRequest.externalId">
+            <summary>
+            External ID for Verizon request/response tracking
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2PrequalRequest.productOfferingQualificationDate">
+            <summary>
+            Gets or sets the interaction date.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2PrequalRequest.description">
+            <summary>
+            Description of the Verizon Request
+            </summary>
+            <value>ProductOfferingQualification for FTTI</value>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2PrequalRequest.relatedParty">
+            <summary>
+            Related Party, IE Granite
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput">
+            <summary>
+            Represents the input address for a prequalification request to Verizon.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.addressId">
+            <summary>
+            Gets or sets the address ID.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.houseNumber">
+            <summary>
+            Gets or sets the house number.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.houseNumberSuffix">
+            <summary>
+            Gets or sets the house number suffix.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.streetPrefix">
+            <summary>
+            Gets or sets the street prefix.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.streetName">
+            <summary>
+            Gets or sets the street name.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.streetSuffix">
+            <summary>
+            Gets or sets the street suffix.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.thoroughfare">
+            <summary>
+            Gets or sets the thoroughfare.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.id">
+            <summary>
+            Sub Location Address ID
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.subUnitType">
+            <summary>
+            Gets or sets the unit type.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.subUnitValue">
+            <summary>
+            Gets or sets the unit value.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.levelType">
+            <summary>
+            Gets or sets the elevation type.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.levelNumber">
+            <summary>
+            Gets or sets the elevation value.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.structureType">
+            <summary>
+            Gets or sets the structure type.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.structureValue">
+            <summary>
+            Gets or sets the structure value.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.city">
+            <summary>
+            Gets or sets the city.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.zipCode">
+            <summary>
+            Gets or sets the zip code.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2ProductOffering.id">
+            <summary>
+            ID of the Verizon V2 Product Offering
+            </summary>
+            <value>PRO_BRO_FTTI</value>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2ProductOffering.name">
+            <summary>
+            Name of the Verizon V2 Product Offering
+            </summary>
+            <value>Fiber to the Internet (FTTI)</value>
         </member>
         <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.RelatedParty">
             <summary>
@@ -7043,6 +7185,24 @@
             <remarks>
             This function is useful for applications that require a standardized set of abbreviations for thoroughfare names, such as address validation or geocoding.
             </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.VerizonStructureValues">
+            <summary>
+            Verizon valid structure values for sub location address values
+            </summary>
+            <returns>Dictionary key, value pair of valid structure values for Verizon</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.VerizonElevationValues">
+            <summary>
+            Verizon valid elevation values for sub location address values
+            </summary>
+            <returns>Dictionary key, value pair of valid elevation values for Verizon</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.VerizonUnitValues">
+            <summary>
+            Verizon valid unit values for sub location address values
+            </summary>
+            <returns>Dictionary key, value pair of valid unit values for Verizon</returns>
         </member>
         <member name="T:ServiceAvailabilityAPI.Repositories.POTSRepository">
             <summary>

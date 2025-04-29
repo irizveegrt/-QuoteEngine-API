@@ -134,6 +134,75 @@ namespace ServiceAvailabilityAPI.Models
             }
 
             /// <summary>
+            /// Represents a prequalification request to Verizon.
+            /// </summary>
+            [Serializable]
+            public class V2PrequalRequest
+            {
+                /// <summary>
+                /// Gets or sets the message ID.
+                /// </summary>
+                public string messageId { get; set; }
+
+                /// <summary>
+                /// Gets or sets the company code.
+                /// </summary>
+                /// <value>B2B</value>
+                public string originIndicator { get; set; }
+
+                /// <summary>
+                /// External ID for Verizon request/response tracking
+                /// </summary>
+                public string externalId { get; set; }
+
+                /// <summary>
+                /// Gets or sets the interaction date.
+                /// </summary>
+                public string productOfferingQualificationDate { get; set; }
+
+                /// <summary>
+                /// Description of the Verizon Request
+                /// </summary>
+                /// <value>ProductOfferingQualification for FTTI</value>
+                public string description { get; set; }
+
+                public List<V2ProductOfferingQualificationItem> productOfferingQualificationItem { get; set; }
+
+                /// <summary>
+                /// Related Party, IE Granite
+                /// </summary>
+                public List<RelatedParty> relatedParty { get; set; }
+            }
+
+            [Serializable]
+            public class V2ProductOfferingQualificationItem
+            {
+                public string id { get; set; }
+
+                public V2Product product { get; set; }
+
+                public V2ProductOffering productOffering { get; set; }
+            }
+
+            [Serializable]
+            public class V2Product
+            {
+                public string id { get; set; }
+
+                public string name { get; set; }
+
+                public List<V2Place> place { get; set; }
+            }
+
+            [Serializable]
+            public class V2Place
+            {
+                public string role { get; set; }
+
+                public V2AddressInput geographicAddress { get; set; }
+            }
+
+            /// <summary>
             /// Represents the input address for a prequalification request to Verizon.
             /// </summary>
             [Serializable]
@@ -179,6 +248,11 @@ namespace ServiceAvailabilityAPI.Models
                 public class GeographicSubLocationAddress
                 {
                     /// <summary>
+                    /// Sub Location Address ID
+                    /// </summary>
+                    public string id { get; set; }
+
+                    /// <summary>
                     /// Gets or sets the unit type.
                     /// </summary>
                     public string subUnitType { get; set; }
@@ -222,6 +296,22 @@ namespace ServiceAvailabilityAPI.Models
                 public string country { get; set; }
 
                 public string stateOrProvince { get; set; }
+            }
+
+            [Serializable]
+            public class V2ProductOffering
+            {
+                /// <summary>
+                /// ID of the Verizon V2 Product Offering
+                /// </summary>
+                /// <value>PRO_BRO_FTTI</value>
+                public string id { get; set; }
+
+                /// <summary>
+                /// Name of the Verizon V2 Product Offering
+                /// </summary>
+                /// <value>Fiber to the Internet (FTTI)</value>
+                public string name { get; set; }
             }
 
             /// <summary>
