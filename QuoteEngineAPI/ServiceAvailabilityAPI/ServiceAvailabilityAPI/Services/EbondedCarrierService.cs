@@ -1078,7 +1078,7 @@ namespace EbondedCarrier.Services
 
                             if (
                                 unavailabilityReason != null
-                                && StringHelper.CompareString(unavailabilityReason.label, "Close Match Address Found", StringHelper.ComparisonType.Contains)
+                                && (StringHelper.CompareString(unavailabilityReason.label, "Close Match Address Found", StringHelper.ComparisonType.Contains) || StringHelper.CompareString(unavailabilityReason.label, "Range Address Found", StringHelper.ComparisonType.Contains))
                                 && firstProductQualItem.product.place?.Count > 0
                             )
                             {
@@ -5350,10 +5350,46 @@ namespace EbondedCarrier.Services
                     }
                     else
                     {
-                        v2ClosestAddess.geographicSubAddress = new List<Verizon.V2AddressInput.GeographicSubLocationAddress>
+                        // Check if Verizon converted SUIT -> UNIT
+                        if (StringHelper.CompareString(firstRequestSubLoc.subUnitType, "SUIT", StringHelper.ComparisonType.Equals))
                         {
-                            new Verizon.V2AddressInput.GeographicSubLocationAddress()
-                        };
+                            foundVerizonSubLoc = verizonPlace.geographicAddress.geographicSubAddress.Where(subLoc =>
+                                (StringHelper.CompareString(subLoc.subUnitType, "UNIT", StringHelper.ComparisonType.Equals) && StringHelper.CompareString(subLoc.subUnitValue, firstRequestSubLoc.subUnitValue, StringHelper.ComparisonType.Equals))
+                                || (StringHelper.CompareString(subLoc.subUnitValue, firstRequestSubLoc.levelType, StringHelper.ComparisonType.Equals) && StringHelper.CompareString(subLoc.subUnitValue, firstRequestSubLoc.levelNumber, StringHelper.ComparisonType.Equals))
+                                || (StringHelper.CompareString(subLoc.subUnitValue, firstRequestSubLoc.structureType, StringHelper.ComparisonType.Equals) && StringHelper.CompareString(subLoc.subUnitValue, firstRequestSubLoc.structureValue, StringHelper.ComparisonType.Equals))
+                            ).FirstOrDefault();
+
+                            if (foundVerizonSubLoc != null)
+                            {
+                                v2ClosestAddess.geographicSubAddress = new List<Verizon.V2AddressInput.GeographicSubLocationAddress>
+                                {
+                                    new Verizon.V2AddressInput.GeographicSubLocationAddress
+                                    {
+                                        id = foundVerizonSubLoc.addressId,
+                                        subUnitType = foundVerizonSubLoc.subUnitType,
+                                        subUnitValue = foundVerizonSubLoc.subUnitValue,
+                                        levelType = foundVerizonSubLoc.levelType,
+                                        levelNumber = foundVerizonSubLoc.levelNumber,
+                                        structureValue = foundVerizonSubLoc.structureValue,
+                                        structureType = foundVerizonSubLoc.structureType,
+                                    }
+                                };
+                            }
+                            else
+                            {
+                                v2ClosestAddess.geographicSubAddress = new List<Verizon.V2AddressInput.GeographicSubLocationAddress>
+                                {
+                                    new Verizon.V2AddressInput.GeographicSubLocationAddress()
+                                };
+                            }
+                        }
+                        else
+                        {
+                            v2ClosestAddess.geographicSubAddress = new List<Verizon.V2AddressInput.GeographicSubLocationAddress>
+                            {
+                                new Verizon.V2AddressInput.GeographicSubLocationAddress()
+                            };
+                        }                        
                     }
                 }
             }

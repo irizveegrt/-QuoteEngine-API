@@ -143,10 +143,10 @@ namespace StandardAddressDataAccess
         /// It also creates a DynamicParameters object to hold the parameters for the stored procedure. These parameters include the session ID, standardization request ID, address data, machine name, application correlation ID, application name, error information, and return code.
         /// The method then executes the stored procedure asynchronously. If the return code from the stored procedure is not zero, it logs an error message and returns false. Otherwise, it returns true.
         /// </remarks>
-        public async Task<bool> SaveResponse(List<StandardAddressResponse> addresses, int RequestID)
+        public async Task<bool> SaveResponse(List<StandardAddressResponse> addresses, int RequestID, string companyID)
 		{
 			var p = new DynamicParameters();
-			DataTable dtTableType = GetAddressReponseDataTable(addresses);
+			DataTable dtTableType = GetAddressReponseDataTable(addresses, companyID);
 
 			using var cnn = new SqlConnection(_databaseOptions.QuotingSqlServerConnectionString);
 			
@@ -194,7 +194,7 @@ namespace StandardAddressDataAccess
         /// Then, for each StandardAddressResponse object in the list, it creates a new DataRow, sets its columns to the properties of the StandardAddressResponse object, and adds it to the DataTable.
         /// The "ErrorMessage" column is set to the result of the GetResultCodeTranslated method with the "Results" property of the StandardAddressResponse object as the argument.
         /// </remarks>
-        public DataTable GetAddressReponseDataTable(List<StandardAddressResponse> addresses)
+        public DataTable GetAddressReponseDataTable(List<StandardAddressResponse> addresses, string companyID)
 		{
 
 			DataTable dtTable = CreateAddressReponseDataTable("Addresses.AddressResponse");
@@ -232,6 +232,7 @@ namespace StandardAddressDataAccess
 				{
 					drow["IsValidAddress"] = 1; //valid
 					ISpan span = APM.getSpan("AddressInfo", "Address");
+					span.SetLabel("Company", companyID);
                     span.SetLabel("Address1", item.AddressLine1);
                     span.SetLabel("Address2", item.AddressLine2);
                     span.SetLabel("City", item.City);
