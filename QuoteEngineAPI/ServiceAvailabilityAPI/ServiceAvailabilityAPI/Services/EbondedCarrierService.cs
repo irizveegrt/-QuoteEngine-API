@@ -944,10 +944,10 @@ namespace EbondedCarrier.Services
                 );
 
                 Verizon.V2PrequalRequest verizonPrequalRequest = new Verizon.V2PrequalRequest();
-                string requestZipCode = string.Empty;
+                Verizon.V2AddressInput initialAddressRequest;
 
                 //map verizon request
-                (verizonPrequalRequest, requestZipCode) = await VerizonV2RequestMapper(
+                (verizonPrequalRequest, initialAddressRequest) = await VerizonV2RequestMapper(
                     requestId,
                     quoteRequestLocationProductId
                 );
@@ -1082,17 +1082,16 @@ namespace EbondedCarrier.Services
                                 && firstProductQualItem.product.place?.Count > 0
                             )
                             {
-                                // TODO : Find closest address and resubmit
                                 Verizon.V2PrequalRequest verizonRequestClosestMatch = new Verizon.V2PrequalRequest();
-                                (verizonRequestClosestMatch, requestZipCode) = await VerizonV2RequestMapper(
+                                Verizon.V2AddressInput secondAddressRequest;
+                                (verizonRequestClosestMatch, secondAddressRequest) = await VerizonV2RequestMapper(
                                     requestId,
                                     quoteRequestLocationProductId,
                                     true,
                                     firstProductQualItem.product.place[0],
-                                    requestZipCode
+                                    initialAddressRequest
                                 );
 
-                                // TODO: Call again
                                 isSuccess = false;
                                 retryAttempt = 0;
                                 _logger.LogInformation($"Verizon Request Closest Match: \n{JsonConvert.SerializeObject(verizonRequestClosestMatch)}");
@@ -1171,121 +1170,7 @@ namespace EbondedCarrier.Services
                             }
                         }
                     }
-
-                    /*verizonResponse = VerizonResponseMapper(
-                        result,
-                        requestId,
-                        quoteRequestLocationProductId,
-                        alternateAddressIn,
-                        graniteProductGroup,
-                        out alternateAddressOut
-                    );
-
-                    if (result.exactMatchAddressIndicator == "No")
-                    {
-                        System.Threading.Thread.Sleep(350);
-                        // TODO
-                        verizonPrequalRequest = VerizonAutoAddressMapper(result, 1, location);
-                        handler = new HttpClientHandler();
-                        handler.ClientCertificates.Add(cert);
-
-                        // Call Verizon API
-                        client = new HttpClient(handler);
-
-                        ServicePointManager.Expect100Continue = true;
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-
-                        verizonRequest = new HttpRequestMessage
-                        {
-                            Method = HttpMethod.Post,
-                            RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
-                            Headers =
-                            {
-                                { "authType", _config.VerizonV2APIConfig.authType },
-                                { "apiKey", _config.VerizonV2APIConfig.apiKey },
-                            },
-                            Content = new StringContent(
-                                JsonConvert.SerializeObject(verizonPrequalRequest),
-                                Encoding.UTF8,
-                                "application/json"
-                            ),
-                        };
-
-                        verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
-                            "application/json"
-                        );
-
-                        isSuccess = false;
-                        retryAttempt = 0;
-
-                        while (!isSuccess && retryAttempt < 5)
-                        {
-                            retryAttempt++;
-                            apiResponse = await client.SendAsync(verizonRequest);
-
-                            if (
-                                apiResponse.StatusCode == HttpStatusCode.OK
-                                || apiResponse.StatusCode == HttpStatusCode.BadRequest
-                            )
-                            {
-                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon Request was Successful");
-
-                                isSuccess = true;
-                                apiResult = await apiResponse.Content.ReadAsStringAsync();
-                                break;
-                            }
-                            else
-                            {
-                                verizonRequest = new HttpRequestMessage
-                                {
-                                    Method = HttpMethod.Post,
-                                    RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
-                                    Headers =
-                                    {
-                                        { "authType", _config.VerizonV2APIConfig.authType },
-                                        { "apiKey", _config.VerizonV2APIConfig.apiKey },
-                                    },
-                                    Content = new StringContent(
-                                        JsonConvert.SerializeObject(verizonPrequalRequest),
-                                        Encoding.UTF8,
-                                        "application/json"
-                                    ),
-                                };
-
-                                verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
-                                    "application/json"
-                                );
-
-                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon Again");
-
-                                Thread.Sleep(5000);
-
-                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon Retry Attempt #: {retryAttempt}");
-                            }
-                        }
-
-                        string jsonRequest = JsonConvert.SerializeObject(
-                            verizonPrequalRequest,
-                            new JsonSerializerSettings
-                            {
-                                NullValueHandling = NullValueHandling.Ignore,
-                            }
-                        );
-
-                        //used for debugging
-                        _logger.LogInformation(
-                            "EbondedCarrierService:QueryVerizonPrequal - Request of QuoteRequestLocationProductId - "
-                                + quoteRequestLocationProductId
-                                + " - "
-                                + jsonRequest
-                        );
-
-                        _logger.LogInformation(
-                            "EbondedCarrierService:QueryVerizonPrequal - Response of QuoteRequestLocationProductId - "
-                                + quoteRequestLocationProductId
-                                + " - "
-                                + apiResult
-                        );
+                        /*
 
                         if (
                             isSuccess
@@ -4499,12 +4384,12 @@ namespace EbondedCarrier.Services
             return VerizonRequestMapped;
         }
 
-        public async Task<(Verizon.V2PrequalRequest, string)> VerizonV2RequestMapper(
+        public async Task<(Verizon.V2PrequalRequest, Verizon.V2AddressInput)> VerizonV2RequestMapper(
             int requestID,
             int quotelocationID,
             bool autoAddressMapper = false,
             VerizonV2Response.BBProductOfferingQualificationItem.BBProduct.BBPlace verizonPlace = null,
-            string requestedZipCode = ""
+            Verizon.V2AddressInput initialRequest = null
         )
         {
             Verizon.V2PrequalRequest verizonRequestMapped = new Verizon.V2PrequalRequest();
@@ -4540,7 +4425,7 @@ namespace EbondedCarrier.Services
                     verizonPlace,
                     requestID,
                     quotelocationID,
-                    requestedZipCode
+                    initialRequest
                 );
             }
 
@@ -4569,7 +4454,7 @@ namespace EbondedCarrier.Services
                 relatedParty
             };
 
-            return (verizonRequestMapped, zipCode);
+            return (verizonRequestMapped, v2Place.geographicAddress);
         }
 
         /// <summary>
@@ -5400,45 +5285,75 @@ namespace EbondedCarrier.Services
             VerizonV2Response.BBProductOfferingQualificationItem.BBProduct.BBPlace verizonPlace,
             int requestID,
             int quoteLocationProductID,
-            string requestZipCode
+            Verizon.V2AddressInput initialRequest
         )
         {
             Verizon.V2AddressInput v2ClosestAddess = new Verizon.V2AddressInput();
 
             // Find base address id and when no sub location id first, just base address no sub loc
-            if (StringHelper.CompareString(verizonPlace.geographicAddress.zipCode, requestZipCode, StringHelper.ComparisonType.Equals))
+            if (StringHelper.CompareString(verizonPlace.geographicAddress.zipCode, initialRequest.zipCode, StringHelper.ComparisonType.Equals))
             {
-                var firstSubLoc = verizonPlace.geographicAddress.geographicSubAddress.FirstOrDefault();
+                //var firstVerizonSubLoc = verizonPlace.geographicAddress.geographicSubAddress.FirstOrDefault();
+                var firstRequestSubLoc = initialRequest.geographicSubAddress.FirstOrDefault();
 
-                if (firstSubLoc != null && verizonPlace.geographicAddress.geographicSubAddress.Count == 1)
+                v2ClosestAddess.addressId = verizonPlace.geographicAddress.addressId;
+                v2ClosestAddess.houseNumber = verizonPlace.geographicAddress.houseNumber;
+                v2ClosestAddess.houseNumberSuffix = verizonPlace.geographicAddress.houseNumberSuffix;
+                v2ClosestAddess.streetPrefix = verizonPlace.geographicAddress.streetPrefix;
+                v2ClosestAddess.streetName = verizonPlace.geographicAddress.streetName;
+                v2ClosestAddess.streetSuffix = verizonPlace.geographicAddress.streetSuffix;
+                v2ClosestAddess.thoroughfare = verizonPlace.geographicAddress.thoroughfare;
+                v2ClosestAddess.city = verizonPlace.geographicAddress.city;
+                v2ClosestAddess.stateOrProvince = verizonPlace.geographicAddress.stateOrProvince;
+                v2ClosestAddess.zipCode = verizonPlace.geographicAddress.zipCode;
+                v2ClosestAddess.country = verizonPlace.geographicAddress.country;
+
+                if (
+                    string.IsNullOrEmpty(firstRequestSubLoc.subUnitType)
+                    && string.IsNullOrEmpty(firstRequestSubLoc.subUnitValue)
+                    && string.IsNullOrEmpty(firstRequestSubLoc.levelType)
+                    && string.IsNullOrEmpty(firstRequestSubLoc.levelNumber)
+                    && string.IsNullOrEmpty(firstRequestSubLoc.structureType)
+                    && string.IsNullOrEmpty(firstRequestSubLoc.structureValue)
+                )
                 {
-                    if (
-                        string.IsNullOrEmpty(firstSubLoc.subUnitType)
-                        && string.IsNullOrEmpty(firstSubLoc.subUnitValue)
-                        && string.IsNullOrEmpty(firstSubLoc.levelType)
-                        && string.IsNullOrEmpty(firstSubLoc.levelNumber)
-                        && string.IsNullOrEmpty(firstSubLoc.structureType)
-                        && string.IsNullOrEmpty(firstSubLoc.structureValue)
-                    )
+                    // No Sub Loc
+                    v2ClosestAddess.geographicSubAddress = new List<Verizon.V2AddressInput.GeographicSubLocationAddress>
                     {
-                        // No Sub Loc
-                        v2ClosestAddess.addressId = verizonPlace.geographicAddress.addressId;
-                        v2ClosestAddess.houseNumber = verizonPlace.geographicAddress.houseNumber;
-                        v2ClosestAddess.houseNumberSuffix = verizonPlace.geographicAddress.houseNumberSuffix;
-                        v2ClosestAddess.streetPrefix = verizonPlace.geographicAddress.streetPrefix;
-                        v2ClosestAddess.streetName = verizonPlace.geographicAddress.streetName;
-                        v2ClosestAddess.streetSuffix = verizonPlace.geographicAddress.streetSuffix;
-                        v2ClosestAddess.thoroughfare = verizonPlace.geographicAddress.thoroughfare;
+                        new Verizon.V2AddressInput.GeographicSubLocationAddress()
+                    };
+                }
+                else
+                {
+                    // Sub Loc involved
+                    var foundVerizonSubLoc = verizonPlace.geographicAddress.geographicSubAddress.Where(subLoc =>
+                        (StringHelper.CompareString(subLoc.subUnitType, firstRequestSubLoc.subUnitType, StringHelper.ComparisonType.Equals) && StringHelper.CompareString(subLoc.subUnitValue, firstRequestSubLoc.subUnitValue, StringHelper.ComparisonType.Equals))
+                        || (StringHelper.CompareString(subLoc.subUnitValue, firstRequestSubLoc.levelType, StringHelper.ComparisonType.Equals) && StringHelper.CompareString(subLoc.subUnitValue, firstRequestSubLoc.levelNumber, StringHelper.ComparisonType.Equals))
+                        || (StringHelper.CompareString(subLoc.subUnitValue, firstRequestSubLoc.structureType, StringHelper.ComparisonType.Equals) && StringHelper.CompareString(subLoc.subUnitValue, firstRequestSubLoc.structureValue, StringHelper.ComparisonType.Equals))
+                    ).FirstOrDefault();
 
+                    if (foundVerizonSubLoc != null)
+                    {
+                        v2ClosestAddess.geographicSubAddress = new List<Verizon.V2AddressInput.GeographicSubLocationAddress>
+                        {
+                            new Verizon.V2AddressInput.GeographicSubLocationAddress
+                            {
+                                id = foundVerizonSubLoc.addressId,
+                                subUnitType = foundVerizonSubLoc.subUnitType,
+                                subUnitValue = foundVerizonSubLoc.subUnitValue,
+                                levelType = foundVerizonSubLoc.levelType,
+                                levelNumber = foundVerizonSubLoc.levelNumber,
+                                structureValue = foundVerizonSubLoc.structureValue,
+                                structureType = foundVerizonSubLoc.structureType,
+                            }
+                        };
+                    }
+                    else
+                    {
                         v2ClosestAddess.geographicSubAddress = new List<Verizon.V2AddressInput.GeographicSubLocationAddress>
                         {
                             new Verizon.V2AddressInput.GeographicSubLocationAddress()
                         };
-
-                        v2ClosestAddess.city = verizonPlace.geographicAddress.city;
-                        v2ClosestAddess.stateOrProvince = verizonPlace.geographicAddress.stateOrProvince;
-                        v2ClosestAddess.zipCode = verizonPlace.geographicAddress.zipCode;
-                        v2ClosestAddess.country = verizonPlace.geographicAddress.country;
                     }
                 }
             }
