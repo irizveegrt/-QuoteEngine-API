@@ -66,7 +66,7 @@
             The name of the DataTable is set to "dbo.IDs". This method does not check for null or invalid values in the RecordID property of the Address objects.
             </remarks>
         </member>
-        <member name="M:StandardAddressDataAccess.StandardAddressRepository.SaveResponse(System.Collections.Generic.List{StandardAddress.Model.StandardAddressResponse},System.Int32)">
+        <member name="M:StandardAddressDataAccess.StandardAddressRepository.SaveResponse(System.Collections.Generic.List{StandardAddress.Model.StandardAddressResponse},System.Int32,System.String)">
             <summary>
             Asynchronously saves the response of standard addresses into the database.
             </summary>
@@ -81,7 +81,7 @@
             The method then executes the stored procedure asynchronously. If the return code from the stored procedure is not zero, it logs an error message and returns false. Otherwise, it returns true.
             </remarks>
         </member>
-        <member name="M:StandardAddressDataAccess.StandardAddressRepository.GetAddressReponseDataTable(System.Collections.Generic.List{StandardAddress.Model.StandardAddressResponse})">
+        <member name="M:StandardAddressDataAccess.StandardAddressRepository.GetAddressReponseDataTable(System.Collections.Generic.List{StandardAddress.Model.StandardAddressResponse},System.String)">
             <summary>
             This method is used to convert a list of StandardAddressResponse objects into a DataTable.
             </summary>
