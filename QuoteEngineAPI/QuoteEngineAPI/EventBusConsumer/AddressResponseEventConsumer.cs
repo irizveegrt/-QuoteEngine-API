@@ -387,7 +387,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                             foreach (var item_DIA in quoteServicableDbContext_DIA)
                             {
-                                if (item_DIA.product.AccessType.ToUpper() == "GE")
+                                if (!item_DIA.OneIntake && item_DIA.product.AccessType.ToUpper() == "GE")
                                 {
                                     double currentSpeed;
                                     double limitSpeed = 100;

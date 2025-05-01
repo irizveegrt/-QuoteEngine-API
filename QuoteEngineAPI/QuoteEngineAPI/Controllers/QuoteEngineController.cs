@@ -308,10 +308,7 @@ namespace QuoteEngineAPI.Controllers
                                     PostalCode = location.ZipCode,
                                 }
                             );
-                            await _quoteRepository.UpdateQuoteStatus(
-                                qId,
-                                QuoteLevelStatus.AddressStdPending.ToString()
-                            );
+
                             if (batch.Count == MaxCount)
                             {
                                 // SEND a request to process address to rabbit mq
@@ -328,10 +325,6 @@ namespace QuoteEngineAPI.Controllers
                                 );
 
                                 await provider.Send<AddressStandardizeEventList>(_objPublish);
-                                await _quoteRepository.UpdateQuoteStatus(
-                                    qId,
-                                    QuoteLevelStatus.AddressStdPending.ToString()
-                                );
                                 batch.Clear();
                             }
                         }
@@ -352,13 +345,13 @@ namespace QuoteEngineAPI.Controllers
                                 new Uri("queue:" + EventBusConstants.AddressQueue)
                             );
 
-                            await provider.Send<AddressStandardizeEventList>(_objPublish);
-                            await _quoteRepository.UpdateQuoteStatus(
-                                qId,
-                                QuoteLevelStatus.AddressStdPending.ToString()
-                            );
+                            await provider.Send<AddressStandardizeEventList>(_objPublish);                            
                         }
 
+                        await _quoteRepository.UpdateQuoteStatus(
+                            qId,
+                            QuoteLevelStatus.AddressStdPending.ToString()
+                        );
                         resultMessage.Status = "success";
                         return Ok(resultMessage);
                     }
