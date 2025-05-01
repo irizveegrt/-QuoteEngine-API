@@ -144,19 +144,24 @@ namespace StandardAddressAPI.EventBusConsumer
                 }
 
                 var _list = context.Message.eventlist;
+                string companyID = string.Empty;
 
                 if (string.IsNullOrEmpty(context.Message.CompanyID))
                 {
+                    companyID = "A3";
+
                     transaction.SetLabel(
                         "Company",
-                        "A3"
+                        companyID
                     );
                 }
                 else
                 {
+                    companyID = Shared.StringHelper.CompareString(context.Message.CompanyID, "g360", Shared.StringHelper.ComparisonType.Contains) ? "G360" : context.Message.CompanyID;
+
                     transaction.SetLabel(
                         "Company",
-                        $"{(Shared.StringHelper.CompareString(context.Message.CompanyID, "g360", Shared.StringHelper.ComparisonType.Contains) ? "G360" : context.Message.CompanyID)}"
+                        companyID
                     );
                 }
 
@@ -282,7 +287,7 @@ namespace StandardAddressAPI.EventBusConsumer
                     }
 
                     //Write to database
-                    var returned = await _repository.SaveResponse(resultObj.Records, requestID);
+                    var returned = await _repository.SaveResponse(resultObj.Records, requestID, companyID);
                 #endregion
 
                     //send response back to Queue to QuoteEngineAPI

@@ -1378,10 +1378,16 @@ namespace ServiceAvailabilityAPI.Services
                 int countMrc = 0;
                 foreach (var item in _searchList)
                 {
-                    var _term =
-                        item.TermMonth == null || item.TermMonth.ToLower() == "mtm"
-                            ? "mtm"
-                            : string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR");
+                    string _term = string.Empty;
+
+                    if (int.TryParse(item.TermMonth.ToString(), out int intTerm))
+                    {
+                        _term = $"{intTerm / 12} YR";
+                    }
+                    else if (!string.IsNullOrEmpty(item.TermMonth))
+                    {
+                        _term = "MTM";
+                    }
 
                     if (item.AmountType == "NRC") //NRC Installation
                     {
@@ -1500,10 +1506,16 @@ namespace ServiceAvailabilityAPI.Services
                 int countMrc = 0;
                 foreach (var item in _searchList)
                 {
-                    var _term =
-                        item.TermMonth == null || item.TermMonth.ToLower() == "mtm"
-                            ? "mtm"
-                            : string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR");
+                    string _term = string.Empty;
+
+                    if (int.TryParse(item.TermMonth.ToString(), out int intTerm))
+                    {
+                        _term = $"{intTerm / 12} YR";
+                    }
+                    else if (!string.IsNullOrEmpty(item.TermMonth))
+                    {
+                        _term = "MTM";
+                    }
 
                     if (item.AmountType == "NRC") //NRC Installation
                     {
