@@ -1487,6 +1487,7 @@ namespace ServiceAvailabilityAPI.Models
         }
     }
 
+    [Serializable]
     public class VerizonV2Response
     {
         public string messageId { get; set; }
@@ -1500,6 +1501,17 @@ namespace ServiceAvailabilityAPI.Models
         public string state { get; set; }
 
         public string qualificationResult { get; set; }
+
+        public string apiVersion { get; set; }
+
+        [JsonProperty("@baseType")]
+        public string baseType { get; set; }
+
+        [JsonProperty("@type")]
+        public string type { get; set; }
+
+        [JsonProperty("@schemaLocation")]
+        public string schemaLocation { get; set; }
 
         public List<BBProductOfferingQualificationItem> productOfferingQualificationItem { get; set; }
 
@@ -1541,20 +1553,16 @@ namespace ServiceAvailabilityAPI.Models
 
                 public string name { get; set; }
 
-                public List<BBProdConfiguration> prodConfiguration { get; set; }
+                public List<BBProdCharacteristic> productCharacteristic { get; set; }
 
                 public List<BBPlace> place { get; set; }
 
                 [Serializable]
-                public class BBProdConfiguration
+                public class BBProdCharacteristic
                 {
-                    public string fttiCapable { get; set; }
+                    public string name { get; set; }
 
-                    public string businessMaximumDownloadSpeed { get; set; }
-
-                    public string businessMaximumUploadSpeed { get; set; }
-
-                    public string existingDataService { get; set; }
+                    public string value { get; set; }
                 }
 
                 [Serializable]

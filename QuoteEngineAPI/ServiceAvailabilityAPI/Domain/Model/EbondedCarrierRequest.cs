@@ -155,6 +155,17 @@ namespace ServiceAvailabilityAPI.Models
                 /// </summary>
                 public string externalId { get; set; }
 
+                public string apiVersion = "202504";
+
+                [JsonProperty("@baseType")]
+                public string baseType = "ProductOfferingQualification";
+
+                [JsonProperty("@type")]
+                public string type = "ProductOfferingQualification";
+
+                [JsonProperty("@schemaLocation")]
+                public string schemaLocation = "ProductOfferingQualification";
+
                 /// <summary>
                 /// Gets or sets the interaction date.
                 /// </summary>
@@ -250,7 +261,7 @@ namespace ServiceAvailabilityAPI.Models
                     /// <summary>
                     /// Sub Location Address ID
                     /// </summary>
-                    public string id { get; set; }
+                    public string addressId { get; set; }
 
                     /// <summary>
                     /// Gets or sets the unit type.

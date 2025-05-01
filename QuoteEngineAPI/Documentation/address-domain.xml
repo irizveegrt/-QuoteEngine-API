@@ -3203,7 +3203,7 @@
             Gets or sets the thoroughfare.
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.id">
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.addressId">
             <summary>
             Sub Location Address ID
             </summary>

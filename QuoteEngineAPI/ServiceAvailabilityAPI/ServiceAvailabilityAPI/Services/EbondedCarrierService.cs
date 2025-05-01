@@ -1066,7 +1066,7 @@ namespace EbondedCarrier.Services
                         StringHelper.CompareString(result.qualificationResult, "qualified", StringHelper.ComparisonType.Equals)
                         && firstProductQualItem != null
                         && StringHelper.CompareString(firstProductQualItem.qualificationItemResult, "qualified", StringHelper.ComparisonType.Equals)
-                        && firstProductQualItem.product.prodConfiguration?.Count > 0
+                        && firstProductQualItem.product.productCharacteristic?.Count > 0
                     )
                     {
                         // Qualified Address on First Request
@@ -1083,7 +1083,11 @@ namespace EbondedCarrier.Services
                                 && firstProductQualItem.product.place?.Count > 0
                             )
                             {
-                                // TODO: installationAddress vs lecAddress
+                                // Verizon API Bug: Filter only on installationAddress for now, to remove lecAddress. Verizon to fix this bug in the future.
+                                firstProductQualItem.product.place = firstProductQualItem.product.place.Where(place =>
+                                    StringHelper.CompareString(place.role, "installationAddress", StringHelper.ComparisonType.Equals)
+                                ).ToList();
+
                                 Verizon.V2PrequalRequest verizonRequestClosestMatch = new Verizon.V2PrequalRequest();
                                 Verizon.V2AddressInput secondAddressRequest;
                                 (verizonRequestClosestMatch, secondAddressRequest) = await VerizonV2RequestMapper(
@@ -5341,7 +5345,7 @@ namespace EbondedCarrier.Services
                         {
                             new Verizon.V2AddressInput.GeographicSubLocationAddress
                             {
-                                id = foundVerizonSubLoc.addressId,
+                                addressId = foundVerizonSubLoc.addressId,
                                 subUnitType = foundVerizonSubLoc.subUnitType,
                                 subUnitValue = foundVerizonSubLoc.subUnitValue,
                                 levelType = foundVerizonSubLoc.levelType,
@@ -5350,6 +5354,8 @@ namespace EbondedCarrier.Services
                                 structureType = foundVerizonSubLoc.structureType,
                             }
                         };
+
+                        v2ClosestAddess.addressId = "";
                     }
                     else
                     {
@@ -5364,11 +5370,12 @@ namespace EbondedCarrier.Services
 
                             if (foundVerizonSubLoc != null)
                             {
+                                // TODO: If we selected a UNIT when SUIT was requested - need some alert on the response to showcase in A3.
                                 v2ClosestAddess.geographicSubAddress = new List<Verizon.V2AddressInput.GeographicSubLocationAddress>
                                 {
                                     new Verizon.V2AddressInput.GeographicSubLocationAddress
                                     {
-                                        id = foundVerizonSubLoc.addressId,
+                                        addressId = foundVerizonSubLoc.addressId,
                                         subUnitType = foundVerizonSubLoc.subUnitType,
                                         subUnitValue = foundVerizonSubLoc.subUnitValue,
                                         levelType = foundVerizonSubLoc.levelType,
@@ -5377,6 +5384,8 @@ namespace EbondedCarrier.Services
                                         structureType = foundVerizonSubLoc.structureType,
                                     }
                                 };
+
+                                v2ClosestAddess.addressId = "";
                             }
                             else
                             {
@@ -6210,11 +6219,9 @@ namespace EbondedCarrier.Services
 
             if (
                 firstProductOffering != null
-                && StringHelper.CompareString(verizonResponse.qualificationResult, "qualified", StringHelper.ComparisonType.Equals)
-                && StringHelper.CompareString(firstProductOffering.qualificationItemResult, "qualified", StringHelper.ComparisonType.Equals)
             )
             {
-                var prodConfig = firstProductOffering.product.prodConfiguration.FirstOrDefault();
+                var prodConfig = firstProductOffering.product.productCharacteristic.FirstOrDefault();
                 var firstPlace = firstProductOffering.product.place.FirstOrDefault();
 
                 if (firstPlace != null)
@@ -6238,13 +6245,34 @@ namespace EbondedCarrier.Services
                     responseRow["City"] = verizonAddress.city;
                     responseRow["State"] = verizonAddress.stateOrProvince;
                     responseRow["ZipCode"] = verizonAddress.zipCode;
+                    responseRow["GraniteProductGroup"] = "Fiber";
+                    responseRow["GraniteAccessType"] = "Dry Loop";
+                    responseRow["GraniteProductFamily"] = "Broadband";
+                    responseRow["CompanyCode"] = "GIM";
+                    // TODO
+                    responseRow["GraniteProductType"] = "";
+                    responseRow["GraniteProductDescription"] = "";
+                    responseRow["GraniteProductDetail1"] = "";
+                    responseRow["GraniteProductDetail2"] = "";
+                    responseRow["GraniteProductDetail3"] = "";
+                    responseRow["EstimatedBuildPlanInfo"] = "";
+                    responseRow["DslCapableIndicator"] = false;
+                    responseRow["rangeStartNumber"] = "";
+                    responseRow["rangeEndNumber"] = "";
+                    responseRow["rangeSideType"] = "";
 
-                    if (prodConfig != null)
+                    if (
+                        prodConfig != null
+                        && StringHelper.CompareString(verizonResponse.qualificationResult, "qualified", StringHelper.ComparisonType.Equals)
+                        && StringHelper.CompareString(firstProductOffering.qualificationItemResult, "qualified", StringHelper.ComparisonType.Equals)
+                    )
                     {
-                        // Qualified
+                        // TODO: Remap to POQ response
+                        /*// Qualified
                         if (StringHelper.CompareString(prodConfig.fttiCapable, "Yes", StringHelper.ComparisonType.Equals))
                         {
                             responseRow["FttiCapableIndicator"] = true;
+                            responseRow["broadbandQualifiedProduct"] = "FTTI - Business";
                             responseRow["ExistingFIOSCustomerIndicator"] = StringHelper.CompareString(prodConfig.existingDataService, "Yes", StringHelper.ComparisonType.Equals);
 
                             GraniteSpeedAndUnit downloadSpeed = new GraniteSpeedAndUnit(prodConfig.businessMaximumDownloadSpeed);
@@ -6266,7 +6294,8 @@ namespace EbondedCarrier.Services
                         else
                         {
                             responseRow["FttiCapableIndicator"] = false;
-                        }
+                            responseRow["broadbandQualifiedProduct"] = "";
+                        }*/
 
 
                         if (firstSubLoc != null)
@@ -6312,12 +6341,22 @@ namespace EbondedCarrier.Services
                                 }
                             }
                         }
+
+                        verizonResponseTable.Rows.Add(responseRow);
                     }
                     else
                     {
                         //Not Qualified
                         // TODO: Map Sub Locs to Alt Address
-                        
+                        // TODO:
+                        responseRow["GraniteSpeed"] = "";
+                        responseRow["maximumDownloadSpeed"] = "";
+                        responseRow["maximumUploadSpeed"] = "";
+                        responseRow["FttiCapableIndicator"] = false;
+                        responseRow["ExistingFIOSCustomerIndicator"] = false;
+                        responseRow["broadbandQualifiedProduct"] = "";
+                        verizonResponseTable.Rows.Add(responseRow);
+
                         //Mapping of Alt Address
                         foreach (var subLoc in verizonAddress.geographicSubAddress)
                         {
@@ -6350,12 +6389,12 @@ namespace EbondedCarrier.Services
                 }
                 else
                 {
-                    //Not Qualified
+                    //TODO: Not Qualified - No Place
                 }
             }
             else
             {
-                //Not Qualified
+                //TODO: Not Qualified
             }
 
             return verizonResponseTable;
