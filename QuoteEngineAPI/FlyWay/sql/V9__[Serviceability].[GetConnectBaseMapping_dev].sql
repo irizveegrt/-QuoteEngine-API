@@ -17,31 +17,46 @@ BEGIN TRANSACTION
 GO
 IF @@ERROR <> 0 SET NOEXEC ON
 GO
-PRINT N'Updating [Serviceability].[SaveSpectrumPrequalResponse]'
+PRINT N'Creating [Serviceability].[GetConnectBaseMapping_dev]'
 GO
+-- Alter procedure IE: create with parameters, headers and example
 
 
-
-
-
-
-CREATE OR ALTER PROCEDURE [Serviceability].[SaveSpectrumPrequalResponse]( 
-	@SessionID              BIGINT = 0, 
-	@ResponseDetails		[Serviceability].[SpectrumPrequal] READONLY, 
---	@PartnerResponseID		INT = NULL OUTPUT, 
+CREATE     PROCEDURE [Serviceability].[GetConnectBaseMapping_dev]( 
+	@SessionID              BIGINT = 0,  
 	@MachineName            VARCHAR(100) = NULL,  
-    @AppCorrelationID       VARCHAR(100) = 'Spectrum API',  
+    @AppCorrelationID       VARCHAR(100) = 'Serviceability.Broadband',  
     @ApplicationName        VARCHAR(100) = NULL,
+	@FetchAllRecords		BIT = 0, 
     @ErrInfo                VARCHAR(MAX) = NULL OUTPUT, 
     @ReturnCode             INT   = 0 OUTPUT  )
 AS
 /*******************************************************************************
    Ver        Date          ITPL/Inc    Author           Description
    ---------  ----------    ---------   ---------------  ------------------------------------
-   1.0		  12/22/2021	 130860      Ilya			  Quoting Middleware
-   2.0		  04/04/2025			     JBromley		  Adding Symmetrical or not from Spectrum API (Fiber Status into Granite Product Detail 3)
-----
-USE [Quoting]
+   1.0			6/16/2021	130860      Ilya			  Quoting Middleware
+   2.0		    5/28/2024	US#102271   Loukik V		  Added columns - Notes, InactiveDate, ProviderMappingID
+   3.0		    12/17/2024	Bug#130012  Loukik V		  Added column - EbondedCarrier
+   4.0		    04/10/2025	US#144338   James B			  Modified Select block to match new Connect Base Table Design
+   ----
+USE [Broadband]
+GO
+
+DECLARE	@return_value int,
+		@ErrInfo varchar(max),
+		@ReturnCode int
+
+EXEC	@return_value = [Serviceability].[GetConnectBaseMapping]
+		@SessionID = 0,
+		@ApplicationName = N'Serviceability.Broadband',
+		@ErrInfo = @ErrInfo OUTPUT,
+		@ReturnCode = @ReturnCode OUTPUT
+
+SELECT	@ErrInfo as N'@ErrInfo',
+		@ReturnCode as N'@ReturnCode'
+
+SELECT	'Return Value' = @return_value
+
 GO
 
 *********************************************************************************/
@@ -50,64 +65,27 @@ BEGIN
 	SET NOCOUNT ON;	
 	BEGIN TRY
 
-		Declare @InitiatedStatus INT
-
-		SELECT @InitiatedStatus = ProcessStatusID
-		FROM Serviceability.PartnerProcessStatus
-		Where ProcessStatus = 'Completed'
-	 
-
-			INSERT INTO [Serviceability].[PartnerResponse] (ResponseProcessStatusID,
-															PartnerRequestID,
-															PartnerMessage,
-															PartnerStatusCode,
-															CreatedDate)
-
-												select DISTINCT
-													   @InitiatedStatus,
-													   RequestID,	
-													   ResponseMessage, 
-													   ResponseCode ,
-														getdate()
-												from @ResponseDetails
-
-					--	SET @PartnerResponseID = SCOPE_IDENTITY()
-
-		   INSERT INTO [Serviceability].[PartnerResponseLocationProductLink] ([PartnerResponseLocationProductID], [PartnerResponseId])
-		   SELECT   pr.PartnerResponseLocationProductID,
-					rp.PartnerResponseId
-		   FROM [Serviceability].[PartnerResponseLocationProductDetail] pr
-		   JOIN @ResponseDetails rd ON pr.QuoteLocationProductID  = rd.QuoteLocationProductID
-		   join [Serviceability].[PartnerResponse] rp ON rd.RequestID = rp.PartnerRequestID
-		   and pr.ProviderName like '%Spectrum%' 
-
-			
-			update pr
-			set pr.PrequalResults = rd.PrequalResults,
-				pr.PrequalStatus = case when rd.PrequalMappedStatus = 'Passed' then 'Pass' 
-								        when rd.PrequalMappedStatus = 'Failed' then 'Fail'
-								   else rd.PrequalMappedStatus end ,
-				pr.PrequalFailInd = case when rd.PrequalMappedStatus in ('Fail','Failed') then 1 else 0 end,
-				pr.Address = rd.Address1,
-				pr.City = rd.City,
-				pr.State = rd.State,
-				pr.Zip = rd.ZipCode,
-				pr.ApiIndicator ='Spectrum',
-				pr.GraniteProductDetail3 = rd.FiberStatus
-				--pr.ReadFlag = 'f'
-				--GraniteProductFamily = rd.GraniteProductFamily,
-				--GraniteAccessType = rd.GraniteAccessType,
-				--GraniteProductDescription = rd.GraniteProductDescription,
-				--GraniteProductDetail1 = rd.GraniteProductDetail1,
-				--GraniteProductDetail2 = rd.GraniteProductDetail2,
-				--GraniteSpeed = rd.GraniteSpeed,
-				--GraniteSpeedUnit = rd.GraniteSpeedUnit,
-				--GraniteVendor = rd.GraniteVendor
-			from  [Serviceability].[PartnerResponseLocationProductDetail] pr
-			JOIN @ResponseDetails rd ON pr.QuoteLocationProductID  = rd.QuoteLocationProductID
-			and pr.ProviderName like '%Spectrum%' 
-
-
+		SELECT 
+			cbm.ProviderMappingID,
+			cbp.ProviderName [ProviderName],
+			pc.ConnectBaseProductName [ProductName],
+			NULL [ProductTech],
+			cbp.GraniteProvider,
+			pc.GraniteProductGroup,
+			pc.GraniteAccessType,
+			cbm.CustomProducts,
+			cbm.EbondedCarrier,
+			cbp.Notes,
+			cbp.InactiveDate [ProviderInactiveDate],
+			cbm.InactiveDate [MappingInactiveDate],
+			pc.InactiveDate [ProductInactiveDate]
+		FROM Serviceability.ConnectBaseProviderProductMapping cbp
+		JOIN Serviceability.ConnectBaseProductCombinationMapping cbm ON cbm.ProviderMappingID = cbp.ProviderMappingID
+		JOIN Serviceability.ProductCombinations pc ON pc.ProductCombinationID = cbm.ProductCombinationID
+		WHERE 
+		(cbm.InactiveDate IS NULL AND cbp.InactiveDate IS NULL AND pc.InactiveDate IS NULL)
+		OR @FetchAllRecords = 1
+		ORDER BY cbm.EbondedCarrier DESC, pc.GraniteProductGroup, pc.GraniteAccessType, cbp.GraniteProvider, cbp.ProviderName
 	
 	END TRY
 BEGIN CATCH   
@@ -149,6 +127,7 @@ BEGIN CATCH
 
 
 END
+
 
 
 
