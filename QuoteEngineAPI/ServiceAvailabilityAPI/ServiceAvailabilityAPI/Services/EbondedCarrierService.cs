@@ -919,7 +919,6 @@ namespace EbondedCarrier.Services
             ISpan childSpan = APM.getChildSpan("VerizonV2", "EbondedCarrier");
 
             //Results tables
-            //DataTable verizonResponse = _ebondedCarrierRepository.VerizonReponse();
             DataTable alternateAddressIn = _ebondedCarrierRepository.AlternateAddress();
             DataTable alternateAddressOut = _ebondedCarrierRepository.AlternateAddress();
 
@@ -1085,6 +1084,19 @@ namespace EbondedCarrier.Services
                                     StringHelper.CompareString(place.role, "installationAddress", StringHelper.ComparisonType.Equals)
                                 ).ToList();
 
+                                if (
+                                    firstProductQualItem.product.place.Count > 0
+                                    && firstProductQualItem.product.place[0].geographicAddress != null
+                                )
+                                {
+                                    VerizonV2AltAddressMapper(
+                                        requestId,
+                                        quoteRequestLocationProductId,
+                                        firstProductQualItem.product.place[0].geographicAddress,
+                                        out alternateAddressIn
+                                    );
+                                }
+                                
                                 Verizon.V2PrequalRequest verizonRequestClosestMatch = new Verizon.V2PrequalRequest();
                                 Verizon.V2AddressInput secondAddressRequest;
                                 (verizonRequestClosestMatch, secondAddressRequest) = await VerizonV2RequestMapper(
@@ -1185,7 +1197,6 @@ namespace EbondedCarrier.Services
                     dto = new();
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
-                    dto.Status = "failed";
                     dto.PrequalResponse = result;
 
                     //Save Verizon Response
@@ -6175,6 +6186,63 @@ namespace EbondedCarrier.Services
             }
 
             return verizonResponseTable;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="RequestID"></param>
+        /// <param name="QuoteLocationProductID"></param>
+        /// <param name="verizonAddress"></param>
+        /// <param name="altAddressIn"></param>
+        public void VerizonV2AltAddressMapper(
+            int RequestID,
+            int QuoteLocationProductID,
+            VerizonV2Response.BBProductOfferingQualificationItem.BBProduct.BBPlace.BBGeographicAddress verizonAddress,
+            out DataTable altAddressIn
+        )
+        {
+            altAddressIn = _ebondedCarrierRepository.AlternateAddress();
+
+            foreach (var subLoc in verizonAddress.geographicSubAddress)
+            {
+                DataRow altAddressRow = altAddressIn.NewRow();
+
+                altAddressRow["RequestID"] = RequestID;
+                altAddressRow["QuoteLocationProductID"] = QuoteLocationProductID;
+
+                string addressId = verizonAddress.addressId;
+
+                if (!string.IsNullOrEmpty(subLoc.addressId))
+                {
+                    addressId += $":{subLoc.addressId}";
+                }
+
+                altAddressRow["Address"] = addressId;
+                altAddressRow["houseNumber"] = verizonAddress.houseNumber;
+                altAddressRow["houseNumberSuffix"] = verizonAddress.houseNumberSuffix;
+                altAddressRow["streetPrefix"] = verizonAddress.streetPrefix;
+                altAddressRow["streetName"] = verizonAddress.streetName;
+                altAddressRow["streetSuffix"] = verizonAddress.streetSuffix;
+                altAddressRow["Thoroughfare"] = verizonAddress.thoroughfare;
+
+                altAddressRow["unitType"] = subLoc.subUnitType;
+                altAddressRow["unitValue"] = subLoc.subUnitValue;
+                altAddressRow["elevationType"] = subLoc.levelType;
+                altAddressRow["elevationValue"] = subLoc.levelNumber;
+                altAddressRow["structureType"] = subLoc.structureType;
+                altAddressRow["structureValue"] = subLoc.structureValue;
+
+                altAddressRow["rangeStartNumber"] = "";
+                altAddressRow["rangeEndNumber"] = "";
+                altAddressRow["rangeSideType"] = "";
+
+                altAddressRow["City"] = verizonAddress.city;
+                altAddressRow["State"] = verizonAddress.stateOrProvince;
+                altAddressRow["ZipCode"] = verizonAddress.zipCode;               
+
+                altAddressIn.Rows.Add(altAddressRow);
+            }
         }
 
         public DataTable VerizonV2ResponseMapper(

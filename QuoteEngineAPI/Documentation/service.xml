@@ -35872,6 +35872,15 @@
             It also updates the input DataTable with the processed alternate addresses and returns the mapped Verizon response data.
             </remarks>
         </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonV2AltAddressMapper(System.Int32,System.Int32,ServiceAvailabilityAPI.Models.VerizonV2Response.BBProductOfferingQualificationItem.BBProduct.BBPlace.BBGeographicAddress,System.Data.DataTable@)">
+            <summary>
+            
+            </summary>
+            <param name="RequestID"></param>
+            <param name="QuoteLocationProductID"></param>
+            <param name="verizonAddress"></param>
+            <param name="altAddressIn"></param>
+        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonFWAResponseMapper(ServiceAvailabilityAPI.Models.VerizonFWAResponse,System.Int32,System.Int32)">
             <summary>
             Maps the Verizon FWA response onto the Data Table for the Database User Defined Table type. This is where it sets if
