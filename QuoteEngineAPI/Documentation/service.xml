@@ -35463,7 +35463,7 @@
             <param name="graniteProductGroup">Product Group of the product requested in the Quote</param>
             <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonV2Prequal(System.Int32,System.String)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonV2Prequal(System.Int32)">
             <summary>
             Queries Verizon Prequalification API for a given location and quote request location product ID.
             </summary>

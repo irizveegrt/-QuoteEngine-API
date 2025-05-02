@@ -905,21 +905,18 @@ namespace EbondedCarrier.Services
         }
 
         /// <summary>
-        /// Queries Verizon Prequalification API for a given location and quote request location product ID.
+        /// Queries Verizon V2 POQ API for a given location and quote request location product ID.
         /// </summary>
-        /// <param name="location">The location object containing address information for the prequalification request.</param>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID associated with the prequalification request.</param>
-        /// <param name="graniteProductGroup">Product Group of the product requested in the Quote</param>
         /// <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         public async Task<EbondedCarrierResponse> QueryVerizonV2Prequal(
-            int quoteRequestLocationProductId,
-            string graniteProductGroup = ""
+            int quoteRequestLocationProductId
         )
         {
             await _verizonV2Pool.WaitAsync();
 
             EbondedCarrierResponse dto = null;
-            ISpan childSpan = APM.getChildSpan("Verizon", "EbondedCarrier");
+            ISpan childSpan = APM.getChildSpan("VerizonV2", "EbondedCarrier");
 
             //Results tables
             DataTable verizonResponse = _ebondedCarrierRepository.VerizonReponse();
@@ -1176,58 +1173,36 @@ namespace EbondedCarrier.Services
                             }
                         }
                     }
-                    
-                        /*
 
-                        if (
-                            isSuccess
-                            && HelperClass.IsValidJson(apiResult)
-                        )
-                        {
-                            result = JsonConvert.DeserializeObject<VerizonV2Response>(
-                                apiResult
-                            );
-                            alternateAddressIn.Merge(alternateAddressOut);
-                            verizonResponse = _ebondedCarrierRepository.VerizonReponse();
-                            verizonResponse = VerizonResponseMapper(
-                                result,
-                                requestId,
-                                quoteRequestLocationProductId,
-                                alternateAddressIn,
-                                graniteProductGroup,
-                                out alternateAddressOut
-                            );
-                        }
-                    }*/
+                    DataTable verizonMappedDataTable = VerizonV2ResponseMapper(
+                        result,
+                        requestId,
+                        quoteRequestLocationProductId,
+                        alternateAddressIn,
+                        out alternateAddressOut
+                    );
 
                     dto = new();
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                     dto.RequestId = requestId;
+                    dto.Status = "failed";
                     dto.PrequalResponse = result;
 
-                    /*//Save Verizon Response
+                    //Save Verizon Response
                     if (
                         await _ebondedCarrierRepository.SaveVerizonReponse(
                             verizonResponse,
-                            alternateAddressOut
+                            alternateAddressOut,
+                            v2Api: true
                         )
                     )
                     {
-                        dto = new();
-                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
-                        dto.PrequalResponse = apiResult;
                         dto.Status = "success";
                     }
                     else
                     {
-                        dto = new();
-                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
                         dto.Status = "failed";
-                        dto.PrequalResponse = apiResult;
-                        return dto;
-                    }*/
+                    }
                 }
             }
             catch (NullReferenceException ex)
@@ -6207,12 +6182,11 @@ namespace EbondedCarrier.Services
             int RequestID,
             int QuoteLocationProductID,
             DataTable altAddressIn,
-            string graniteProductGroup,
             out DataTable altAddressOut
         )
         {
             altAddressOut = _ebondedCarrierRepository.AlternateAddress();
-            DataTable verizonResponseTable = _ebondedCarrierRepository.VerizonReponse();
+            DataTable verizonResponseTable = _ebondedCarrierRepository.VerizonV2Reponse();
             DataRow responseRow = verizonResponseTable.NewRow();
             altAddressOut.Merge(altAddressIn);
             var firstProductOffering = verizonResponse.productOfferingQualificationItem.FirstOrDefault();
@@ -6221,7 +6195,7 @@ namespace EbondedCarrier.Services
                 firstProductOffering != null
             )
             {
-                var prodConfig = firstProductOffering.product.productCharacteristic.FirstOrDefault();
+                var firstProdChar = firstProductOffering.product.productCharacteristic.FirstOrDefault();
                 var firstPlace = firstProductOffering.product.place.FirstOrDefault();
 
                 if (firstPlace != null)
@@ -6233,6 +6207,7 @@ namespace EbondedCarrier.Services
                     responseRow = verizonResponseTable.NewRow();
                     responseRow["RequestID"] = RequestID;
                     responseRow["QuoteLocationProductID"] = QuoteLocationProductID;
+                    responseRow["ErrorMessage"] = "";
                     responseRow["MessageID"] = verizonResponse.messageId;
                     responseRow["InteractionDate"] = verizonResponse.productOfferingQualificationDate;
                     responseRow["Address"] = verizonAddress.addressId;
@@ -6249,54 +6224,73 @@ namespace EbondedCarrier.Services
                     responseRow["GraniteAccessType"] = "Dry Loop";
                     responseRow["GraniteProductFamily"] = "Broadband";
                     responseRow["CompanyCode"] = "GIM";
-                    // TODO
-                    responseRow["GraniteProductType"] = "";
-                    responseRow["GraniteProductDescription"] = "";
-                    responseRow["GraniteProductDetail1"] = "";
-                    responseRow["GraniteProductDetail2"] = "";
-                    responseRow["GraniteProductDetail3"] = "";
-                    responseRow["EstimatedBuildPlanInfo"] = "";
-                    responseRow["DslCapableIndicator"] = false;
-                    responseRow["rangeStartNumber"] = "";
-                    responseRow["rangeEndNumber"] = "";
-                    responseRow["rangeSideType"] = "";
+                    responseRow["GraniteVendor"] = "Verizon";
+                    // TODO: Exact Address Match
 
                     if (
-                        prodConfig != null
+                        firstProdChar != null
                         && StringHelper.CompareString(verizonResponse.qualificationResult, "qualified", StringHelper.ComparisonType.Equals)
-                        && StringHelper.CompareString(firstProductOffering.qualificationItemResult, "qualified", StringHelper.ComparisonType.Equals)
+                        && StringHelper.CompareString(firstProductOffering.qualificationItemResult, "qualified", StringHelper.ComparisonType.Equals) 
                     )
                     {
-                        // TODO: Remap to POQ response
-                        /*// Qualified
-                        if (StringHelper.CompareString(prodConfig.fttiCapable, "Yes", StringHelper.ComparisonType.Equals))
+                        string strProdChars = string.Empty;
+                        bool fttiCapable = false;
+                        bool existingService = false;
+                        string downloadSpeed = string.Empty;
+                        string uploadSpeed = string.Empty;
+
+
+                        foreach (var character in firstProductOffering.product.productCharacteristic)
                         {
-                            responseRow["FttiCapableIndicator"] = true;
+                            if (
+                                StringHelper.CompareString(character.name, "fttiCapable", StringHelper.ComparisonType.Equals)
+                                && StringHelper.CompareString(character.value, "Yes", StringHelper.ComparisonType.Equals)
+                            )
+                            {
+                                fttiCapable = true;
+                            }
+
+                            if (
+                                StringHelper.CompareString(character.name, "existingDataService", StringHelper.ComparisonType.Equals)
+                                && StringHelper.CompareString(character.value, "Yes", StringHelper.ComparisonType.Equals)
+                            )
+                            {
+                                existingService = true;
+                            }
+
+                            if (
+                                StringHelper.CompareString(character.name, "businessMaximumDownloadSpeed", StringHelper.ComparisonType.Equals)
+                            )
+                            {
+                                downloadSpeed = character.value;
+                            }
+
+                            if (
+                                StringHelper.CompareString(character.name, "businessMaximumUploadSpeed", StringHelper.ComparisonType.Equals)
+                            )
+                            {
+                                uploadSpeed = character.value;
+                            }
+
+                            strProdChars += $", {character.name}: {character.value}";
+                        }
+
+                        responseRow["maximumDownloadSpeed"] = downloadSpeed;
+                        responseRow["maximumUploadSpeed"] = uploadSpeed;
+                        responseRow["FttiCapableIndicator"] = fttiCapable;
+                        responseRow["ExistingFIOSCustomerIndicator"] = existingService;
+                        responseRow["Notes"] = strProdChars;
+
+                        if (fttiCapable)
+                        {
                             responseRow["broadbandQualifiedProduct"] = "FTTI - Business";
-                            responseRow["ExistingFIOSCustomerIndicator"] = StringHelper.CompareString(prodConfig.existingDataService, "Yes", StringHelper.ComparisonType.Equals);
-
-                            GraniteSpeedAndUnit downloadSpeed = new GraniteSpeedAndUnit(prodConfig.businessMaximumDownloadSpeed);
-                            GraniteSpeedAndUnit uploadSpeed = new GraniteSpeedAndUnit(prodConfig.businessMaximumUploadSpeed);
-
-                            if (!string.IsNullOrEmpty(prodConfig.businessMaximumDownloadSpeed))
-                            {
-                                responseRow["GraniteSpeed"] = prodConfig.businessMaximumDownloadSpeed;
-                                responseRow["maximumDownloadSpeed"] = downloadSpeed.getSpeedInMbps();
-                                responseRow["maximumUploadSpeed"] = uploadSpeed.getSpeedInMbps();
-                            }
-                            else
-                            {
-                                responseRow["GraniteSpeed"] = "";
-                                responseRow["maximumDownloadSpeed"] = "";
-                                responseRow["maximumUploadSpeed"] = "";
-                            }
+                            responseRow["PrequalStatus"] = true;
                         }
                         else
                         {
-                            responseRow["FttiCapableIndicator"] = false;
                             responseRow["broadbandQualifiedProduct"] = "";
-                        }*/
-
+                            responseRow["PrequalStatus"] = false;
+                        }                        
 
                         if (firstSubLoc != null)
                         {
@@ -6347,14 +6341,13 @@ namespace EbondedCarrier.Services
                     else
                     {
                         //Not Qualified
-                        // TODO: Map Sub Locs to Alt Address
-                        // TODO:
-                        responseRow["GraniteSpeed"] = "";
                         responseRow["maximumDownloadSpeed"] = "";
                         responseRow["maximumUploadSpeed"] = "";
                         responseRow["FttiCapableIndicator"] = false;
                         responseRow["ExistingFIOSCustomerIndicator"] = false;
-                        responseRow["broadbandQualifiedProduct"] = "";
+                        responseRow["broadbandQualifiedProduct"] = ""; 
+                        responseRow["PrequalStatus"] = false;
+                        responseRow["Notes"] = "";
                         verizonResponseTable.Rows.Add(responseRow);
 
                         //Mapping of Alt Address

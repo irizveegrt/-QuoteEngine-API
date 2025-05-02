@@ -150,7 +150,8 @@ namespace ServiceAvailabilityAPI.Repositories
         /// </remarks>
         public async Task<bool> SaveVerizonReponse(
             DataTable verizonPrequalResponse,
-            DataTable AltAddress
+            DataTable AltAddress,
+            bool v2Api = false
         )
         {
             if (verizonPrequalResponse == null)
@@ -162,6 +163,15 @@ namespace ServiceAvailabilityAPI.Repositories
             }
             var p = new DynamicParameters();
 
+            string tableTypeName = "[Serviceability].[VerizonPrequal]";
+            string sprocName = "Serviceability.SaveVerizonPrequalResponse";
+
+            if (v2Api)
+            {
+                tableTypeName = "[Serviceability].[VerizonV2Prequal]";
+                sprocName = "Serviceability.SaveVerizonV2PrequalResponse";
+            }
+
             p.Add(
                 "@SessionID",
                 value: 0,
@@ -170,7 +180,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add(
                 "@ResponseDetails",
-                verizonPrequalResponse.AsTableValuedParameter("[Serviceability].[VerizonPrequal]")
+                verizonPrequalResponse.AsTableValuedParameter(tableTypeName)
             );
             p.Add(
                 "@AlternativeAddress",
@@ -206,7 +216,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
             using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
             await cnn.QueryAsync(
-                "Serviceability.SaveVerizonPrequalResponse",
+                sprocName,
                 param: p,
                 commandType: CommandType.StoredProcedure,
                 commandTimeout: 600
@@ -217,7 +227,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 var errInfo = p.Get<dynamic>("@ErrInfo");
                 var errCode = p.Get<dynamic>("@ReturnCode");
                 _logger.LogError(
-                    $"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: Serviceability.SaveVerizonPrequalResponse: {errCode} | {errInfo}"
+                    $"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: {errCode} | {errInfo}"
                 );
                 return false;
             }
@@ -1070,6 +1080,46 @@ namespace ServiceAvailabilityAPI.Repositories
             dt.Columns.Add("GraniteVendor", typeof(string));
             dt.Columns.Add("GraniteSpeed", typeof(string));
             dt.Columns.Add("GraniteSpeedUnit", typeof(string));
+
+            return dt;
+        }
+
+        public DataTable VerizonV2Reponse()
+        {
+            DataTable dt = new DataTable();
+            dt.Columns.Add("RequestID", typeof(int));
+            dt.Columns.Add("QuoteLocationProductID", typeof(int));
+            dt.Columns.Add("ErrorMessage", typeof(string));
+            dt.Columns.Add("Address", typeof(string));
+            dt.Columns.Add("houseNumber", typeof(string));
+            dt.Columns.Add("houseNumberSuffix", typeof(string));
+            dt.Columns.Add("streetPrefix", typeof(string));
+            dt.Columns.Add("streetName", typeof(string));
+            dt.Columns.Add("streetSuffix", typeof(string));
+            dt.Columns.Add("Thoroughfare", typeof(string));
+            dt.Columns.Add("unitType", typeof(string));
+            dt.Columns.Add("unitValue", typeof(string));
+            dt.Columns.Add("elevationType", typeof(string));
+            dt.Columns.Add("elevationValue", typeof(string));
+            dt.Columns.Add("structureType", typeof(string));
+            dt.Columns.Add("structureValue", typeof(string));
+            dt.Columns.Add("City", typeof(string));
+            dt.Columns.Add("State", typeof(string));
+            dt.Columns.Add("ZipCode", typeof(string));
+            dt.Columns.Add("MessageID", typeof(string));
+            dt.Columns.Add("InteractionDate", typeof(string));
+            dt.Columns.Add("CompanyCode", typeof(string));
+            dt.Columns.Add("ExistingFIOSCustomerIndicator", typeof(bool));
+            dt.Columns.Add("FttiCapableIndicator", typeof(bool));
+            dt.Columns.Add("broadbandQualifiedProduct", typeof(string));
+            dt.Columns.Add("maximumDownloadSpeed", typeof(string));
+            dt.Columns.Add("maximumUploadSpeed", typeof(string));
+            dt.Columns.Add("GraniteProductFamily", typeof(string));
+            dt.Columns.Add("GraniteProductGroup", typeof(string));
+            dt.Columns.Add("GraniteAccessType", typeof(string));
+            dt.Columns.Add("GraniteVendor", typeof(string));
+            dt.Columns.Add("PrequalStatus", typeof(bool));
+            dt.Columns.Add("Notes", typeof(string));
 
             return dt;
         }
