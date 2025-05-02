@@ -919,7 +919,7 @@ namespace EbondedCarrier.Services
             ISpan childSpan = APM.getChildSpan("VerizonV2", "EbondedCarrier");
 
             //Results tables
-            DataTable verizonResponse = _ebondedCarrierRepository.VerizonReponse();
+            //DataTable verizonResponse = _ebondedCarrierRepository.VerizonReponse();
             DataTable alternateAddressIn = _ebondedCarrierRepository.AlternateAddress();
             DataTable alternateAddressOut = _ebondedCarrierRepository.AlternateAddress();
 
@@ -1191,7 +1191,7 @@ namespace EbondedCarrier.Services
                     //Save Verizon Response
                     if (
                         await _ebondedCarrierRepository.SaveVerizonReponse(
-                            verizonResponse,
+                            verizonMappedDataTable,
                             alternateAddressOut,
                             v2Api: true
                         )
@@ -6225,7 +6225,6 @@ namespace EbondedCarrier.Services
                     responseRow["GraniteProductFamily"] = "Broadband";
                     responseRow["CompanyCode"] = "GIM";
                     responseRow["GraniteVendor"] = "Verizon";
-                    // TODO: Exact Address Match
 
                     if (
                         firstProdChar != null
@@ -6272,7 +6271,7 @@ namespace EbondedCarrier.Services
                                 uploadSpeed = character.value;
                             }
 
-                            strProdChars += $", {character.name}: {character.value}";
+                            strProdChars += $"{character.name}: {character.value}, ";
                         }
 
                         responseRow["maximumDownloadSpeed"] = downloadSpeed;
@@ -6290,7 +6289,7 @@ namespace EbondedCarrier.Services
                         {
                             responseRow["broadbandQualifiedProduct"] = "";
                             responseRow["PrequalStatus"] = false;
-                        }                        
+                        }
 
                         if (firstSubLoc != null)
                         {

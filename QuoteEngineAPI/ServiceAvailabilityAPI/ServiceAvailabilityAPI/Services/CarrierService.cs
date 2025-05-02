@@ -15,6 +15,7 @@ using QE.Business.Entities;
 using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
+using static DomainQE.Models.Shared;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -247,11 +248,20 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     EbondedCarrierResponse cc_result = null;
 
-                                    cc_result = await _ebondedCarrierService.QueryVerizonPrequal(
-                                        location,
-                                        productId,
-                                        vendor.GraniteProductGroup
-                                    );
+                                    if (StringHelper.CompareString(vendor.GraniteProductGroup, "Fiber", StringHelper.ComparisonType.Equals))
+                                    {
+                                        cc_result = await _ebondedCarrierService.QueryVerizonV2Prequal(
+                                            productId
+                                        );
+                                    }
+                                    else
+                                    {
+                                        cc_result = await _ebondedCarrierService.QueryVerizonPrequal(
+                                            location,
+                                            productId,
+                                            vendor.GraniteProductGroup
+                                        );
+                                    }                                        
 
                                     if (cc_result != null)
                                     {

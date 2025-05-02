@@ -35465,11 +35465,9 @@
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonV2Prequal(System.Int32)">
             <summary>
-            Queries Verizon Prequalification API for a given location and quote request location product ID.
+            Queries Verizon V2 POQ API for a given location and quote request location product ID.
             </summary>
-            <param name="location">The location object containing address information for the prequalification request.</param>
             <param name="quoteRequestLocationProductId">The quote request location product ID associated with the prequalification request.</param>
-            <param name="graniteProductGroup">Product Group of the product requested in the Quote</param>
             <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryATTPrequal(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
