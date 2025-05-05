@@ -1144,7 +1144,7 @@ namespace EbondedCarrier.Services
             try
             {
                 await _attPool.WaitAsync();
-
+                
                 //Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(
                     quoteRequestLocationProductId,
@@ -1156,24 +1156,39 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
-                AccessToken access_token = await GetATTToken();
+                string requestAtt = string.Empty;
+                string responseAtt = string.Empty;
+                AttReponse.attAltAddress altAddress = new AttReponse.attAltAddress();
+                AttReponse.AttQualResponse attReponse = new AttReponse.AttQualResponse();
 
-                if (!string.IsNullOrEmpty(access_token.token))
+                string cachedAttResponse = await _ebondedCarrierRepository.GetApiCachedResponseAsync(quoteRequestLocationProductId, "Att");
+
+                if (!string.IsNullOrEmpty(cachedAttResponse))
                 {
-                    //create Att Request
-                    EbondedCarrierRequest.Att.AttPrequal prequalRequest = GetAttQualrequest(
-                        location,
-                        quoteRequestLocationProductId
-                    );
+                    responseAtt = cachedAttResponse;
+                    _logger.LogInformation($"ATT Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}]. ATT Response -  {responseAtt}");
+                }                
 
-                    string requestUrl = _config.AttAPIConfig.APIUrl;
-                    var client = new HttpClient();
-                    client.DefaultRequestHeaders.Accept.Clear();
-                    var httpRequestMessage = new HttpRequestMessage
-                    {
-                        Method = HttpMethod.Post,
-                        RequestUri = new Uri(requestUrl),
-                        Headers =
+                if (string.IsNullOrEmpty(cachedAttResponse))
+                {
+                    AccessToken access_token = await GetATTToken();
+
+                    if (!string.IsNullOrEmpty(access_token.token))
+                    {                       
+                            //create Att Request
+                            EbondedCarrierRequest.Att.AttPrequal prequalRequest = GetAttQualrequest(
+                                location,
+                                quoteRequestLocationProductId
+                            );
+
+                            string requestUrl = _config.AttAPIConfig.APIUrl;
+                            var client = new HttpClient();
+                            client.DefaultRequestHeaders.Accept.Clear();
+                            var httpRequestMessage = new HttpRequestMessage
+                            {
+                                Method = HttpMethod.Post,
+                                RequestUri = new Uri(requestUrl),
+                                Headers =
                         {
                             {
                                 HttpRequestHeader.Authorization.ToString(),
@@ -1181,171 +1196,6 @@ namespace EbondedCarrier.Services
                             },
                             { "authType", "OAUTH" },
                         },
-                        Content = new StringContent(
-                            JsonConvert.SerializeObject(
-                                prequalRequest,
-                                new JsonSerializerSettings
-                                {
-                                    NullValueHandling = NullValueHandling.Ignore,
-                                }
-                            ),
-                            Encoding.UTF8,
-                            "application/x-www-form-urlencoded"
-                        ),
-                    };
-
-                    httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
-                        "application/json"
-                    );
-
-                    ServicePointManager.Expect100Continue = true;
-                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                    HttpResponseMessage responseObject = null;
-                    HttpResponseHeaders headers = null;
-                    string responseAtt = string.Empty;
-
-                    // Initial Request Error Loop
-                    // Sometimes, ATT closes the connection under load and an exception of: Error while copying content to a stream. is thrown
-                    // Handling on the initial request, all other retry logic falls into the generic retry.
-                    for (var x = 0; x < 3; x++)
-                    {
-                        try
-                        {
-                            responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
-                            headers = responseObject.Headers;
-
-                            _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] | Status: ({responseObject.StatusCode})");
-
-                            if (
-                                    responseObject.StatusCode == HttpStatusCode.OK
-                                    || responseObject.StatusCode == HttpStatusCode.BadRequest
-                                    || responseObject.StatusCode == HttpStatusCode.Ambiguous
-                            )
-                            {
-                                responseAtt = await responseObject.Content.ReadAsStringAsync();
-
-                                _logger.LogInformation($"ATT Response Body [{quoteRequestLocationProductId}]: {responseAtt}");
-                            }
-
-                            break;
-                        }
-                        catch (Exception ex)
-                        {
-                            if (StringHelper.CompareString(ex.Message, "copying content to a stream", StringHelper.ComparisonType.Contains))
-                            {
-                                _logger.LogInformation($"{LoggingUtils.GetCallerName()} ATT Closed the Connection for [{quoteRequestLocationProductId}] | Retry Attempt #: {x + 1}");
-
-                                access_token = await GetATTToken();
-
-                                httpRequestMessage = new HttpRequestMessage
-                                {
-                                    Method = HttpMethod.Post,
-                                    RequestUri = new Uri(requestUrl),
-                                    Headers =
-                                    {
-                                        {
-                                            HttpRequestHeader.Authorization.ToString(),
-                                            "Bearer " + access_token.token
-                                        },
-                                        { "authType", "OAUTH" },
-                                    },
-                                    Content = new StringContent(
-                                        JsonConvert.SerializeObject(
-                                            prequalRequest,
-                                            new JsonSerializerSettings
-                                            {
-                                                NullValueHandling = NullValueHandling.Ignore,
-                                            }
-                                        ),
-                                        Encoding.UTF8,
-                                        "application/x-www-form-urlencoded"
-                                    ),
-                                };
-
-                                httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
-                                    "application/json"
-                                );
-
-                                continue;
-                            }
-                            else
-                            {
-                                throw;
-                            }
-                        }
-                    }
-
-                    AttReponse.attAltAddress altAddress = new AttReponse.attAltAddress();
-                    AttReponse.AttQualResponse attReponse = new AttReponse.AttQualResponse();
-
-                    if (
-                        responseObject != null
-                        &&
-                        (
-                            responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
-                            || (responseObject.StatusCode != HttpStatusCode.OK && responseObject.StatusCode != HttpStatusCode.BadRequest && responseObject.StatusCode != HttpStatusCode.Ambiguous)
-                            || StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains) 
-                            || StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
-                        )
-                    )
-                    {
-                        for (int i = 0; i < 8; i++)
-                        {
-                            int delayInMs = 10000;
-
-                            if (StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains))
-                            {
-                                IEnumerable<string> retryAfterHeader;
-                                int retryAfterSeconds;
-                                DateTime retryAfterDate;
-
-                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ATT Rate Limit Exceeded");
-
-                                if (headers != null && headers.TryGetValues("Retry-After", out retryAfterHeader))
-                                {
-                                    var firstRetryHeader = retryAfterHeader.FirstOrDefault();
-
-                                    _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Received ATT Retry-After Header");
-
-                                    if (int.TryParse(firstRetryHeader, out retryAfterSeconds))
-                                    {
-                                        if (retryAfterSeconds > 0)
-                                        {
-                                            delayInMs = retryAfterSeconds * 1000;
-                                        }
-                                    }
-                                    else if (DateTime.TryParse(firstRetryHeader, out retryAfterDate))
-                                    {
-                                        DateTime currentDateTime = DateTime.Now;
-
-                                        retryAfterSeconds = (int)(retryAfterDate - currentDateTime).TotalSeconds;
-
-                                        if (retryAfterSeconds > 0)
-                                        {
-                                            delayInMs = retryAfterSeconds * 1000;
-                                        }
-                                    }
-                                }
-                            }
-
-                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: [{quoteRequestLocationProductId}] Waiting for {delayInMs}ms to Query ATT | Retry Attempt #: {(i + 1)}");
-                            Thread.Sleep(delayInMs);
-
-                            // Getting Token again incase it expired
-                            access_token = await GetATTToken(responseObject.StatusCode == HttpStatusCode.Unauthorized);
-
-                            httpRequestMessage = new HttpRequestMessage
-                            {
-                                Method = HttpMethod.Post,
-                                RequestUri = new Uri(requestUrl),
-                                Headers =
-                                {
-                                    {
-                                        HttpRequestHeader.Authorization.ToString(),
-                                        "Bearer " + access_token.token
-                                    },
-                                    { "authType", "OAUTH" },
-                                },
                                 Content = new StringContent(
                                     JsonConvert.SerializeObject(
                                         prequalRequest,
@@ -1358,126 +1208,315 @@ namespace EbondedCarrier.Services
                                     "application/x-www-form-urlencoded"
                                 ),
                             };
-                            httpRequestMessage.Content.Headers.ContentType =
-                                new MediaTypeHeaderValue("application/json");
+
+                            httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                                "application/json"
+                            );
 
                             ServicePointManager.Expect100Continue = true;
                             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                            HttpResponseMessage responseObject = null;
+                            HttpResponseHeaders headers = null;
+                            responseAtt = string.Empty;
 
-                            try
+                            // Initial Request Error Loop
+                            // Sometimes, ATT closes the connection under load and an exception of: Error while copying content to a stream. is thrown
+                            // Handling on the initial request, all other retry logic falls into the generic retry.
+                            for (var x = 0; x < 3; x++)
                             {
-                                responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
-                                headers = responseObject.Headers;
-
-                                _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] | Status: ({responseObject.StatusCode})");
-
-                                if (
-                                    responseObject.StatusCode == HttpStatusCode.OK
-                                    || responseObject.StatusCode == HttpStatusCode.BadRequest
-                                    || responseObject.StatusCode == HttpStatusCode.Ambiguous
-                                )
+                                try
                                 {
-                                    responseAtt = await responseObject.Content.ReadAsStringAsync();
+                                    responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
+                                    headers = responseObject.Headers;
+
+                                    _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] | Status: ({responseObject.StatusCode})");
 
                                     if (
-                                            !string.IsNullOrEmpty(responseAtt) &&
-                                            (
-                                                !StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains)
-                                                || !StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
-                                            )
+                                            responseObject.StatusCode == HttpStatusCode.OK
+                                            || responseObject.StatusCode == HttpStatusCode.BadRequest
+                                            || responseObject.StatusCode == HttpStatusCode.Ambiguous
                                     )
                                     {
-                                        _logger.LogInformation($"ATT Response Body [{quoteRequestLocationProductId}]: {responseAtt}");
+                                        responseAtt = await responseObject.Content.ReadAsStringAsync();
+                                        requestAtt = System.Text.Json.JsonSerializer.Serialize(prequalRequest).ToString();
 
-                                        break;
+                                        _logger.LogInformation($"ATT Response Body [{quoteRequestLocationProductId}]: {responseAtt}");
+                                    }
+
+                                    break;
+                                }
+                                catch (Exception ex)
+                                {
+                                    if (StringHelper.CompareString(ex.Message, "copying content to a stream", StringHelper.ComparisonType.Contains))
+                                    {
+                                        _logger.LogInformation($"{LoggingUtils.GetCallerName()} ATT Closed the Connection for [{quoteRequestLocationProductId}] | Retry Attempt #: {x + 1}");
+
+                                        access_token = await GetATTToken();
+
+                                        httpRequestMessage = new HttpRequestMessage
+                                        {
+                                            Method = HttpMethod.Post,
+                                            RequestUri = new Uri(requestUrl),
+                                            Headers =
+                                    {
+                                        {
+                                            HttpRequestHeader.Authorization.ToString(),
+                                            "Bearer " + access_token.token
+                                        },
+                                        { "authType", "OAUTH" },
+                                    },
+                                            Content = new StringContent(
+                                                JsonConvert.SerializeObject(
+                                                    prequalRequest,
+                                                    new JsonSerializerSettings
+                                                    {
+                                                        NullValueHandling = NullValueHandling.Ignore,
+                                                    }
+                                                ),
+                                                Encoding.UTF8,
+                                                "application/x-www-form-urlencoded"
+                                            ),
+                                        };
+
+                                        httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                                            "application/json"
+                                        );
+
+                                        continue;
+                                    }
+                                    else
+                                    {
+                                        throw;
                                     }
                                 }
                             }
-                            catch (Exception ex)
+
+
+                            if (
+                                responseObject != null
+                                &&
+                                (
+                                    responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
+                                    || (responseObject.StatusCode != HttpStatusCode.OK && responseObject.StatusCode != HttpStatusCode.BadRequest && responseObject.StatusCode != HttpStatusCode.Ambiguous)
+                                    || StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains)
+                                    || StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
+                                )
+                            )
                             {
-                                if (StringHelper.CompareString(ex.Message, "copying content to a stream", StringHelper.ComparisonType.Contains))
+                                for (int i = 0; i < 8; i++)
                                 {
-                                    _logger.LogInformation($"{LoggingUtils.GetCallerName()} ATT Closed the Connection for [{quoteRequestLocationProductId}]");
+                                    int delayInMs = 10000;
 
-                                    continue;
-                                }
-                                else
+                                    if (StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains))
+                                    {
+                                        IEnumerable<string> retryAfterHeader;
+                                        int retryAfterSeconds;
+                                        DateTime retryAfterDate;
+
+                                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ATT Rate Limit Exceeded");
+
+                                        if (headers != null && headers.TryGetValues("Retry-After", out retryAfterHeader))
+                                        {
+                                            var firstRetryHeader = retryAfterHeader.FirstOrDefault();
+
+                                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Received ATT Retry-After Header");
+
+                                            if (int.TryParse(firstRetryHeader, out retryAfterSeconds))
+                                            {
+                                                if (retryAfterSeconds > 0)
+                                                {
+                                                    delayInMs = retryAfterSeconds * 1000;
+                                                }
+                                            }
+                                            else if (DateTime.TryParse(firstRetryHeader, out retryAfterDate))
+                                            {
+                                                DateTime currentDateTime = DateTime.Now;
+
+                                                retryAfterSeconds = (int)(retryAfterDate - currentDateTime).TotalSeconds;
+
+                                                if (retryAfterSeconds > 0)
+                                                {
+                                                    delayInMs = retryAfterSeconds * 1000;
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    _logger.LogInformation($"{LoggingUtils.GetCallerName()}: [{quoteRequestLocationProductId}] Waiting for {delayInMs}ms to Query ATT | Retry Attempt #: {(i + 1)}");
+                                    Thread.Sleep(delayInMs);
+
+                                    // Getting Token again incase it expired
+                                    access_token = await GetATTToken(responseObject.StatusCode == HttpStatusCode.Unauthorized);
+
+                                    httpRequestMessage = new HttpRequestMessage
+                                    {
+                                        Method = HttpMethod.Post,
+                                        RequestUri = new Uri(requestUrl),
+                                        Headers =
                                 {
-                                    throw;
+                                    {
+                                        HttpRequestHeader.Authorization.ToString(),
+                                        "Bearer " + access_token.token
+                                    },
+                                    { "authType", "OAUTH" },
+                                },
+                                        Content = new StringContent(
+                                            JsonConvert.SerializeObject(
+                                                prequalRequest,
+                                                new JsonSerializerSettings
+                                                {
+                                                    NullValueHandling = NullValueHandling.Ignore,
+                                                }
+                                            ),
+                                            Encoding.UTF8,
+                                            "application/x-www-form-urlencoded"
+                                        ),
+                                    };
+                                    httpRequestMessage.Content.Headers.ContentType =
+                                        new MediaTypeHeaderValue("application/json");
+
+                                    ServicePointManager.Expect100Continue = true;
+                                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+
+                                    try
+                                    {
+                                        responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
+                                        headers = responseObject.Headers;
+
+                                        _logger.LogInformation($"ATT Response [{quoteRequestLocationProductId}] | Status: ({responseObject.StatusCode})");
+
+                                        if (
+                                            responseObject.StatusCode == HttpStatusCode.OK
+                                            || responseObject.StatusCode == HttpStatusCode.BadRequest
+                                            || responseObject.StatusCode == HttpStatusCode.Ambiguous
+                                        )
+                                        {
+                                            responseAtt = await responseObject.Content.ReadAsStringAsync();
+                                            requestAtt = System.Text.Json.JsonSerializer.Serialize(prequalRequest).ToString();
+
+                                            if (
+                                                    !string.IsNullOrEmpty(responseAtt) &&
+                                                    (
+                                                        !StringHelper.CompareString(responseAtt, "ApsException: Service not available", StringHelper.ComparisonType.Contains)
+                                                        || !StringHelper.CompareString(responseAtt, "Rate Limit Exceeded", StringHelper.ComparisonType.Contains)
+                                                    )
+                                            )
+                                            {
+                                                _logger.LogInformation($"ATT Response Body [{quoteRequestLocationProductId}]: {responseAtt}");
+
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        if (StringHelper.CompareString(ex.Message, "copying content to a stream", StringHelper.ComparisonType.Contains))
+                                        {
+                                            _logger.LogInformation($"{LoggingUtils.GetCallerName()} ATT Closed the Connection for [{quoteRequestLocationProductId}]");
+
+                                            continue;
+                                        }
+                                        else
+                                        {
+                                            throw;
+                                        }
+                                    }
                                 }
-                            }                                                                                      
-                        }
-                    }
+                            }
 
-                    if (responseObject.StatusCode == HttpStatusCode.ServiceUnavailable || StringHelper.CompareString(responseAtt, "upstream request timeout", StringHelper.ComparisonType.Contains))
-                    {
-                        dto = new();
-                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
-                        dto.PrequalResponse = false;
-                        dto.Status = "failed";
-                        return dto;
-                    }
-
-                    if (HelperClass.IsValidJson(responseAtt))
-                    {
-                        if (responseAtt.Contains("alternateAddresses"))
-                        {
-                            altAddress = JsonConvert.DeserializeObject<AttReponse.attAltAddress>(
-                                responseAtt
-                            );
-                        }
-                        else
-                        {
-                            attReponse = JsonConvert.DeserializeObject<AttReponse.AttQualResponse>(
-                                responseAtt
-                            );
-                        }
-                    }
-
-                    //att response mapping
-                    DataTable attresponse = _ebondedCarrierRepository.AttReponse();
-                    DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
-                    attresponse = AttResponseMapper(
-                        attReponse,
-                        location,
-                        altAddress,
-                        requestId,
-                        quoteRequestLocationProductId,
-                        out alternateAddress
-                    );
-
-                    //Save Att Response
-                    if (
-                        await _ebondedCarrierRepository.SaveAttRepsonse(
-                            attresponse,
-                            alternateAddress
-                        )
-                    )
-                    {
-                        dto = new();
-                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
-                        dto.PrequalResponse = JsonConvert.SerializeObject(responseAtt);
-                        dto.Status = "success";
+                            if (responseObject.StatusCode == HttpStatusCode.ServiceUnavailable || StringHelper.CompareString(responseAtt, "upstream request timeout", StringHelper.ComparisonType.Contains))
+                            {
+                                dto = new();
+                                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                                dto.RequestId = requestId;
+                                dto.PrequalResponse = false;
+                                dto.Status = "failed";
+                                return dto;
+                            }                                                
                     }
                     else
                     {
+                        _logger.LogError(
+                            $"{LoggingUtils.GetCallerName()} (777b6377-3a42-40b0-aad3-3e7b9709e63c) Failed: No Token Received"
+                        );
                         dto = new();
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
                         dto.PrequalResponse = false;
                         dto.Status = "failed";
                         return dto;
                     }
                 }
+
+                if (!string.IsNullOrEmpty(responseAtt) && HelperClass.IsValidJson(responseAtt))
+                {
+                    if (responseAtt.Contains("alternateAddresses"))
+                    {
+                        altAddress = JsonConvert.DeserializeObject<AttReponse.attAltAddress>(
+                            responseAtt
+                        );
+                    }
+                    else
+                    {
+                        attReponse = JsonConvert.DeserializeObject<AttReponse.AttQualResponse>(
+                            responseAtt
+                        );
+                    }
+                }
                 else
                 {
                     _logger.LogError(
-                        $"{LoggingUtils.GetCallerName()} (777b6377-3a42-40b0-aad3-3e7b9709e63c) Failed: No Token Received"
-                    );
+                           $"{LoggingUtils.GetCallerName()} (331a25fe-81a5-4f5e-be6b-5ca1da8344c3) Failed: API Response is not a valid JSON"
+                       );
                     dto = new();
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.PrequalResponse = false;
+                    dto.Status = "failed";
+                    return dto;
+                }
+
+                //att response mapping
+                DataTable attresponse = _ebondedCarrierRepository.AttReponse();
+                DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
+                bool saveResponseToCache = false;
+                attresponse = AttResponseMapper(
+                    attReponse,
+                    location,
+                    altAddress,
+                    requestId,
+                    quoteRequestLocationProductId,
+                    out alternateAddress,
+                    out saveResponseToCache
+                );               
+
+                //Save Att Response
+                if (
+                    await _ebondedCarrierRepository.SaveAttRepsonse(
+                        attresponse,
+                        alternateAddress
+                    )
+                )
+                {
+                    if (string.IsNullOrEmpty(cachedAttResponse) && saveResponseToCache)
+                    {
+                        _ebondedCarrierRepository.SaveApiResponseToCache(
+                             quoteRequestLocationProductId,
+                              requestAtt.ToString(),
+                              responseAtt.ToString(),
+                              "Att"
+                         );
+                    }
+
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = JsonConvert.SerializeObject(responseAtt);
+                    dto.Status = "success";
+                }
+                else
+                {
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
                     dto.PrequalResponse = false;
                     dto.Status = "failed";
                     return dto;
@@ -5851,7 +5890,8 @@ namespace EbondedCarrier.Services
             AttReponse.attAltAddress attAltAddresses,
             int RequestID,
             int QuoteLocationProductID,
-            out DataTable altAddress
+            out DataTable altAddress,
+            out bool saveResponseToCache
         )
         {
             altAddress = _ebondedCarrierRepository.AlternateAddress();
@@ -5866,6 +5906,7 @@ namespace EbondedCarrier.Services
 
             bool FTTBAdded = false;
             bool DryloopAdded = false;
+            saveResponseToCache = false;
 
             if (attResponse.site != null)
             {
@@ -5885,7 +5926,8 @@ namespace EbondedCarrier.Services
                         responseRow["AddressMatchStatus"] =
                             attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS"
                                 ? true
-                                : false;
+                                : false;                        
+
                         responseRow["Address"] =
                             location.Street
                             + (
@@ -5910,6 +5952,7 @@ namespace EbondedCarrier.Services
                             attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS"
                                 ? true
                                 : false;
+                        saveResponseToCache = attResponse?.site[0]?.interactionStatus?.ToUpper() == "SUCCESS" ? true : false;
                         responseRow["siteInvalidityReason"] = "";
                         responseRow["globalLocationId"] = attResponse.site[0].place.id;
                         responseRow["taxGeoCode"] = attResponse.site[0].place.href;
@@ -6237,6 +6280,7 @@ namespace EbondedCarrier.Services
                         attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
                     responseRow["siteQualified"] =
                         attResponse.site[0].interactionStatus.ToUpper() == "SUCCESS" ? true : false;
+                    saveResponseToCache = attResponse?.site[0]?.interactionStatus?.ToUpper() == "SUCCESS" ? true : false;
                     responseRow["siteInvalidityReason"] = "";
                     responseRow["globalLocationId"] = attResponse.site[0].place.id;
                     responseRow["taxGeoCode"] = attResponse.site[0].place.href;
