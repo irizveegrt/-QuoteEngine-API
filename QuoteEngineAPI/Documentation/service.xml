@@ -35463,11 +35463,12 @@
             <param name="graniteProductGroup">Product Group of the product requested in the Quote</param>
             <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonV2Prequal(System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonV2Prequal(System.Int32,System.Boolean)">
             <summary>
             Queries Verizon V2 POQ API for a given location and quote request location product ID.
             </summary>
             <param name="quoteRequestLocationProductId">The quote request location product ID associated with the prequalification request.</param>
+            <param name="isCallFromController">Optional Param for DEVs to Skip certin DB Saves</param>
             <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryATTPrequal(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
@@ -35880,6 +35881,29 @@
             <param name="QuoteLocationProductID"></param>
             <param name="verizonAddress"></param>
             <param name="altAddressIn"></param>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.AddressLine1FromParts(System.String,System.String,System.String,System.String,System.String,System.String)">
+            <summary>
+            Creates Address Line 1 from Parts of Address 1, IE House Number, Street Name etc.
+            </summary>
+            <param name="houseNumber">The House Number</param>
+            <param name="houseNumberSuffix">Suffix to the Houser Num</param>
+            <param name="streetPrefix">Street Prefix, IE: NW</param>
+            <param name="streetName">Name of the Street, IE: Main</param>
+            <param name="streetSuffix">Similar to a post direction</param>
+            <param name="thoroughfare">Generally used by Verizon, Road -> RD etc.</param>
+            <returns></returns>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonV2ResponseMapper(ServiceAvailabilityAPI.Models.VerizonV2Response,System.Int32,System.Int32,System.Data.DataTable,System.Data.DataTable@)">
+            <summary>
+            Maps the newer Verizon V2 POQ API to a DataTable for saving to the Database.
+            </summary>
+            <param name="verizonResponse">The actual Verizon Response</param>
+            <param name="RequestID">The Generated Request ID</param>
+            <param name="QuoteLocationProductID">The Product Quote Location ID</param>
+            <param name="altAddressIn">Alternate Addresses to add in</param>
+            <param name="altAddressOut">Alternate addresses that returns the final alternate addresses to be saved to the database</param>
+            <returns>The VerizonV2Prequal DataTable</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonFWAResponseMapper(ServiceAvailabilityAPI.Models.VerizonFWAResponse,System.Int32,System.Int32)">
             <summary>

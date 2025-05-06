@@ -196,7 +196,8 @@ namespace ServiceAvailabilityAPI.Controllers
         )
         {
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryVerizonV2Prequal(
-                quoteLocationProductID
+                quoteLocationProductID,
+                isCallFromController: true
             );
 
             return result;
