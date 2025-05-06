@@ -542,8 +542,7 @@ namespace EbondedCarrier.Services
         /// <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         public async Task<EbondedCarrierResponse> QueryVerizonPrequal(
             Location location,
-            int quoteRequestLocationProductId,
-            string graniteProductGroup = ""
+            int quoteRequestLocationProductId
         )
         {
             await _verizonPool.WaitAsync();
@@ -696,7 +695,6 @@ namespace EbondedCarrier.Services
                         requestId,
                         quoteRequestLocationProductId,
                         alternateAddressIn,
-                        graniteProductGroup,
                         out alternateAddressOut
                     );
 
@@ -820,7 +818,6 @@ namespace EbondedCarrier.Services
                                 requestId,
                                 quoteRequestLocationProductId,
                                 alternateAddressIn,
-                                graniteProductGroup,
                                 out alternateAddressOut
                             );
                         }
@@ -925,7 +922,7 @@ namespace EbondedCarrier.Services
             DataTable alternateAddressOut = _ebondedCarrierRepository.AlternateAddress();
 
             _logger.LogInformation(
-                "EbondedCarrierService:QueryVerizonPrequal - {0}",
+                "EbondedCarrierService:QueryVerizonV2Prequal - {0}",
                 quoteRequestLocationProductId
             );
 
@@ -971,7 +968,7 @@ namespace EbondedCarrier.Services
                 else
                 {
                     throw new Exception(
-                        $"The Verizon Certificate was not found: {_config.VerizonV2APIConfig.CertName}"
+                        $"The Verizon V2 POQ Certificate was not found: {_config.VerizonV2APIConfig.CertName}"
                     );
                 }
 
@@ -984,7 +981,7 @@ namespace EbondedCarrier.Services
 
                 ServicePointManager.Expect100Continue = true;
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                _logger.LogInformation($"Verizon Request: \n{JsonConvert.SerializeObject(verizonPrequalRequest)}");
+                _logger.LogInformation($"Verizon V2 POQ Request: \n{JsonConvert.SerializeObject(verizonPrequalRequest)}");
                 var verizonRequest = new HttpRequestMessage
                 {
                     Method = HttpMethod.Post,
@@ -1022,7 +1019,7 @@ namespace EbondedCarrier.Services
                         || apiResponse.StatusCode == HttpStatusCode.BadRequest
                     )
                     {
-                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon Request was Successful");
+                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Request was Successful");
                         isSuccess = true;
                         apiResult = await apiResponse.Content.ReadAsStringAsync();
                         break;
@@ -1049,11 +1046,11 @@ namespace EbondedCarrier.Services
                             "application/json"
                         );
 
-                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon Again");
+                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon V2 POQ Again");
 
                         Thread.Sleep(5000);
 
-                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon Retry Attempt #: {retryAttempt}");
+                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Retry Attempt #: {retryAttempt}");
                     }
                 }
 
@@ -1116,7 +1113,7 @@ namespace EbondedCarrier.Services
 
                                 isSuccess = false;
                                 retryAttempt = 0;
-                                _logger.LogInformation($"Verizon Request Closest Match: \n{JsonConvert.SerializeObject(verizonRequestClosestMatch)}");
+                                _logger.LogInformation($"Verizon V2 POQ Request Closest Match: \n{JsonConvert.SerializeObject(verizonRequestClosestMatch)}");
                                 verizonRequest = new HttpRequestMessage
                                 {
                                     Method = HttpMethod.Post,
@@ -1149,7 +1146,7 @@ namespace EbondedCarrier.Services
                                         || apiResponse.StatusCode == HttpStatusCode.BadRequest
                                     )
                                     {
-                                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon Request was Successful");
+                                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Request was Successful");
                                         isSuccess = true;
                                         apiResult = await apiResponse.Content.ReadAsStringAsync();
                                         break;
@@ -1176,11 +1173,11 @@ namespace EbondedCarrier.Services
                                             "application/json"
                                         );
 
-                                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon Again");
+                                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon V2 POQ Again");
 
                                         Thread.Sleep(5000);
 
-                                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon Retry Attempt #: {retryAttempt}");
+                                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Retry Attempt #: {retryAttempt}");
                                     }
                                 }
 
@@ -5607,7 +5604,6 @@ namespace EbondedCarrier.Services
             int RequestID,
             int QuoteLocationProductID,
             DataTable altAddressIn,
-            string graniteProductGroup,
             out DataTable altAddressOut
         )
         {
@@ -5635,14 +5631,7 @@ namespace EbondedCarrier.Services
                                     != null
                             )
                                 productCount += 2;
-                            //if (verizonMappedResponse.broadBandQualifiedProducts[i].dsl != null && verizonMappedResponse.broadBandQualifiedProducts[i].dsl.residential != null) productCount += 1;
-                            if (
-                                verizonMappedResponse.broadBandQualifiedProducts[i].ftti != null
-                                && verizonMappedResponse.broadBandQualifiedProducts[i].ftti.business
-                                    != null
-                            )
-                                productCount += 1;
-                            //if (verizonMappedResponse.broadBandQualifiedProducts[i].ftti != null && verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential != null) productCount += 1;
+                            
                             for (int n = 0; n <= productCount; n++)
                             {
                                 responseRow.Table.PrimaryKey = null;
@@ -5677,8 +5666,7 @@ namespace EbondedCarrier.Services
                                     verizonMappedResponse.rangeAddressIndicator != "No";
                                 responseRow["ExistingFIOSCustomerIndicator"] =
                                     verizonMappedResponse.existingFIOSCustomerIndicator != "No";
-                                responseRow["FttiCapableIndicator"] =
-                                    verizonMappedResponse.fttiCapableIndicator != "No";
+                                responseRow["FttiCapableIndicator"] = false;
                                 responseRow["DslCapableIndicator"] =
                                     verizonMappedResponse.dslCapableIndicator != "No";
                                 responseRow["AddressBuildIndicator"] =
@@ -5690,57 +5678,13 @@ namespace EbondedCarrier.Services
                                 responseRow["GraniteProductFamily"] = "";
                                 responseRow["GraniteProductType"] = "";
                                 responseRow["GraniteProductDescription"] = "";
+                                responseRow["GraniteProductGroup"] = "Copper";
+                                responseRow["GraniteAccessType"] = "Dry Loop";
 
                                 //Map to granite product
-                                if (verizonMappedResponse.fttiCapableIndicator != "No")
+                                if (verizonMappedResponse.dslCapableIndicator != "No")
                                 {
-                                    responseRow["GraniteProductGroup"] = "Fiber";
-                                    responseRow["GraniteAccessType"] = "Dry Loop";
-                                    if (verizonMappedResponse.broadBandQualifiedProducts != null)
-                                    {
-                                        if (
-                                            verizonMappedResponse
-                                                .broadBandQualifiedProducts[i]
-                                                .ftti
-                                                .business != null
-                                        )
-                                        {
-                                            responseRow["broadbandQualifiedProduct"] =
-                                                "FTTI - Business";
-                                            responseRow["maximumDownloadSpeed"] = Convert.ToString(
-                                                verizonMappedResponse
-                                                    .broadBandQualifiedProducts[i]
-                                                    .ftti
-                                                    .business
-                                                    .maximumDownloadSpeed
-                                            );
-                                            responseRow["maximumUploadSpeed"] = Convert.ToString(
-                                                verizonMappedResponse
-                                                    .broadBandQualifiedProducts[i]
-                                                    .ftti
-                                                    .business
-                                                    .maximumUploadSpeed
-                                            );
-
-                                            verizonMappedResponse
-                                                .broadBandQualifiedProducts[i]
-                                                .ftti
-                                                .business = null;
-                                            verizonMappedResponse.fttiCapableIndicator = "No";
-                                        }
-                                        //else if (verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential != null)
-                                        //{
-                                        //    responseRow["broadbandQualifiedProduct"] = "FTTI - Residential";
-                                        //    responseRow["maximumDownloadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential.maximumDownloadSpeed);
-                                        //    responseRow["maximumUploadSpeed"] = Convert.ToString(verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential.maximumUploadSpeed);
-                                        //    verizonMappedResponse.broadBandQualifiedProducts[i].ftti.residential = null;
-                                        //}
-                                    }
-                                }
-                                else if (verizonMappedResponse.dslCapableIndicator != "No")
-                                {
-                                    responseRow["GraniteProductGroup"] = "Copper";
-                                    responseRow["GraniteAccessType"] = "Dry Loop";
+                                    
                                     if (verizonMappedResponse.broadBandQualifiedProducts != null)
                                     {
                                         if (
@@ -5771,25 +5715,7 @@ namespace EbondedCarrier.Services
                                         }
                                     }
                                 }
-                                else
-                                {
-                                    responseRow["GraniteProductGroup"] =
-                                        (
-                                            StringHelper.CompareString(
-                                                graniteProductGroup,
-                                                "Fiber",
-                                                StringHelper.ComparisonType.Equals
-                                            )
-                                            || StringHelper.CompareString(
-                                                graniteProductGroup,
-                                                "Copper",
-                                                StringHelper.ComparisonType.Equals
-                                            )
-                                        )
-                                            ? graniteProductGroup
-                                            : "";
-                                    responseRow["GraniteAccessType"] = "Dry Loop";
-                                }
+
                                 responseRow["GraniteProductDetail1"] = "";
                                 responseRow["GraniteProductDetail2"] = "";
                                 responseRow["GraniteProductDetail3"] = "";
@@ -5996,8 +5922,7 @@ namespace EbondedCarrier.Services
                             verizonMappedResponse.rangeAddressIndicator != "No";
                         responseRow["ExistingFIOSCustomerIndicator"] =
                             verizonMappedResponse.existingFIOSCustomerIndicator != "No";
-                        responseRow["FttiCapableIndicator"] =
-                            verizonMappedResponse.fttiCapableIndicator != "No";
+                        responseRow["FttiCapableIndicator"] = false;
                         responseRow["DslCapableIndicator"] =
                             verizonMappedResponse.dslCapableIndicator != "No";
                         responseRow["AddressBuildIndicator"] =
@@ -6014,38 +5939,16 @@ namespace EbondedCarrier.Services
                         responseRow["GraniteVendor"] = "Verizon";
                         responseRow["GraniteSpeed"] = "";
                         responseRow["GraniteSpeedUnit"] = "";
+                        responseRow["GraniteProductGroup"] = "Copper";
+                        responseRow["GraniteAccessType"] = "Dry Loop";
 
                         //Map to granite product
-                        if (verizonMappedResponse.fttiCapableIndicator != "No")
-                        {
-                            responseRow["GraniteProductGroup"] = "Fiber";
-                            responseRow["GraniteAccessType"] = "Dry Loop";
-                            responseRow["broadbandQualifiedProduct"] = "FTTI - Business";
-                        }
-                        else if (verizonMappedResponse.dslCapableIndicator != "No")
-                        {
-                            responseRow["GraniteProductGroup"] = "Copper";
-                            responseRow["GraniteAccessType"] = "Dry Loop";
+                        if (verizonMappedResponse.dslCapableIndicator != "No")
+                        {                            
                             responseRow["broadbandQualifiedProduct"] = "DSL - Business";
                         }
                         else
                         {
-                            responseRow["GraniteProductGroup"] =
-                                (
-                                    StringHelper.CompareString(
-                                        graniteProductGroup,
-                                        "Fiber",
-                                        StringHelper.ComparisonType.Equals
-                                    )
-                                    || StringHelper.CompareString(
-                                        graniteProductGroup,
-                                        "Copper",
-                                        StringHelper.ComparisonType.Equals
-                                    )
-                                )
-                                    ? graniteProductGroup
-                                    : "";
-                            responseRow["GraniteAccessType"] = "Dry Loop";
                             responseRow["broadbandQualifiedProduct"] = "";
                         }
 

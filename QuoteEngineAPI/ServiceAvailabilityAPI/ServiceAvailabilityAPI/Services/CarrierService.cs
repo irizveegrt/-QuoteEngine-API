@@ -258,8 +258,7 @@ namespace ServiceAvailabilityAPI.Services
                                     {
                                         cc_result = await _ebondedCarrierService.QueryVerizonPrequal(
                                             location,
-                                            productId,
-                                            vendor.GraniteProductGroup
+                                            productId
                                         );
                                     }                                        
 

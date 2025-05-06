@@ -35454,7 +35454,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when required properties in the ConnectedToFiberBroadbandEvent object are null or missing.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified error occurs during the processing of the request.</exception>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32,System.String)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
             <summary>
             Queries Verizon Prequalification API for a given location and quote request location product ID.
             </summary>
@@ -35857,7 +35857,7 @@
             PrequalRequest object. If no matching address is found, the function will return a PrequalRequest object with an empty address.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonResponseMapper(ServiceAvailabilityAPI.Models.VerizonResponse.ResponseObject,System.Int32,System.Int32,System.Data.DataTable,System.String,System.Data.DataTable@)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonResponseMapper(ServiceAvailabilityAPI.Models.VerizonResponse.ResponseObject,System.Int32,System.Int32,System.Data.DataTable,System.Data.DataTable@)">
             <summary>
             Maps the Verizon response to a DataTable and handles alternate addresses.
             </summary>
