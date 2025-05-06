@@ -250,12 +250,7 @@ namespace ServiceAvailabilityAPI.Services
 
                                     cc_result = await _ebondedCarrierService.QueryVerizonV2Prequal(
                                         productId
-                                    );
-
-                                    /*cc_result = await _ebondedCarrierService.QueryVerizonPrequal(
-                                        location,
-                                        productId
-                                    );  */                               
+                                    );                         
 
                                     if (cc_result != null)
                                     {
@@ -272,7 +267,7 @@ namespace ServiceAvailabilityAPI.Services
                                 })
                             );
 
-                            /*carrierTasks.Add(
+                            carrierTasks.Add(
                                 Task.Run(async () =>
                                 {
                                     EbondedCarrierResponse cc_result = null;
@@ -280,7 +275,7 @@ namespace ServiceAvailabilityAPI.Services
                                     cc_result = await _ebondedCarrierService.QueryVerizonPrequal(
                                         location,
                                         productId
-                                    ); 
+                                    );
 
                                     if (cc_result != null)
                                     {
@@ -295,7 +290,7 @@ namespace ServiceAvailabilityAPI.Services
 
                                     return cc_result;
                                 })
-                            );*/
+                            );
                             break;
 
                         case "ATT":

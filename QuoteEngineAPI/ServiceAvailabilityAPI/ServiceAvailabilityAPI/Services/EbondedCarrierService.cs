@@ -5593,7 +5593,6 @@ namespace EbondedCarrier.Services
         /// <param name="QuoteLocationProductID">The quote location product ID associated with the Verizon response.</param>
         /// <param name="altAddressIn">The input DataTable containing alternate addresses.</param>
         /// <param name="altAddressOut">The output DataTable containing alternate addresses after processing.</param>
-        /// <param name="graniteProductGroup">Product Group of the product requested in the Quote</param>
         /// <returns>A DataTable containing the mapped Verizon response data.</returns>
         /// <remarks>
         /// This function processes the Verizon response object, maps its data to a DataTable, and handles alternate addresses.
@@ -5624,15 +5623,15 @@ namespace EbondedCarrier.Services
                             i++
                         )
                         {
-                            int productCount = -1;
+                            int productCount = 0;
                             if (
                                 verizonMappedResponse.broadBandQualifiedProducts[i].dsl != null
                                 && verizonMappedResponse.broadBandQualifiedProducts[i].dsl.business
                                     != null
                             )
-                                productCount += 2;
+                                productCount = 1;
                             
-                            for (int n = 0; n <= productCount; n++)
+                            for (int n = 0; n < productCount; n++)
                             {
                                 responseRow.Table.PrimaryKey = null;
                                 responseRow = verizonResponseTable.NewRow();

@@ -35866,7 +35866,6 @@
             <param name="QuoteLocationProductID">The quote location product ID associated with the Verizon response.</param>
             <param name="altAddressIn">The input DataTable containing alternate addresses.</param>
             <param name="altAddressOut">The output DataTable containing alternate addresses after processing.</param>
-            <param name="graniteProductGroup">Product Group of the product requested in the Quote</param>
             <returns>A DataTable containing the mapped Verizon response data.</returns>
             <remarks>
             This function processes the Verizon response object, maps its data to a DataTable, and handles alternate addresses.
