@@ -248,19 +248,14 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     EbondedCarrierResponse cc_result = null;
 
-                                    if (StringHelper.CompareString(vendor.GraniteProductGroup, "Fiber", StringHelper.ComparisonType.Equals))
-                                    {
-                                        cc_result = await _ebondedCarrierService.QueryVerizonV2Prequal(
-                                            productId
-                                        );
-                                    }
-                                    else
-                                    {
-                                        cc_result = await _ebondedCarrierService.QueryVerizonPrequal(
-                                            location,
-                                            productId
-                                        );
-                                    }                                        
+                                    cc_result = await _ebondedCarrierService.QueryVerizonV2Prequal(
+                                        productId
+                                    );
+
+                                    /*cc_result = await _ebondedCarrierService.QueryVerizonPrequal(
+                                        location,
+                                        productId
+                                    );  */                               
 
                                     if (cc_result != null)
                                     {
@@ -276,6 +271,31 @@ namespace ServiceAvailabilityAPI.Services
                                     return cc_result;
                                 })
                             );
+
+                            /*carrierTasks.Add(
+                                Task.Run(async () =>
+                                {
+                                    EbondedCarrierResponse cc_result = null;
+
+                                    cc_result = await _ebondedCarrierService.QueryVerizonPrequal(
+                                        location,
+                                        productId
+                                    ); 
+
+                                    if (cc_result != null)
+                                    {
+                                        cc_result.Carrier = EbondedCarriersEnum.VERIZON.ToString();
+                                    }
+                                    else
+                                    {
+                                        _logger.LogInformation(
+                                            "BroadbandServiceConsumer.Consume Calling Verizon Failed"
+                                        );
+                                    }
+
+                                    return cc_result;
+                                })
+                            );*/
                             break;
 
                         case "ATT":

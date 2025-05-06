@@ -1073,7 +1073,7 @@ namespace EbondedCarrier.Services
                     }
                     else
                     {
-                        if (firstProductQualItem != null)
+                        if (firstProductQualItem != null && firstProductQualItem?.eligibilityUnavailabilityReason != null)
                         {
                             var unavailabilityReason = firstProductQualItem.eligibilityUnavailabilityReason.FirstOrDefault();
 
@@ -6435,11 +6435,18 @@ namespace EbondedCarrier.Services
                         responseRow["PrequalStatus"] = false;
                         string unavailabilityReasons = string.Empty;
 
-                        if (firstProductOffering.eligibilityUnavailabilityReason != null)
+                        if (firstProductOffering?.eligibilityUnavailabilityReason != null)
                         {
                             foreach (var reason in firstProductOffering.eligibilityUnavailabilityReason)
                             {
                                 unavailabilityReasons += $"{reason.code}: {reason.label}, ";
+                            }
+                        }
+                        else if (firstProductOffering?.product?.productCharacteristic != null && firstProductOffering?.product?.productCharacteristic?.Count > 0)
+                        {
+                            foreach (var characteristic in firstProductOffering.product.productCharacteristic)
+                            {
+                                unavailabilityReasons += $"{characteristic.name}: {characteristic.value}, ";
                             }
                         }
 
