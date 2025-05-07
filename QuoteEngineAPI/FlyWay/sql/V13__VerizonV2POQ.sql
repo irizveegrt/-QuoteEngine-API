@@ -479,7 +479,7 @@ BEGIN
 																				,'Verizon'
 																				,'Broadband'																																											 
 																				,d.broadbandQualifiedProduct
-																				,[GraniteProductFamily]
+																				,'Broadband'
 																				,[GraniteProductType]
 																				,[GraniteProductDescription]																						  
 																				,[GraniteProductDetail1] 
