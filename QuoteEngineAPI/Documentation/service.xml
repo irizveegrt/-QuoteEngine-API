@@ -35808,6 +35808,17 @@
             <param name="quotelocationID">An integer representing the quote location ID.</param>
             <returns>A Verizon PrequalRequest object with the mapped information from the input parameters.</returns>
         </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonV2RequestMapper(System.Int32,System.Int32,System.Boolean,ServiceAvailabilityAPI.Models.VerizonV2Response.BBProductOfferingQualificationItem.BBProduct.BBPlace,ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput)">
+            <summary>
+            Request mapper for Verizon V2 POQ API. Creates base request and address for initial and subsequent requests using the auto address mapper
+            </summary>
+            <param name="requestID">ID of the Request</param>
+            <param name="quotelocationID">The ID of the Quote Location Product</param>
+            <param name="autoAddressMapper">Optional flag to use the Auto Address Mapper for subsequent requests</param>
+            <param name="verizonPlace">The Verizon place for the Auto Address Mapper</param>
+            <param name="initialRequest">Initial Request Address for Auto Address Mapper Comparison</param>
+            <returns>The Verizon V2 POQ API Request and Address Requested</returns>
+        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonFWARequestMapper(System.Int32)">
             <summary>
             Maps the Location information onto the Verizon FWA Prequal Request Object to be sent to the Verizon FWA API
@@ -35840,6 +35851,16 @@
             It also handles cases where the address is provided in multiple lines or contains sub-location information.
             The function uses various data structures and repositories to identify and map the address components correctly.
             </remarks>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonV2AutoAddressMapper(ServiceAvailabilityAPI.Models.VerizonV2Response.BBProductOfferingQualificationItem.BBProduct.BBPlace,System.Int32,System.Int32,ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput)">
+            <summary>
+            Automatically attempts to select a closest match address from the Verizon V2 POQ API
+            </summary>
+            <param name="verizonPlace">The Verizon place with base + sub address info</param>
+            <param name="requestID">ID of the Request</param>
+            <param name="quoteLocationProductID">The ID of the Quote Location Product</param>
+            <param name="initialRequest">Initial Address requested for comparison to the Response Addresses</param>
+            <returns>The closest match Verizon V2 POQ Address if found</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonAutoAddressMapper(ServiceAvailabilityAPI.Models.VerizonResponse.ResponseObject,System.Int32,EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
             <summary>
@@ -35874,12 +35895,12 @@
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonV2AltAddressMapper(System.Int32,System.Int32,ServiceAvailabilityAPI.Models.VerizonV2Response.BBProductOfferingQualificationItem.BBProduct.BBPlace.BBGeographicAddress,System.Data.DataTable@)">
             <summary>
-            
+            Maps Alternate addresses from the first Verizon V2 POQ API if required
             </summary>
-            <param name="RequestID"></param>
-            <param name="QuoteLocationProductID"></param>
-            <param name="verizonAddress"></param>
-            <param name="altAddressIn"></param>
+            <param name="RequestID">The ID of the Request</param>
+            <param name="QuoteLocationProductID">ID of the Quote Location Product</param>
+            <param name="verizonAddress">Verizon V2 POQ Addresses</param>
+            <param name="altAddressIn">Table to send data out in</param>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.AddressLine1FromParts(System.String,System.String,System.String,System.String,System.String,System.String)">
             <summary>

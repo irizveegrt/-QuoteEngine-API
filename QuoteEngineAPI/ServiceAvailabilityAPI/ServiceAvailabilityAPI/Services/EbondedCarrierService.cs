@@ -4423,6 +4423,15 @@ namespace EbondedCarrier.Services
             return VerizonRequestMapped;
         }
 
+        /// <summary>
+        /// Request mapper for Verizon V2 POQ API. Creates base request and address for initial and subsequent requests using the auto address mapper
+        /// </summary>
+        /// <param name="requestID">ID of the Request</param>
+        /// <param name="quotelocationID">The ID of the Quote Location Product</param>
+        /// <param name="autoAddressMapper">Optional flag to use the Auto Address Mapper for subsequent requests</param>
+        /// <param name="verizonPlace">The Verizon place for the Auto Address Mapper</param>
+        /// <param name="initialRequest">Initial Request Address for Auto Address Mapper Comparison</param>
+        /// <returns>The Verizon V2 POQ API Request and Address Requested</returns>
         public async Task<(Verizon.V2PrequalRequest, Verizon.V2AddressInput)> VerizonV2RequestMapper(
             int requestID,
             int quotelocationID,
@@ -5320,6 +5329,14 @@ namespace EbondedCarrier.Services
             return address;
         }
 
+        /// <summary>
+        /// Automatically attempts to select a closest match address from the Verizon V2 POQ API
+        /// </summary>
+        /// <param name="verizonPlace">The Verizon place with base + sub address info</param>
+        /// <param name="requestID">ID of the Request</param>
+        /// <param name="quoteLocationProductID">The ID of the Quote Location Product</param>
+        /// <param name="initialRequest">Initial Address requested for comparison to the Response Addresses</param>
+        /// <returns>The closest match Verizon V2 POQ Address if found</returns>
         public Verizon.V2AddressInput VerizonV2AutoAddressMapper(
             VerizonV2Response.BBProductOfferingQualificationItem.BBProduct.BBPlace verizonPlace,
             int requestID,
@@ -6140,12 +6157,12 @@ namespace EbondedCarrier.Services
         }
 
         /// <summary>
-        /// 
+        /// Maps Alternate addresses from the first Verizon V2 POQ API if required
         /// </summary>
-        /// <param name="RequestID"></param>
-        /// <param name="QuoteLocationProductID"></param>
-        /// <param name="verizonAddress"></param>
-        /// <param name="altAddressIn"></param>
+        /// <param name="RequestID">The ID of the Request</param>
+        /// <param name="QuoteLocationProductID">ID of the Quote Location Product</param>
+        /// <param name="verizonAddress">Verizon V2 POQ Addresses</param>
+        /// <param name="altAddressIn">Table to send data out in</param>
         public void VerizonV2AltAddressMapper(
             int RequestID,
             int QuoteLocationProductID,

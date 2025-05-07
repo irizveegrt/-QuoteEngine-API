@@ -139,6 +139,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// </summary>
         /// <param name="verizonPrequalResponse">A DataTable containing the Verizon prequalification response data.</param>
         /// <param name="AltAddress">A DataTable containing the alternative address information.</param>
+        /// <param name="v2Api">Optional flag to indiciate the newer Verizon V2 POQ API - Calls Serviceability.SaveVerizonV2PrequalResponse</param>
         /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -1085,6 +1086,10 @@ namespace ServiceAvailabilityAPI.Repositories
             return dt;
         }
 
+        /// <summary>
+        /// Creates the DataTable for the [Serviceability].[VerizonV2Prequal] User Defined Table Type
+        /// </summary>
+        /// <returns>DataTable for: [Serviceability].[VerizonV2Prequal]</returns>
         public DataTable VerizonV2Reponse()
         {
             DataTable dt = new DataTable();
