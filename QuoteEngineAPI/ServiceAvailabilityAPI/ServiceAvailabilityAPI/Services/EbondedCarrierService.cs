@@ -3325,84 +3325,98 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
-                bool isSuccess = false;
-                int retryCount = 0;
-                EbondedCarrierRequest.Windstream.WindstreamRequest WSRequest =
-                    WindstreamRequestMapper(location);
-                WindstreamResponse.WindstreamPrequalResponse WindstreamResponse =
-                    new WindstreamResponse.WindstreamPrequalResponse();
                 string responseWS = string.Empty;
+                string windstreamRequestForLogging = string.Empty;
+                WindstreamResponse.WindstreamPrequalResponse windstreamResponse =
+                        new WindstreamResponse.WindstreamPrequalResponse();
 
-                while (!isSuccess && retryCount < 5)
+                string cachedWindstreamResponse = await _ebondedCarrierRepository.GetApiCachedResponseAsync(quoteRequestLocationProductId, "Windstream");
+
+                if (!string.IsNullOrEmpty(cachedWindstreamResponse))
                 {
-                    string jsonRequest = JsonConvert.SerializeObject(
-                        WSRequest,
-                        new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
-                    );
+                    responseWS = cachedWindstreamResponse;
+                    _logger.LogInformation($"Windstream Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}].");
+                }
 
-                    string windstreamRequestForLogging = jsonRequest;                    
+                if (string.IsNullOrEmpty(cachedWindstreamResponse))
+                {
+                    bool isSuccess = false;
+                    int retryCount = 0;
+                    EbondedCarrierRequest.Windstream.WindstreamRequest WSRequest =
+                        WindstreamRequestMapper(location);
+                    responseWS = string.Empty;
 
-                    windstreamRequestForLogging = windstreamRequestForLogging
-                        .Replace(WSRequest.UserInfo.Username, "")
-                        .Replace(WSRequest.UserInfo.Password, "");
-
-                    //used for debugging
-                    _logger.LogInformation(
-                        "EbondedCarrierService:QueryWindstreamPrequal - Request for QuoteRequestLocationProductId - "
-                            + quoteRequestLocationProductId
-                            + " - "
-                            + windstreamRequestForLogging
-                    );
-
-                    using (var httpClient = new HttpClient())
+                    while (!isSuccess && retryCount < 5)
                     {
-                        httpClient.DefaultRequestHeaders.Accept.Clear();
+                        string jsonRequest = JsonConvert.SerializeObject(
+                            WSRequest,
+                            new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
+                        );
 
-                        ServicePointManager.Expect100Continue = true;
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                        var content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
-                        var responseObj = await httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content);
+                        windstreamRequestForLogging = jsonRequest;
 
-                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Windstream Response Status: {responseObj.StatusCode}");
+                        windstreamRequestForLogging = windstreamRequestForLogging
+                            .Replace(WSRequest.UserInfo.Username, "")
+                            .Replace(WSRequest.UserInfo.Password, "");
 
-                        if (responseObj.StatusCode == HttpStatusCode.OK)
+                        //used for debugging
+                        _logger.LogInformation(
+                            "EbondedCarrierService:QueryWindstreamPrequal - Request for QuoteRequestLocationProductId - "
+                                + quoteRequestLocationProductId
+                                + " - "
+                                + windstreamRequestForLogging
+                        );
+
+                        using (var httpClient = new HttpClient())
                         {
+                            httpClient.DefaultRequestHeaders.Accept.Clear();
 
-                            responseWS = await responseObj.Content.ReadAsStringAsync();
+                            ServicePointManager.Expect100Continue = true;
+                            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                            var content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
+                            var responseObj = await httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content);
 
-                            if (StringHelper.CompareString(responseWS, "502 Bad Gateway", StringHelper.ComparisonType.Contains))
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Windstream Response Status: {responseObj.StatusCode}");
+
+                            if (responseObj.StatusCode == HttpStatusCode.OK)
                             {
-                                isSuccess = false;
-                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) - API returned - 502 Bad Gateway. Sleeping for 5s before Querying Windstream again.");
+
+                                responseWS = await responseObj.Content.ReadAsStringAsync();
+
+                                if (StringHelper.CompareString(responseWS, "502 Bad Gateway", StringHelper.ComparisonType.Contains))
+                                {
+                                    isSuccess = false;
+                                    _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) - API returned - 502 Bad Gateway. Sleeping for 5s before Querying Windstream again.");
+
+                                    Thread.Sleep(5000);
+                                    retryCount++;
+
+                                    _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Retry Attempt #: {retryCount}");
+
+                                }
+                                else
+                                {
+                                    isSuccess = true;
+                                    break;
+                                }
+                            }
+                            else
+                            {
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Sleeping for 5s before Querying Windstream again");
 
                                 Thread.Sleep(5000);
                                 retryCount++;
 
                                 _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Retry Attempt #: {retryCount}");
-
                             }
-                            else
-                            {
-                                isSuccess = true;
-                                break;
-                            }
-                        }
-                        else
-                        {
-                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Sleeping for 5s before Querying Windstream again");
-
-                            Thread.Sleep(5000);
-                            retryCount++;
-
-                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Retry Attempt #: {retryCount}");
                         }
                     }
+
                 }
-                
-                
+
                 _logger.LogInformation(
                     "EbondedCarrierService:QueryWindstreamPrequal -  Response for QuoteRequestLocationProductId - "
-                        + quoteRequestLocationProductId
+                        + quoteRequestLocationProductId + " recieved from " + (string.IsNullOrEmpty(cachedWindstreamResponse) ? "API" : "Cache(database)")
                         + " - "
                         + responseWS
                 );
@@ -3417,19 +3431,21 @@ namespace EbondedCarrier.Services
                         responseWS = responseWS
                             .Replace("[]", "{}")
                             .Replace("\"addressInfo\":{}", "\"addressInfo\":[]");
-                    WindstreamResponse =
+                    windstreamResponse =
                         JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(
                             responseWS
                         );
                 }
 
+                bool saveResponseToCache = false;
                 //Save windstream Response
                 if (
                     await _ebondedCarrierRepository.SaveWindstreamResponse(
                         WindstreamResponseMapper(
-                            WindstreamResponse,
+                            windstreamResponse,
                             requestId,
-                            quoteRequestLocationProductId
+                            quoteRequestLocationProductId,
+                            out saveResponseToCache
                         )
                     )
                 )
@@ -3440,6 +3456,16 @@ namespace EbondedCarrier.Services
                     dto.RequestId = requestId;
                     dto.PrequalResponse = responseWS;
                     dto.Status = "success";
+
+                    if (string.IsNullOrEmpty(cachedWindstreamResponse) && saveResponseToCache)
+                    {
+                        _ebondedCarrierRepository.SaveApiResponseToCache(
+                             quoteRequestLocationProductId,
+                              windstreamRequestForLogging.ToString(),
+                              responseWS.ToString(),
+                              "Windstream"
+                         );
+                    }
                 }
                 else
                 {
@@ -9048,6 +9074,7 @@ namespace EbondedCarrier.Services
         /// <param name="Response">The WindstreamPrequalResponse object containing the response data from the Windstream API.</param>
         /// <param name="requestID">The unique identifier for the request.</param>
         /// <param name="locationProductID">The unique identifier for the location product.</param>
+        /// <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
         /// <returns>A DataTable containing the mapped response data with the necessary columns and values.</returns>
         /// <remarks>
         /// This function takes a WindstreamPrequalResponse object, requestID, and locationProductID as input parameters.
@@ -9059,7 +9086,8 @@ namespace EbondedCarrier.Services
         DataTable WindstreamResponseMapper(
             WindstreamResponse.WindstreamPrequalResponse Response,
             int requestID,
-            int locationProductID
+            int locationProductID,
+            out bool saveResponseToCache
         )
         {
             DataTable dt = _ebondedCarrierRepository.WindstreamResponse();
@@ -9104,6 +9132,7 @@ namespace EbondedCarrier.Services
                 dr["MRC"] = 0;
                 dr["NRC"] = 0;
                 dr["PrequalStatus"] = "Failed";
+                saveResponseToCache = false;
                 dr["GraniteProductFamily"] = "Broadband";
                 dr["GraniteProductType"] = "";
                 dr["GraniteProductDescription"] = "INTERNET ACCESS";
@@ -9167,6 +9196,7 @@ namespace EbondedCarrier.Services
                 }
 
                 dr["PrequalStatus"] = "Passed";
+                saveResponseToCache = true;
                 dr["GraniteProductFamily"] = "Broadband";
                 dr["GraniteProductType"] = "";
                 dr["GraniteProductDescription"] = "INTERNET ACCESS";
