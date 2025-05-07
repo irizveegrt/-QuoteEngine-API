@@ -35881,7 +35881,7 @@
             The city property is converted to uppercase before being assigned to the mappedLocation object.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.AttResponseMapper(ServiceAvailabilityAPI.Models.AttReponse.AttQualResponse,EventBus.Messages.Events.NetworkIntelligenceApiV6Location,ServiceAvailabilityAPI.Models.AttReponse.attAltAddress,System.Int32,System.Int32,System.Data.DataTable@,System.Boolean@)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.AttResponseMapper(ServiceAvailabilityAPI.Models.AttReponse.AttQualResponse,EventBus.Messages.Events.NetworkIntelligenceApiV6Location,ServiceAvailabilityAPI.Models.AttReponse.attAltAddress,System.Int32,System.Int32,System.Data.DataTable@)">
             <summary>
             Maps the AT&amp;T response to a DataTable and returns it. Also maps alternate addresses to an output DataTable.
             </summary>
