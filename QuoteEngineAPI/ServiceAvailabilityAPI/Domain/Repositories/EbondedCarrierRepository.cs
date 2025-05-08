@@ -138,6 +138,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// </summary>
         /// <param name="verizonPrequalResponse">A DataTable containing the Verizon prequalification response data.</param>
         /// <param name="AltAddress">A DataTable containing the alternative address information.</param>
+        /// <param name="v2Api">Optional flag to indiciate the newer Verizon V2 POQ API - Calls Serviceability.SaveVerizonV2PrequalResponse</param>
         /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -150,7 +151,8 @@ namespace ServiceAvailabilityAPI.Repositories
         /// </remarks>
         public async Task<bool> SaveVerizonReponse(
             DataTable verizonPrequalResponse,
-            DataTable AltAddress
+            DataTable AltAddress,
+            bool v2Api = false
         )
         {
             if (verizonPrequalResponse == null)
@@ -162,6 +164,15 @@ namespace ServiceAvailabilityAPI.Repositories
             }
             var p = new DynamicParameters();
 
+            string tableTypeName = "[Serviceability].[VerizonPrequal]";
+            string sprocName = "Serviceability.SaveVerizonPrequalResponse";
+
+            if (v2Api)
+            {
+                tableTypeName = "[Serviceability].[VerizonV2Prequal]";
+                sprocName = "Serviceability.SaveVerizonV2PrequalResponse";
+            }
+
             p.Add(
                 "@SessionID",
                 value: 0,
@@ -170,7 +181,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add(
                 "@ResponseDetails",
-                verizonPrequalResponse.AsTableValuedParameter("[Serviceability].[VerizonPrequal]")
+                verizonPrequalResponse.AsTableValuedParameter(tableTypeName)
             );
             p.Add(
                 "@AlternativeAddress",
@@ -206,7 +217,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
             using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
             await cnn.QueryAsync(
-                "Serviceability.SaveVerizonPrequalResponse",
+                sprocName,
                 param: p,
                 commandType: CommandType.StoredProcedure,
                 commandTimeout: 600
@@ -217,7 +228,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 var errInfo = p.Get<dynamic>("@ErrInfo");
                 var errCode = p.Get<dynamic>("@ReturnCode");
                 _logger.LogError(
-                    $"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: Serviceability.SaveVerizonPrequalResponse: {errCode} | {errInfo}"
+                    $"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: {errCode} | {errInfo}"
                 );
                 return false;
             }
@@ -1075,6 +1086,50 @@ namespace ServiceAvailabilityAPI.Repositories
         }
 
         /// <summary>
+        /// Creates the DataTable for the [Serviceability].[VerizonV2Prequal] User Defined Table Type
+        /// </summary>
+        /// <returns>DataTable for: [Serviceability].[VerizonV2Prequal]</returns>
+        public DataTable VerizonV2Reponse()
+        {
+            DataTable dt = new DataTable();
+            dt.Columns.Add("RequestID", typeof(int));
+            dt.Columns.Add("QuoteLocationProductID", typeof(int));
+            dt.Columns.Add("ErrorMessage", typeof(string));
+            dt.Columns.Add("Address", typeof(string));
+            dt.Columns.Add("houseNumber", typeof(string));
+            dt.Columns.Add("houseNumberSuffix", typeof(string));
+            dt.Columns.Add("streetPrefix", typeof(string));
+            dt.Columns.Add("streetName", typeof(string));
+            dt.Columns.Add("streetSuffix", typeof(string));
+            dt.Columns.Add("Thoroughfare", typeof(string));
+            dt.Columns.Add("unitType", typeof(string));
+            dt.Columns.Add("unitValue", typeof(string));
+            dt.Columns.Add("elevationType", typeof(string));
+            dt.Columns.Add("elevationValue", typeof(string));
+            dt.Columns.Add("structureType", typeof(string));
+            dt.Columns.Add("structureValue", typeof(string));
+            dt.Columns.Add("City", typeof(string));
+            dt.Columns.Add("State", typeof(string));
+            dt.Columns.Add("ZipCode", typeof(string));
+            dt.Columns.Add("MessageID", typeof(string));
+            dt.Columns.Add("InteractionDate", typeof(string));
+            dt.Columns.Add("CompanyCode", typeof(string));
+            dt.Columns.Add("ExistingFIOSCustomerIndicator", typeof(bool));
+            dt.Columns.Add("FttiCapableIndicator", typeof(bool));
+            dt.Columns.Add("broadbandQualifiedProduct", typeof(string));
+            dt.Columns.Add("maximumDownloadSpeed", typeof(string));
+            dt.Columns.Add("maximumUploadSpeed", typeof(string));
+            dt.Columns.Add("GraniteProductFamily", typeof(string));
+            dt.Columns.Add("GraniteProductGroup", typeof(string));
+            dt.Columns.Add("GraniteAccessType", typeof(string));
+            dt.Columns.Add("GraniteVendor", typeof(string));
+            dt.Columns.Add("PrequalStatus", typeof(bool));
+            dt.Columns.Add("Notes", typeof(string));
+
+            return dt;
+        }
+
+        /// <summary>
         /// Creates a DataTable with predefined columns for storing address and service related information.
         /// </summary>
         /// <returns>
@@ -1789,6 +1844,51 @@ namespace ServiceAvailabilityAPI.Repositories
             returnDictionary.Add("WAREHOUSE", "WHSE");
             returnDictionary.Add("WALK", "CRES");
             returnDictionary.Add("YARD", "YD");
+
+            return returnDictionary;
+        }
+
+        /// <summary>
+        /// Verizon valid structure values for sub location address values
+        /// </summary>
+        /// <returns>Dictionary key, value pair of valid structure values for Verizon</returns>
+        public Dictionary<string, string> VerizonStructureValues()
+        {
+            Dictionary<string, string> returnDictionary = new Dictionary<string, string>();
+            returnDictionary.Add("BUILDING", "BLDG");
+            returnDictionary.Add("PIER", "PIER ");
+            returnDictionary.Add("WING", "WNG");
+
+            return returnDictionary;
+        }
+
+        /// <summary>
+        /// Verizon valid elevation values for sub location address values
+        /// </summary>
+        /// <returns>Dictionary key, value pair of valid elevation values for Verizon</returns>
+        public Dictionary<string, string> VerizonElevationValues()
+        {
+            Dictionary<string, string> returnDictionary = new Dictionary<string, string>();
+            returnDictionary.Add("FLOOR", "FLR");
+            returnDictionary.Add("FL", "FLR");
+
+            return returnDictionary;
+        }
+
+        /// <summary>
+        /// Verizon valid unit values for sub location address values
+        /// </summary>
+        /// <returns>Dictionary key, value pair of valid unit values for Verizon</returns>
+        public Dictionary<string, string> VerizonUnitValues()
+        {
+            Dictionary<string, string> returnDictionary = new Dictionary<string, string>();
+            returnDictionary.Add("APARTMENT", "APT");
+            returnDictionary.Add("LOT", "LOT");
+            returnDictionary.Add("ROOM", "RM");
+            returnDictionary.Add("SLIP", "SLIP");
+            returnDictionary.Add("SUITE", "SUIT");
+            returnDictionary.Add("STE", "SUIT");
+            returnDictionary.Add("UNIT", "UNIT");
 
             return returnDictionary;
         }

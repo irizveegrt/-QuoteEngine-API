@@ -126,7 +126,7 @@ namespace QuoteEngineAPI.Service
         public async Task<string> CheckAndSendQuoteResponse(int quoteId, bool isUpdateQuote = false)
         {
             ITransaction transaction = APM.getTransaction("ResponseService-CheckAndSend", ApiConstants.TypeRequest);
-            transaction.SetLabel("QE ID", quoteId);
+            transaction.SetLabel("QE-ID", quoteId);
             transaction.SetLabel("UpdateQuote", isUpdateQuote);
 
             var quoteDbContext = _quoteRepository.GetQuoteService(quoteId).Result.ToList();

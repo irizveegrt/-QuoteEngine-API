@@ -316,7 +316,8 @@ namespace QuoteEngineAPI.Controllers
                                     new AddressStandardizeEventList()
                                     {
                                         eventlist = new List<AddressStandardizeEvent>(),
-                                        CompanyID = resultMessage.CompanyID
+                                        CompanyID = resultMessage.CompanyID,
+                                        QuoteRequestID = qId
                                     };
 
                                 _objPublish.eventlist = batch;

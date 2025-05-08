@@ -1487,6 +1487,163 @@ namespace ServiceAvailabilityAPI.Models
         }
     }
 
+    [Serializable]
+    public class VerizonV2Response
+    {
+        public string messageId { get; set; }
+
+        public string externalId { get; set; }
+
+        public string productOfferingQualificationDate { get; set; }
+
+        public string description { get; set; }
+
+        public string state { get; set; }
+
+        public string qualificationResult { get; set; }
+
+        public string apiVersion { get; set; }
+
+        [JsonProperty("@baseType")]
+        public string baseType { get; set; }
+
+        [JsonProperty("@type")]
+        public string type { get; set; }
+
+        [JsonProperty("@schemaLocation")]
+        public string schemaLocation { get; set; }
+
+        public List<BBProductOfferingQualificationItem> productOfferingQualificationItem { get; set; }
+
+        public List<EbondedCarrierRequest.Verizon.RelatedParty> relatedParty { get; set; }
+
+        [Serializable]
+        public class BBProductOfferingQualificationItem
+        {
+            public string id { get; set; }
+
+            public string qualificationItemResult { get; set; }
+
+            public List<BBEligibilityUnavailabilityReason> eligibilityUnavailabilityReason { get; set; }
+
+            public BBProductOffering productOffering { get; set; }
+
+            public BBProduct product { get; set; }
+
+            [Serializable]
+            public class BBEligibilityUnavailabilityReason
+            {
+                public string code { get; set; }
+
+                public string label { get; set; }
+            }
+
+            [Serializable]
+            public class BBProductOffering
+            {
+                public string id { get; set; }
+
+                public string name { get; set; }
+            }
+
+            [Serializable]
+            public class BBProduct
+            {
+                public string id { get; set; }
+
+                public string name { get; set; }
+
+                public List<BBProdCharacteristic> productCharacteristic { get; set; }
+
+                public List<BBPlace> place { get; set; }
+
+                [Serializable]
+                public class BBProdCharacteristic
+                {
+                    public string name { get; set; }
+
+                    public string value { get; set; }
+                }
+
+                [Serializable]
+                public class BBPlace
+                {
+                    public string role { get; set; }
+
+                    public string state { get; set; }
+
+                    public string qualificationItemResult { get; set; }
+
+                    public BBGeographicAddress geographicAddress { get; set; }
+
+                    public string uspsAddress { get; set; }
+
+                    [Serializable]
+                    public class BBGeographicAddress
+                    {
+                        public string addressId { get; set; }
+
+                        public string locusId { get; set; }
+
+                        public string houseNumber { get; set; }
+
+                        public string houseNumberSuffix { get; set; }
+
+                        public string streetPrefix { get; set; }
+
+                        public string streetName { get; set; }
+
+                        public string streetSuffix { get; set; }
+
+                        public string thoroughfare { get; set; }
+
+                        public List<BBGeographicSubAddress> geographicSubAddress { get; set; }
+
+                        [Serializable]
+                        public class BBGeographicSubAddress
+                        {
+                            public string addressId { get; set; }
+
+                            public string subUnitType { get; set; }
+
+                            public string subUnitValue { get; set; }
+
+                            public string levelType { get; set; }
+
+                            public string levelNumber { get; set; }
+
+                            public string structureType { get; set; }
+
+                            public string structureValue { get; set; }
+                        }
+                        
+                        public List<BBGeographicLocation> geographicLocation { get; set; }
+
+                        public class BBGeographicLocation
+                        {
+                            public List<BBGeometry> geometry { get; set; }
+
+                            public class BBGeometry
+                            {
+                                public string latitude { get; set; }
+
+                                public string longitude { get; set; }
+                            }
+                        }
+
+                        public string city { get; set; }
+
+                        public string zipCode { get; set; }
+
+                        public string country { get; set; }
+
+                        public string stateOrProvince { get; set; }
+                    }
+                }
+            }
+        }
+    }
+
     #region Mobility
     /// <summary>
     /// MobilityGatewayResponse is used to store and manage the respose received from the GEMM Api
@@ -1612,306 +1769,306 @@ namespace ServiceAvailabilityAPI.Models
         /// <summary>
         /// List of product offering prequalification results
         /// </summary>
-        public List<ProductOfferingQualificationItem> productOfferingQualificationItem { get; set; }
+        public List<FWAProductOfferingQualificationItem> productOfferingQualificationItem { get; set; }
 
         /// <summary>
         /// List of Company Information - From the Request
         /// </summary>
-        public List<EbondedCarrierRequest.Verizon.RelatedParty> relatedParty { get; set; }
+        public List<EbondedCarrierRequest.Verizon.RelatedParty> relatedParty { get; set; }        
+    }
+
+    /// <summary>
+    /// Wrapper class for the product offering prequalification results
+    /// </summary>
+    [Serializable]
+    public class FWAProductOfferingQualificationItem
+    {
+        /// <summary>
+        /// Whether the address was qualified for a product
+        /// </summary>
+        public string qualificationItemResult { get; set; }
 
         /// <summary>
-        /// Wrapper class for the product offering prequalification results
+        /// Product offering details
+        /// </summary>
+        public ProductOffering productOffering { get; set; }
+
+        /// <summary>
+        /// The Product wrapper class with product qualification information
+        /// </summary>
+        public Product product { get; set; }
+
+        /// <summary>
+        /// Class representing the product offering details
         /// </summary>
         [Serializable]
-        public class ProductOfferingQualificationItem
+        public class ProductOffering
         {
             /// <summary>
-            /// Whether the address was qualified for a product
+            /// Product offering ID
             /// </summary>
-            public string qualificationItemResult { get; set; }
+            public string id { get; set; }
 
             /// <summary>
-            /// Product offering details
+            /// Product offering name
             /// </summary>
-            public ProductOffering productOffering { get; set; }
+            public string name { get; set; }
+        }
+
+        /// <summary>
+        /// Class representing the product details
+        /// </summary>
+        [Serializable]
+        public class Product
+        {
+            /// <summary>
+            /// Product ID
+            /// </summary>
+            public string id { get; set; }
 
             /// <summary>
-            /// The Product wrapper class with product qualification information
+            /// Product name
             /// </summary>
-            public Product product { get; set; }
+            public string name { get; set; }
 
             /// <summary>
-            /// Class representing the product offering details
+            /// The specific information about the product
+            /// </summary>
+            public List<ProdConfiguration> prodConfiguration { get; set; }
+
+            /// <summary>
+            /// List of place/addresses that are associated to the qualified products
+            /// </summary>
+            public List<Place> place { get; set; }
+
+            /// <summary>
+            /// Class representing the product configuration details
             /// </summary>
             [Serializable]
-            public class ProductOffering
+            public class ProdConfiguration
             {
                 /// <summary>
-                /// Product offering ID
+                /// List of the different wireless capabilities the address is capable of, IE 4G and/or 5G
                 /// </summary>
-                public string id { get; set; }
+                public List<FixedWirelessCapable> fixedWirelessCapable { get; set; }
 
                 /// <summary>
-                /// Product offering name
+                /// List of the 4G speeds
                 /// </summary>
-                public string name { get; set; }
-            }
-
-            /// <summary>
-            /// Class representing the product details
-            /// </summary>
-            [Serializable]
-            public class Product
-            {
-                /// <summary>
-                /// Product ID
-                /// </summary>
-                public string id { get; set; }
+                [JsonProperty("4GAvailableSpeeds")]
+                public List<AvailableSpeed> _4GAvailableSpeeds { get; set; }
 
                 /// <summary>
-                /// Product name
+                /// List of the 5G speeds
                 /// </summary>
-                public string name { get; set; }
+                [JsonProperty("5GCbandAvailableSpeeds")]
+                public List<AvailableSpeed> _5GCbandAvailableSpeeds { get; set; }
 
                 /// <summary>
-                /// The specific information about the product
-                /// </summary>
-                public List<ProdConfiguration> prodConfiguration { get; set; }
-
-                /// <summary>
-                /// List of place/addresses that are associated to the qualified products
-                /// </summary>
-                public List<Place> place { get; set; }
-
-                /// <summary>
-                /// Class representing the product configuration details
+                /// Class representing the wireless capabilities
                 /// </summary>
                 [Serializable]
-                public class ProdConfiguration
+                public class FixedWirelessCapable
                 {
                     /// <summary>
-                    /// List of the different wireless capabilities the address is capable of, IE 4G and/or 5G
+                    /// 4G or 5G
                     /// </summary>
-                    public List<FixedWirelessCapable> fixedWirelessCapable { get; set; }
-
-                    /// <summary>
-                    /// List of the 4G speeds
-                    /// </summary>
-                    [JsonProperty("4GAvailableSpeeds")]
-                    public List<AvailableSpeed> _4GAvailableSpeeds { get; set; }
-
-                    /// <summary>
-                    /// List of the 5G speeds
-                    /// </summary>
-                    [JsonProperty("5GCbandAvailableSpeeds")]
-                    public List<AvailableSpeed> _5GCbandAvailableSpeeds { get; set; }
-
-                    /// <summary>
-                    /// Class representing the wireless capabilities
-                    /// </summary>
-                    [Serializable]
-                    public class FixedWirelessCapable
-                    {
-                        /// <summary>
-                        /// 4G or 5G
-                        /// </summary>
-                        public string value { get; set; }
-                    }
-
-                    /// <summary>
-                    /// Class representing the available speeds
-                    /// </summary>
-                    [Serializable]
-                    public class AvailableSpeed
-                    {
-                        /// <summary>
-                        /// Speed value, e.g., 10 Mbps, 200 Mbps etc.
-                        /// </summary>
-                        public string value { get; set; }
-                    }
+                    public string value { get; set; }
                 }
 
                 /// <summary>
-                /// Class representing the place information wrapper for the address
+                /// Class representing the available speeds
                 /// </summary>
                 [Serializable]
-                public class Place
+                public class AvailableSpeed
                 {
                     /// <summary>
-                    /// Role of the place, e.g., installationAddress
+                    /// Speed value, e.g., 10 Mbps, 200 Mbps etc.
                     /// </summary>
-                    public string role { get; set; }
+                    public string value { get; set; }
+                }
+            }
+
+            /// <summary>
+            /// Class representing the place information wrapper for the address
+            /// </summary>
+            [Serializable]
+            public class Place
+            {
+                /// <summary>
+                /// Role of the place, e.g., installationAddress
+                /// </summary>
+                public string role { get; set; }
+
+                /// <summary>
+                /// State of the request, e.g., done
+                /// </summary>
+                public string state { get; set; }
+
+                /// <summary>
+                /// Whether the place was qualified or not
+                /// </summary>
+                public string qualificationItemResult { get; set; }
+
+                /// <summary>
+                /// Geographic address details
+                /// </summary>
+                public GeographicAddress geographicAddress { get; set; }
+
+                /// <summary>
+                /// USPS formatted address
+                /// </summary>
+                public string uspsAddress { get; set; }
+
+                /// <summary>
+                /// Flag indicating whether to return all sublocations
+                /// </summary>
+                public bool returnAllSublocs { get; set; }
+
+                /// <summary>
+                /// Flag indicating whether the address was from type-ahead
+                /// </summary>
+                public bool fromTypeAhead { get; set; }
+
+                /// <summary>
+                /// Class representing the geographic address details
+                /// </summary>
+                [Serializable]
+                public class GeographicAddress
+                {
+                    /// <summary>
+                    /// Address ID
+                    /// </summary>
+                    public string addressId { get; set; }
 
                     /// <summary>
-                    /// State of the request, e.g., done
+                    /// House number
                     /// </summary>
-                    public string state { get; set; }
+                    public string houseNumber { get; set; }
 
                     /// <summary>
-                    /// Whether the place was qualified or not
+                    /// House number suffix
                     /// </summary>
-                    public string qualificationItemResult { get; set; }
+                    public string houseNumberSuffix { get; set; }
 
                     /// <summary>
-                    /// Geographic address details
+                    /// Street prefix
                     /// </summary>
-                    public GeographicAddress geographicAddress { get; set; }
+                    public string streetPrefix { get; set; }
 
                     /// <summary>
-                    /// USPS formatted address
+                    /// Street name
                     /// </summary>
-                    public string uspsAddress { get; set; }
+                    public string streetName { get; set; }
 
                     /// <summary>
-                    /// Flag indicating whether to return all sublocations
+                    /// Street suffix
                     /// </summary>
-                    public bool returnAllSublocs { get; set; }
+                    public string streetSuffix { get; set; }
 
                     /// <summary>
-                    /// Flag indicating whether the address was from type-ahead
+                    /// Thoroughfare
                     /// </summary>
-                    public bool fromTypeAhead { get; set; }
+                    public string thoroughfare { get; set; }
 
                     /// <summary>
-                    /// Class representing the geographic address details
+                    /// List of geographic sub-addresses
+                    /// </summary>
+                    public List<GeographicSubAddress> geographicSubAddress { get; set; }
+
+                    /// <summary>
+                    /// List of geographic locations
+                    /// </summary>
+                    public List<GeographicLocation> geographicLocation { get; set; }
+
+                    /// <summary>
+                    /// City
+                    /// </summary>
+                    public string city { get; set; }
+
+                    /// <summary>
+                    /// Zip code
+                    /// </summary>
+                    public string zipCode { get; set; }
+
+                    /// <summary>
+                    /// Country
+                    /// </summary>
+                    public string country { get; set; }
+
+                    /// <summary>
+                    /// State or province
+                    /// </summary>
+                    public string stateOrProvince { get; set; }
+
+                    /// <summary>
+                    /// Class representing the geographic sub-address details
                     /// </summary>
                     [Serializable]
-                    public class GeographicAddress
+                    public class GeographicSubAddress
                     {
                         /// <summary>
-                        /// Address ID
+                        /// Sub-address ID
                         /// </summary>
                         public string addressId { get; set; }
 
                         /// <summary>
-                        /// House number
+                        /// Sub-unit type
                         /// </summary>
-                        public string houseNumber { get; set; }
+                        public string subUnitType { get; set; }
 
                         /// <summary>
-                        /// House number suffix
+                        /// Sub-unit value
                         /// </summary>
-                        public string houseNumberSuffix { get; set; }
+                        public string subUnitValue { get; set; }
 
                         /// <summary>
-                        /// Street prefix
+                        /// Level type
                         /// </summary>
-                        public string streetPrefix { get; set; }
+                        public string levelType { get; set; }
 
                         /// <summary>
-                        /// Street name
+                        /// Level number
                         /// </summary>
-                        public string streetName { get; set; }
+                        public string levelNumber { get; set; }
 
                         /// <summary>
-                        /// Street suffix
+                        /// Structure type
                         /// </summary>
-                        public string streetSuffix { get; set; }
+                        public string structureType { get; set; }
 
                         /// <summary>
-                        /// Thoroughfare
+                        /// Structure value
                         /// </summary>
-                        public string thoroughfare { get; set; }
+                        public string structureValue { get; set; }
+                    }
+
+                    /// <summary>
+                    /// Class representing the geographic location details
+                    /// </summary>
+                    [Serializable]
+                    public class GeographicLocation
+                    {
+                        /// <summary>
+                        /// List of geometry details
+                        /// </summary>
+                        public List<Geometry> geometry { get; set; }
 
                         /// <summary>
-                        /// List of geographic sub-addresses
-                        /// </summary>
-                        public List<GeographicSubAddress> geographicSubAddress { get; set; }
-
-                        /// <summary>
-                        /// List of geographic locations
-                        /// </summary>
-                        public List<GeographicLocation> geographicLocation { get; set; }
-
-                        /// <summary>
-                        /// City
-                        /// </summary>
-                        public string city { get; set; }
-
-                        /// <summary>
-                        /// Zip code
-                        /// </summary>
-                        public string zipCode { get; set; }
-
-                        /// <summary>
-                        /// Country
-                        /// </summary>
-                        public string country { get; set; }
-
-                        /// <summary>
-                        /// State or province
-                        /// </summary>
-                        public string stateOrProvince { get; set; }
-
-                        /// <summary>
-                        /// Class representing the geographic sub-address details
+                        /// Class representing the geometry details
                         /// </summary>
                         [Serializable]
-                        public class GeographicSubAddress
+                        public class Geometry
                         {
                             /// <summary>
-                            /// Sub-address ID
+                            /// Latitude
                             /// </summary>
-                            public string addressId { get; set; }
+                            public string latitude { get; set; }
 
                             /// <summary>
-                            /// Sub-unit type
+                            /// Longitude
                             /// </summary>
-                            public string subUnitType { get; set; }
-
-                            /// <summary>
-                            /// Sub-unit value
-                            /// </summary>
-                            public string subUnitValue { get; set; }
-
-                            /// <summary>
-                            /// Level type
-                            /// </summary>
-                            public string levelType { get; set; }
-
-                            /// <summary>
-                            /// Level number
-                            /// </summary>
-                            public string levelNumber { get; set; }
-
-                            /// <summary>
-                            /// Structure type
-                            /// </summary>
-                            public string structureType { get; set; }
-
-                            /// <summary>
-                            /// Structure value
-                            /// </summary>
-                            public string structureValue { get; set; }
-                        }
-
-                        /// <summary>
-                        /// Class representing the geographic location details
-                        /// </summary>
-                        [Serializable]
-                        public class GeographicLocation
-                        {
-                            /// <summary>
-                            /// List of geometry details
-                            /// </summary>
-                            public List<Geometry> geometry { get; set; }
-
-                            /// <summary>
-                            /// Class representing the geometry details
-                            /// </summary>
-                            [Serializable]
-                            public class Geometry
-                            {
-                                /// <summary>
-                                /// Latitude
-                                /// </summary>
-                                public string latitude { get; set; }
-
-                                /// <summary>
-                                /// Longitude
-                                /// </summary>
-                                public string longitude { get; set; }
-                            }
+                            public string longitude { get; set; }
                         }
                     }
                 }
