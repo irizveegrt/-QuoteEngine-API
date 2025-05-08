@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Data;
 using System.Data.SqlClient;
-using System.Linq;
 using System.Threading.Tasks;
 using Dapper;
 using Domain.Configuration;
@@ -1667,150 +1666,6 @@ namespace ServiceAvailabilityAPI.Repositories
         }
 
         /// <summary>
-        /// This method calls a stored procedure in the database to save api response.
-        /// </summary>
-        /// <param name="quoteRequestLocationProductId">The ID of the quote location product for which the API Request/Response is to be saved.</param>
-        /// <param name="apiRequest">API request is passed for saving to the DB.</param>
-        /// <param name="apiResponse">API response is passed for saving to the DB.</param>
-        /// <param name="vendorName">Vendor Name for which response needs to be saved.</param>
-        /// <returns>
-        /// Returns APIResponse or null
-        /// </returns>
-        /// <remarks>
-        /// This method uses Dapper to execute a stored procedure named "[Cache].[SaveApiResponseToCache]" in the database.
-        /// The stored saves API request and response for the passed vendor.
-        /// </remarks>
-        public void SaveApiResponseToCache(int quoteRequestLocationProductId, string apiRequest, string apiResponse, string vendorName)
-        {
-            Task.Run(async () =>
-            {
-
-                try
-                {
-                    var p = new DynamicParameters();
-                    p.Add("@QuoteRequestLocationProductId", value: quoteRequestLocationProductId);
-                    p.Add("@ApiRequest", value: apiRequest);
-                    p.Add("@ApiResponse", value: apiResponse);
-                    p.Add("@VendorName", value: vendorName);
-                    p.Add("@AppCorrelationID", value: "");
-                    p.Add("@MachineName", value: "");
-                    p.Add(
-                        "@ErrInfo",
-                        dbType: DbType.String,
-                        size: 4000,
-                        direction: ParameterDirection.Output
-                    );
-                    p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
-
-                    using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
-                    await cnn.ExecuteAsync(
-                        "Cache.SaveApiResponseToCache",
-                        param: p,
-                        commandType: CommandType.StoredProcedure,
-                        commandTimeout: 6000
-                    );
-
-                    if (p.Get<dynamic>("@ReturnCode") != null)
-                    {
-                        int errorCode = p.Get<int>("@ReturnCode");
-                        string errorInfo = p.Get<string>("@ErrInfo");
-                        if (errorCode != 0)
-                        {
-                            if (errorCode != 0)
-                            {
-                                _logger.LogError(
-                                     $"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: [Cache].[SaveApiResponseToCache] for Quote Location Product ID: {quoteRequestLocationProductId} | Vendor - {vendorName} | calling QuoteDB: {errorInfo} Return Code: {errorCode}"
-                                );
-                            }
-                        }
-
-                    }
-                    else
-                    {
-                        _logger.LogInformation($"{LoggingUtils.GetCallerName()} API Request/Response saved successfully to DB, recieved for Quote Location Product ID - {quoteRequestLocationProductId} | Vendor - {vendorName}.");
-                    }
-                }
-
-                catch (Exception ex)
-                {
-                    _logger.LogError(
-                     $"{LoggingUtils.GetCallerName()} (377d374c-9c72-4d45-906c-9d7aa6f0f09f) Exception: {ex.Message}"
-
-                 );
-
-                }
-            });
-        }
-
-        /// <summary>
-        /// Asynchronously retrieves Cached Response for a given quote location product ID.
-        /// This method calls a stored procedure in the database to fetch api response.
-        /// </summary>
-        /// <param name="quoteRequestLocationProductId">The ID of the quote location product Address for which the API Response is to be retrieved.</param>
-        /// <param name="vendorName">Vendor Name for which response needs to be fetched.</param>
-        /// <returns>
-        /// Returns APIResponse or null
-        /// </returns>
-        /// <remarks>
-        /// This method uses Dapper to execute a stored procedure named "[Cache].[GetApiResponseFromCache]" in the database.
-        /// The stored procedure is expected to return API response for the passed vendor.
-        /// </remarks>
-        public async Task<string> GetApiCachedResponseAsync(int quoteRequestLocationProductId, string vendorName)
-        {
-            try
-            {
-                var p = new DynamicParameters();
-                p.Add("@QuoteRequestLocationProductId", value: quoteRequestLocationProductId);
-                p.Add("@VendorName", value: vendorName);
-                p.Add("@AppCorrelationID", value: "");
-                p.Add("@MachineName", value: "");
-                p.Add(
-                    "@ErrInfo",
-                    dbType: DbType.String,
-                    size: 4000,
-                    direction: ParameterDirection.Output
-                );
-                p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
-
-                using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
-                var results = await cnn.QueryAsync<string>(
-                    "Cache.GetApiResponseFromCache",
-                    param: p,
-                    commandType: CommandType.StoredProcedure,
-                    commandTimeout: 600
-                );
-                var result = results.FirstOrDefault();
-
-                if (p.Get<dynamic>("@ReturnCode") != null)
-                {
-                    int errorCode = p.Get<int>("@ReturnCode");
-                    string errorInfo = p.Get<string>("@ErrInfo");
-                    if (errorCode != 0)
-                    {
-                        _logger.LogError(
-                             $"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: [Cache].[GetApiResponseFromCache] for Quote Location Product ID: {quoteRequestLocationProductId} | Vendor - {vendorName} | calling QuoteDB: {errorInfo} Return Code: {errorCode}"
-                        );
-                    }
-
-                    return null;
-                }
-
-                return string.IsNullOrEmpty(result) ? null : result;
-
-            }
-
-            catch (Exception ex)
-            {
-                _logger.LogError(
-                 $"{LoggingUtils.GetCallerName()} (1806c32e-5186-49b9-8be3-7748fc25897c) Exception: {ex.Message}"
-
-             );
-                return null;
-            }
-
-        }
-
-        /// <summary>
         /// Loads a collection of street direction abbreviations.
         /// </summary>
         /// <returns>
@@ -2038,6 +1893,6 @@ namespace ServiceAvailabilityAPI.Repositories
             return returnDictionary;
         }
         #endregion
-        #endregion       
+        #endregion
     }
 }

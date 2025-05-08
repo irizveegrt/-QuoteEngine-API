@@ -7167,37 +7167,6 @@
             If any exceptions occur during the process, they are logged using the _logger instance.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveApiResponseToCache(System.Int32,System.String,System.String,System.String)">
-            <summary>
-            This method calls a stored procedure in the database to save api response.
-            </summary>
-            <param name="quoteRequestLocationProductId">The ID of the quote location product for which the API Request/Response is to be saved.</param>
-            <param name="apiRequest">API request is passed for saving to the DB.</param>
-            <param name="apiResponse">API response is passed for saving to the DB.</param>
-            <param name="vendorName">Vendor Name for which response needs to be saved.</param>
-            <returns>
-            Returns APIResponse or null
-            </returns>
-            <remarks>
-            This method uses Dapper to execute a stored procedure named "[Cache].[SaveApiResponseToCache]" in the database.
-            The stored saves API request and response for the passed vendor.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.GetApiCachedResponseAsync(System.Int32,System.String)">
-            <summary>
-            Asynchronously retrieves Cached Response for a given quote location product ID.
-            This method calls a stored procedure in the database to fetch api response.
-            </summary>
-            <param name="quoteRequestLocationProductId">The ID of the quote location product Address for which the API Response is to be retrieved.</param>
-            <param name="vendorName">Vendor Name for which response needs to be fetched.</param>
-            <returns>
-            Returns APIResponse or null
-            </returns>
-            <remarks>
-            This method uses Dapper to execute a stored procedure named "[Cache].[GetApiResponseFromCache]" in the database.
-            The stored procedure is expected to return API response for the passed vendor.
-            </remarks>
-        </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.LoadStreetDirectional">
             <summary>
             Loads a collection of street direction abbreviations.
