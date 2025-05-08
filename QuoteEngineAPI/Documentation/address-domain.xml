@@ -5288,42 +5288,42 @@
             State or province
             </summary>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress">
+        <member name="T:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress">
             <summary>
             Class representing the geographic sub-address details
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress.addressId">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress.addressId">
             <summary>
             Sub-address ID
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress.subUnitType">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress.subUnitType">
             <summary>
             Sub-unit type
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress.subUnitValue">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress.subUnitValue">
             <summary>
             Sub-unit value
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress.levelType">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress.levelType">
             <summary>
             Level type
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress.levelNumber">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress.levelNumber">
             <summary>
             Level number
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress.structureType">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress.structureType">
             <summary>
             Structure type
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress.structureValue">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress.structureValue">
             <summary>
             Structure value
             </summary>

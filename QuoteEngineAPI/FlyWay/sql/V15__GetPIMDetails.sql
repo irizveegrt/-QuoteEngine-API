@@ -17,107 +17,12 @@ BEGIN TRANSACTION
 GO
 IF @@ERROR <> 0 SET NOEXEC ON
 GO
-PRINT N'Altering [Serviceability].[CheckPrequalStatus]'
-GO
-
--- Alter procedure IE: create with parameters, headers and example
-
-ALTER FUNCTION [Serviceability].[CheckPrequalStatus] (
-    @QuoteLocationProductID INT,
-    @GraniteVendor VARCHAR(100),
-	@GraniteProductGroup VARCHAR(100),
-	@GraniteProductFamily VARCHAR(100)
-)
-RETURNS VARCHAR(10)
-AS
-/*******************************************************************************
-   Ver        Date          ITPL/Inc    Author           Description
-   ---------  ----------    ---------   ---------------  ------------------------------------
-   2.0		  1/27/2025                 Loukik V	     Handled Null case for GraniteVendor   
-   3.0		  5/06/2025      US#141774  James B		     Updating Logic to handle Verizon API based on Granite Product Group   
-   ---------  ----------    ---------   ---------------  ------------------------------------
-*********************************************************************************/
-
-BEGIN
-    DECLARE @Result VARCHAR(10);
-    
-    -- Check Verizon APIs based on the Granite Product Group
-	IF UPPER(@GraniteProductFamily) = 'BROADBAND' AND UPPER(@GraniteVendor) = 'VERIZON' AND UPPER(@GraniteProductGroup) = 'COPPER'
-		BEGIN
-			IF EXISTS (
-			SELECT 1
-			FROM Serviceability.PartnerResponseLocationProductDetail
-			WHERE QuoteLocationProductID = @QuoteLocationProductID              
-				  AND ISNULL(UPPER(GraniteVendor),UPPER(PROVIDERNAME)) = UPPER(@GraniteVendor)
-				  AND UPPER(PrequalStatus) LIKE 'FAIL%'
-				  AND UPPER(ApiIndicator) IN (
-					'NETWORKINTELLIGENCE',
-					'BUILDINGSILVER',
-					'VERIZON'
-				  )
-			)
-				BEGIN
-					SET @Result = 'Fail';  
-				END
-			ELSE
-				BEGIN
-					SET @Result = 'Pass';  
-				END
-		END
-	ELSE IF UPPER(@GraniteProductFamily) = 'BROADBAND' AND UPPER(@GraniteVendor) = 'VERIZON' AND UPPER(@GraniteProductGroup) = 'FIBER'
-		BEGIN
-			IF EXISTS (
-			SELECT 1
-			FROM Serviceability.PartnerResponseLocationProductDetail
-			WHERE QuoteLocationProductID = @QuoteLocationProductID              
-				  AND ISNULL(UPPER(GraniteVendor),UPPER(PROVIDERNAME)) = UPPER(@GraniteVendor)
-				  AND UPPER(PrequalStatus) LIKE 'FAIL%'
-				  AND UPPER(ApiIndicator) IN (
-					'NETWORKINTELLIGENCE',
-					'BUILDINGSILVER',
-					'VERIZONV2'
-				  )
-			)
-				BEGIN
-					SET @Result = 'Fail';  
-				END
-			ELSE
-				BEGIN
-					SET @Result = 'Pass';  
-				END
-		END
-	ELSE -- General Vendor Check
-		IF EXISTS (
-			SELECT 1
-			FROM Serviceability.PartnerResponseLocationProductDetail
-			WHERE QuoteLocationProductID = @QuoteLocationProductID              
-				  AND ISNULL(UPPER(GraniteVendor),UPPER(PROVIDERNAME)) = UPPER(@GraniteVendor)
-				  AND UPPER(PrequalStatus) LIKE 'FAIL%'
-				  )
-			BEGIN
-				SET @Result = 'Fail';  
-			END
-		ELSE
-			BEGIN
-				SET @Result = 'Pass';  
-			END    
- 
-    RETURN @Result;
-END;
-
-
-
-
-
-GO
-IF @@ERROR <> 0 SET NOEXEC ON
-GO
 PRINT N'Altering [InternalService].[GetPIMDetailsByLocationProduct]'
 GO
 
 -- Alter procedure IE: create with parameters, headers and example
 
-CREATE OR ALTER PROCEDURE [InternalService].[GetPIMDetailsByLocationProduct]( 
+ALTER   PROCEDURE [InternalService].[GetPIMDetailsByLocationProduct]( 
 	@SessionID              BIGINT = 0,  
 	@QuoteLocationProductID		INT, 
 	@MachineName            VARCHAR(100) = NULL,  

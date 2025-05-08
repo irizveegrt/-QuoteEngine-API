@@ -6,11 +6,13 @@ using EventBus.Messages.Events;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using MongoDB.Bson.IO;
 using NAPService;
 using ServiceAvailabilityAPI.Handlers;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using JsonConvert = Newtonsoft.Json.JsonConvert;
 #endregion
 
 namespace ServiceAvailabilityAPI.Controllers
@@ -224,6 +226,16 @@ namespace ServiceAvailabilityAPI.Controllers
 
                 return result;
             }
+        }
+
+        [HttpPost("ATTV2")]
+        public async Task<ATTV2.PrequalResponse> ATTWholePrequal(
+            int quoteLocationProductId
+        )
+        {
+            var response = await _ebondedCarrierService.QueryATTV2Prequal(quoteLocationProductId);
+
+            return response;
         }
 
         /// <summary>

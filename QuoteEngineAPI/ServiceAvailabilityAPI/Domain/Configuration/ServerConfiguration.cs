@@ -380,6 +380,7 @@ namespace Domain.Configuration
         /// </value>
         public AttAPI AttAPIConfig { get; set; }
 
+        public ATTV2API ATTV2APIConfig { get; set; }
         /// <summary>
         /// The AttAPI class is used to set and get the configuration details for the AT&amp;T API.
         /// </summary>
@@ -432,6 +433,17 @@ namespace Domain.Configuration
             /// A string representing the grant type for the AT&amp;T API.
             /// </value>
             public string GrantType { get; set; }
+        }
+
+        public class ATTV2API
+        {
+            public string APIUrl { get; set; }
+
+            public string ClientId { get; set; }
+
+            public string ClientSecret { get; set; }
+
+            public string Source { get; set; }
         }
 
         /// <summary>

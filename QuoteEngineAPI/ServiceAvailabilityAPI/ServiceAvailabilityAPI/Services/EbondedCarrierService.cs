@@ -1546,33 +1546,33 @@ namespace EbondedCarrier.Services
                         quoteRequestLocationProductId
                     );
 
-                    string requestUrl = _config.AttAPIConfig.APIUrl;
-                    var client = new HttpClient();
-                    client.DefaultRequestHeaders.Accept.Clear();
-                    var httpRequestMessage = new HttpRequestMessage
-                    {
-                        Method = HttpMethod.Post,
-                        RequestUri = new Uri(requestUrl),
-                        Headers =
-                        {
+                            string requestUrl = _config.AttAPIConfig.APIUrl;
+                            var client = new HttpClient();
+                            client.DefaultRequestHeaders.Accept.Clear();
+                            var httpRequestMessage = new HttpRequestMessage
                             {
-                                HttpRequestHeader.Authorization.ToString(),
-                                "Bearer " + access_token.token
-                            },
-                            { "authType", "OAUTH" },
-                        },
-                        Content = new StringContent(
-                            JsonConvert.SerializeObject(
-                                prequalRequest,
-                                new JsonSerializerSettings
+                                Method = HttpMethod.Post,
+                                RequestUri = new Uri(requestUrl),
+                                Headers =
                                 {
-                                    NullValueHandling = NullValueHandling.Ignore,
-                                }
-                            ),
-                            Encoding.UTF8,
-                            "application/x-www-form-urlencoded"
-                        ),
-                    };
+                                    {
+                                        HttpRequestHeader.Authorization.ToString(),
+                                        "Bearer " + access_token.token
+                                    },
+                                    { "authType", "OAUTH" },
+                                },
+                                Content = new StringContent(
+                                    JsonConvert.SerializeObject(
+                                        prequalRequest,
+                                        new JsonSerializerSettings
+                                        {
+                                            NullValueHandling = NullValueHandling.Ignore,
+                                        }
+                                    ),
+                                    Encoding.UTF8,
+                                    "application/x-www-form-urlencoded"
+                                ),
+                            };
 
                     httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
                         "application/json"
@@ -6224,6 +6224,107 @@ namespace EbondedCarrier.Services
             return addressLine1;
         }
 
+        public async Task<ATTWholesaleRequest.PrequalAddressRequest> ATTV2RequestMapper(int quoteLocationProductId)
+        {
+            ATTWholesaleRequest.PrequalAddressRequest addressRequest = new ATTWholesaleRequest.PrequalAddressRequest();
+
+            var standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteLocationProductId);
+
+            if (standardizedAddress != null)
+            {
+                addressRequest.addresssName = $"{standardizedAddress.Address1}, {standardizedAddress.City}, {standardizedAddress.State}";
+                addressRequest.address = standardizedAddress.Address1;
+                addressRequest.city = standardizedAddress.City;
+                addressRequest.state = standardizedAddress.State;
+
+                var zipSplit = standardizedAddress.ZipCode.Split("-", StringSplitOptions.TrimEntries);
+
+                if (zipSplit != null && zipSplit.Count() > 0)
+                {
+                    addressRequest.zip = zipSplit[0];
+                }
+                else
+                {
+                    addressRequest.zip = standardizedAddress.ZipCode;
+                }
+
+                addressRequest.order = 0;
+            }
+
+            return addressRequest;
+        }
+
+        public async Task<ATTV2.PrequalResponse> QueryATTV2Prequal(int quoteLocationProductId)
+        {
+            //87124
+            ATTV2.PrequalResponse response = new ATTV2.PrequalResponse();
+            var client = new HttpClient();
+            client.DefaultRequestHeaders.Accept.Clear();
+
+            ATTWholesaleRequest.PrequalRequest prequalRequest = new ATTWholesaleRequest.PrequalRequest();
+
+            prequalRequest.requestId = $"GRT{quoteLocationProductId}";
+
+            var addressRequest = await ATTV2RequestMapper(quoteLocationProductId);
+
+            prequalRequest.addresses.Add(addressRequest);
+
+            var requestContent = new StringContent(
+                JsonConvert.SerializeObject(prequalRequest),
+                Encoding.UTF8,
+                "application/json"
+            );
+            _logger.LogInformation($"ATT:\n{JsonConvert.SerializeObject(prequalRequest)}");
+            var httpRequestMessage = new HttpRequestMessage
+            {
+                Method = HttpMethod.Post,
+                RequestUri = new Uri(_config.ATTV2APIConfig.APIUrl),
+                Headers =
+                {
+                    {
+                        "client_id",
+                        _config.ATTV2APIConfig.ClientId
+                    },
+                    {
+                        "client_secret",
+                        _config.ATTV2APIConfig.ClientSecret
+                    },
+                    {
+                        "x-trace-id",
+                        "2b733ff1-03c9-4714-a5ec-803ec67b4c8e"
+                    },
+                    {
+                        "x-transaction-id",
+                        "7d610dde-f007-42a7-a67d-715e791f22f0"
+                    },
+                    {
+                        "source",
+                        _config.ATTV2APIConfig.Source
+                    }
+                },
+                Content = requestContent,
+            };
+
+            httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                "application/json"
+            );
+            
+            var responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
+            var stringResponse = await responseObject.Content.ReadAsStringAsync();
+
+            if (responseObject.StatusCode == HttpStatusCode.OK)
+            {
+                response.successPrequalResponse = JsonConvert.DeserializeObject<ATTV2.SuccessPrequalResponse>(stringResponse);
+                ATTV2ResponseMapper(response.successPrequalResponse);
+            }
+            else
+            {
+                response.errorPrequalResponse = JsonConvert.DeserializeObject<ATTV2.ErrorPrequalResponse>(stringResponse);
+            }
+
+            return response;
+        }
+
         /// <summary>
         /// Maps the newer Verizon V2 POQ API to a DataTable for saving to the Database.
         /// </summary>
@@ -7338,6 +7439,73 @@ namespace EbondedCarrier.Services
             }
 
             return response;
+        }
+
+        public void ATTV2ResponseMapper(ATTV2.SuccessPrequalResponse prequalResponse)
+        {
+            bool qualified = false;
+            bool isFTTB = false;
+            GraniteSpeedAndUnit fastestDownGraniteSpeed = new GraniteSpeedAndUnit(string.Empty);
+            GraniteSpeedAndUnit fastestUpGraniteSpeed = new GraniteSpeedAndUnit(string.Empty);
+
+            if (prequalResponse.addressResponse != null && prequalResponse.addressResponse.Count() > 0)
+            {
+                var firstAddressResponse = prequalResponse.addressResponse[0];
+
+                if (
+                    firstAddressResponse?.qualifiedProducts != null
+                    && firstAddressResponse.qualifiedProducts.Count() > 0
+                    && firstAddressResponse.qualifiedProducts.Intersect(prequalResponse.requestedProducts).Count() == prequalResponse.requestedProducts.Count()
+                )
+                {
+                    qualified = true;
+
+                    if (
+                        firstAddressResponse?.serviceQualificationItem != null
+                        && firstAddressResponse.serviceQualificationItem.Count() > 0
+                     )
+                    {
+                        foreach (var item in firstAddressResponse.serviceQualificationItem)
+                        {
+                            if (
+                                StringHelper.CompareString(item.service.availability, "true", StringHelper.ComparisonType.Equals)
+                                && item.service.serviceCharacteristic != null
+                                && item.service.serviceCharacteristic.Count() > 0
+                            )
+                            {
+                                var downStreamSpeed = item.service.serviceCharacteristic.Where(d => 
+                                    StringHelper.CompareString(d.name, "downStreamSpeed", StringHelper.ComparisonType.Equals)
+                                    && !string.IsNullOrEmpty(d.value)
+                                ).FirstOrDefault();
+                                var upStreamSpeed = item.service.serviceCharacteristic.Where(u =>
+                                    StringHelper.CompareString(u.name, "upStreamSpeed", StringHelper.ComparisonType.Equals)
+                                    && !string.IsNullOrEmpty(u.value)
+                                ).FirstOrDefault();
+
+                                if (downStreamSpeed != null)
+                                {
+                                    GraniteSpeedAndUnit downGraniteSpeed = new GraniteSpeedAndUnit(downStreamSpeed.value);
+
+                                    if (downGraniteSpeed.getSpeedInKbps() > fastestDownGraniteSpeed.getSpeedInKbps())
+                                    {
+                                        fastestDownGraniteSpeed = downGraniteSpeed;
+                                    }
+                                }
+
+                                if (upStreamSpeed != null)
+                                {
+                                    GraniteSpeedAndUnit upGraniteSpeed = new GraniteSpeedAndUnit(upStreamSpeed.value);
+
+                                    if (upGraniteSpeed.getSpeedInKbps() > fastestUpGraniteSpeed.getSpeedInKbps())
+                                    {
+                                        fastestUpGraniteSpeed = upGraniteSpeed;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
         #endregion
         #region Spectrum

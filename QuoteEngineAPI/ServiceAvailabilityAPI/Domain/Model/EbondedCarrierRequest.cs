@@ -532,6 +532,44 @@ namespace ServiceAvailabilityAPI.Models
             }
         }
 
+        public class ATTWholesaleRequest
+        {
+            [Serializable]
+            public class PrequalRequest
+            {
+                public string requestId { get; set; }
+
+                [JsonProperty("channel")]
+                public const string channel = "Wholesale";
+
+                [JsonProperty("requestedProduct")]
+                public static readonly List<string> requestedProduct = new List<string> { "IPBB", "HSIAE" };
+
+                public List<PrequalAddressRequest> addresses { get; set; }
+
+                public PrequalRequest()
+                {
+                    addresses = new List<PrequalAddressRequest>();
+                }
+            }
+
+            [Serializable]
+            public class PrequalAddressRequest
+            {
+                public string addresssName { get; set; }
+
+                public string address { get; set; }
+
+                public string city { get; set; }
+
+                public string state { get; set; }
+
+                public string zip { get; set; }
+
+                public int order { get; set; }
+            }
+        }
+
         /// <summary>
         /// Represents a request to check the availability of services from AT&amp;T.
         /// </summary>
