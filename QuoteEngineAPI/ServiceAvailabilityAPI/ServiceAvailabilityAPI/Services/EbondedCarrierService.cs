@@ -2624,141 +2624,172 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
-                AccessToken access_token = await GetLumenToken();
+                string cachedLumenResponse = await _ebondedCarrierRepository.GetApiCachedResponseAsync(quoteRequestLocationProductId, "Lumen");
+                bool isSuccess = false;
+                string result = string.Empty;
+                LSR_PO_RESP LumenResponse = new LSR_PO_RESP();
+                var soapInspector = new SoapInspectorBehavior();
 
-                if (!string.IsNullOrEmpty(access_token.token))
+                if (!string.IsNullOrEmpty(cachedLumenResponse))
                 {
-                    LSR_PO_REQ clRequest = new LSR_PO_REQ();
-                    clRequest = await LumenRequestMapper(location, quoteRequestLocationProductId);
-                    ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader _tmlHeader =
-                        LumenHeaderMapper();
+                    result = SoapInspectorBehavior.ExtractResponseTagValue(cachedLumenResponse);
+                    _logger.LogInformation($"Lumen Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}].");
+                }
 
-                    var binding = new BasicHttpsBinding();
-                    var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
-                    var channelFactory = new ChannelFactory<CenturyLinkService.lsrport>(
-                        binding,
-                        endpoint
-                    );                    
-                    var serviceClient = channelFactory.CreateChannel();
-                    LSR_PO_RESP LumenResponse = new LSR_PO_RESP();
+                if (string.IsNullOrEmpty(cachedLumenResponse))
+                {
+                    AccessToken access_token = await GetLumenToken();
 
-                    bool isSuccess = false;
-                    int retryCount = 0;
-                    string result = string.Empty;
-
-                    while (!isSuccess && retryCount < 5)
+                    if (!string.IsNullOrEmpty(access_token.token))
                     {
-                        try
+                        LSR_PO_REQ clRequest = new LSR_PO_REQ();
+                        clRequest = await LumenRequestMapper(location, quoteRequestLocationProductId);
+                        ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader _tmlHeader =
+                            LumenHeaderMapper();
+
+                        var binding = new BasicHttpsBinding();
+                        var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
+                        var channelFactory = new ChannelFactory<CenturyLinkService.lsrport>(
+                            binding,
+                            endpoint
+                        );
+                        channelFactory.Endpoint.EndpointBehaviors.Add(soapInspector);
+                        var serviceClient = channelFactory.CreateChannel();
+                        
+                        isSuccess = false;
+                        int retryCount = 0;
+                        result = string.Empty;
+
+                        while (!isSuccess && retryCount < 5)
                         {
-                            using (new OperationContextScope((IClientChannel)serviceClient))
+                            try
                             {
-                                HttpRequestMessageProperty request = new HttpRequestMessageProperty();
-
-                                MessageHeader tmlHeader = MessageHeader.CreateHeader(
-                                    "tMLHeader",
-                                    "http://tml.t1m1.org/tML.Transport.xsd",
-                                    _tmlHeader
-                                );
-
-                                OperationContext.Current.OutgoingMessageHeaders.Add(tmlHeader);
-                                request.Headers["Authorization"] = string.Format(
-                                    "Bearer {0}",
-                                    access_token.token
-                                );
-
-                                OperationContext.Current.OutgoingMessageProperties[
-                                    HttpRequestMessageProperty.Name
-                                ] = request;
-
-                                result = await serviceClient.processSyncRequestAsync(
-                                    Serializer.SerializeToXmlString(clRequest)
-                               );
-
-                                if (!string.IsNullOrEmpty(result))
+                                using (new OperationContextScope((IClientChannel)serviceClient))
                                 {
-                                    isSuccess = true;
-                                    break;
+                                    HttpRequestMessageProperty request = new HttpRequestMessageProperty();
+
+                                    MessageHeader tmlHeader = MessageHeader.CreateHeader(
+                                        "tMLHeader",
+                                        "http://tml.t1m1.org/tML.Transport.xsd",
+                                        _tmlHeader
+                                    );
+
+                                    OperationContext.Current.OutgoingMessageHeaders.Add(tmlHeader);
+                                    request.Headers["Authorization"] = string.Format(
+                                        "Bearer {0}",
+                                        access_token.token
+                                    );
+
+                                    OperationContext.Current.OutgoingMessageProperties[
+                                        HttpRequestMessageProperty.Name
+                                    ] = request;
+
+                                    result = await serviceClient.processSyncRequestAsync(
+                                        Serializer.SerializeToXmlString(clRequest)
+                                   );
+
+                                    if (!string.IsNullOrEmpty(result))
+                                    {
+                                        isSuccess = true;
+                                        break;
+                                    }
+                                    else
+                                    {
+                                        retryCount++;
+                                    }
+                                }
+                            }
+                            catch (Exception ex) when (ex is TimeoutException || ex is CommunicationException)
+                            {
+                                if (StringHelper.CompareString(ex.Message, "unauthorized", StringHelper.ComparisonType.Contains))
+                                {
+                                    _logger.LogInformation($"{LoggingUtils.GetCallerName()}: {quoteRequestLocationProductId} | Got Un-Authorized from Lumen Error: {ex.Message}");
+
+                                    access_token = await GetLumenToken(true);
                                 }
                                 else
                                 {
-                                    retryCount++;
+                                    _logger.LogInformation($"{LoggingUtils.GetCallerName()}: {quoteRequestLocationProductId} | Got Error from Lumen: {ex.Message} | Waiting for 5s before Querying again");
+
+                                    Thread.Sleep(5000);
                                 }
-                            }                            
-                        }
-                        catch (Exception ex) when (ex is TimeoutException || ex is CommunicationException)
-                        {
-                            if (StringHelper.CompareString(ex.Message, "unauthorized", StringHelper.ComparisonType.Contains))
-                            {
-                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: {quoteRequestLocationProductId} | Got Un-Authorized from Lumen Error: {ex.Message}");
 
-                                access_token = await GetLumenToken(true);
+                                retryCount++;
+
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: {quoteRequestLocationProductId} | Retry Attempt #: {retryCount}");
                             }
-                            else
-                            {
-                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: {quoteRequestLocationProductId} | Got Error from Lumen: {ex.Message} | Waiting for 5s before Querying again");
+                        }                       
 
-                                Thread.Sleep(5000);
-                            }
+                        channelFactory.Close();
 
-                            retryCount++;
-
-                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: {quoteRequestLocationProductId} | Retry Attempt #: {retryCount}");
-                        }
-                    }
-
-                    LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
-
-                    channelFactory.Close();
-
-                    _logger.LogInformation(
-                        $"Lumen Response: {quoteRequestLocationProductId} | {Serializer.SerializeToXmlString(LumenResponse)}"
-                    );
-                    
-                    if (
-                        isSuccess
-                        && LumenResponse?.ADDR_VAL_RESP != null
-                        && LumenResponse?.ADDR_VAL_RESP?.SVC_ADDR_INFO?.SVC_ADDR_RANGE?.Length > 0
-                    )
-                    {
-                        DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
-                        alternateAddress = LumenAltAddressMapper(
-                            LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE
-                        );
-                    }
-
-                    //Save Lumen Response
-                    if (
-                        await _ebondedCarrierRepository.SaveLumenRepsonse(
-                            LumenResponseMapper(
-                                LumenResponse,
-                                requestId,
-                                quoteRequestLocationProductId
-                            )
-                        )
-                    )
-                    {
-                        dto = new();
-                        //dto.QuoteRequestId = requestId;
-                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
-                        dto.PrequalResponse = Serializer.SerializeToXmlString(LumenResponse);
-                        dto.Status = "success";
+                        
                     }
                     else
                     {
+                        _logger.LogInformation("EbondedCarrierService Lumen Token failed");
                         dto = new();
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
                         dto.PrequalResponse = false;
                         dto.Status = "failed";
                         return dto;
                     }
                 }
+
+                LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
+
+                _logger.LogInformation(
+                  "EbondedCarrierService:QueryLumenPrequal -  Response for QuoteRequestLocationProductId - "
+                      + quoteRequestLocationProductId + " recieved from " + (string.IsNullOrEmpty(cachedLumenResponse) ? "API" : "Cache(database)")
+                      + " - "
+                      + result
+                 );
+
+                if (
+                    isSuccess
+                    && LumenResponse?.ADDR_VAL_RESP != null
+                    && LumenResponse?.ADDR_VAL_RESP?.SVC_ADDR_INFO?.SVC_ADDR_RANGE?.Length > 0
+                )
+                {
+                    DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
+                    alternateAddress = LumenAltAddressMapper(
+                        LumenResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE
+                    );
+                }
+
+                //Save Lumen Response
+                if (
+                    await _ebondedCarrierRepository.SaveLumenRepsonse(
+                        LumenResponseMapper(
+                            LumenResponse,
+                            requestId,
+                            quoteRequestLocationProductId,
+                            out bool saveResponseToCache
+                        )
+                    )
+                )
+                {
+                    dto = new();
+                    //dto.QuoteRequestId = requestId;
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = Serializer.SerializeToXmlString(LumenResponse);
+                    dto.Status = "success";
+
+                    if (string.IsNullOrEmpty(cachedLumenResponse) && saveResponseToCache)
+                    {
+                        _ebondedCarrierRepository.SaveApiResponseToCache(
+                        quoteRequestLocationProductId,
+                        soapInspector.soapRequestForCache,
+                        soapInspector.rawSoapResponseXml,
+                                "Lumen"
+                           );
+                    }
+                }
                 else
                 {
-                    _logger.LogInformation("EbondedCarrierService Lumen Token failed");
                     dto = new();
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
                     dto.PrequalResponse = false;
                     dto.Status = "failed";
                     return dto;
@@ -3325,84 +3356,98 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
-                bool isSuccess = false;
-                int retryCount = 0;
-                EbondedCarrierRequest.Windstream.WindstreamRequest WSRequest =
-                    WindstreamRequestMapper(location);
-                WindstreamResponse.WindstreamPrequalResponse WindstreamResponse =
-                    new WindstreamResponse.WindstreamPrequalResponse();
                 string responseWS = string.Empty;
+                string windstreamRequestForLogging = string.Empty;
+                WindstreamResponse.WindstreamPrequalResponse windstreamResponse =
+                        new WindstreamResponse.WindstreamPrequalResponse();
 
-                while (!isSuccess && retryCount < 5)
+                string cachedWindstreamResponse = await _ebondedCarrierRepository.GetApiCachedResponseAsync(quoteRequestLocationProductId, "Windstream");
+
+                if (!string.IsNullOrEmpty(cachedWindstreamResponse))
                 {
-                    string jsonRequest = JsonConvert.SerializeObject(
-                        WSRequest,
-                        new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
-                    );
+                    responseWS = cachedWindstreamResponse;
+                    _logger.LogInformation($"Windstream Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}].");
+                }
 
-                    string windstreamRequestForLogging = jsonRequest;                    
+                if (string.IsNullOrEmpty(cachedWindstreamResponse))
+                {
+                    bool isSuccess = false;
+                    int retryCount = 0;
+                    EbondedCarrierRequest.Windstream.WindstreamRequest WSRequest =
+                        WindstreamRequestMapper(location);
+                    responseWS = string.Empty;
 
-                    windstreamRequestForLogging = windstreamRequestForLogging
-                        .Replace(WSRequest.UserInfo.Username, "")
-                        .Replace(WSRequest.UserInfo.Password, "");
-
-                    //used for debugging
-                    _logger.LogInformation(
-                        "EbondedCarrierService:QueryWindstreamPrequal - Request for QuoteRequestLocationProductId - "
-                            + quoteRequestLocationProductId
-                            + " - "
-                            + windstreamRequestForLogging
-                    );
-
-                    using (var httpClient = new HttpClient())
+                    while (!isSuccess && retryCount < 5)
                     {
-                        httpClient.DefaultRequestHeaders.Accept.Clear();
+                        string jsonRequest = JsonConvert.SerializeObject(
+                            WSRequest,
+                            new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
+                        );
 
-                        ServicePointManager.Expect100Continue = true;
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                        var content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
-                        var responseObj = await httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content);
+                        windstreamRequestForLogging = jsonRequest;
 
-                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Windstream Response Status: {responseObj.StatusCode}");
+                        windstreamRequestForLogging = windstreamRequestForLogging
+                            .Replace(WSRequest.UserInfo.Username, "")
+                            .Replace(WSRequest.UserInfo.Password, "");
 
-                        if (responseObj.StatusCode == HttpStatusCode.OK)
+                        //used for debugging
+                        _logger.LogInformation(
+                            "EbondedCarrierService:QueryWindstreamPrequal - Request for QuoteRequestLocationProductId - "
+                                + quoteRequestLocationProductId
+                                + " - "
+                                + windstreamRequestForLogging
+                        );
+
+                        using (var httpClient = new HttpClient())
                         {
+                            httpClient.DefaultRequestHeaders.Accept.Clear();
 
-                            responseWS = await responseObj.Content.ReadAsStringAsync();
+                            ServicePointManager.Expect100Continue = true;
+                            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                            var content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
+                            var responseObj = await httpClient.PostAsync(_config.WindstreamAPIConfig.APIUrl, content);
 
-                            if (StringHelper.CompareString(responseWS, "502 Bad Gateway", StringHelper.ComparisonType.Contains))
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Windstream Response Status: {responseObj.StatusCode}");
+
+                            if (responseObj.StatusCode == HttpStatusCode.OK)
                             {
-                                isSuccess = false;
-                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) - API returned - 502 Bad Gateway. Sleeping for 5s before Querying Windstream again.");
+
+                                responseWS = await responseObj.Content.ReadAsStringAsync();
+
+                                if (StringHelper.CompareString(responseWS, "502 Bad Gateway", StringHelper.ComparisonType.Contains))
+                                {
+                                    isSuccess = false;
+                                    _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) - API returned - 502 Bad Gateway. Sleeping for 5s before Querying Windstream again.");
+
+                                    Thread.Sleep(5000);
+                                    retryCount++;
+
+                                    _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Retry Attempt #: {retryCount}");
+
+                                }
+                                else
+                                {
+                                    isSuccess = true;
+                                    break;
+                                }
+                            }
+                            else
+                            {
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Sleeping for 5s before Querying Windstream again");
 
                                 Thread.Sleep(5000);
                                 retryCount++;
 
                                 _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Retry Attempt #: {retryCount}");
-
                             }
-                            else
-                            {
-                                isSuccess = true;
-                                break;
-                            }
-                        }
-                        else
-                        {
-                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Sleeping for 5s before Querying Windstream again");
-
-                            Thread.Sleep(5000);
-                            retryCount++;
-
-                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Retry Attempt #: {retryCount}");
                         }
                     }
+
                 }
-                
-                
+
                 _logger.LogInformation(
                     "EbondedCarrierService:QueryWindstreamPrequal -  Response for QuoteRequestLocationProductId - "
-                        + quoteRequestLocationProductId
+                        + quoteRequestLocationProductId + " recieved from " + (string.IsNullOrEmpty(cachedWindstreamResponse) ? "API" : "Cache(database)")
                         + " - "
                         + responseWS
                 );
@@ -3417,19 +3462,21 @@ namespace EbondedCarrier.Services
                         responseWS = responseWS
                             .Replace("[]", "{}")
                             .Replace("\"addressInfo\":{}", "\"addressInfo\":[]");
-                    WindstreamResponse =
+                    windstreamResponse =
                         JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(
                             responseWS
                         );
                 }
 
+                bool saveResponseToCache = false;
                 //Save windstream Response
                 if (
                     await _ebondedCarrierRepository.SaveWindstreamResponse(
                         WindstreamResponseMapper(
-                            WindstreamResponse,
+                            windstreamResponse,
                             requestId,
-                            quoteRequestLocationProductId
+                            quoteRequestLocationProductId,
+                            out saveResponseToCache
                         )
                     )
                 )
@@ -3440,6 +3487,16 @@ namespace EbondedCarrier.Services
                     dto.RequestId = requestId;
                     dto.PrequalResponse = responseWS;
                     dto.Status = "success";
+
+                    if (string.IsNullOrEmpty(cachedWindstreamResponse) && saveResponseToCache)
+                    {
+                        _ebondedCarrierRepository.SaveApiResponseToCache(
+                             quoteRequestLocationProductId,
+                              windstreamRequestForLogging.ToString(),
+                              responseWS.ToString(),
+                              "Windstream"
+                         );
+                    }
                 }
                 else
                 {
@@ -8214,6 +8271,7 @@ namespace EbondedCarrier.Services
         /// <param name="LumenPrequalReponse">The Lumen prequalification response object.</param>
         /// <param name="RequestID">The unique identifier for the request.</param>
         /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+        /// <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
         /// <returns>A DataTable containing the mapped Lumen prequalification response data.</returns>
         /// <remarks>
         /// This function processes the Lumen prequalification response and maps the relevant data to a DataTable.
@@ -8224,7 +8282,8 @@ namespace EbondedCarrier.Services
         public DataTable LumenResponseMapper(
             LSR_PO_RESP LumenPrequalReponse,
             int RequestID,
-            int QuoteLocationProductID
+            int QuoteLocationProductID,
+            out bool saveResponseToCache
         )
         {
             DataTable dt = _ebondedCarrierRepository.LumenResponse();
@@ -8233,6 +8292,7 @@ namespace EbondedCarrier.Services
             string currProduct = "";
             string copperFastestDownload = "0";
             string currentDownload = "";
+            saveResponseToCache = true;
 
             if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP != null)
             {
@@ -8525,6 +8585,18 @@ namespace EbondedCarrier.Services
                 dr["GraniteSpeed"] = "";
                 dr["GraniteSpeedUnit"] = "";
                 dt.Rows.Add(dr);
+            }
+
+            if (dt?.Rows?.Count > 0)
+            {
+                if (dt.AsEnumerable().Any(row => StringHelper.CompareString(row.Field<string>("PrequalStatus")?.ToLower(), "Failed", StringHelper.ComparisonType.Equals)))
+                {
+                    saveResponseToCache = false;
+                }
+            }
+            else
+            {
+                saveResponseToCache = false;
             }
 
             return dt;
@@ -9325,6 +9397,7 @@ namespace EbondedCarrier.Services
         /// <param name="Response">The WindstreamPrequalResponse object containing the response data from the Windstream API.</param>
         /// <param name="requestID">The unique identifier for the request.</param>
         /// <param name="locationProductID">The unique identifier for the location product.</param>
+        /// <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
         /// <returns>A DataTable containing the mapped response data with the necessary columns and values.</returns>
         /// <remarks>
         /// This function takes a WindstreamPrequalResponse object, requestID, and locationProductID as input parameters.
@@ -9336,7 +9409,8 @@ namespace EbondedCarrier.Services
         DataTable WindstreamResponseMapper(
             WindstreamResponse.WindstreamPrequalResponse Response,
             int requestID,
-            int locationProductID
+            int locationProductID,
+            out bool saveResponseToCache
         )
         {
             DataTable dt = _ebondedCarrierRepository.WindstreamResponse();
@@ -9381,6 +9455,7 @@ namespace EbondedCarrier.Services
                 dr["MRC"] = 0;
                 dr["NRC"] = 0;
                 dr["PrequalStatus"] = "Failed";
+                saveResponseToCache = false;
                 dr["GraniteProductFamily"] = "Broadband";
                 dr["GraniteProductType"] = "";
                 dr["GraniteProductDescription"] = "INTERNET ACCESS";
@@ -9444,6 +9519,7 @@ namespace EbondedCarrier.Services
                 }
 
                 dr["PrequalStatus"] = "Passed";
+                saveResponseToCache = true;
                 dr["GraniteProductFamily"] = "Broadband";
                 dr["GraniteProductType"] = "";
                 dr["GraniteProductDescription"] = "INTERNET ACCESS";
@@ -9467,7 +9543,7 @@ namespace EbondedCarrier.Services
             }
 
             return dt;
-        }
+        }       
         #endregion
         #endregion
     }
