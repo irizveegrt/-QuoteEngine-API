@@ -6,6 +6,7 @@ using System.ServiceModel.Description;
 using System.ServiceModel.Dispatcher;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace Domain.Model
 {
@@ -30,8 +31,10 @@ namespace Domain.Model
     {
         private readonly SoapMessageInspector inspector_ = new SoapMessageInspector();
 
-        public string LastRequestXml => inspector_.LastRequestXml;
-        public string LastResponseXml => inspector_.LastResponseXml;
+        public string rawSoapRequestXml => inspector_.LastRequestXml;
+        public string rawSoapResponseXml => inspector_.LastResponseXml;
+        public string soapRequestForCache =>
+           inspector_?.LastRequestXml?.Replace("s:mustUnderstand=\"1\"", "");
 
         public void AddBindingParameters(ServiceEndpoint endpoint, BindingParameterCollection bindingParameters)
         {
@@ -48,6 +51,39 @@ namespace Domain.Model
         public void ApplyClientBehavior(ServiceEndpoint endpoint, ClientRuntime clientRuntime)
         {
             clientRuntime.ClientMessageInspectors.Add(inspector_);
+        }
+
+        public static string ExtractResponseTagValue(string responseXml)
+        {
+            try
+            {
+                XDocument doc = XDocument.Parse(responseXml);
+                var responseTag = FindDeepElement(doc.Root, "response").Value;
+                return responseTag ?? string.Empty;
+            }
+            catch (Exception ex)
+            {
+                return string.Empty;
+            }
+        }
+
+        private static XElement FindDeepElement(XElement element, string tagName)
+        {
+            if (element.Name.LocalName == tagName)
+            {
+                return element;
+            }
+
+            foreach (var childElement in element.Elements())
+            {
+                var foundElement = FindDeepElement(childElement, tagName);
+                if (foundElement != null)
+                {
+                    return foundElement;
+                }
+            }
+
+            return null;
         }
     }
 }
