@@ -8,6 +8,7 @@ using Domain.Model;
 using Domain.Repositories;
 using Domain.SAModel;
 using DomainQE.Models;
+using EbondedCarrier.Services;
 using EventBus.Messages.Events;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,7 @@ using Newtonsoft.Json.Linq;
 using QE.Business.Entities;
 using RestSharp;
 using RestSharp.Authenticators;
+using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
 using static NetworkIntelligence.Services.NetworkIntelligenceService;
@@ -85,6 +87,8 @@ namespace ServiceAvailabilityAPI.Controllers
         /// </summary>
         private readonly CmsService _cmsService;
 
+        private readonly EbondedCarrierService _ebondedCarrierService;
+
         /// <summary>
         /// Initializes a new instance of the ServiceAvailabilityController class.
         /// </summary>
@@ -107,7 +111,8 @@ namespace ServiceAvailabilityAPI.Controllers
             PimService pimService,
             CmsApiClient cmsApiClient,
             CmsService cmsService,
-            CurrencyRespository currencyRespository
+            CurrencyRespository currencyRespository,
+            EbondedCarrierService ebondedCarrierService
         )
         {
             _config = config.CurrentValue;
@@ -117,7 +122,7 @@ namespace ServiceAvailabilityAPI.Controllers
             _currencyRespository = currencyRespository;
             _networkIntelligenceService = networkIntelligenceService;
             _broadbandRepository = broadbandRepository;
-
+            _ebondedCarrierService = ebondedCarrierService;
             _diaService = diaService;
 
             _pimService = pimService;
@@ -303,6 +308,12 @@ namespace ServiceAvailabilityAPI.Controllers
                 );
             }
             return _pimResponse;
+        }
+
+        [HttpPost("VerizonV2Address")]
+        public async Task<EbondedCarrierRequest.Verizon.V2AddressInput> CheckVerizonV2Address(int quoteLocationProductID)
+        {
+            return await _ebondedCarrierService.VerizonV2AddressMapper(quoteLocationProductID);
         }
 
         /// <summary>

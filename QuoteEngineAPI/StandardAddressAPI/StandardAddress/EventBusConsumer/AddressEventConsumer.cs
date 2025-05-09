@@ -146,6 +146,8 @@ namespace StandardAddressAPI.EventBusConsumer
                 var _list = context.Message.eventlist;
                 string companyID = string.Empty;
 
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestID);
+
                 if (string.IsNullOrEmpty(context.Message.CompanyID))
                 {
                     companyID = "A3";
