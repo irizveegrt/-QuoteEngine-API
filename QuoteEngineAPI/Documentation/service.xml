@@ -36052,13 +36052,14 @@
             LSR_INQUIRY_HDR_Type, LOOP_QUAL_REQ, and SVC_ADDR_GRP.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.LumenResponseMapper(ServiceAvailabilityAPI.Handlers.Lumen.LSR_PO_RESP,System.Int32,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.LumenResponseMapper(ServiceAvailabilityAPI.Handlers.Lumen.LSR_PO_RESP,System.Int32,System.Int32,System.Boolean@)">
             <summary>
             Maps the Lumen prequalification response to a DataTable.
             </summary>
             <param name="LumenPrequalReponse">The Lumen prequalification response object.</param>
             <param name="RequestID">The unique identifier for the request.</param>
             <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+            <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
             <returns>A DataTable containing the mapped Lumen prequalification response data.</returns>
             <remarks>
             This function processes the Lumen prequalification response and maps the relevant data to a DataTable.
@@ -36183,13 +36184,14 @@
             The Options properties (Modem_rental, Bandwidth_needed, and Static_ips) are set with default values or values from the RequestLocation object.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.WindstreamResponseMapper(ServiceAvailabilityAPI.Models.WindstreamResponse.WindstreamPrequalResponse,System.Int32,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.WindstreamResponseMapper(ServiceAvailabilityAPI.Models.WindstreamResponse.WindstreamPrequalResponse,System.Int32,System.Int32,System.Boolean@)">
             <summary>
             Maps the WindstreamPrequalResponse object to a DataTable with the necessary columns and values.
             </summary>
             <param name="Response">The WindstreamPrequalResponse object containing the response data from the Windstream API.</param>
             <param name="requestID">The unique identifier for the request.</param>
             <param name="locationProductID">The unique identifier for the location product.</param>
+            <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
             <returns>A DataTable containing the mapped response data with the necessary columns and values.</returns>
             <remarks>
             This function takes a WindstreamPrequalResponse object, requestID, and locationProductID as input parameters.
