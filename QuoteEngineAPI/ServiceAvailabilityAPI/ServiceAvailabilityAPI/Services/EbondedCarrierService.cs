@@ -6256,7 +6256,7 @@ namespace EbondedCarrier.Services
 
         public async Task<ATTV2.PrequalResponse> QueryATTV2Prequal(int quoteLocationProductId)
         {
-            //87124
+            //87124 - 79873
             ATTV2.PrequalResponse response = new ATTV2.PrequalResponse();
             var client = new HttpClient();
             client.DefaultRequestHeaders.Accept.Clear();
@@ -6274,6 +6274,10 @@ namespace EbondedCarrier.Services
                 Encoding.UTF8,
                 "application/json"
             );
+
+            string traceId = new UUID().ToString();
+            string transactionId = new UUID().ToString();
+
             _logger.LogInformation($"ATT:\n{JsonConvert.SerializeObject(prequalRequest)}");
             var httpRequestMessage = new HttpRequestMessage
             {
@@ -6291,11 +6295,11 @@ namespace EbondedCarrier.Services
                     },
                     {
                         "x-trace-id",
-                        "2b733ff1-03c9-4714-a5ec-803ec67b4c8e"
+                        traceId
                     },
                     {
                         "x-transaction-id",
-                        "7d610dde-f007-42a7-a67d-715e791f22f0"
+                        transactionId
                     },
                     {
                         "source",
@@ -7445,13 +7449,37 @@ namespace EbondedCarrier.Services
         {
             bool qualified = false;
             bool isFTTB = false;
-            GraniteSpeedAndUnit fastestDownGraniteSpeed = new GraniteSpeedAndUnit(string.Empty);
-            GraniteSpeedAndUnit fastestUpGraniteSpeed = new GraniteSpeedAndUnit(string.Empty);
+            GraniteSpeedAndUnit fttbFastestDownload = new GraniteSpeedAndUnit(string.Empty);
+            GraniteSpeedAndUnit fttbFastestUpload = new GraniteSpeedAndUnit(string.Empty);
+            GraniteSpeedAndUnit dslFastestDownload = new GraniteSpeedAndUnit(string.Empty);
+            GraniteSpeedAndUnit dslFastestUpload = new GraniteSpeedAndUnit(string.Empty);
+            string locationServiceStatus = string.Empty;
+            bool addressMatch = false;
 
             if (prequalResponse.addressResponse != null && prequalResponse.addressResponse.Count() > 0)
             {
                 var firstAddressResponse = prequalResponse.addressResponse[0];
 
+                #region Address Match Process
+                if (
+                    firstAddressResponse.place?.error?.Count() > 0
+                    && firstAddressResponse.place?.validGeographicAddress == null
+                    && firstAddressResponse.place.error.Any(err => 
+                        StringHelper.CompareString(err.message, "Fail", StringHelper.ComparisonType.Equals)
+                        && StringHelper.CompareString(err.description, "Address Not Found", StringHelper.ComparisonType.Equals)
+                    )
+                )
+                {
+                    addressMatch = false;
+                }
+                else
+                {
+                    addressMatch = true;
+                    // Further, each Valid Address Type?
+                }
+                #endregion
+
+                #region Prequalification Process
                 if (
                     firstAddressResponse?.qualifiedProducts != null
                     && firstAddressResponse.qualifiedProducts.Count() > 0
@@ -7465,7 +7493,67 @@ namespace EbondedCarrier.Services
                         && firstAddressResponse.serviceQualificationItem.Count() > 0
                      )
                     {
-                        foreach (var item in firstAddressResponse.serviceQualificationItem)
+                        #region Find Fast Speed
+                        var fttbServices = firstAddressResponse.serviceQualificationItem.Where(val =>
+                            firstAddressResponse.qualifiedProducts.Any(qual =>
+                                StringHelper.CompareString(qual, val.service?.name, StringHelper.ComparisonType.Equals)
+                            ) && StringHelper.CompareString(val.service?.serviceSpecification?.name, "FTTB", StringHelper.ComparisonType.Contains)
+                        ).ToList();
+
+                        var dslServices = firstAddressResponse.serviceQualificationItem.Where(val =>
+                            firstAddressResponse.qualifiedProducts.Any(qual =>
+                                StringHelper.CompareString(qual, val.service?.name, StringHelper.ComparisonType.Equals)
+                            ) && !StringHelper.CompareString(val.service?.serviceSpecification?.name, "FTTB", StringHelper.ComparisonType.Contains)
+                        ).ToList();
+
+                        #region Speed Finder
+                        void findFastestSpeed(List<ATTV2.ServiceQualificationItem> services, ref GraniteSpeedAndUnit fastestDL, ref GraniteSpeedAndUnit fastestUL)
+                        {
+                            foreach (var item in services)
+                            {
+                                if (
+                                    StringHelper.CompareString(item.service.availability, "true", StringHelper.ComparisonType.Equals)
+                                    && item.service.serviceCharacteristic != null
+                                    && item.service.serviceCharacteristic.Count() > 0
+                                )
+                                {
+                                    var downStreamSpeed = item.service.serviceCharacteristic.Where(d =>
+                                        StringHelper.CompareString(d.name, "downStreamSpeed", StringHelper.ComparisonType.Equals)
+                                        && !string.IsNullOrEmpty(d.value)
+                                    ).FirstOrDefault();
+                                    var upStreamSpeed = item.service.serviceCharacteristic.Where(u =>
+                                        StringHelper.CompareString(u.name, "upStreamSpeed", StringHelper.ComparisonType.Equals)
+                                        && !string.IsNullOrEmpty(u.value)
+                                    ).FirstOrDefault();
+
+                                    if (downStreamSpeed != null)
+                                    {
+                                        GraniteSpeedAndUnit downGraniteSpeed = new GraniteSpeedAndUnit(downStreamSpeed.value);
+
+                                        if (downGraniteSpeed.getSpeedInKbps() > fastestDL.getSpeedInKbps())
+                                        {
+                                            fastestDL = downGraniteSpeed;
+                                        }
+                                    }
+
+                                    if (upStreamSpeed != null)
+                                    {
+                                        GraniteSpeedAndUnit upGraniteSpeed = new GraniteSpeedAndUnit(upStreamSpeed.value);
+
+                                        if (upGraniteSpeed.getSpeedInKbps() > fastestUL.getSpeedInKbps())
+                                        {
+                                            fastestUL = upGraniteSpeed;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        findFastestSpeed(fttbServices, ref fttbFastestDownload, ref fttbFastestUpload);
+                        findFastestSpeed(dslServices, ref dslFastestDownload, ref dslFastestUpload);
+                        #endregion
+
+                        /*foreach (var item in fttbServices)
                         {
                             if (
                                 StringHelper.CompareString(item.service.availability, "true", StringHelper.ComparisonType.Equals)
@@ -7473,7 +7561,7 @@ namespace EbondedCarrier.Services
                                 && item.service.serviceCharacteristic.Count() > 0
                             )
                             {
-                                var downStreamSpeed = item.service.serviceCharacteristic.Where(d => 
+                                var downStreamSpeed = item.service.serviceCharacteristic.Where(d =>
                                     StringHelper.CompareString(d.name, "downStreamSpeed", StringHelper.ComparisonType.Equals)
                                     && !string.IsNullOrEmpty(d.value)
                                 ).FirstOrDefault();
@@ -7486,9 +7574,9 @@ namespace EbondedCarrier.Services
                                 {
                                     GraniteSpeedAndUnit downGraniteSpeed = new GraniteSpeedAndUnit(downStreamSpeed.value);
 
-                                    if (downGraniteSpeed.getSpeedInKbps() > fastestDownGraniteSpeed.getSpeedInKbps())
+                                    if (downGraniteSpeed.getSpeedInKbps() > fttbFastestDownload.getSpeedInKbps())
                                     {
-                                        fastestDownGraniteSpeed = downGraniteSpeed;
+                                        fttbFastestDownload = downGraniteSpeed;
                                     }
                                 }
 
@@ -7496,15 +7584,36 @@ namespace EbondedCarrier.Services
                                 {
                                     GraniteSpeedAndUnit upGraniteSpeed = new GraniteSpeedAndUnit(upStreamSpeed.value);
 
-                                    if (upGraniteSpeed.getSpeedInKbps() > fastestUpGraniteSpeed.getSpeedInKbps())
+                                    if (upGraniteSpeed.getSpeedInKbps() > fttbFastestUpload.getSpeedInKbps())
                                     {
-                                        fastestUpGraniteSpeed = upGraniteSpeed;
+                                        fttbFastestUpload = upGraniteSpeed;
                                     }
                                 }
                             }
+                        }*/
+
+                        #endregion
+
+                        #region Location Service Status
+                        var fttbData = firstAddressResponse.serviceQualificationItem.Where(item =>
+                                StringHelper.CompareString(item?.service?.name, "FTTBData", StringHelper.ComparisonType.Equals)
+                        ).FirstOrDefault();
+
+                        if (fttbData != null)
+                        {
+                            var foundFiberStatusColor = fttbData.service?.serviceCharacteristic?.Where(data =>
+                                    StringHelper.CompareString(data.name, "BuildingFiberStatus.color", StringHelper.ComparisonType.Equals)
+                            ).FirstOrDefault();
+
+                            if (foundFiberStatusColor != null)
+                            {
+                                locationServiceStatus = foundFiberStatusColor.value;
+                            }
                         }
+                        #endregion
                     }
                 }
+                #endregion
             }
         }
         #endregion

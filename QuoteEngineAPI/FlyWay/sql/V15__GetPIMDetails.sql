@@ -22,7 +22,7 @@ GO
 
 -- Alter procedure IE: create with parameters, headers and example
 
-ALTER   PROCEDURE [InternalService].[GetPIMDetailsByLocationProduct]( 
+CREATE OR ALTER   PROCEDURE [InternalService].[GetPIMDetailsByLocationProduct]( 
 	@SessionID              BIGINT = 0,  
 	@QuoteLocationProductID		INT, 
 	@MachineName            VARCHAR(100) = NULL,  
