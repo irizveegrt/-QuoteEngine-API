@@ -2224,6 +2224,14 @@
             <param name="suiteNumber"></param>
             <param name="addressExtras"></param>
         </member>
+        <member name="M:Domain.Model.SubLocation.#ctor(System.String,System.String,System.String,System.Boolean)">
+            <summary>
+            Constructor to initialize the values and load the accordingly.
+            </summary>
+            <param name="suiteName"></param>
+            <param name="suiteNumber"></param>
+            <param name="addressExtras"></param>
+        </member>
         <member name="P:Domain.Model.SubLocation.StructureType">
             <summary>
             Type of Structure, IE: Bldg, Pier, Basement
@@ -2248,6 +2256,12 @@
             <summary>
             List of Units, could be: Ste A, Ste 125 Rm A etc.
             </summary>
+        </member>
+        <member name="M:Domain.Model.SubLocation.ToAddressLine">
+            <summary>
+            Returns the Sub Location informatin parsed to a single address line
+            </summary>
+            <returns>The Sub Locations as a single string, IE for Address line 2</returns>
         </member>
         <member name="F:Domain.Model.SubLocation.TypesOfStructures">
             <summary>

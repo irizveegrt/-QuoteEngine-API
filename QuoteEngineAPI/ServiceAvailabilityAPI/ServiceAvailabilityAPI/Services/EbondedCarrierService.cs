@@ -6284,12 +6284,19 @@ namespace EbondedCarrier.Services
         public async Task<ATTWholesaleRequest.PrequalAddressRequest> ATTV2RequestMapper(int quoteLocationProductId)
         {
             ATTWholesaleRequest.PrequalAddressRequest addressRequest = new ATTWholesaleRequest.PrequalAddressRequest();
+            DataTable responseTable = _ebondedCarrierRepository.ATTV2Reponse();
 
             var standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteLocationProductId);
 
             if (standardizedAddress != null)
             {
+                SubLocation mySubLoc = new SubLocation(standardizedAddress.SuiteName, standardizedAddress.SuiteNumber, standardizedAddress.AddressExtras, toAddressLine: true);
+
                 addressRequest.addresssName = $"{standardizedAddress.Address1}, {standardizedAddress.City}, {standardizedAddress.State}";
+                if (!string.IsNullOrEmpty(mySubLoc.AddressLine()))
+                {
+                    addressRequest.addresssName += $" {mySubLoc.AddressLine()}";
+                }
                 addressRequest.address = standardizedAddress.Address1;
                 addressRequest.city = standardizedAddress.City;
                 addressRequest.state = standardizedAddress.State;
@@ -6313,7 +6320,8 @@ namespace EbondedCarrier.Services
 
         public async Task<ATTV2.PrequalResponse> QueryATTV2Prequal(int quoteLocationProductId)
         {
-            //87124 - 79873
+            // Qual 87124 - 79873
+            //Not Qual - 87775
             ATTV2.PrequalResponse response = new ATTV2.PrequalResponse();
             var client = new HttpClient();
             client.DefaultRequestHeaders.Accept.Clear();
@@ -6424,15 +6432,19 @@ namespace EbondedCarrier.Services
             )
             {
                 if (
-                    firstProductOffering.product != null
-                    && firstProductOffering.product.place.Count  > 0
+                    firstProductOffering?.product != null
+                    && firstProductOffering?.product?.place != null
+                    && firstProductOffering?.product?.place?.Count  > 0
                 )
                 {
                     // Got an address - maybe qualified
                     var firstPlace = firstProductOffering.product.place.FirstOrDefault();
-                    var firstSubLoc = firstPlace.geographicAddress.geographicSubAddress.FirstOrDefault();
-                    var verizonAddress = firstPlace.geographicAddress;
-                    string addressLine1 = AddressLine1FromParts(
+                    var firstSubLoc = firstPlace.geographicAddress?.geographicSubAddress?.FirstOrDefault();
+                    var verizonAddress = firstPlace?.geographicAddress;
+
+                    if (firstPlace != null && verizonAddress != null)
+                    {
+                        string addressLine1 = AddressLine1FromParts(
                         verizonAddress.houseNumber,
                         verizonAddress.houseNumberSuffix,
                         verizonAddress.streetPrefix,
@@ -6441,16 +6453,17 @@ namespace EbondedCarrier.Services
                         verizonAddress.thoroughfare
                     );
 
-                    responseRow["Address"] = addressLine1;
-                    responseRow["houseNumber"] = verizonAddress.houseNumber;
-                    responseRow["houseNumberSuffix"] = verizonAddress.houseNumberSuffix;
-                    responseRow["streetPrefix"] = verizonAddress.streetPrefix;
-                    responseRow["streetName"] = verizonAddress.streetName;
-                    responseRow["streetSuffix"] = verizonAddress.streetSuffix;
-                    responseRow["Thoroughfare"] = verizonAddress.thoroughfare;
-                    responseRow["City"] = verizonAddress.city;
-                    responseRow["State"] = verizonAddress.stateOrProvince;
-                    responseRow["ZipCode"] = verizonAddress.zipCode;
+                        responseRow["Address"] = addressLine1;
+                        responseRow["houseNumber"] = verizonAddress.houseNumber;
+                        responseRow["houseNumberSuffix"] = verizonAddress.houseNumberSuffix;
+                        responseRow["streetPrefix"] = verizonAddress.streetPrefix;
+                        responseRow["streetName"] = verizonAddress.streetName;
+                        responseRow["streetSuffix"] = verizonAddress.streetSuffix;
+                        responseRow["Thoroughfare"] = verizonAddress.thoroughfare;
+                        responseRow["City"] = verizonAddress.city;
+                        responseRow["State"] = verizonAddress.stateOrProvince;
+                        responseRow["ZipCode"] = verizonAddress.zipCode;
+                    }                    
 
                     if (
                         StringHelper.CompareString(verizonResponse.qualificationResult, "qualified", StringHelper.ComparisonType.Equals)
@@ -6633,7 +6646,24 @@ namespace EbondedCarrier.Services
                     responseRow["ExistingFIOSCustomerIndicator"] = false;
                     responseRow["broadbandQualifiedProduct"] = "";
                     responseRow["PrequalStatus"] = false;
-                    responseRow["Notes"] = "";
+                    string unavailabilityReasons = string.Empty;
+
+                    if (firstProductOffering?.eligibilityUnavailabilityReason != null)
+                    {
+                        foreach (var reason in firstProductOffering.eligibilityUnavailabilityReason)
+                        {
+                            unavailabilityReasons += $"{reason.code}: {reason.label}, ";
+                        }
+                    }
+                    else if (firstProductOffering?.product?.productCharacteristic != null && firstProductOffering?.product?.productCharacteristic?.Count > 0)
+                    {
+                        foreach (var characteristic in firstProductOffering.product.productCharacteristic)
+                        {
+                            unavailabilityReasons += $"{characteristic.name}: {characteristic.value}, ";
+                        }
+                    }
+
+                    responseRow["Notes"] = unavailabilityReasons;
                     verizonResponseTable.Rows.Add(responseRow);
                 }
             }
@@ -7504,12 +7534,28 @@ namespace EbondedCarrier.Services
 
         public void ATTV2ResponseMapper(ATTV2.SuccessPrequalResponse prequalResponse)
         {
-            bool qualified = false;
-            bool isFTTB = false;
+            // Address fields
+            string addressLine1 = string.Empty;
+            string houseNumber = string.Empty;
+            string streetName = string.Empty;
+            string streetThoroughfare = string.Empty;
+            string city = string.Empty;
+            string state = string.Empty;
+            string zipCode = string.Empty;
+
+            string unitType = string.Empty;
+            string unitValue = string.Empty;
+            string levelType = string.Empty;
+            string levelValue = string.Empty;
+            string structureType = string.Empty;
+            string structureValue = string.Empty;
+
             GraniteSpeedAndUnit fttbFastestDownload = new GraniteSpeedAndUnit(string.Empty);
             GraniteSpeedAndUnit fttbFastestUpload = new GraniteSpeedAndUnit(string.Empty);
             GraniteSpeedAndUnit dslFastestDownload = new GraniteSpeedAndUnit(string.Empty);
             GraniteSpeedAndUnit dslFastestUpload = new GraniteSpeedAndUnit(string.Empty);
+            string fttbServiceType = string.Empty;
+            string dslServiceType = string.Empty;
             string locationServiceStatus = string.Empty;
             bool addressMatch = false;
 
@@ -7519,7 +7565,8 @@ namespace EbondedCarrier.Services
 
                 #region Address Match Process
                 if (
-                    firstAddressResponse.place?.error?.Count() > 0
+                    firstAddressResponse?.place != null
+                    && firstAddressResponse.place?.error?.Count() > 0
                     && firstAddressResponse.place?.validGeographicAddress == null
                     && firstAddressResponse.place.error.Any(err => 
                         StringHelper.CompareString(err.message, "Fail", StringHelper.ComparisonType.Equals)
@@ -7532,7 +7579,56 @@ namespace EbondedCarrier.Services
                 else
                 {
                     addressMatch = true;
-                    // Further, each Valid Address Type?
+
+                    if (firstAddressResponse.place?.validGeographicAddress?.Count() > 0)
+                    {
+                        var gisFieldedAddress = firstAddressResponse.place.validGeographicAddress.Where(x =>
+                            StringHelper.CompareString(x.type, "GISFielded", StringHelper.ComparisonType.Equals)
+                        ).FirstOrDefault();
+                        var sagFieldedAddress = firstAddressResponse.place.validGeographicAddress.Where(x =>
+                            StringHelper.CompareString(x.type, "SAGFielded", StringHelper.ComparisonType.Equals)
+                        ).FirstOrDefault();
+                        var sagRangedAddress = firstAddressResponse.place.validGeographicAddress.Where(x =>
+                            StringHelper.CompareString(x.type, "SAGRanged", StringHelper.ComparisonType.Equals)
+                        ).FirstOrDefault();
+
+
+                        if (gisFieldedAddress != null)
+                        {
+                            houseNumber = gisFieldedAddress.streetNr;
+                            streetName = gisFieldedAddress.streetName;
+                            streetThoroughfare = gisFieldedAddress.streetType;
+                            city = gisFieldedAddress.city;
+                            state = gisFieldedAddress.stateOrProvince;
+                            zipCode = gisFieldedAddress.postcode;
+
+                            // TODO SUBLOCs
+                        }
+                        else if (sagFieldedAddress != null)
+                        {
+                            houseNumber = sagFieldedAddress.streetNr;
+                            streetName = sagFieldedAddress.streetName;
+                            streetThoroughfare = sagFieldedAddress.streetType;
+                            city = sagFieldedAddress.city;
+                            state = sagFieldedAddress.stateOrProvince;
+                            zipCode = sagFieldedAddress.postcode;
+
+                            // TODO SUBLOCs
+                        }
+                        else if (sagRangedAddress != null)
+                        {
+                            houseNumber = sagRangedAddress.streetNr;
+                            streetName = sagRangedAddress.streetName;
+                            streetThoroughfare = sagRangedAddress.streetType;
+                            city = sagRangedAddress.city;
+                            state = sagRangedAddress.stateOrProvince;
+                            zipCode = sagRangedAddress.postcode;
+
+                            // TODO SUBLOCs
+                        }
+                        // TODO: Alternate addresses?
+                    }
+                    
                 }
                 #endregion
 
@@ -7540,31 +7636,35 @@ namespace EbondedCarrier.Services
                 if (
                     firstAddressResponse?.qualifiedProducts != null
                     && firstAddressResponse.qualifiedProducts.Count() > 0
-                    && firstAddressResponse.qualifiedProducts.Intersect(prequalResponse.requestedProducts).Count() == prequalResponse.requestedProducts.Count()
                 )
                 {
-                    qualified = true;
-
                     if (
                         firstAddressResponse?.serviceQualificationItem != null
                         && firstAddressResponse.serviceQualificationItem.Count() > 0
                      )
                     {
-                        #region Find Fast Speed
+                        #region Find Fast Speed - FTTB & DSL
                         var fttbServices = firstAddressResponse.serviceQualificationItem.Where(val =>
                             firstAddressResponse.qualifiedProducts.Any(qual =>
                                 StringHelper.CompareString(qual, val.service?.name, StringHelper.ComparisonType.Equals)
-                            ) && StringHelper.CompareString(val.service?.serviceSpecification?.name, "FTTB", StringHelper.ComparisonType.Contains)
+                            ) && 
+                            (
+                                StringHelper.CompareString(val.service?.serviceSpecification?.name, "FTTB", StringHelper.ComparisonType.Contains)
+                                || StringHelper.CompareString(val.service?.serviceSpecification?.name, "ABF", StringHelper.ComparisonType.Contains)
+                                || StringHelper.CompareString(val.service?.serviceSpecification?.name, "GPON", StringHelper.ComparisonType.Contains)
+                            )
                         ).ToList();
 
                         var dslServices = firstAddressResponse.serviceQualificationItem.Where(val =>
                             firstAddressResponse.qualifiedProducts.Any(qual =>
                                 StringHelper.CompareString(qual, val.service?.name, StringHelper.ComparisonType.Equals)
-                            ) && !StringHelper.CompareString(val.service?.serviceSpecification?.name, "FTTB", StringHelper.ComparisonType.Contains)
+                            ) 
+                            && !StringHelper.CompareString(val.service?.serviceSpecification?.name, "FTTB", StringHelper.ComparisonType.Contains)
+                            && !StringHelper.CompareString(val.service?.serviceSpecification?.name, "ABF", StringHelper.ComparisonType.Contains)
+                            && !StringHelper.CompareString(val.service?.serviceSpecification?.name, "GPON", StringHelper.ComparisonType.Contains)
                         ).ToList();
 
-                        #region Speed Finder
-                        void findFastestSpeed(List<ATTV2.ServiceQualificationItem> services, ref GraniteSpeedAndUnit fastestDL, ref GraniteSpeedAndUnit fastestUL)
+                        void findFastestSpeed(List<ATTV2.ServiceQualificationItem> services, ref GraniteSpeedAndUnit fastestDL, ref GraniteSpeedAndUnit fastestUL, ref string serviceTypeStr)
                         {
                             foreach (var item in services)
                             {
@@ -7582,14 +7682,24 @@ namespace EbondedCarrier.Services
                                         StringHelper.CompareString(u.name, "upStreamSpeed", StringHelper.ComparisonType.Equals)
                                         && !string.IsNullOrEmpty(u.value)
                                     ).FirstOrDefault();
+                                    var serviceType = item.service.serviceCharacteristic.Where(p =>
+                                        StringHelper.CompareString(p.name, "serviceType", StringHelper.ComparisonType.Equals)
+                                        && !string.IsNullOrEmpty(p.value)
+                                    ).FirstOrDefault();
+
 
                                     if (downStreamSpeed != null)
                                     {
-                                        GraniteSpeedAndUnit downGraniteSpeed = new GraniteSpeedAndUnit(downStreamSpeed.value);
+                                        GraniteSpeedAndUnit downGraniteSpeed = new GraniteSpeedAndUnit(downStreamSpeed.value);                                        
 
                                         if (downGraniteSpeed.getSpeedInKbps() > fastestDL.getSpeedInKbps())
                                         {
                                             fastestDL = downGraniteSpeed;
+                                            
+                                            if (serviceType != null && !string.IsNullOrEmpty(serviceType.value))
+                                            {
+                                                serviceTypeStr = serviceType.value;
+                                            }
                                         }
                                     }
 
@@ -7600,54 +7710,19 @@ namespace EbondedCarrier.Services
                                         if (upGraniteSpeed.getSpeedInKbps() > fastestUL.getSpeedInKbps())
                                         {
                                             fastestUL = upGraniteSpeed;
+
+                                            if (serviceType != null && !string.IsNullOrEmpty(serviceType.value))
+                                            {
+                                                serviceTypeStr = serviceType.value;
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
 
-                        findFastestSpeed(fttbServices, ref fttbFastestDownload, ref fttbFastestUpload);
-                        findFastestSpeed(dslServices, ref dslFastestDownload, ref dslFastestUpload);
-                        #endregion
-
-                        /*foreach (var item in fttbServices)
-                        {
-                            if (
-                                StringHelper.CompareString(item.service.availability, "true", StringHelper.ComparisonType.Equals)
-                                && item.service.serviceCharacteristic != null
-                                && item.service.serviceCharacteristic.Count() > 0
-                            )
-                            {
-                                var downStreamSpeed = item.service.serviceCharacteristic.Where(d =>
-                                    StringHelper.CompareString(d.name, "downStreamSpeed", StringHelper.ComparisonType.Equals)
-                                    && !string.IsNullOrEmpty(d.value)
-                                ).FirstOrDefault();
-                                var upStreamSpeed = item.service.serviceCharacteristic.Where(u =>
-                                    StringHelper.CompareString(u.name, "upStreamSpeed", StringHelper.ComparisonType.Equals)
-                                    && !string.IsNullOrEmpty(u.value)
-                                ).FirstOrDefault();
-
-                                if (downStreamSpeed != null)
-                                {
-                                    GraniteSpeedAndUnit downGraniteSpeed = new GraniteSpeedAndUnit(downStreamSpeed.value);
-
-                                    if (downGraniteSpeed.getSpeedInKbps() > fttbFastestDownload.getSpeedInKbps())
-                                    {
-                                        fttbFastestDownload = downGraniteSpeed;
-                                    }
-                                }
-
-                                if (upStreamSpeed != null)
-                                {
-                                    GraniteSpeedAndUnit upGraniteSpeed = new GraniteSpeedAndUnit(upStreamSpeed.value);
-
-                                    if (upGraniteSpeed.getSpeedInKbps() > fttbFastestUpload.getSpeedInKbps())
-                                    {
-                                        fttbFastestUpload = upGraniteSpeed;
-                                    }
-                                }
-                            }
-                        }*/
+                        findFastestSpeed(fttbServices, ref fttbFastestDownload, ref fttbFastestUpload, ref fttbServiceType);
+                        findFastestSpeed(dslServices, ref dslFastestDownload, ref dslFastestUpload, ref dslServiceType);
 
                         #endregion
 
@@ -7668,6 +7743,32 @@ namespace EbondedCarrier.Services
                             }
                         }
                         #endregion
+                    }
+                }
+                else
+                {
+                    if (firstAddressResponse?.resultResponse != null && firstAddressResponse?.resultResponse.Count() > 0)
+                    {
+                        string resultDescrips = string.Empty;
+
+                        foreach(var resp in firstAddressResponse.resultResponse)
+                        {
+                            if (resp?.characteristic != null && resp?.characteristic.Count() > 0)
+                            {
+                                foreach(var chacter in resp.characteristic.Where(x => StringHelper.CompareString(x.name, "description", StringHelper.ComparisonType.Contains)))
+                                {
+                                    if (!string.IsNullOrEmpty(chacter.value))
+                                    {
+                                        if (!string.IsNullOrEmpty(resultDescrips))
+                                        {
+                                            resultDescrips += ", ";
+                                        }
+
+                                        resultDescrips += $"{chacter.value}";
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 #endregion

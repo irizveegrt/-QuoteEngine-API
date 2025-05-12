@@ -1238,6 +1238,47 @@ namespace ServiceAvailabilityAPI.Repositories
             return dt;
         }
 
+        public DataTable ATTV2Reponse()
+        {
+            DataTable dt = new DataTable();
+            dt.Columns.Add("RequestID", typeof(int));
+            dt.Columns.Add("QuoteLocationProductID", typeof(int));
+            dt.Columns.Add("ErrorMessage", typeof(string));
+            dt.Columns.Add("AddressMatchStatus", typeof(string));
+            dt.Columns.Add("Address", typeof(string));
+            dt.Columns.Add("houseNumber", typeof(string));
+            dt.Columns.Add("streetName", typeof(string));
+            dt.Columns.Add("StreetThoroughfare", typeof(string));
+            dt.Columns.Add("unitType", typeof(string));
+            dt.Columns.Add("unitValue", typeof(string));
+            dt.Columns.Add("levelType", typeof(string));
+            dt.Columns.Add("levelValue", typeof(string));
+            dt.Columns.Add("structureType", typeof(string));
+            dt.Columns.Add("structureValue", typeof(string));
+            dt.Columns.Add("City", typeof(string));
+            dt.Columns.Add("State", typeof(string));
+            dt.Columns.Add("ZipCode", typeof(string));
+            dt.Columns.Add("qualTimestamp", typeof(string));
+            dt.Columns.Add("PrequalStatus", typeof(bool));
+            dt.Columns.Add("PrequalResults", typeof(string));
+            dt.Columns.Add("DownloadSpeed", typeof(string));
+            dt.Columns.Add("UploadSpeed", typeof(string));
+            dt.Columns.Add("siteName", typeof(string));
+            dt.Columns.Add("ServiceType", typeof(string));
+            dt.Columns.Add("GraniteProductFamily", typeof(string));
+            dt.Columns.Add("GraniteProductType", typeof(string));
+            dt.Columns.Add("GraniteProductDescription", typeof(string));
+            dt.Columns.Add("GraniteProductGroup", typeof(string));
+            dt.Columns.Add("GraniteAccessType", typeof(string));
+            dt.Columns.Add("GraniteVendor", typeof(string));
+            dt.Columns.Add("GraniteSpeed", typeof(string));
+            dt.Columns.Add("GraniteSpeedUnit", typeof(string));
+            dt.Columns.Add("GraniteProductAlias", typeof(string));
+            dt.Columns.Add("LocationServiceStatus", typeof(string));
+
+            return dt;
+        }
+
         /// <summary>
         /// Creates a new DataTable with predefined columns for storing spectrum response data.
         /// </summary>
