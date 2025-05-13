@@ -121,7 +121,9 @@ CREATE OR ALTER   FUNCTION [Serviceability].[CheckPrequalStatus] (
     @QuoteLocationProductID INT,
     @GraniteVendor VARCHAR(100),
 	@GraniteProductGroup VARCHAR(100),
-	@GraniteProductFamily VARCHAR(100)
+	@GraniteProductFamily VARCHAR(100),
+	@GraniteProductAlias VARCHAR(100)
+
 )
 RETURNS VARCHAR(10)
 AS
@@ -130,15 +132,38 @@ AS
    ---------  ----------    ---------   ---------------  ------------------------------------
    2.0		  1/27/2025                 Loukik V	     Handled Null case for GraniteVendor   
    3.0		  5/08/2025      US#141774  James B		     Refactor Verizon into its own function
+   4.0		  5/13/2025      US#152069  James B		     Added ATT Else If Block
    ---------  ----------    ---------   ---------------  ------------------------------------
 *********************************************************************************/
 
 BEGIN
     DECLARE @Result VARCHAR(10);
-    
+
     -- Check Verizon APIs based on the Granite Product Group
 	IF UPPER(@GraniteVendor) = 'VERIZON'
 		SET @Result = Serviceability.CheckPrequalStatusVerizon(@QuoteLocationProductID, @GraniteVendor, @GraniteProductGroup, @GraniteProductFamily)
+	ELSE IF UPPER(@GraniteVendor) = 'ATT'
+		IF EXISTS (
+			SELECT 1
+			FROM Serviceability.PartnerResponseLocationProductDetail
+			WHERE QuoteLocationProductID = @QuoteLocationProductID              
+				  AND ISNULL(UPPER(GraniteVendor),UPPER(PROVIDERNAME)) = UPPER(@GraniteVendor)
+				  AND UPPER(PrequalStatus) LIKE 'PASS%'
+				  AND UPPER(GraniteProductAlias) = UPPER(@GraniteProductAlias)
+				  AND UPPER(ApiIndicator) = UPPER(@GraniteVendor)
+				  AND UPPER(ApiIndicator) NOT IN (
+					'NETWORKINTELLIGENCE',
+					'BUILDINGSILVER'
+				  )
+			)
+			BEGIN
+				SET @Result = 'Pass';  
+			END
+		ELSE
+			BEGIN
+				SET @Result = 'Fail';  
+			END    
+
 	ELSE -- General Vendor Check
 		IF EXISTS (
 			SELECT 1
