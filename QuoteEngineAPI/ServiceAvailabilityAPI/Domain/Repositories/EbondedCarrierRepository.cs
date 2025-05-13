@@ -253,7 +253,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// 5. Checks for any errors returned by the stored procedure and logs them if present.
         /// 6. Returns true if the save operation was successful, otherwise returns false.
         /// </remarks>
-        public async Task<bool> SaveAttRepsonse(DataTable attPrequalResponse, DataTable altAdress)
+        public async Task<bool> SaveAttRepsonse(DataTable attPrequalResponse, DataTable altAdress, bool isATTV2 = true)
         {
             if (attPrequalResponse == null)
             {
@@ -264,6 +264,15 @@ namespace ServiceAvailabilityAPI.Repositories
             }
             var p = new DynamicParameters();
 
+            string sprocName = "Serviceability.SaveATTV2PrequalResponse";
+            string mainTableType = "[Serviceability].[ATTV2Prequal]";
+
+            if (!isATTV2)
+            {
+                sprocName = "Serviceability.SaveATTPrequalResponse";
+                mainTableType = "[Serviceability].[ATTPrequal]";
+            }
+
             p.Add(
                 "@SessionID",
                 value: 0,
@@ -272,7 +281,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add(
                 "@ResponseDetails",
-                attPrequalResponse.AsTableValuedParameter("[Serviceability].[ATTPrequal] ")
+                attPrequalResponse.AsTableValuedParameter(mainTableType)
             );
             p.Add(
                 "@AlternativeAddress",
@@ -308,7 +317,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
             using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
             await cnn.QueryAsync(
-                "Serviceability.SaveATTPrequalResponse",
+                sprocName,
                 param: p,
                 commandType: CommandType.StoredProcedure,
                 commandTimeout: 600
@@ -319,7 +328,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 var errInfo = p.Get<dynamic>("@ErrInfo");
                 var errCode = p.Get<dynamic>("@ReturnCode");
                 _logger.LogError(
-                    $"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: Serviceability.SaveATTPrequalResponse:  {errCode} | {errInfo}"
+                    $"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: {sprocName}:  {errCode} | {errInfo}"
                 );
                 return false;
             }
@@ -1272,8 +1281,6 @@ namespace ServiceAvailabilityAPI.Repositories
             dt.Columns.Add("GraniteProductGroup", typeof(string));
             dt.Columns.Add("GraniteAccessType", typeof(string));
             dt.Columns.Add("GraniteVendor", typeof(string));
-            dt.Columns.Add("GraniteSpeed", typeof(string));
-            dt.Columns.Add("GraniteSpeedUnit", typeof(string));
             dt.Columns.Add("GraniteProductAlias", typeof(string));
             dt.Columns.Add("LocationServiceStatus", typeof(string));
 

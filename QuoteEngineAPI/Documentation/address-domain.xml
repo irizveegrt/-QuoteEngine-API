@@ -6707,7 +6707,7 @@
             6. If no errors are encountered, returns true.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveAttRepsonse(System.Data.DataTable,System.Data.DataTable)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveAttRepsonse(System.Data.DataTable,System.Data.DataTable,System.Boolean)">
             <summary>
             Asynchronously saves AT&amp;T prequalification response and alternative address information to the database.
             </summary>

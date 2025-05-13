@@ -229,7 +229,7 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("ATTV2")]
-        public async Task<ATTV2.PrequalResponse> ATTWholePrequal(
+        public async Task<EbondedCarrierResponse> ATTV2Wholesale(
             int quoteLocationProductId
         )
         {

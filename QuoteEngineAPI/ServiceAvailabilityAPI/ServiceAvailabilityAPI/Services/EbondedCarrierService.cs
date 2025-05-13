@@ -1831,7 +1831,8 @@ namespace EbondedCarrier.Services
                     if (
                         await _ebondedCarrierRepository.SaveAttRepsonse(
                             attresponse,
-                            alternateAddress
+                            alternateAddress,
+                            isATTV2: false
                         )
                     )
                     {
@@ -6320,82 +6321,170 @@ namespace EbondedCarrier.Services
             return addressRequest;
         }
 
-        public async Task<ATTV2.PrequalResponse> QueryATTV2Prequal(int quoteLocationProductId, bool isCallFromController = false)
+        public async Task<EbondedCarrierResponse> QueryATTV2Prequal(int quoteLocationProductId, bool isCallFromController = false)
         {
-            // Qual 87124 - 79873
-            //Not Qual - 87775
-            ATTV2.PrequalResponse response = new ATTV2.PrequalResponse();
-            var client = new HttpClient();
-            client.DefaultRequestHeaders.Accept.Clear();
+            EbondedCarrierResponse dto = new EbondedCarrierResponse();
+            dto.QuoteRequestLocationProductId = quoteLocationProductId;
 
-            ATTWholesaleRequest.PrequalRequest prequalRequest = new ATTWholesaleRequest.PrequalRequest();
-            
-            // TODO: Request ID from DB
-            prequalRequest.requestId = quoteLocationProductId.ToString();
+            ISpan childSpan = APM.getChildSpan("ATTV2", "EbondedCarrier");
 
-            var addressRequest = await ATTV2RequestMapper(quoteLocationProductId);
-
-            prequalRequest.addresses.Add(addressRequest);
-
-            var requestContent = new StringContent(
-                JsonConvert.SerializeObject(prequalRequest),
-                Encoding.UTF8,
-                "application/json"
+            _logger.LogInformation(
+                $"{LoggingUtils.GetCallerName()} - {quoteLocationProductId}"
             );
 
-            string traceId = new UUID().ToString();
-            string transactionId = new UUID().ToString();
-
-            _logger.LogInformation($"ATT:\n{JsonConvert.SerializeObject(prequalRequest)}");
-            var httpRequestMessage = new HttpRequestMessage
+            try
             {
-                Method = HttpMethod.Post,
-                RequestUri = new Uri(_config.ATTV2APIConfig.APIUrl),
-                Headers =
+                if (!isCallFromController)
                 {
+                    await _quoteRepository.UpdateQuoteDetailStatus(
+                        quoteLocationProductId,
+                        QuoteDetailStatus.PendingDirectCarrier.ToString()
+                    );
+                }                
+
+                await _attPool.WaitAsync();
+
+                int requestId = 0;
+                if (!isCallFromController)
+                {
+                    requestId = await _quoteRepository.SaveQueryRequest(
+                        Convert.ToInt32(Domain.Model.ServiceRequestType.AttPrequal),
+                        quoteLocationProductId
+                    );
+                }                
+
+                ATTV2.PrequalResponse response = new ATTV2.PrequalResponse();
+                var client = new HttpClient();
+                client.DefaultRequestHeaders.Accept.Clear();
+
+                ATTWholesaleRequest.PrequalRequest prequalRequest = new ATTWholesaleRequest.PrequalRequest();
+                prequalRequest.requestId = !isCallFromController ? requestId.ToString() : quoteLocationProductId.ToString();
+
+                var addressRequest = await ATTV2RequestMapper(quoteLocationProductId);
+                prequalRequest.addresses.Add(addressRequest);
+
+                var requestContent = new StringContent(
+                    JsonConvert.SerializeObject(prequalRequest),
+                    Encoding.UTF8,
+                    "application/json"
+                );
+
+                string traceId = new UUID().ToString();
+                string transactionId = new UUID().ToString();
+
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()} Request - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId} | Request Body:\n{JsonConvert.SerializeObject(prequalRequest)}");
+                var httpRequestMessage = new HttpRequestMessage
+                {
+                    Method = HttpMethod.Post,
+                    RequestUri = new Uri(_config.ATTV2APIConfig.APIUrl),
+                    Headers =
                     {
-                        "client_id",
-                        _config.ATTV2APIConfig.ClientId
+                        {
+                            "client_id",
+                            _config.ATTV2APIConfig.ClientId
+                        },
+                        {
+                            "client_secret",
+                            _config.ATTV2APIConfig.ClientSecret
+                        },
+                        {
+                            "x-trace-id",
+                            traceId
+                        },
+                        {
+                            "x-transaction-id",
+                            transactionId
+                        },
+                        {
+                            "source",
+                            _config.ATTV2APIConfig.Source
+                        }
                     },
+                    Content = requestContent,
+                };
+
+                httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                    "application/json"
+                );
+
+                var responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
+                var stringResponse = await responseObject.Content.ReadAsStringAsync();
+
+                string logResponseString = $"{LoggingUtils.GetCallerName()} Response - Status Code: [{responseObject.StatusCode}] - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId}";
+                
+
+                if (responseObject.StatusCode == HttpStatusCode.OK)
+                {
+                    var successfulPrequal = JsonConvert.DeserializeObject<ATTV2.SuccessPrequalResponse>(stringResponse);
+                    dto.PrequalResponse = successfulPrequal;
+                    dto.Status = "success";
+
+                    (DataTable mainResponse, DataTable alternateAddresses) = ATTV2ResponseMapper(successfulPrequal, requestId, quoteLocationProductId);
+
+                    if (!isCallFromController)
                     {
-                        "client_secret",
-                        _config.ATTV2APIConfig.ClientSecret
-                    },
-                    {
-                        "x-trace-id",
-                        traceId
-                    },
-                    {
-                        "x-transaction-id",
-                        transactionId
-                    },
-                    {
-                        "source",
-                        _config.ATTV2APIConfig.Source
+                        await _ebondedCarrierRepository.SaveAttRepsonse(
+                            mainResponse,
+                            alternateAddresses,
+                            isATTV2: true
+                        );
                     }
-                },
-                Content = requestContent,
-            };
+                }
+                else
+                {
+                    // TODO: Retry logic or mark as Ebonded Carrier Failure?
+                    var errorPrequal = JsonConvert.DeserializeObject<ATTV2.ErrorPrequalResponse>(stringResponse);
+                    dto.PrequalResponse = errorPrequal;
+                    dto.Status = "failed";
+                    logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(errorPrequal)}";
+                }
 
-            httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
-                "application/json"
-            );
-            
-            var responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
-            var stringResponse = await responseObject.Content.ReadAsStringAsync();
-
-            if (responseObject.StatusCode == HttpStatusCode.OK)
-            {
-                response.successPrequalResponse = JsonConvert.DeserializeObject<ATTV2.SuccessPrequalResponse>(stringResponse);
-                // TODO: Request ID from DB
-                ATTV2ResponseMapper(response.successPrequalResponse, quoteLocationProductId, quoteLocationProductId);
+                _logger.LogInformation(logResponseString);
             }
-            else
+            catch (NullReferenceException ex)
             {
-                response.errorPrequalResponse = JsonConvert.DeserializeObject<ATTV2.ErrorPrequalResponse>(stringResponse);
-            }
+                _logger.LogError(
+                   $"{LoggingUtils.GetCallerName()} (aef7f07d-f0c7-45c8-a85f-8cc9e1dc5452) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+               );
 
-            return response;
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    quoteLocationProductId,
+                    QuoteDetailStatus.EbondedCarrierFailed.ToString(),
+                    ebondedCarrierFailed: true,
+                    ebondedCarrierFailedVendorName: "ATT"
+                );
+
+                dto.Status = "failed";
+
+                APM.spanCaptureException(childSpan, ex);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (ef10d427-2916-4b40-a8cf-629c1e835a4e) Exception: {ex.Message}"
+                );
+
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    quoteLocationProductId,
+                    QuoteDetailStatus.EbondedCarrierFailed.ToString(),
+                    ebondedCarrierFailed: true,
+                    ebondedCarrierFailedVendorName: "ATT"
+                );
+
+                dto.Status = "failed";
+
+                APM.spanCaptureException(childSpan, ex);
+            }
+            finally
+            {
+                _attPool.Release();
+
+                APM.endSpan(childSpan);
+            }            
+
+            return dto;
         }
 
         /// <summary>
@@ -7536,7 +7625,7 @@ namespace EbondedCarrier.Services
             return response;
         }
 
-        public void ATTV2ResponseMapper(ATTV2.SuccessPrequalResponse prequalResponse, int requestId, int quoteLocationProductId)
+        public (DataTable, DataTable) ATTV2ResponseMapper(ATTV2.SuccessPrequalResponse prequalResponse, int requestId, int quoteLocationProductId)
         {
             // Qual 87124 - 79873
             //Not Qual - 87775
@@ -8012,6 +8101,8 @@ namespace EbondedCarrier.Services
                 alternateAddressTable.Rows.Add(altRow);
             }
             #endregion
+
+            return (responseTable, alternateAddressTable);
         }
         #endregion
         #region Spectrum

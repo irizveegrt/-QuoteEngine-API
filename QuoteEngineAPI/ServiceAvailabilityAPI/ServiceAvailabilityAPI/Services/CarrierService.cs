@@ -299,15 +299,14 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     EbondedCarrierResponse cc_result = null;
 
-                                    cc_result = await _ebondedCarrierService.QueryATTPrequal(
-                                        location,
+                                    cc_result = await _ebondedCarrierService.QueryATTV2Prequal(
                                         productId
                                     );
 
                                     if (cc_result != null)
                                     {
                                         _logger.LogInformation(
-                                            "BroadbandServiceConsumer.Consume  ATT call was  SUCCESS result: {0} ",
+                                            "BroadbandServiceConsumer.Consume ATT call was  SUCCESS result: {0} ",
                                             cc_result.Status
                                         );
                                         cc_result.Carrier = EbondedCarriersEnum.ATT.ToString();

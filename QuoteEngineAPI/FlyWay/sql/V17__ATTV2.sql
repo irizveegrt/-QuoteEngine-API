@@ -162,7 +162,7 @@ BEGIN
 																				,case when d.AddressMatchStatus = 'Match' then 'Exact Address' else 'Not Exact Address Match' end
 																				,GETDATE()
 																				,'MaxDownload:' + d.DownloadSpeed + ' MaxUpload:' + d.UploadSpeed
-																				,case when d.PrequalStatus = 0 and d.ErrorMessage <> 'FAILURE' then 'Fail' else 'Pass' end																					
+																				,case when d.PrequalStatus = 0 then 'Fail' else 'Pass' end																					
 																				,case when d.PrequalStatus = 0 then 1 else 0 end			
 																				,case when d.PrequalStatus = 0 then GETDATE() else NULL end			
 																				,[Serviceability].[fnGetDecimalSpeed](d.DownloadSpeed)
@@ -185,15 +185,6 @@ BEGIN
 							Where s.QuoteLocationProductID = d.QuoteLocationProductID
 							and s.GraniteVendor = d.GraniteVendor and s.GraniteAccessType = d.GraniteAccessType
 							and s.GraniteProductGroup = d.GraniteProductGroup and s.GraniteProductAlias = d.GraniteProductAlias)
-			
-					-- UPDATE p
-					--    SET InactiveDate = getdate()
-					--    FROM Serviceability.PartnerResponseLocationProductDetail p
-					--    join @ResponseDetails rd ON rd.QuoteLocationProductID = p.QuoteLocationProductID
-					--    Where p.GraniteAccessType IS NULL and p.GraniteProductType IS NULL
-					--    and p.GraniteVendor = rd.GraniteVendor
-
-
 
         insert into Serviceability.PartnerResponseLocationAlternateAddress (QuoteRequestLocationProductID,
                                                                             Vendor

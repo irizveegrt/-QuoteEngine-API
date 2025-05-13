@@ -619,6 +619,8 @@ namespace ServiceAvailabilityAPI.Models
         [Serializable]
         public class ErrorPrequalResponse
         {
+            public string error { get; set; }
+
             public string ErrorMessage { get; set; }
 
             public string ErrorDescription { get; set; }
