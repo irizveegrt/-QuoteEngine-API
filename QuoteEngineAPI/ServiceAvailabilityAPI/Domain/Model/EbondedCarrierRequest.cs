@@ -532,7 +532,7 @@ namespace ServiceAvailabilityAPI.Models
             }
         }
 
-        public class ATTWholesaleRequest
+        public class ATTV2WholesaleRequest
         {
             [Serializable]
             public class PrequalRequest

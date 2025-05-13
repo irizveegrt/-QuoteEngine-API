@@ -380,7 +380,11 @@ namespace Domain.Configuration
         /// </value>
         public AttAPI AttAPIConfig { get; set; }
 
+        /// <summary>
+        /// ATT V2 API Config
+        /// </summary>
         public ATTV2API ATTV2APIConfig { get; set; }
+
         /// <summary>
         /// The AttAPI class is used to set and get the configuration details for the AT&amp;T API.
         /// </summary>
@@ -435,14 +439,29 @@ namespace Domain.Configuration
             public string GrantType { get; set; }
         }
 
+        /// <summary>
+        /// Values for the ATT V2 API
+        /// </summary>
         public class ATTV2API
         {
+            /// <summary>
+            /// API Endpoint URL
+            /// </summary>
             public string APIUrl { get; set; }
 
+            /// <summary>
+            /// The Client ID for ATT
+            /// </summary>
             public string ClientId { get; set; }
 
+            /// <summary>
+            /// The Client Secret for ATT
+            /// </summary>
             public string ClientSecret { get; set; }
 
+            /// <summary>
+            /// Source used in the request for Company/Application Tracking
+            /// </summary>
             public string Source { get; set; }
         }
 

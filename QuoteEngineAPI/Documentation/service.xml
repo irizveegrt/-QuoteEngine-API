@@ -6577,6 +6577,13 @@
             <param name="AttPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ATTV2Wholesale(System.Int32)">
+            <summary>
+            For Dev Testing a specific ID - doesn't update the Database
+            </summary>
+            <param name="quoteLocationProductId"></param>
+            <returns></returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.SpectrumPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
             <summary>
             Handles Spectrum prequalification queries for connected to fiber broadband events.
@@ -35986,6 +35993,15 @@
             <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
             <param name="altAddress">The output DataTable containing alternate address information.</param>
             <returns>A DataTable containing the mapped AT&amp;T response information.</returns>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ATTV2ResponseMapper(ServiceAvailabilityAPI.Models.ATTV2.SuccessPrequalResponse,System.Int32,System.Int32)">
+            <summary>
+            Maps the ATT V2 Response and Creates the appriopiate DataTables
+            </summary>
+            <param name="prequalResponse">ATT V2 Wholesale API Response</param>
+            <param name="requestId">The Request ID</param>
+            <param name="quoteLocationProductId">The id of the Quote Location Product</param>
+            <returns>2 DataTables for the Main Response and any Alternate Addresses</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.SpectrumRequestMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
             <summary>

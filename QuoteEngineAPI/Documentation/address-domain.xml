@@ -426,6 +426,11 @@
             An object of type AttAPI representing the configuration for the AT&amp;T API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ATTV2APIConfig">
+            <summary>
+            ATT V2 API Config
+            </summary>
+        </member>
         <member name="T:Domain.Configuration.ServerConfiguration.AttAPI">
             <summary>
             The AttAPI class is used to set and get the configuration details for the AT&amp;T API.
@@ -478,6 +483,31 @@
             <value>
             A string representing the grant type for the AT&amp;T API.
             </value>
+        </member>
+        <member name="T:Domain.Configuration.ServerConfiguration.ATTV2API">
+            <summary>
+            Values for the ATT V2 API
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ATTV2API.APIUrl">
+            <summary>
+            API Endpoint URL
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ATTV2API.ClientId">
+            <summary>
+            The Client ID for ATT
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ATTV2API.ClientSecret">
+            <summary>
+            The Client Secret for ATT
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ATTV2API.Source">
+            <summary>
+            Source used in the request for Company/Application Tracking
+            </summary>
         </member>
         <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPIConfig">
             <summary>

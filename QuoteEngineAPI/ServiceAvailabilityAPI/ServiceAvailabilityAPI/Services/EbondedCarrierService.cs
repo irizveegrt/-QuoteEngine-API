@@ -6287,9 +6287,9 @@ namespace EbondedCarrier.Services
         /// </summary>
         /// <param name="quoteLocationProductId">Used to get the Address from the Database</param>
         /// <returns>Mapped ATT V2 Prequal Address Request</returns>
-        public async Task<ATTWholesaleRequest.PrequalAddressRequest> ATTV2RequestMapper(int quoteLocationProductId)
+        public async Task<ATTV2WholesaleRequest.PrequalAddressRequest> ATTV2RequestMapper(int quoteLocationProductId)
         {
-            ATTWholesaleRequest.PrequalAddressRequest addressRequest = new ATTWholesaleRequest.PrequalAddressRequest();
+            ATTV2WholesaleRequest.PrequalAddressRequest addressRequest = new ATTV2WholesaleRequest.PrequalAddressRequest();
             DataTable responseTable = _ebondedCarrierRepository.ATTV2Reponse();
 
             var standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteLocationProductId);
@@ -6368,7 +6368,7 @@ namespace EbondedCarrier.Services
                 var client = new HttpClient();
                 client.DefaultRequestHeaders.Accept.Clear();
 
-                ATTWholesaleRequest.PrequalRequest prequalRequest = new ATTWholesaleRequest.PrequalRequest();
+                ATTV2WholesaleRequest.PrequalRequest prequalRequest = new ATTV2WholesaleRequest.PrequalRequest();
                 prequalRequest.requestId = !isCallFromController ? requestId.ToString() : quoteLocationProductId.ToString();
 
                 var addressRequest = await ATTV2RequestMapper(quoteLocationProductId);
@@ -7667,10 +7667,15 @@ namespace EbondedCarrier.Services
             return response;
         }
 
+        /// <summary>
+        /// Maps the ATT V2 Response and Creates the appriopiate DataTables
+        /// </summary>
+        /// <param name="prequalResponse">ATT V2 Wholesale API Response</param>
+        /// <param name="requestId">The Request ID</param>
+        /// <param name="quoteLocationProductId">The id of the Quote Location Product</param>
+        /// <returns>2 DataTables for the Main Response and any Alternate Addresses</returns>
         public (DataTable, DataTable) ATTV2ResponseMapper(ATTV2.SuccessPrequalResponse prequalResponse, int requestId, int quoteLocationProductId)
         {
-            // Qual 87124 - 79873
-            //Not Qual - 87775
             #region ATT Response Mapping
             // Main Address fields
             string submittedStreetaddress = string.Empty;
