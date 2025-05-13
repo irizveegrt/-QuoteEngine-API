@@ -35914,6 +35914,21 @@
             <param name="thoroughfare">Generally used by Verizon, Road -> RD etc.</param>
             <returns></returns>
         </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ATTV2RequestMapper(System.Int32)">
+            <summary>
+            Maps the Address to the ATT Prequal Address Request
+            </summary>
+            <param name="quoteLocationProductId">Used to get the Address from the Database</param>
+            <returns>Mapped ATT V2 Prequal Address Request</returns>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryATTV2Prequal(System.Int32,System.Boolean)">
+            <summary>
+            Queries the new ATT V2 Prequal API for the given Quote Location Product ID
+            </summary>
+            <param name="quoteLocationProductId">Used to get the address and update the partner response table</param>
+            <param name="isCallFromController">Disables the SQL Update Calls etc if from Controller for Dev testing - Defaults to False</param>
+            <returns></returns>
+        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonV2ResponseMapper(ServiceAvailabilityAPI.Models.VerizonV2Response,System.Int32,System.Int32,System.Data.DataTable,System.Data.DataTable@)">
             <summary>
             Maps the newer Verizon V2 POQ API to a DataTable for saving to the Database.
