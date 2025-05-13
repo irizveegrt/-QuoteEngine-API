@@ -6,6 +6,12 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+DROP PROCEDURE [Serviceability].[SaveATTV2PrequalResponse]
+GO
+DROP TYPE [Serviceability].[ATTV2Prequal]
+GO
+
+
 CREATE TYPE [Serviceability].[ATTV2Prequal] AS TABLE(
 	[RequestID] [INT] NOT NULL,
 	[QuoteLocationProductID] [INT] NOT NULL,
@@ -13,6 +19,7 @@ CREATE TYPE [Serviceability].[ATTV2Prequal] AS TABLE(
 	[AddressMatchStatus] [VARCHAR](25) NULL,
 	[Address] [VARCHAR](150) NULL,
 	[houseNumber] [VARCHAR](15) NULL,
+	[houseNumberLast] [VARCHAR](15) NULL,
 	[streetName] [VARCHAR](150) NULL,
 	[StreetThoroughfare] [VARCHAR](15) NULL,
 	[unitType] [VARCHAR](25) NULL,

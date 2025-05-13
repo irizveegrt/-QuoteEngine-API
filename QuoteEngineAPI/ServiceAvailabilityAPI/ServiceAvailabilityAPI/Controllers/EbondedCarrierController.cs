@@ -233,7 +233,7 @@ namespace ServiceAvailabilityAPI.Controllers
             int quoteLocationProductId
         )
         {
-            var response = await _ebondedCarrierService.QueryATTV2Prequal(quoteLocationProductId);
+            var response = await _ebondedCarrierService.QueryATTV2Prequal(quoteLocationProductId, isCallFromController: true);
 
             return response;
         }

@@ -1247,6 +1247,7 @@ namespace ServiceAvailabilityAPI.Repositories
             dt.Columns.Add("AddressMatchStatus", typeof(string));
             dt.Columns.Add("Address", typeof(string));
             dt.Columns.Add("houseNumber", typeof(string));
+            dt.Columns.Add("houseNumberLast", typeof(string));
             dt.Columns.Add("streetName", typeof(string));
             dt.Columns.Add("StreetThoroughfare", typeof(string));
             dt.Columns.Add("unitType", typeof(string));

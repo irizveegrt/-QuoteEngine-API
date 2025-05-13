@@ -569,16 +569,53 @@ namespace ServiceAvailabilityAPI.Models
         }
     }
 
+    public class AlternateAddressDB
+    {
+        public int RequestID { get; set; }
+        
+        public int QuoteLocationProductID { get; set; }
+
+        public string Address { get; set; }
+
+        public string houseNumber { get; set; }
+
+        public string houseNumberSuffix { get; set; }
+
+        public string streetPrefix { get; set; }
+
+        public string streetName { get; set; }
+
+        public string streetSuffix { get; set; }
+
+        public string Thoroughfare { get; set; }
+        
+        public string unitType { get; set; }
+
+        public string unitValue { get; set; }
+
+        public string elevationType { get; set; }
+
+        public string elevationValue { get; set; }
+
+        public string structureType { get; set; }
+
+        public string structureValue  { get; set; }
+
+        public string rangeStartNumber { get; set; }
+
+        public string rangeEndNumber { get; set; }
+
+        public string rangeSideType { get; set; }
+
+        public string City { get; set; }
+
+        public string State { get; set; }
+
+        public string ZipCode { get; set; }
+    }
+
     public class ATTV2
     {
-
-        public class TestingV2
-        {
-            public PrequalResponse mappedResponse { get; set; }
-
-            public object rawResponse { get; set; }            
-        }
-
         [Serializable]
         public class ErrorPrequalResponse
         {
@@ -673,7 +710,7 @@ namespace ServiceAvailabilityAPI.Models
 
             public string city { get; set; }
 
-            public ATTGeographicSubAddress geographicSubAddress { get; set; }
+            public SubmittedGeographicSubAddress geographicSubAddress { get; set; }
 
             public List<Characteristic> characteristics { get; set; }
 
@@ -705,6 +742,8 @@ namespace ServiceAvailabilityAPI.Models
         {
             public string id { get; set; }
 
+            public string streetaddress { get; set; }
+
             [JsonProperty("@baseType")]
             public string baseType { get; set; }
 
@@ -727,6 +766,8 @@ namespace ServiceAvailabilityAPI.Models
 
             public string country { get; set; }
 
+            public ValidGeographicSubAddress geographySubAddress { get; set; }
+
             public List<Characteristic> characteristic { get; set; }
         }
 
@@ -747,7 +788,24 @@ namespace ServiceAvailabilityAPI.Models
         }
 
         [Serializable]
-        public class ATTGeographicSubAddress
+        public class ValidGeographicSubAddress
+        {
+            public string id { get; set; }
+
+            [JsonProperty("@type")]
+            public string type { get; set; }
+
+            public string subUnitType { get; set; }
+
+            public string subUnitNumber { get; set; }
+
+            public string subStructureType { get; set; }
+
+            public string subStructureValue { get; set; }
+        }
+
+        [Serializable]
+        public class SubmittedGeographicSubAddress
         {
             public string id { get; set; }
 
