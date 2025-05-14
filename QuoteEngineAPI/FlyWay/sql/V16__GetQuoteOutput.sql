@@ -95,6 +95,7 @@ AS
    15.4.20    04/22/2025    US#149093  LoukikV       		Added logic to return EPIK when POTs prequal.
    15.4.21    04/25/2025    US#150273  LoukikV       		Added EdgebootPro device for Managed Starlink(Conversion kit).
    15.4.22    05/09/2025    US#142156  JamesB       		Changing the Vendor name for DIA OneIntake Quotes but the requested vendor
+   15.4.23    05/14/2025    Bug#152379 LoukikV       		Updated cheap flag logic for Broadband, when Granite Unmatched + Rural BB is returned by QE together.
 ----
 
 exec [Quote].[GetA3QuoteOutput]  @QuoteRequestID = 2495
@@ -536,11 +537,12 @@ BEGIN
 					CASE 
 						WHEN (pr.ProductDesc = 'WIRELESS BROADBAND' AND pr.VendorName = 'Granite') OR (pr.ProductDesc = 'Wireless Router' AND pr.VendorName = 'CRADLEPOINT') THEN 't' 
 						WHEN pr.ProductDesc = 'Wireless Router' AND pr.VendorName = 'IN HAND' THEN 'f'
-						WHEN pr.VendorName = 'GRANITE RURAL BROADBAND' AND plp.PrequalStatus = 'Pass' AND NOT EXISTS (SELECT 1
-																									FROM Serviceability.PartnerResponseLocationProductDetail pr2
-																									WHERE pr2.QuoteLocationProductID = qlp.QuoteRequestLocationProductId
-																									AND pr2.PrequalStatus = 'Pass'
-																									AND pr2.GraniteVendor <> 'Granite Rural Broadband') THEN 'f'
+						WHEN pr.VendorName = 'GRANITE RURAL BROADBAND' AND plp.PrequalStatus = 'Pass' AND EXISTS (SELECT 1
+																									FROM Serviceability.PartnerResponseLocationProductDetail pr2 LEFT JOIN
+																									InternalService.PIMResponse PIM ON pr2.QuoteLocationProductID = PIM.QuoteLocationProductId
+																									WHERE pr2.QuoteLocationProductID =  qlp.QuoteRequestLocationProductId
+																									AND   pr2.PrequalStatus = 'Pass'
+																									AND  (pr2.GraniteVendor = 'Granite' OR (PIM.ProductDesc = 'WIRELESS BROADBAND' AND PIM.VendorName =  'Granite'))) THEN 'f'
 						ELSE ISNULL(plp.ReadFlag,'t') 
 					END
 			END ReadFlag,
