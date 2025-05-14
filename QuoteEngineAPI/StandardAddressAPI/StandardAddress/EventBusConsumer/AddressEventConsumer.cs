@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AutoMapper;
 using Domain.Model;
+using DomainQE.Models;
 using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
@@ -143,6 +144,28 @@ namespace StandardAddressAPI.EventBusConsumer
                 }
 
                 var _list = context.Message.eventlist;
+                string companyID = string.Empty;
+
+                transaction.SetLabel("QE-ID", context.Message.QuoteRequestID);
+
+                if (string.IsNullOrEmpty(context.Message.CompanyID))
+                {
+                    companyID = "A3";
+
+                    transaction.SetLabel(
+                        "Company",
+                        companyID
+                    );
+                }
+                else
+                {
+                    companyID = Shared.StringHelper.CompareString(context.Message.CompanyID, "g360", Shared.StringHelper.ComparisonType.Contains) ? "G360" : context.Message.CompanyID;
+
+                    transaction.SetLabel(
+                        "Company",
+                        companyID
+                    );
+                }
 
                 RequestAddress requestAddress = new RequestAddress();
 
@@ -266,7 +289,7 @@ namespace StandardAddressAPI.EventBusConsumer
                     }
 
                     //Write to database
-                    var returned = await _repository.SaveResponse(resultObj.Records, requestID);
+                    var returned = await _repository.SaveResponse(resultObj.Records, requestID, companyID);
                 #endregion
 
                     //send response back to Queue to QuoteEngineAPI

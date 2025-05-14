@@ -186,6 +186,24 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
+        /// Handles Verizon V2 prequalification queries for connected to fiber broadband events.
+        /// </summary>
+        /// <param name="quoteLocationProductID">quoteLocationProductID.</param>
+        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
+        [HttpPost("VerizonV2")]
+        public async Task<EbondedCarrierResponse> VerizonV2PrequalQuery(
+            int quoteLocationProductID
+        )
+        {
+            EbondedCarrierResponse result = await _ebondedCarrierService.QueryVerizonV2Prequal(
+                quoteLocationProductID,
+                isCallFromController: true
+            );
+
+            return result;
+        }
+
+        /// <summary>
         /// Handles AT&amp;T prequalification queries for connected to fiber broadband events.
         /// </summary>
         /// <param name="AttPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
@@ -206,6 +224,21 @@ namespace ServiceAvailabilityAPI.Controllers
 
                 return result;
             }
+        }
+
+        /// <summary>
+        /// For Dev Testing a specific ID - doesn't update the Database
+        /// </summary>
+        /// <param name="quoteLocationProductId"></param>
+        /// <returns></returns>
+        [HttpPost("ATTV2")]
+        public async Task<EbondedCarrierResponse> ATTV2Wholesale(
+            int quoteLocationProductId
+        )
+        {
+            var response = await _ebondedCarrierService.QueryATTV2Prequal(quoteLocationProductId, isCallFromController: true);
+
+            return response;
         }
 
         /// <summary>

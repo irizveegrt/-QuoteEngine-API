@@ -5,9 +5,11 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
+using Domain.Model;
 using DomainQE.Configuration;
 using DomainQE.Models;
 using DomainQE.Repositories;
+using Elastic.Apm.Api;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -204,6 +206,8 @@ namespace QuoteEngineAPI.EventBusConsumer
         /// <exception cref="Exception">Thrown when an unhandled exception occurs during the processing of the events.</exception>
         public async Task Consume(ConsumeContext<AddressStandardizeResponseEventList> context)
         {
+            ITransaction transaction = APM.getTransaction("AddressResponseConsumer", ApiConstants.TypeRequest);
+
             try
             {
                 _logger.LogInformation(
@@ -268,6 +272,26 @@ namespace QuoteEngineAPI.EventBusConsumer
                         !string.IsNullOrEmpty(x.CompanyID)
                     ); // True = External Partner | False = A3
                     isCanada = IsAddressCanadian(e, isExternalPartner);
+
+                    if (isExternalPartner)
+                    {
+                        var firstLocation = quoteServicableDbContext.FirstOrDefault();
+
+                        if (firstLocation != null && !string.IsNullOrEmpty(firstLocation.CompanyID))
+                        {
+                            transaction.SetLabel(
+                                "Company",
+                                $"{(Shared.StringHelper.CompareString(firstLocation.CompanyID, "g360", Shared.StringHelper.ComparisonType.Contains) ? "G360" : firstLocation.CompanyID)}"
+                            );
+                        }
+                    }
+                    else
+                    {
+                        transaction.SetLabel(
+                            "Company",
+                            "A3"
+                        );
+                    }
 
                     // TODO: refactor so that it works with groups of products/quotes batching for status updates. assumes just 1 quote/product/location.
                     await _repository.UpdateQuoteStatus(
@@ -363,7 +387,7 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                             foreach (var item_DIA in quoteServicableDbContext_DIA)
                             {
-                                if (item_DIA.product.AccessType.ToUpper() == "GE")
+                                if (!item_DIA.OneIntake && item_DIA.product.AccessType.ToUpper() == "GE")
                                 {
                                     double currentSpeed;
                                     double limitSpeed = 100;
@@ -1384,8 +1408,14 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
             catch (Exception ex)
             {
+                APM.transactionCaptureException(transaction, ex);
+
                 // unhandled exception.
                 _logger.LogCritical("Unhandled Exception: . message:{0}", ex.Message);
+            }
+            finally
+            {
+                APM.endTransaction(transaction);
             }
         }
 

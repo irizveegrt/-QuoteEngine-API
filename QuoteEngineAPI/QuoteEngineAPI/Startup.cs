@@ -52,6 +52,15 @@ namespace QuoteEngineAPI
                 options.QuoteSubmissionRoute = Configuration.GetSection("Server:SFConfig")["quoteSubmissionRoute"];
                 options.QuoteStatusRoute = Configuration.GetSection("Server:SFConfig")["quoteStatusRoute"];
 
+                // Elastic APM
+                options.ElastAPMConfig = new ServerConfiguration.ElasticAPM
+                {
+                    ServiceName = Configuration.GetSection("Server:ElasticAPM")["ServiceName"],
+                    SecretToken = Configuration.GetSection("Server:ElasticAPM")["SecretToken"],
+                    ServerUrl = Configuration.GetSection("Server:ElasticAPM")["ServerUrl"],
+                    Environment = Configuration.GetSection("Server:ElasticAPM")["Environment"],
+                };
+
                 //Dyn Env if available.
 
                 options.Env1_Name = Configuration.GetSection("Server:SFConfig:Env1")["EnvName"];
@@ -97,6 +106,8 @@ namespace QuoteEngineAPI
             });
 
             services.AddAutoMapper(typeof(Startup));
+
+            services.AddAllElasticApm();
 
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config =>

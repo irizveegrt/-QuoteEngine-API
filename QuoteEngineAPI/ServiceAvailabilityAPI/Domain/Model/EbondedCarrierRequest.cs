@@ -134,6 +134,198 @@ namespace ServiceAvailabilityAPI.Models
             }
 
             /// <summary>
+            /// Represents a prequalification request to Verizon.
+            /// </summary>
+            [Serializable]
+            public class V2PrequalRequest
+            {
+                /// <summary>
+                /// Gets or sets the message ID.
+                /// </summary>
+                public string messageId { get; set; }
+
+                /// <summary>
+                /// Gets or sets the company code.
+                /// </summary>
+                /// <value>B2B</value>
+                public string originIndicator { get; set; }
+
+                /// <summary>
+                /// External ID for Verizon request/response tracking
+                /// </summary>
+                public string externalId { get; set; }
+
+                public string apiVersion = "202504";
+
+                [JsonProperty("@baseType")]
+                public string baseType = "ProductOfferingQualification";
+
+                [JsonProperty("@type")]
+                public string type = "ProductOfferingQualification";
+
+                [JsonProperty("@schemaLocation")]
+                public string schemaLocation = "ProductOfferingQualification";
+
+                /// <summary>
+                /// Gets or sets the interaction date.
+                /// </summary>
+                public string productOfferingQualificationDate { get; set; }
+
+                /// <summary>
+                /// Description of the Verizon Request
+                /// </summary>
+                /// <value>ProductOfferingQualification for FTTI</value>
+                public string description { get; set; }
+
+                public List<V2ProductOfferingQualificationItem> productOfferingQualificationItem { get; set; }
+
+                /// <summary>
+                /// Related Party, IE Granite
+                /// </summary>
+                public List<RelatedParty> relatedParty { get; set; }
+            }
+
+            [Serializable]
+            public class V2ProductOfferingQualificationItem
+            {
+                public string id { get; set; }
+
+                public V2Product product { get; set; }
+
+                public V2ProductOffering productOffering { get; set; }
+            }
+
+            [Serializable]
+            public class V2Product
+            {
+                public string id { get; set; }
+
+                public string name { get; set; }
+
+                public List<V2Place> place { get; set; }
+            }
+
+            [Serializable]
+            public class V2Place
+            {
+                public string role { get; set; }
+
+                public V2AddressInput geographicAddress { get; set; }
+            }
+
+            /// <summary>
+            /// Represents the input address for a prequalification request to Verizon.
+            /// </summary>
+            [Serializable]
+            public class V2AddressInput
+            {
+                /// <summary>
+                /// Gets or sets the address ID.
+                /// </summary>
+                public string addressId { get; set; }
+
+                /// <summary>
+                /// Gets or sets the house number.
+                /// </summary>
+                public string houseNumber { get; set; }
+
+                /// <summary>
+                /// Gets or sets the house number suffix.
+                /// </summary>
+                public string houseNumberSuffix { get; set; }
+
+                /// <summary>
+                /// Gets or sets the street prefix.
+                /// </summary>
+                public string streetPrefix { get; set; }
+
+                /// <summary>
+                /// Gets or sets the street name.
+                /// </summary>
+                public string streetName { get; set; }
+
+                /// <summary>
+                /// Gets or sets the street suffix.
+                /// </summary>
+                public string streetSuffix { get; set; }
+
+                /// <summary>
+                /// Gets or sets the thoroughfare.
+                /// </summary>
+                public string thoroughfare { get; set; }
+
+                public List<GeographicSubLocationAddress> geographicSubAddress { get; set; }
+
+                public class GeographicSubLocationAddress
+                {
+                    /// <summary>
+                    /// Sub Location Address ID
+                    /// </summary>
+                    public string addressId { get; set; }
+
+                    /// <summary>
+                    /// Gets or sets the unit type.
+                    /// </summary>
+                    public string subUnitType { get; set; }
+
+                    /// <summary>
+                    /// Gets or sets the unit value.
+                    /// </summary>
+                    public string subUnitValue { get; set; }
+
+                    /// <summary>
+                    /// Gets or sets the elevation type.
+                    /// </summary>
+                    public string levelType { get; set; }
+
+                    /// <summary>
+                    /// Gets or sets the elevation value.
+                    /// </summary>
+                    public string levelNumber { get; set; }
+
+                    /// <summary>
+                    /// Gets or sets the structure type.
+                    /// </summary>
+                    public string structureType { get; set; }
+
+                    /// <summary>
+                    /// Gets or sets the structure value.
+                    /// </summary>
+                    public string structureValue { get; set; }
+                }                
+
+                /// <summary>
+                /// Gets or sets the city.
+                /// </summary>
+                public string city { get; set; }
+
+                /// <summary>
+                /// Gets or sets the zip code.
+                /// </summary>
+                public string zipCode { get; set; }
+
+                public string country { get; set; }
+
+                public string stateOrProvince { get; set; }
+            }
+
+            [Serializable]
+            public class V2ProductOffering
+            {
+                /// <summary>
+                /// ID of the Verizon V2 Product Offering
+                /// </summary>
+                /// <value>PRO_BRO_FTTI</value>
+                public string id { get; set; }
+
+                /// <summary>
+                /// Name of the Verizon V2 Product Offering
+                /// </summary>
+                /// <value>Fiber to the Internet (FTTI)</value>
+                public string name { get; set; }
+            }
+
+            /// <summary>
             /// The Company related information specific to Granite
             /// </summary>
             [Serializable]
@@ -337,6 +529,44 @@ namespace ServiceAvailabilityAPI.Models
                     /// </summary>
                     public string name { get; set; }
                 }
+            }
+        }
+
+        public class ATTV2WholesaleRequest
+        {
+            [Serializable]
+            public class PrequalRequest
+            {
+                public string requestId { get; set; }
+
+                [JsonProperty("channel")]
+                public const string channel = "Wholesale";
+
+                [JsonProperty("requestedProduct")]
+                public static readonly List<string> requestedProduct = new List<string> { "IPBB", "HSIAE" };
+
+                public List<PrequalAddressRequest> addresses { get; set; }
+
+                public PrequalRequest()
+                {
+                    addresses = new List<PrequalAddressRequest>();
+                }
+            }
+
+            [Serializable]
+            public class PrequalAddressRequest
+            {
+                public string addresssName { get; set; }
+
+                public string address { get; set; }
+
+                public string city { get; set; }
+
+                public string state { get; set; }
+
+                public string zip { get; set; }
+
+                public int order { get; set; }
             }
         }
 

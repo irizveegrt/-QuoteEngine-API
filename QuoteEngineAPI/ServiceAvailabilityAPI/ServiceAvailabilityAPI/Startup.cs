@@ -128,6 +128,13 @@ namespace ServiceAvailabilityAPI
                     apiKey = Configuration.GetSection("Server:VerizonAPIConfig")["apiKey"],
                     authType = Configuration.GetSection("Server:VerizonAPIConfig")["authType"]
                 };
+                options.VerizonV2APIConfig = new ServerConfiguration.VerizonAPI
+                {
+                    APIUrl = Configuration.GetSection("Server:VerizonV2APIConfig")["APIUrl"],
+                    CertName = Configuration.GetSection("Server:VerizonV2APIConfig")["CertName"],
+                    apiKey = Configuration.GetSection("Server:VerizonV2APIConfig")["apiKey"],
+                    authType = Configuration.GetSection("Server:VerizonV2APIConfig")["authType"]
+                };
                 options.VerizonFWAAPIConfig = new ServerConfiguration.VerizonAPI
                 {
                     APIUrl = Configuration.GetSection("Server:VerizonFWAAPIConfig")["APIUrl"],
@@ -143,6 +150,13 @@ namespace ServiceAvailabilityAPI
                     ClientSecret = Configuration.GetSection("Server:AttAPIConfig")["ClientSecret"],
                     Scope = Configuration.GetSection("Server:AttAPIConfig")["Scope"],
                     GrantType = Configuration.GetSection("Server:AttAPIConfig")["GrantType"],
+                };
+                options.ATTV2APIConfig = new ServerConfiguration.ATTV2API
+                {
+                    APIUrl = Configuration.GetSection("Server:ATTV2APIConfig")["APIUrl"],
+                    ClientId = Configuration.GetSection("Server:ATTV2APIConfig")["ClientId"],
+                    ClientSecret = Configuration.GetSection("Server:ATTV2APIConfig")["ClientSecret"],
+                    Source = Configuration.GetSection("Server:ATTV2APIConfig")["Source"],
                 };
                 options.SpectrumAPIConfig = new ServerConfiguration.SpectrumAPI
                 {

@@ -1378,10 +1378,16 @@ namespace ServiceAvailabilityAPI.Services
                 int countMrc = 0;
                 foreach (var item in _searchList)
                 {
-                    var _term =
-                        item.TermMonth == null || item.TermMonth.ToLower() == "mtm"
-                            ? "mtm"
-                            : string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR");
+                    string _term = string.Empty;
+
+                    if (int.TryParse(item.TermMonth.ToString(), out int intTerm))
+                    {
+                        _term = $"{intTerm / 12} YR";
+                    }
+                    else if (!string.IsNullOrEmpty(item.TermMonth))
+                    {
+                        _term = "MTM";
+                    }
 
                     if (item.AmountType == "NRC") //NRC Installation
                     {
@@ -1500,10 +1506,16 @@ namespace ServiceAvailabilityAPI.Services
                 int countMrc = 0;
                 foreach (var item in _searchList)
                 {
-                    var _term =
-                        item.TermMonth == null || item.TermMonth.ToLower() == "mtm"
-                            ? "mtm"
-                            : string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR");
+                    string _term = string.Empty;
+
+                    if (int.TryParse(item.TermMonth.ToString(), out int intTerm))
+                    {
+                        _term = $"{intTerm / 12} YR";
+                    }
+                    else if (!string.IsNullOrEmpty(item.TermMonth))
+                    {
+                        _term = "MTM";
+                    }
 
                     if (item.AmountType == "NRC") //NRC Installation
                     {
@@ -5484,7 +5496,7 @@ namespace ServiceAvailabilityAPI.Services
                             countPimCallId: ++countPimCall
                         )
                     );
-
+                    
                     //2. MRC
                     listPimSearch.Add(
                         GetPIMSearchRecord_GridMonthlyService(
@@ -14865,24 +14877,51 @@ namespace ServiceAvailabilityAPI.Services
                     }
                 );
 
-                // Edgeboot Device & Service Bundle Details
-                _pimSearchList.Add(
-                    new PimSearch()
+                if (StringHelper.CompareString(product.ProductDesc, "Conversion", StringHelper.ComparisonType.Contains))
+                {
+                    if (!StringHelper.CompareString(product.ProductDesc, "false", StringHelper.ComparisonType.Contains))
                     {
-                        CallerQueryId = string.Format(
-                            "{0}-{1}-{2}",
-                            product.QuoteRequestLocationProductId.ToString(),
-                            "EDGEBOOT-DEVICE-AND-SERVICE",
-                            (++countPimCall)
-                        ),
-                        ProductFamily = "ACCESS",
-                        ProductType = "EQUIPMENT",
-                        ProductGroup = "PURCHASED",
-                        AccessType = "N/A",
-                        ProductDetail1 = "DEVICE",
-                        ProductCode = GetKitDetails(product.ProductDesc)                     
+                        // EdgebootPro Device
+                        _pimSearchList.Add(
+                         new PimSearch()
+                         {
+                             CallerQueryId = string.Format(
+                                "{0}-{1}-{2}",
+                                product.QuoteRequestLocationProductId.ToString(),
+                                "EDGEBOOTPRO-EQUIPMENT",
+                                (++countPimCall)
+                            ),
+                             ProductFamily = "Access",
+                             ProductType = "EQUIPMENT",
+                             ProductGroup = "RENTAL",
+                             AccessType = "N/A",
+                             ProductDesc = "Managed PDU",
+                             ProductDetail1 = "DEVICE",
+                             ProductCode = "edgebootPro-Starlink"
+                         });
                     }
-                );
+                }
+                else
+                {
+                    // Edgeboot Device & Service Bundle Details
+                    _pimSearchList.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format(
+                                "{0}-{1}-{2}",
+                                product.QuoteRequestLocationProductId.ToString(),
+                                "EDGEBOOT-DEVICE-AND-SERVICE",
+                                (++countPimCall)
+                            ),
+                            ProductFamily = "ACCESS",
+                            ProductType = "EQUIPMENT",
+                            ProductGroup = "PURCHASED",
+                            AccessType = "N/A",
+                            ProductDetail1 = "DEVICE",
+                            ProductCode = GetKitDetails(product.ProductDesc)
+                        }
+                    );
+                }
 
                 #endregion
 
@@ -14910,7 +14949,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     var edgebootRecords = pimResponseData
                         .Where(item =>
-                            StringHelper.CompareString(
+                            (StringHelper.CompareString(
                                 item.productDetail1,
                                 "DEVICE",
                                 StringHelper.ComparisonType.Equals
@@ -14924,7 +14963,22 @@ namespace ServiceAvailabilityAPI.Services
                                 item.productCodeDesc,
                                 "edgebootPro Bundle",
                                 StringHelper.ComparisonType.Contains
-                            )
+                            ))||                              
+                            (StringHelper.CompareString(
+                                item.productCodeDesc,
+                                "edgebootPro-Starlink",
+                                StringHelper.ComparisonType.Contains
+                            ) && StringHelper.CompareString(
+                                item.productDesc,
+                                "MANAGED PDU",
+                                StringHelper.ComparisonType.Equals
+                            ) &&
+                            StringHelper.CompareString(
+                                item.productDetail1,
+                                "DEVICE",
+                                StringHelper.ComparisonType.Equals
+                            ))
+
                         )
                         .ToList();
 

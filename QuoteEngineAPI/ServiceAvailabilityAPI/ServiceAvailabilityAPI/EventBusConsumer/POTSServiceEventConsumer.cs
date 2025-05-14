@@ -274,13 +274,23 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     else
                     {
-                        _logger.LogError(
-                            $"{LoggingUtils.GetCallerName()} (899e0b45-4eea-481f-a1b2-6cb91a181ab5) Exception: Carrier or State is not Defined"
+                        // EPIK PIM Call
+                        returnEventData = await _potsService.CallPIMAPI(
+                            context.Message.QuoteBusinessUnit,
+                            context.Message.QuoteCurrencyType,
+                            returnEventData,
+                            null,
+                            context.Message.CompanyID,
+                            callEpikPIM: true
                         );
-                        await _quoteRepository.UpdateQuoteDetailStatus(
-                            returnEventData.QuoteRequestLocationProductId,
-                            QuoteDetailStatus.FootprintFailedPots.ToString()
-                        );
+
+                        // EPIK CMS Call
+                        if (Shared.IsA3OrDev(context.Message.CompanyID))
+                        {
+                            var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForEpik(
+                                returnEventData.QuoteRequestLocationProductId
+                            );
+                        }
                     }
                 }
                 else

@@ -17,51 +17,92 @@ BEGIN TRANSACTION
 GO
 IF @@ERROR <> 0 SET NOEXEC ON
 GO
-PRINT N'Altering [Addresses].[GetStandardizedAddress]'
+PRINT N'Create OR Altering [Cache].[SaveApiResponseToCache]'
 GO
+-- Alter procedure IE: create with parameters, headers and example
 
 
-
-CREATE OR ALTER   PROCEDURE [Addresses].[GetStandardizedAddress]( 
-    @QuoteLocationProductID     INT, 
-    @MachineName				VARCHAR(100) = NULL,  
-    @AppCorrelationID			VARCHAR(100) = 'Addresses.GetAddress',  
-    @ApplicationName			VARCHAR(100) = NULL,
-    @ErrInfo					VARCHAR(MAX) = NULL OUTPUT, 
-    @ReturnCode					INT   = 0 OUTPUT  )
+CREATE OR ALTER PROCEDURE [Cache].[SaveApiResponseToCache]( 
+    @QuoteRequestLocationProductId  INT, 
+	@ApiRequest				NVARCHAR(max) NULL,
+	@ApiResponse			NVARCHAR(max) NULL,
+	@VendorName				VARCHAR(100), 
+	@SessionID              BIGINT = 0, 
+    @MachineName			VARCHAR(100) = NULL,  
+    @AppCorrelationID		VARCHAR(100) = '[Cache].[SaveApiResponseToCache]',  
+    @ApplicationName		VARCHAR(100) = NULL,
+    @ErrInfo				VARCHAR(MAX) = NULL OUTPUT, 
+    @ReturnCode				INT   = 0 OUTPUT  )
 AS
 /*******************************************************************************
    Ver        Date          ITPL/Inc    Author           Description
    ---------  ----------    ---------   ---------------  ------------------------------------
-   1.0		  08/27/2024				JBromley		 Quoting middleware - bootstrap sproc to use for retrieving a standardized address
-   2.0		  04/22/2025				JBromley		 Adding Address Extras
+   1.0		  05/05/2025	US#132915	LVardhave		 Save API response to cache table.
 ----
 
 *********************************************************************************/
 
 BEGIN 
 	SET NOCOUNT ON;	
-	BEGIN TRY
-		SELECT sr.Address1,
-			   sr.Address2,
-			   sr.City,
-			   sr.State,
-			   sr.ZipCode,
-			   sr.Country,
-			   sr.CountryName,
-			   sr.HouseNumber,
-			   sr.StreetName,
-			   sr.StreetSuffix,
-			   sr.PreDirection,
-			   sr.PostDirection,
-			   sr.SuiteName,
-			   sr.SuiteNumber,
-			   sr.AddressExtras
-		FROM Quote.QuoteRequestLocationProduct qlp
-		JOIN Quote.QuoteRequestLocation qrl ON qrl.QuoteRequestLocationID = qlp.QuoteRequestLocationID
-		JOIN Addresses.StandardizationResponse sr ON sr.QuoteRequestLocationID = qrl.QuoteRequestLocationID
-		WHERE qlp.QuoteRequestLocationProductId = @QuoteLocationProductID
-	   
+	BEGIN TRY	   
+
+	  DECLARE @TableName NVARCHAR(200);
+      DECLARE @SqlStatement NVARCHAR(MAX);
+
+	   SET @TableName = QUOTENAME('Cache') + '.' + QUOTENAME(@VendorName + 'ApiCache'); -- e.g. Cache.AttApiCache 
+
+
+	   SET @SqlStatement = CONCAT('
+        INSERT INTO ' , @TableName , '(
+		                [StandardizationResponseId],
+		                [QuoteRequestLocationProductID],
+			 			[Address1],
+			 			[Address2],
+			 			[City] ,
+			 			[State] ,
+			 			[ZipCode],
+			 			[Country] ,			 			
+			 			[HouseNumber],
+			 			[StreetName] ,
+			 			[StreetSuffix],
+						[Suite],
+						[SuiteName],
+						[SuiteNumber] ,
+			 			[PreDirection],
+			 			[PostDirection],
+			 			[AddressExtras],
+						[CountryName] ,
+			 			[ApiRequest],
+			 			[ApiResponse]
+		                ) 
+		SELECT          sr.StandardizationResponseId,',						   
+						CAST(@QuoteRequestLocationProductId AS NVARCHAR(max)),',','
+					    sr.Address1,
+					    sr.Address2,
+					    sr.City,
+					    sr.State,
+					    sr.ZipCode,
+					    sr.Country,
+					    sr.HouseNumber,
+					    sr.StreetName,
+					    sr.StreetSuffix,
+						sr.Suite,
+					    sr.SuiteName,
+					    sr.SuiteNumber,
+					    sr.PreDirection,
+					    sr.PostDirection,						
+					    sr.AddressExtras,
+						sr.CountryName,',
+					    '''',@ApiRequest,'''',',',
+					    '''',@ApiResponse,'''',
+		  ' FROM Quote.QuoteRequestLocationProduct(nolock) QLP
+		  JOIN Quote.QuoteRequestLocation(nolock) QRL ON QRL.QuoteRequestLocationID = QLP.QuoteRequestLocationID
+		  JOIN Addresses.StandardizationResponse(nolock) sr ON sr.QuoteRequestLocationID = QRL.QuoteRequestLocationID
+		  WHERE QLP.QuoteRequestLocationProductId = ', CAST(@QuoteRequestLocationProductId AS NVARCHAR(max))) 
+       
+
+	      EXEC sp_executesql @SqlStatement	  
+		  
 	
 	END TRY
 BEGIN CATCH   
@@ -80,7 +121,7 @@ BEGIN CATCH
 
               -- Add to ErrorLog
               EXEC Error.ErrorLogAdd 
-                     @SessionID = 0    
+                      @SessionID = @SessionID    
                      ,@ErrDateTime = @ErrDateTime 
                      ,@ErrCode = @ErrCode
                      ,@ErrMessage = @ErrMessage
@@ -93,7 +134,7 @@ BEGIN CATCH
                      ,@ErrComment = @ErrComment
 					,@ErrInfo = @ErrInfo OUTPUT                   
 				--	,@SendMail = 0      
-				  --,@ApplicationName = @ApplicationName                          
+				 -- ,@ApplicationName = @ApplicationName                          
 					    
               
               -- Return failure code     

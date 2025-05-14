@@ -338,6 +338,14 @@
             An object of type VerizonAPI representing the configuration for the Verizon API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.VerizonV2APIConfig">
+            <summary>
+            Gets or sets the configuration for the Verizon V2 API.
+            </summary>
+            <value>
+            An object of type VerizonAPI representing the configuration for the Verizon V2 API.
+            </value>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.VerizonFWAAPIConfig">
             <summary>
             For Verizon FWA (Wireless Broadband) prequalification
@@ -418,6 +426,11 @@
             An object of type AttAPI representing the configuration for the AT&amp;T API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ATTV2APIConfig">
+            <summary>
+            ATT V2 API Config
+            </summary>
+        </member>
         <member name="T:Domain.Configuration.ServerConfiguration.AttAPI">
             <summary>
             The AttAPI class is used to set and get the configuration details for the AT&amp;T API.
@@ -470,6 +483,31 @@
             <value>
             A string representing the grant type for the AT&amp;T API.
             </value>
+        </member>
+        <member name="T:Domain.Configuration.ServerConfiguration.ATTV2API">
+            <summary>
+            Values for the ATT V2 API
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ATTV2API.APIUrl">
+            <summary>
+            API Endpoint URL
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ATTV2API.ClientId">
+            <summary>
+            The Client ID for ATT
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ATTV2API.ClientSecret">
+            <summary>
+            The Client Secret for ATT
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ATTV2API.Source">
+            <summary>
+            Source used in the request for Company/Application Tracking
+            </summary>
         </member>
         <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPIConfig">
             <summary>
@@ -2216,6 +2254,14 @@
             <param name="suiteNumber"></param>
             <param name="addressExtras"></param>
         </member>
+        <member name="M:Domain.Model.SubLocation.#ctor(System.String,System.String,System.String,System.Boolean)">
+            <summary>
+            Constructor to initialize the values and load the accordingly.
+            </summary>
+            <param name="suiteName"></param>
+            <param name="suiteNumber"></param>
+            <param name="addressExtras"></param>
+        </member>
         <member name="P:Domain.Model.SubLocation.StructureType">
             <summary>
             Type of Structure, IE: Bldg, Pier, Basement
@@ -2240,6 +2286,12 @@
             <summary>
             List of Units, could be: Ste A, Ste 125 Rm A etc.
             </summary>
+        </member>
+        <member name="M:Domain.Model.SubLocation.ToAddressLine">
+            <summary>
+            Returns the Sub Location informatin parsed to a single address line
+            </summary>
+            <returns>The Sub Locations as a single string, IE for Address line 2</returns>
         </member>
         <member name="F:Domain.Model.SubLocation.TypesOfStructures">
             <summary>
@@ -3117,6 +3169,140 @@
             <summary>
             Gets or sets the zip code.
             </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2PrequalRequest">
+            <summary>
+            Represents a prequalification request to Verizon.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2PrequalRequest.messageId">
+            <summary>
+            Gets or sets the message ID.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2PrequalRequest.originIndicator">
+            <summary>
+            Gets or sets the company code.
+            </summary>
+            <value>B2B</value>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2PrequalRequest.externalId">
+            <summary>
+            External ID for Verizon request/response tracking
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2PrequalRequest.productOfferingQualificationDate">
+            <summary>
+            Gets or sets the interaction date.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2PrequalRequest.description">
+            <summary>
+            Description of the Verizon Request
+            </summary>
+            <value>ProductOfferingQualification for FTTI</value>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2PrequalRequest.relatedParty">
+            <summary>
+            Related Party, IE Granite
+            </summary>
+        </member>
+        <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput">
+            <summary>
+            Represents the input address for a prequalification request to Verizon.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.addressId">
+            <summary>
+            Gets or sets the address ID.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.houseNumber">
+            <summary>
+            Gets or sets the house number.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.houseNumberSuffix">
+            <summary>
+            Gets or sets the house number suffix.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.streetPrefix">
+            <summary>
+            Gets or sets the street prefix.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.streetName">
+            <summary>
+            Gets or sets the street name.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.streetSuffix">
+            <summary>
+            Gets or sets the street suffix.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.thoroughfare">
+            <summary>
+            Gets or sets the thoroughfare.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.addressId">
+            <summary>
+            Sub Location Address ID
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.subUnitType">
+            <summary>
+            Gets or sets the unit type.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.subUnitValue">
+            <summary>
+            Gets or sets the unit value.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.levelType">
+            <summary>
+            Gets or sets the elevation type.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.levelNumber">
+            <summary>
+            Gets or sets the elevation value.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.structureType">
+            <summary>
+            Gets or sets the structure type.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.GeographicSubLocationAddress.structureValue">
+            <summary>
+            Gets or sets the structure value.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.city">
+            <summary>
+            Gets or sets the city.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput.zipCode">
+            <summary>
+            Gets or sets the zip code.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2ProductOffering.id">
+            <summary>
+            ID of the Verizon V2 Product Offering
+            </summary>
+            <value>PRO_BRO_FTTI</value>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2ProductOffering.name">
+            <summary>
+            Name of the Verizon V2 Product Offering
+            </summary>
+            <value>Fiber to the Internet (FTTI)</value>
         </member>
         <member name="T:ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.RelatedParty">
             <summary>
@@ -4936,277 +5122,277 @@
             List of Company Information - From the Request
             </summary>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem">
+        <member name="T:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem">
             <summary>
             Wrapper class for the product offering prequalification results
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.qualificationItemResult">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.qualificationItemResult">
             <summary>
             Whether the address was qualified for a product
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.productOffering">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.productOffering">
             <summary>
             Product offering details
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.product">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.product">
             <summary>
             The Product wrapper class with product qualification information
             </summary>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.ProductOffering">
+        <member name="T:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.ProductOffering">
             <summary>
             Class representing the product offering details
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.ProductOffering.id">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.ProductOffering.id">
             <summary>
             Product offering ID
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.ProductOffering.name">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.ProductOffering.name">
             <summary>
             Product offering name
             </summary>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product">
+        <member name="T:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product">
             <summary>
             Class representing the product details
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.id">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.id">
             <summary>
             Product ID
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.name">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.name">
             <summary>
             Product name
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.prodConfiguration">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.prodConfiguration">
             <summary>
             The specific information about the product
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.place">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.place">
             <summary>
             List of place/addresses that are associated to the qualified products
             </summary>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration">
+        <member name="T:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.ProdConfiguration">
             <summary>
             Class representing the product configuration details
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration.fixedWirelessCapable">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.ProdConfiguration.fixedWirelessCapable">
             <summary>
             List of the different wireless capabilities the address is capable of, IE 4G and/or 5G
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration._4GAvailableSpeeds">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.ProdConfiguration._4GAvailableSpeeds">
             <summary>
             List of the 4G speeds
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration._5GCbandAvailableSpeeds">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.ProdConfiguration._5GCbandAvailableSpeeds">
             <summary>
             List of the 5G speeds
             </summary>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration.FixedWirelessCapable">
+        <member name="T:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.ProdConfiguration.FixedWirelessCapable">
             <summary>
             Class representing the wireless capabilities
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration.FixedWirelessCapable.value">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.ProdConfiguration.FixedWirelessCapable.value">
             <summary>
             4G or 5G
             </summary>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration.AvailableSpeed">
+        <member name="T:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.ProdConfiguration.AvailableSpeed">
             <summary>
             Class representing the available speeds
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.ProdConfiguration.AvailableSpeed.value">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.ProdConfiguration.AvailableSpeed.value">
             <summary>
             Speed value, e.g., 10 Mbps, 200 Mbps etc.
             </summary>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place">
+        <member name="T:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place">
             <summary>
             Class representing the place information wrapper for the address
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.role">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.role">
             <summary>
             Role of the place, e.g., installationAddress
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.state">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.state">
             <summary>
             State of the request, e.g., done
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.qualificationItemResult">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.qualificationItemResult">
             <summary>
             Whether the place was qualified or not
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.geographicAddress">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.geographicAddress">
             <summary>
             Geographic address details
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.uspsAddress">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.uspsAddress">
             <summary>
             USPS formatted address
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.returnAllSublocs">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.returnAllSublocs">
             <summary>
             Flag indicating whether to return all sublocations
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.fromTypeAhead">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.fromTypeAhead">
             <summary>
             Flag indicating whether the address was from type-ahead
             </summary>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress">
+        <member name="T:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress">
             <summary>
             Class representing the geographic address details
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.addressId">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.addressId">
             <summary>
             Address ID
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.houseNumber">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.houseNumber">
             <summary>
             House number
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.houseNumberSuffix">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.houseNumberSuffix">
             <summary>
             House number suffix
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.streetPrefix">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.streetPrefix">
             <summary>
             Street prefix
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.streetName">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.streetName">
             <summary>
             Street name
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.streetSuffix">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.streetSuffix">
             <summary>
             Street suffix
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.thoroughfare">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.thoroughfare">
             <summary>
             Thoroughfare
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.geographicSubAddress">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.geographicSubAddress">
             <summary>
             List of geographic sub-addresses
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.geographicLocation">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.geographicLocation">
             <summary>
             List of geographic locations
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.city">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.city">
             <summary>
             City
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.zipCode">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.zipCode">
             <summary>
             Zip code
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.country">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.country">
             <summary>
             Country
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.stateOrProvince">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.stateOrProvince">
             <summary>
             State or province
             </summary>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress">
+        <member name="T:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress">
             <summary>
             Class representing the geographic sub-address details
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress.addressId">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress.addressId">
             <summary>
             Sub-address ID
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress.subUnitType">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress.subUnitType">
             <summary>
             Sub-unit type
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress.subUnitValue">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress.subUnitValue">
             <summary>
             Sub-unit value
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress.levelType">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress.levelType">
             <summary>
             Level type
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress.levelNumber">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress.levelNumber">
             <summary>
             Level number
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress.structureType">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress.structureType">
             <summary>
             Structure type
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicSubAddress.structureValue">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.VerizonGeographicSubAddress.structureValue">
             <summary>
             Structure value
             </summary>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicLocation">
+        <member name="T:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicLocation">
             <summary>
             Class representing the geographic location details
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicLocation.geometry">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicLocation.geometry">
             <summary>
             List of geometry details
             </summary>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicLocation.Geometry">
+        <member name="T:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicLocation.Geometry">
             <summary>
             Class representing the geometry details
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicLocation.Geometry.latitude">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicLocation.Geometry.latitude">
             <summary>
             Latitude
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.VerizonFWAResponse.ProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicLocation.Geometry.longitude">
+        <member name="P:ServiceAvailabilityAPI.Models.FWAProductOfferingQualificationItem.Product.Place.GeographicAddress.GeographicLocation.Geometry.longitude">
             <summary>
             Longitude
             </summary>
@@ -6525,12 +6711,13 @@
             6. If no errors occurred, returns true.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveVerizonReponse(System.Data.DataTable,System.Data.DataTable)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveVerizonReponse(System.Data.DataTable,System.Data.DataTable,System.Boolean)">
             <summary>
             Asynchronously saves the Verizon prequalification response and alternative address information to the database.
             </summary>
             <param name="verizonPrequalResponse">A DataTable containing the Verizon prequalification response data.</param>
             <param name="AltAddress">A DataTable containing the alternative address information.</param>
+            <param name="v2Api">Optional flag to indiciate the newer Verizon V2 POQ API - Calls Serviceability.SaveVerizonV2PrequalResponse</param>
             <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
             <remarks>
             This method performs the following steps:
@@ -6542,7 +6729,7 @@
             6. If no errors are encountered, returns true.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveAttRepsonse(System.Data.DataTable,System.Data.DataTable)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveAttRepsonse(System.Data.DataTable,System.Data.DataTable,System.Boolean)">
             <summary>
             Asynchronously saves AT&amp;T prequalification response and alternative address information to the database.
             </summary>
@@ -6749,6 +6936,12 @@
             - GraniteSpeed (string)
             - GraniteSpeedUnit (string)
             </returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.VerizonV2Reponse">
+            <summary>
+            Creates the DataTable for the [Serviceability].[VerizonV2Prequal] User Defined Table Type
+            </summary>
+            <returns>DataTable for: [Serviceability].[VerizonV2Prequal]</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.AttReponse">
             <summary>
@@ -7010,6 +7203,37 @@
             If any exceptions occur during the process, they are logged using the _logger instance.
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveApiResponseToCache(System.Int32,System.String,System.String,System.String)">
+            <summary>
+            This method calls a stored procedure in the database to save api response.
+            </summary>
+            <param name="quoteRequestLocationProductId">The ID of the quote location product for which the API Request/Response is to be saved.</param>
+            <param name="apiRequest">API request is passed for saving to the DB.</param>
+            <param name="apiResponse">API response is passed for saving to the DB.</param>
+            <param name="vendorName">Vendor Name for which response needs to be saved.</param>
+            <returns>
+            Returns APIResponse or null
+            </returns>
+            <remarks>
+            This method uses Dapper to execute a stored procedure named "[Cache].[SaveApiResponseToCache]" in the database.
+            The stored saves API request and response for the passed vendor.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.GetApiCachedResponseAsync(System.Int32,System.String)">
+            <summary>
+            Asynchronously retrieves Cached Response for a given quote location product ID.
+            This method calls a stored procedure in the database to fetch api response.
+            </summary>
+            <param name="quoteRequestLocationProductId">The ID of the quote location product Address for which the API Response is to be retrieved.</param>
+            <param name="vendorName">Vendor Name for which response needs to be fetched.</param>
+            <returns>
+            Returns APIResponse or null
+            </returns>
+            <remarks>
+            This method uses Dapper to execute a stored procedure named "[Cache].[GetApiResponseFromCache]" in the database.
+            The stored procedure is expected to return API response for the passed vendor.
+            </remarks>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.LoadStreetDirectional">
             <summary>
             Loads a collection of street direction abbreviations.
@@ -7035,6 +7259,24 @@
             <remarks>
             This function is useful for applications that require a standardized set of abbreviations for thoroughfare names, such as address validation or geocoding.
             </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.VerizonStructureValues">
+            <summary>
+            Verizon valid structure values for sub location address values
+            </summary>
+            <returns>Dictionary key, value pair of valid structure values for Verizon</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.VerizonElevationValues">
+            <summary>
+            Verizon valid elevation values for sub location address values
+            </summary>
+            <returns>Dictionary key, value pair of valid elevation values for Verizon</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.VerizonUnitValues">
+            <summary>
+            Verizon valid unit values for sub location address values
+            </summary>
+            <returns>Dictionary key, value pair of valid unit values for Verizon</returns>
         </member>
         <member name="T:ServiceAvailabilityAPI.Repositories.POTSRepository">
             <summary>

@@ -291,6 +291,14 @@ namespace Domain.Configuration
         public VerizonAPI VerizonAPIConfig { get; set; }
 
         /// <summary>
+        /// Gets or sets the configuration for the Verizon V2 API.
+        /// </summary>
+        /// <value>
+        /// An object of type VerizonAPI representing the configuration for the Verizon V2 API.
+        /// </value>
+        public VerizonAPI VerizonV2APIConfig { get; set; }
+
+        /// <summary>
         /// For Verizon FWA (Wireless Broadband) prequalification
         /// </summary>
         public VerizonAPI VerizonFWAAPIConfig { get; set; }
@@ -373,6 +381,11 @@ namespace Domain.Configuration
         public AttAPI AttAPIConfig { get; set; }
 
         /// <summary>
+        /// ATT V2 API Config
+        /// </summary>
+        public ATTV2API ATTV2APIConfig { get; set; }
+
+        /// <summary>
         /// The AttAPI class is used to set and get the configuration details for the AT&amp;T API.
         /// </summary>
         public class AttAPI
@@ -424,6 +437,32 @@ namespace Domain.Configuration
             /// A string representing the grant type for the AT&amp;T API.
             /// </value>
             public string GrantType { get; set; }
+        }
+
+        /// <summary>
+        /// Values for the ATT V2 API
+        /// </summary>
+        public class ATTV2API
+        {
+            /// <summary>
+            /// API Endpoint URL
+            /// </summary>
+            public string APIUrl { get; set; }
+
+            /// <summary>
+            /// The Client ID for ATT
+            /// </summary>
+            public string ClientId { get; set; }
+
+            /// <summary>
+            /// The Client Secret for ATT
+            /// </summary>
+            public string ClientSecret { get; set; }
+
+            /// <summary>
+            /// Source used in the request for Company/Application Tracking
+            /// </summary>
+            public string Source { get; set; }
         }
 
         /// <summary>

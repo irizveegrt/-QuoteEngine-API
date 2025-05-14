@@ -17,20 +17,18 @@ BEGIN TRANSACTION
 GO
 IF @@ERROR <> 0 SET NOEXEC ON
 GO
-PRINT N'Updating [Serviceability].[SaveSpectrumPrequalResponse]'
+PRINT N'Create OR Altering [Cache].[GetApiResponseFromCache]'
 GO
+-- Alter procedure IE: create with parameters, headers and example
 
 
-
-
-
-
-CREATE OR ALTER PROCEDURE [Serviceability].[SaveSpectrumPrequalResponse]( 
+	
+CREATE OR ALTER PROCEDURE [Cache].[GetApiResponseFromCache]( 
+	@QuoteRequestLocationProductId INT, 	
+	@VendorName             VARCHAR(100), 
 	@SessionID              BIGINT = 0, 
-	@ResponseDetails		[Serviceability].[SpectrumPrequal] READONLY, 
---	@PartnerResponseID		INT = NULL OUTPUT, 
 	@MachineName            VARCHAR(100) = NULL,  
-    @AppCorrelationID       VARCHAR(100) = 'Spectrum API',  
+    @AppCorrelationID       VARCHAR(100) = 'Cache.GetApiResponseFromCache',  
     @ApplicationName        VARCHAR(100) = NULL,
     @ErrInfo                VARCHAR(MAX) = NULL OUTPUT, 
     @ReturnCode             INT   = 0 OUTPUT  )
@@ -38,78 +36,67 @@ AS
 /*******************************************************************************
    Ver        Date          ITPL/Inc    Author           Description
    ---------  ----------    ---------   ---------------  ------------------------------------
-   1.0		  12/22/2021	 130860      Ilya			  Quoting Middleware
-   2.0		  04/04/2025			     JBromley		  Adding Symmetrical or not from Spectrum API (Fiber Status into Granite Product Detail 3)
-----
-USE [Quoting]
-GO
-
+   1.0		  05/05/2025	US#132915	LVardhave		 Get API response from cache table.
+   ----
 *********************************************************************************/
 
 BEGIN 
 	SET NOCOUNT ON;	
 	BEGIN TRY
 
-		Declare @InitiatedStatus INT
 
-		SELECT @InitiatedStatus = ProcessStatusID
-		FROM Serviceability.PartnerProcessStatus
-		Where ProcessStatus = 'Completed'
-	 
+	  DECLARE @TableName NVARCHAR(200);
+      DECLARE @SqlStatement NVARCHAR(MAX);
 
-			INSERT INTO [Serviceability].[PartnerResponse] (ResponseProcessStatusID,
-															PartnerRequestID,
-															PartnerMessage,
-															PartnerStatusCode,
-															CreatedDate)
-
-												select DISTINCT
-													   @InitiatedStatus,
-													   RequestID,	
-													   ResponseMessage, 
-													   ResponseCode ,
-														getdate()
-												from @ResponseDetails
-
-					--	SET @PartnerResponseID = SCOPE_IDENTITY()
-
-		   INSERT INTO [Serviceability].[PartnerResponseLocationProductLink] ([PartnerResponseLocationProductID], [PartnerResponseId])
-		   SELECT   pr.PartnerResponseLocationProductID,
-					rp.PartnerResponseId
-		   FROM [Serviceability].[PartnerResponseLocationProductDetail] pr
-		   JOIN @ResponseDetails rd ON pr.QuoteLocationProductID  = rd.QuoteLocationProductID
-		   join [Serviceability].[PartnerResponse] rp ON rd.RequestID = rp.PartnerRequestID
-		   and pr.ProviderName like '%Spectrum%' 
-
+	 SET @TableName = QUOTENAME('Cache') + '.' + QUOTENAME(@VendorName + 'ApiCache'); -- e.g. Cache.AttApiCache
+	  
+	 SET @SqlStatement = CONCAT(
+		 	'WITH AddressToMap AS (
+		     SELECT DISTINCT TOP 1 
+			       SR.Address1,
+			       SR.Address2,
+				   SR.City,
+				   SR.State,
+				   SR.ZipCode,
+				   SR.Country,
+				   SR.CountryName,
+				   SR.HouseNumber,
+				   SR.StreetName,
+				   SR.StreetSuffix,
+				   SR.PreDirection,
+				   SR.PostDirection,
+				   SR.Suite,
+				   SR.SuiteName,
+				   SR.SuiteNumber,
+				   SR.AddressExtras
+			FROM Quote.QuoteRequestLocationProduct(nolock) QLP
+			JOIN Quote.QuoteRequestLocation QRL(nolock) ON QRL.QuoteRequestLocationID = QLP.QuoteRequestLocationID AND QLP.QuoteRequestLocationProductId =', @QuoteRequestLocationProductId,' 
+			JOIN Addresses.StandardizationResponse(nolock) SR ON sr.QuoteRequestLocationID = QRL.QuoteRequestLocationID	AND SR.IsValid = 1
+		    )
 			
-			update pr
-			set pr.PrequalResults = rd.PrequalResults,
-				pr.PrequalStatus = case when rd.PrequalMappedStatus = 'Passed' then 'Pass' 
-								        when rd.PrequalMappedStatus = 'Failed' then 'Fail'
-								   else rd.PrequalMappedStatus end ,
-				pr.PrequalFailInd = case when rd.PrequalMappedStatus in ('Fail','Failed') then 1 else 0 end,
-				pr.Address = rd.Address1,
-				pr.City = rd.City,
-				pr.State = rd.State,
-				pr.Zip = rd.ZipCode,
-				pr.ApiIndicator ='Spectrum',
-				pr.GraniteProductDetail3 = rd.FiberStatus
-				--pr.ReadFlag = 'f'
-				--GraniteProductFamily = rd.GraniteProductFamily,
-				--GraniteAccessType = rd.GraniteAccessType,
-				--GraniteProductDescription = rd.GraniteProductDescription,
-				--GraniteProductDetail1 = rd.GraniteProductDetail1,
-				--GraniteProductDetail2 = rd.GraniteProductDetail2,
-				--GraniteSpeed = rd.GraniteSpeed,
-				--GraniteSpeedUnit = rd.GraniteSpeedUnit,
-				--GraniteVendor = rd.GraniteVendor
-			from  [Serviceability].[PartnerResponseLocationProductDetail] pr
-			JOIN @ResponseDetails rd ON pr.QuoteLocationProductID  = rd.QuoteLocationProductID
-			and pr.ProviderName like '%Spectrum%' 
+			SELECT DISTINCT TOP 1 API.ApiResponse, API.CreateDate FROM ',@TableName,' API JOIN AddressToMap ATM ON
+					ISNULL(API.Address1,'''')          = ISNULL(ATM.Address1,'''')		 AND          
+					ISNULL(API.Address2,'''')          = ISNULL(ATM.Address2,'''')  	 AND
+					ISNULL(API.City,'''')              = ISNULL(ATM.City,'''')			 AND
+					ISNULL(API.State,'''')             = ISNULL(ATM.State,'''')			 AND
+					ISNULL(API.ZipCode,'''')           = ISNULL(ATM.ZipCode,'''')		 AND
+					ISNULL(API.Country,'''')           = ISNULL(ATM.Country,'''')		 AND
+					ISNULL(API.CountryName,'''')       = ISNULL(ATM.CountryName,'''')	 AND
+					ISNULL(API.HouseNumber,'''')       = ISNULL(ATM.HouseNumber,'''')	 AND
+					ISNULL(API.StreetName,'''')        = ISNULL(ATM.StreetName,'''')	 AND
+					ISNULL(API.StreetSuffix,'''')      = ISNULL(ATM.StreetSuffix,'''')	 AND
+					ISNULL(API.PreDirection,'''')      = ISNULL(ATM.PreDirection,'''')	 AND
+					ISNULL(API.PostDirection,'''')     = ISNULL(ATM.PostDirection,'''')	 AND
+					ISNULL(API.Suite,'''')             = ISNULL(ATM.Suite,'''')			 AND
+					ISNULL(API.SuiteName,'''')         = ISNULL(ATM.SuiteName,'''')		 AND
+					ISNULL(API.SuiteNumber,'''')       = ISNULL(ATM.SuiteNumber,'''')    AND
+					ISNULL(API.AddressExtras,'''')     = ISNULL(ATM.AddressExtras,'''')  AND API.InActive IS NULL
+					ORDER BY API.CreateDate DESC')					
+
+       EXEC sp_executesql @SqlStatement;
 
 
-	
-	END TRY
+END TRY
 BEGIN CATCH   
               IF @@TRANCOUNT > 0 ROLLBACK
 

@@ -6,8 +6,11 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using AutoMapper;
+using Domain.Model;
 using DomainQE.Configuration;
+using DomainQE.Models;
 using DomainQE.Repositories;
+using Elastic.Apm.Api;
 using EventBus.Messages.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
@@ -103,6 +106,7 @@ namespace QuoteEngineAPI.Service
         /// This asynchronous method checks the status of a quote and sends a response based on the status.
         /// </summary>
         /// <param name="quoteId">The unique identifier of the quote to be checked.</param>
+        /// <param name="isUpdateQuote">Optional flag if it is an Update Quote or Not (Normal Quote)</param>
         /// <returns>
         /// A task that represents the asynchronous operation. The task result contains a string that indicates the status of the quote:
         /// "SentToA3" if the quote has been sent to A3,
@@ -121,6 +125,10 @@ namespace QuoteEngineAPI.Service
         /// <exception cref="Exception">Thrown when an error occurs during the process of checking the quote status and sending a response.</exception>
         public async Task<string> CheckAndSendQuoteResponse(int quoteId, bool isUpdateQuote = false)
         {
+            ITransaction transaction = APM.getTransaction("ResponseService-CheckAndSend", ApiConstants.TypeRequest);
+            transaction.SetLabel("QE-ID", quoteId);
+            transaction.SetLabel("UpdateQuote", isUpdateQuote);
+
             var quoteDbContext = _quoteRepository.GetQuoteService(quoteId).Result.ToList();
             bool IsAllPimCallDone = quoteDbContext.All(lp =>
                 lp.product.QuoteLocationProductStatus == QuoteDetailStatus.CompletedPIM.ToString()
@@ -217,6 +225,11 @@ namespace QuoteEngineAPI.Service
 
                         if (quoteDbContext.All(x => string.IsNullOrEmpty(x.CompanyID)))
                         {
+                            transaction.SetLabel(
+                                "Company",
+                                "A3"
+                            );
+
                             var result = await GetQuoteA3Response(quoteId, isUpdateQuote);
                             if (result != null)
                             {
@@ -224,19 +237,44 @@ namespace QuoteEngineAPI.Service
                                     quoteId,
                                     QuoteLevelStatus.SentToA3.ToString()
                                 );
+
+                                APM.endTransaction(transaction);
+
                                 return "SentToA3";
                             }
                             else
+                            {
+                                APM.endTransaction(transaction);
+
                                 return "SendingtoA3Error";
+                            }                                
+                        }
+                        else
+                        {
+                            var firstItem = quoteDbContext.FirstOrDefault();
+
+                            if (firstItem != null && !string.IsNullOrEmpty(firstItem.CompanyID))
+                            {
+                                transaction.SetLabel(
+                                    "Company",
+                                    $"{(Shared.StringHelper.CompareString(firstItem.CompanyID, "g360", Shared.StringHelper.ComparisonType.Contains) ? "G360" : firstItem.CompanyID)}"
+                                );
+                            }                            
                         }
 
                         #endregion
                     }
-                    catch (Exception)
+                    catch (Exception ex)
                     {
+                        APM.transactionCaptureException(transaction, ex);
+                        APM.endTransaction(transaction);
+
                         return "ReadyButError";
                     }
             }
+
+            APM.endTransaction(transaction);
+
             return "NotReadyYet";
         }
 
@@ -258,6 +296,7 @@ namespace QuoteEngineAPI.Service
         public async Task<object> GetQuoteA3Response(int quoteId, bool isUpdateQuote = false)
         {
             _logger.LogInformation("QE- A3 Data Submission Requested quoteId:{0} ", quoteId);
+            ISpan span = APM.getSpan("GetQuoteA3Response", "Output");
 
             try
             {
@@ -356,6 +395,12 @@ namespace QuoteEngineAPI.Service
                         + " Exception - "
                         + e.Message.ToString()
                 );
+
+                APM.spanCaptureException(span, e);
+            }
+            finally
+            {
+                APM.endSpan(span);
             }
 
             return null; // new { Error = "Requested Quote Response Failed", hasError = true };
