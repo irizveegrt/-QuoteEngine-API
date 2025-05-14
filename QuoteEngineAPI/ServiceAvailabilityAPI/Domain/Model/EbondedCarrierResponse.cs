@@ -569,6 +569,323 @@ namespace ServiceAvailabilityAPI.Models
         }
     }
 
+    public class AlternateAddressDB
+    {
+        public int RequestID { get; set; }
+        
+        public int QuoteLocationProductID { get; set; }
+
+        public string Address { get; set; }
+
+        public string houseNumber { get; set; }
+
+        public string houseNumberSuffix { get; set; }
+
+        public string streetPrefix { get; set; }
+
+        public string streetName { get; set; }
+
+        public string streetSuffix { get; set; }
+
+        public string Thoroughfare { get; set; }
+        
+        public string unitType { get; set; }
+
+        public string unitValue { get; set; }
+
+        public string elevationType { get; set; }
+
+        public string elevationValue { get; set; }
+
+        public string structureType { get; set; }
+
+        public string structureValue  { get; set; }
+
+        public string rangeStartNumber { get; set; }
+
+        public string rangeEndNumber { get; set; }
+
+        public string rangeSideType { get; set; }
+
+        public string City { get; set; }
+
+        public string State { get; set; }
+
+        public string ZipCode { get; set; }
+    }
+
+    public class ATTV2
+    {
+        [Serializable]
+        public class ErrorPrequalResponse
+        {
+            public string error { get; set; }
+
+            public string ErrorMessage { get; set; }
+
+            public string ErrorDescription { get; set; }
+
+            public string Status { get; set; }
+            
+            public string message { get; set; }
+
+            public int code { get; set; }
+
+            public string node { get; set; }
+
+            [JsonProperty("trace_id")]
+            public string traceId { get; set; }
+        }
+
+        [Serializable]
+        public class PrequalResponse
+        {
+            public SuccessPrequalResponse successPrequalResponse { get; set; }
+
+            public ErrorPrequalResponse errorPrequalResponse { get; set; }
+        }
+
+        [Serializable]
+        public class SuccessPrequalResponse
+        {
+            public string requestId { get; set; }
+
+            public string channel { get; set; }
+
+            public List<string> requestedProducts { get; set; }
+
+            public string createdAt { get; set; }
+
+            public string lastUpdatedAt { get; set; }
+
+            public string expirationDate { get; set; }
+
+            public List<AddressResponse> addressResponse { get; set; }
+        }
+
+        [Serializable]
+        public class AddressResponse
+        {
+            public string addressId { get; set; }
+
+            public string lastUpdatedAt { get; set; }
+
+            public List<string> qualifiedProducts { get; set; }
+
+            public string addressStatus { get; set; }
+
+            public string expirationDate { get; set; }
+
+            public AddressPlace place { get; set; }
+
+            public List<ServiceQualificationItem> serviceQualificationItem { get; set; }
+
+            public List<ResultResponses> resultResponse { get; set; }
+
+            public ServiceQualificationAdditionalProperties serviceQualificationAdditionalProperties { get; set; }
+        }
+
+        [Serializable]
+        public class AddressPlace
+        {
+            public string id { get; set; }
+
+            public string href { get; set; }
+
+            public SubmittedAddress submittedGeographicAddress { get; set; }
+
+            public List<PlaceErrors> error { get; set; }
+
+            public List<ValidGeographicAddresses> validGeographicAddress { get; set; }
+        }
+
+        [Serializable]
+        public class SubmittedAddress
+        {
+            public string stateOrProvince { get; set; }
+
+            public string postcode { get; set; }
+
+            public string id { get; set; }
+
+            public string streetaddress { get; set; }
+
+            public string city { get; set; }
+
+            public SubmittedGeographicSubAddress geographicSubAddress { get; set; }
+
+            public List<Characteristic> characteristics { get; set; }
+
+            [JsonProperty("@baseType")]
+            public string baseType { get; set; }
+
+            [JsonProperty("@type")]
+            public string type { get; set; }
+        }
+
+        [Serializable]
+        public class PlaceErrors
+        {
+            public string node { get; set; }
+
+            public int code { get; set; }
+
+            public string message { get; set; }
+
+            public string description { get; set; }
+
+            public string transactionId { get; set; }
+
+            public string traceId { get; set; }
+        }
+
+        [Serializable]
+        public class ValidGeographicAddresses
+        {
+            public string id { get; set; }
+
+            public string streetaddress { get; set; }
+
+            [JsonProperty("@baseType")]
+            public string baseType { get; set; }
+
+            [JsonProperty("@type")]
+            public string type { get; set; }
+
+            public string streetNr { get; set; }
+
+            public string streetNrLast { get; set; }
+
+            public string streetName { get; set; }
+
+            public string streetType { get; set; }
+
+            public string city { get; set; }
+
+            public string stateOrProvince { get; set; }
+
+            public string postcode { get; set; }
+
+            public string country { get; set; }
+
+            public ValidGeographicSubAddress geographySubAddress { get; set; }
+
+            public List<Characteristic> characteristic { get; set; }
+        }
+
+        [Serializable]
+        public class GeographicLocation
+        {
+            public string id { get; set; }
+
+            public Geometry geometry { get; set; }
+        }
+
+        [Serializable]
+        public class Geometry
+        {
+            public decimal x { get; set; }
+
+            public decimal y { get; set; }
+        }
+
+        [Serializable]
+        public class ValidGeographicSubAddress
+        {
+            public string id { get; set; }
+
+            [JsonProperty("@type")]
+            public string type { get; set; }
+
+            public string subUnitType { get; set; }
+
+            public string subUnitNumber { get; set; }
+
+            public string subStructureType { get; set; }
+
+            public string subStructureValue { get; set; }
+        }
+
+        [Serializable]
+        public class SubmittedGeographicSubAddress
+        {
+            public string id { get; set; }
+
+            [JsonProperty("@type")]
+            public string type { get; set; }
+        }
+
+        [Serializable]
+        public class ServiceQualificationItem
+        {
+            public ServiceItem service { get; set; }
+        }
+
+        [Serializable]
+        public class ServiceItem
+        {
+            public string id { get; set; }
+
+            public string href { get; set; }
+
+            public string name { get; set; }
+
+            public string availability { get; set; }
+
+            public string serviceDate { get; set; }
+
+            public List<ServicePlace> place { get; set; }
+
+            public ServiceSpecification serviceSpecification { get; set; }
+
+            public List<Characteristic> serviceCharacteristic { get; set; }
+        }
+
+        [Serializable]
+        public class ServicePlace 
+        { 
+            public string id { get; set; }
+
+            public string href { get; set; }
+        }
+
+        [Serializable]
+        public class ServiceSpecification
+        {
+            public string id { get; set; }
+
+            public string name { get; set; }
+        }
+
+        [Serializable]
+        public class ResultResponses
+        {
+            public string id { get; set; }
+
+            public string href { get; set; }
+
+            public string name { get; set; }
+
+            public List<Characteristic> characteristic { get; set; }
+        }
+
+        [Serializable]
+        public class ServiceQualificationAdditionalProperties
+        {
+            public List<Characteristic> characteristic { get; set; }
+        }
+
+        [Serializable]
+        public class Characteristic
+        {
+            public string name { get; set; }
+
+            public string value { get; set; }
+
+            public string valueType { get; set; }
+        }
+    }
+
     /// <summary>
     /// The AttResponse class is the main class that contains all the nested classes related to the AT&amp;T response.
     /// </summary>
@@ -1974,7 +2291,7 @@ namespace ServiceAvailabilityAPI.Models
                     /// <summary>
                     /// List of geographic sub-addresses
                     /// </summary>
-                    public List<GeographicSubAddress> geographicSubAddress { get; set; }
+                    public List<VerizonGeographicSubAddress> geographicSubAddress { get; set; }
 
                     /// <summary>
                     /// List of geographic locations
@@ -2005,7 +2322,7 @@ namespace ServiceAvailabilityAPI.Models
                     /// Class representing the geographic sub-address details
                     /// </summary>
                     [Serializable]
-                    public class GeographicSubAddress
+                    public class VerizonGeographicSubAddress
                     {
                         /// <summary>
                         /// Sub-address ID

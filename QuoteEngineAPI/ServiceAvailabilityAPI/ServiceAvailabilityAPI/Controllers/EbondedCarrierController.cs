@@ -227,6 +227,21 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
+        /// For Dev Testing a specific ID - doesn't update the Database
+        /// </summary>
+        /// <param name="quoteLocationProductId"></param>
+        /// <returns></returns>
+        [HttpPost("ATTV2")]
+        public async Task<EbondedCarrierResponse> ATTV2Wholesale(
+            int quoteLocationProductId
+        )
+        {
+            var response = await _ebondedCarrierService.QueryATTV2Prequal(quoteLocationProductId, isCallFromController: true);
+
+            return response;
+        }
+
+        /// <summary>
         /// Handles Spectrum prequalification queries for connected to fiber broadband events.
         /// </summary>
         /// <param name="SpectrumPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>

@@ -49,6 +49,22 @@ namespace Domain.Model
         }
 
         /// <summary>
+        /// Constructor to initialize the values and load the accordingly.
+        /// </summary>
+        /// <param name="suiteName"></param>
+        /// <param name="suiteNumber"></param>
+        /// <param name="addressExtras"></param>
+        public SubLocation(string suiteName, string suiteNumber, string addressExtras, bool toAddressLine)
+        {
+            loadValues(suiteName, suiteNumber, addressExtras);
+
+            if (toAddressLine)
+            {
+                ToAddressLine();
+            }
+        }
+
+        /// <summary>
         /// Type of Structure, IE: Bldg, Pier, Basement
         /// </summary>
         public string StructureType { get; set; }
@@ -73,6 +89,13 @@ namespace Domain.Model
         /// </summary>
         public List<SubLocationUnit> Units { get; set; } = new List<SubLocationUnit>();
 
+        protected string SingeAddressLine { get; set; }
+
+        public string AddressLine()
+        {
+            return SingeAddressLine;
+        }
+
         public string debugString()
         {
             string returnString = string.Empty;
@@ -88,6 +111,48 @@ namespace Domain.Model
             }
 
             return returnString;
+        }
+
+        /// <summary>
+        /// Returns the Sub Location informatin parsed to a single address line
+        /// </summary>
+        /// <returns>The Sub Locations as a single string, IE for Address line 2</returns>
+        public string ToAddressLine()
+        {
+            string result = string.Empty;
+
+            if (!string.IsNullOrEmpty(StructureType) && !string.IsNullOrEmpty(StructureValue))
+            {
+                result += $"{StructureType} {StructureValue}";
+            }
+
+            if (!string.IsNullOrEmpty(LevelType) && !string.IsNullOrEmpty(LevelValue))
+            {
+                if (!string.IsNullOrEmpty(result))
+                {
+                    result += " ";
+                }
+                result += $"{LevelType} {LevelValue}";
+            }
+
+            if (Units != null && Units.Count() > 0)
+            {
+                foreach (var unit in Units)
+                {
+                    if (!string.IsNullOrEmpty(unit.UnitType) && !string.IsNullOrEmpty(unit.UnitValue))
+                    {
+                        if (!string.IsNullOrEmpty(result))
+                        {
+                            result += " ";
+                        }
+                        result += $"{unit.UnitType} {unit.UnitValue}";
+                    }
+                }
+            }
+
+            SingeAddressLine = result;
+
+            return result;
         }
 
         /// <summary>

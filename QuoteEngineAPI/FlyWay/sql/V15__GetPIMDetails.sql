@@ -17,107 +17,12 @@ BEGIN TRANSACTION
 GO
 IF @@ERROR <> 0 SET NOEXEC ON
 GO
-PRINT N'Altering [Serviceability].[CheckPrequalStatus]'
-GO
-
--- Alter procedure IE: create with parameters, headers and example
-
-ALTER FUNCTION [Serviceability].[CheckPrequalStatus] (
-    @QuoteLocationProductID INT,
-    @GraniteVendor VARCHAR(100),
-	@GraniteProductGroup VARCHAR(100),
-	@GraniteProductFamily VARCHAR(100)
-)
-RETURNS VARCHAR(10)
-AS
-/*******************************************************************************
-   Ver        Date          ITPL/Inc    Author           Description
-   ---------  ----------    ---------   ---------------  ------------------------------------
-   2.0		  1/27/2025                 Loukik V	     Handled Null case for GraniteVendor   
-   3.0		  5/06/2025      US#141774  James B		     Updating Logic to handle Verizon API based on Granite Product Group   
-   ---------  ----------    ---------   ---------------  ------------------------------------
-*********************************************************************************/
-
-BEGIN
-    DECLARE @Result VARCHAR(10);
-    
-    -- Check Verizon APIs based on the Granite Product Group
-	IF UPPER(@GraniteProductFamily) = 'BROADBAND' AND UPPER(@GraniteVendor) = 'VERIZON' AND UPPER(@GraniteProductGroup) = 'COPPER'
-		BEGIN
-			IF EXISTS (
-			SELECT 1
-			FROM Serviceability.PartnerResponseLocationProductDetail
-			WHERE QuoteLocationProductID = @QuoteLocationProductID              
-				  AND ISNULL(UPPER(GraniteVendor),UPPER(PROVIDERNAME)) = UPPER(@GraniteVendor)
-				  AND UPPER(PrequalStatus) LIKE 'FAIL%'
-				  AND UPPER(ApiIndicator) IN (
-					'NETWORKINTELLIGENCE',
-					'BUILDINGSILVER',
-					'VERIZON'
-				  )
-			)
-				BEGIN
-					SET @Result = 'Fail';  
-				END
-			ELSE
-				BEGIN
-					SET @Result = 'Pass';  
-				END
-		END
-	ELSE IF UPPER(@GraniteProductFamily) = 'BROADBAND' AND UPPER(@GraniteVendor) = 'VERIZON' AND UPPER(@GraniteProductGroup) = 'FIBER'
-		BEGIN
-			IF EXISTS (
-			SELECT 1
-			FROM Serviceability.PartnerResponseLocationProductDetail
-			WHERE QuoteLocationProductID = @QuoteLocationProductID              
-				  AND ISNULL(UPPER(GraniteVendor),UPPER(PROVIDERNAME)) = UPPER(@GraniteVendor)
-				  AND UPPER(PrequalStatus) LIKE 'FAIL%'
-				  AND UPPER(ApiIndicator) IN (
-					'NETWORKINTELLIGENCE',
-					'BUILDINGSILVER',
-					'VERIZONV2'
-				  )
-			)
-				BEGIN
-					SET @Result = 'Fail';  
-				END
-			ELSE
-				BEGIN
-					SET @Result = 'Pass';  
-				END
-		END
-	ELSE -- General Vendor Check
-		IF EXISTS (
-			SELECT 1
-			FROM Serviceability.PartnerResponseLocationProductDetail
-			WHERE QuoteLocationProductID = @QuoteLocationProductID              
-				  AND ISNULL(UPPER(GraniteVendor),UPPER(PROVIDERNAME)) = UPPER(@GraniteVendor)
-				  AND UPPER(PrequalStatus) LIKE 'FAIL%'
-				  )
-			BEGIN
-				SET @Result = 'Fail';  
-			END
-		ELSE
-			BEGIN
-				SET @Result = 'Pass';  
-			END    
- 
-    RETURN @Result;
-END;
-
-
-
-
-
-GO
-IF @@ERROR <> 0 SET NOEXEC ON
-GO
 PRINT N'Altering [InternalService].[GetPIMDetailsByLocationProduct]'
 GO
 
 -- Alter procedure IE: create with parameters, headers and example
 
-CREATE OR ALTER PROCEDURE [InternalService].[GetPIMDetailsByLocationProduct]( 
+CREATE OR ALTER   PROCEDURE [InternalService].[GetPIMDetailsByLocationProduct]( 
 	@SessionID              BIGINT = 0,  
 	@QuoteLocationProductID		INT, 
 	@MachineName            VARCHAR(100) = NULL,  
@@ -140,7 +45,8 @@ AS
    5.3	      03/19/2025    Bug#143758  LVardave          Added null check for GraniteProductGroup and GraniteAccessType
    5.3.1      03/19/2025    Bug#143758  JBromley          Refactor Broadband into its own block
    6.3.1      04/25/2025	US#142743   JBromley          Adding Logic for Altice State NC and Zip
-   6.3.2      05/07/2025	US#141774   JBromley          Updating FN CheckPrequalStatus Check Parameters
+   6.3.2      05/07/2025	US#141774   JBromley          Updating FN CheckPrequalStatus Check Parameters [Verizon]
+   6.3.3      05/13/2025	US#152069   JBromley          Updating FN CheckPrequalStatus Check Parameters [ATT]
 ----
 
 
@@ -184,7 +90,7 @@ BEGIN
 					end MaxDownloadSpeed
 				,case when GraniteProductGroup = 'COAX' then  1280.00 * 1024			-- 1000 to 1280 for Max 1.25GBPS	 = 1310720Kbps							
 						when GraniteProductGroup <> 'COAX' and pl.UploadSpeed = 0 then NULL
-						when GraniteProductGroup <> 'COAX' and pl.UploadSpeed/1024 < 300 then pl.UploadSpeed * 1025
+						when GraniteProductGroup <> 'COAX' and GraniteVendor <> 'ATT' and pl.UploadSpeed/1024 < 300 then pl.UploadSpeed * 1025
 						when GraniteProductGroup <> 'COAX' and (pl.UploadSpeed/1024 = 940 or pl.UploadSpeed/1024 = 880) then  1000.00 * 1024	
 						else pl.UploadSpeed
 					end MaxUploadSpeed
@@ -214,7 +120,7 @@ BEGIN
 			JOIN Addresses.StandardizationResponse sr ON qr.QuoteRequestLocationID = sr.QuoteRequestLocationID 
 			LEFT JOIN Serviceability.VendorZipMapping vzip ON vzip.zip = pl.Zip AND UPPER(pl.GraniteVendor) LIKE '%' + UPPER(vzip.vendor) + '%'
 			Where pl.QuoteLocationProductID = @QuoteLocationProductID
-			and Serviceability.CheckPrequalStatus(@QuoteLocationProductID, ISNULL(pl.GraniteVendor,pl.ProviderName), ISNULL(pl.GraniteProductGroup, ''), @Product) = 'Pass'
+			and Serviceability.CheckPrequalStatus(@QuoteLocationProductID, ISNULL(pl.GraniteVendor,pl.ProviderName), ISNULL(pl.GraniteProductGroup, ''), @Product, pl.GraniteProductAlias) = 'Pass'
 			and pl.InactiveDate IS NULL
 			AND (ISNULL(GraniteProductGroup,'') <> '' AND ISNULL(GraniteAccessType,'') <> '')
 		END
@@ -272,7 +178,7 @@ BEGIN
 			join  Quote.QuoteRequestLocation qrl ON qr.QuoteRequestLocationID = qrl.QuoteRequestLocationID
 			JOIN Addresses.StandardizationResponse sr ON qr.QuoteRequestLocationID = sr.QuoteRequestLocationID 
 			Where pl.QuoteLocationProductID = @QuoteLocationProductID
-			and Serviceability.CheckPrequalStatus(@QuoteLocationProductID, ISNULL(GraniteVendor,ProviderName), ISNULL(pl.GraniteProductGroup, ''), @Product) = 'Pass'
+			and Serviceability.CheckPrequalStatus(@QuoteLocationProductID, ISNULL(GraniteVendor,ProviderName), ISNULL(pl.GraniteProductGroup, ''), @Product, pl.GraniteProductAlias) = 'Pass'
 			and pl.InactiveDate IS NULL
 		END
 		
