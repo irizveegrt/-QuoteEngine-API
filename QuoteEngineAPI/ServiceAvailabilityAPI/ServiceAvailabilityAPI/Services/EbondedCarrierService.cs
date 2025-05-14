@@ -1831,7 +1831,8 @@ namespace EbondedCarrier.Services
                     if (
                         await _ebondedCarrierRepository.SaveAttRepsonse(
                             attresponse,
-                            alternateAddress
+                            alternateAddress,
+                            isATTV2: false
                         )
                     )
                     {
@@ -6282,6 +6283,253 @@ namespace EbondedCarrier.Services
         }
 
         /// <summary>
+        /// Maps the Address to the ATT Prequal Address Request
+        /// </summary>
+        /// <param name="quoteLocationProductId">Used to get the Address from the Database</param>
+        /// <returns>Mapped ATT V2 Prequal Address Request</returns>
+        public async Task<ATTV2WholesaleRequest.PrequalAddressRequest> ATTV2RequestMapper(int quoteLocationProductId)
+        {
+            ATTV2WholesaleRequest.PrequalAddressRequest addressRequest = new ATTV2WholesaleRequest.PrequalAddressRequest();
+            DataTable responseTable = _ebondedCarrierRepository.ATTV2Reponse();
+
+            var standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteLocationProductId);
+
+            if (standardizedAddress != null)
+            {
+                SubLocation mySubLoc = new SubLocation(standardizedAddress.SuiteName, standardizedAddress.SuiteNumber, standardizedAddress.AddressExtras, toAddressLine: true);
+
+                addressRequest.addresssName = $"{standardizedAddress.Address1}, {standardizedAddress.City}, {standardizedAddress.State}";                
+                addressRequest.address = standardizedAddress.Address1;
+
+                if (!string.IsNullOrEmpty(mySubLoc.AddressLine()))
+                {
+                    addressRequest.address += $" {mySubLoc.AddressLine()}";
+                }
+
+                addressRequest.city = standardizedAddress.City;
+                addressRequest.state = standardizedAddress.State;
+
+                var zipSplit = standardizedAddress.ZipCode.Split("-", StringSplitOptions.TrimEntries);
+
+                if (zipSplit != null && zipSplit.Count() > 0)
+                {
+                    addressRequest.zip = zipSplit[0];
+                }
+                else
+                {
+                    addressRequest.zip = standardizedAddress.ZipCode;
+                }
+
+                addressRequest.order = 0;
+            }
+
+            return addressRequest;
+        }
+
+        /// <summary>
+        /// Queries the new ATT V2 Prequal API for the given Quote Location Product ID
+        /// </summary>
+        /// <param name="quoteLocationProductId">Used to get the address and update the partner response table</param>
+        /// <param name="isCallFromController">Disables the SQL Update Calls etc if from Controller for Dev testing - Defaults to False</param>
+        /// <returns></returns>
+        public async Task<EbondedCarrierResponse> QueryATTV2Prequal(int quoteLocationProductId, bool isCallFromController = false)
+        {
+            EbondedCarrierResponse dto = new EbondedCarrierResponse();
+            dto.QuoteRequestLocationProductId = quoteLocationProductId;
+
+            ISpan childSpan = APM.getChildSpan("ATTV2", "EbondedCarrier");
+
+            _logger.LogInformation(
+                $"{LoggingUtils.GetCallerName()} - {quoteLocationProductId}"
+            );
+
+            try
+            {
+                if (!isCallFromController)
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(
+                        quoteLocationProductId,
+                        QuoteDetailStatus.PendingDirectCarrier.ToString()
+                    );
+                }                
+
+                await _attPool.WaitAsync();
+
+                int requestId = 0;
+                if (!isCallFromController)
+                {
+                    requestId = await _quoteRepository.SaveQueryRequest(
+                        Convert.ToInt32(Domain.Model.ServiceRequestType.AttPrequal),
+                        quoteLocationProductId
+                    );
+                }
+
+                ATTV2.SuccessPrequalResponse attResponse = new ATTV2.SuccessPrequalResponse();
+                var client = new HttpClient();
+                client.DefaultRequestHeaders.Accept.Clear();
+
+                ATTV2WholesaleRequest.PrequalRequest prequalRequest = new ATTV2WholesaleRequest.PrequalRequest();
+                prequalRequest.requestId = !isCallFromController ? requestId.ToString() : quoteLocationProductId.ToString();
+
+                var addressRequest = await ATTV2RequestMapper(quoteLocationProductId);
+                prequalRequest.addresses.Add(addressRequest);
+
+                var requestContent = new StringContent(
+                    JsonConvert.SerializeObject(prequalRequest),
+                    Encoding.UTF8,
+                    "application/json"
+                );
+
+                for (int i = 0; i < 5; i++)
+                {
+                    string traceId = new UUID().ToString();
+                    string transactionId = new UUID().ToString();
+
+                    _logger.LogInformation($"{LoggingUtils.GetCallerName()} Request - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId} | Request Body:\n{JsonConvert.SerializeObject(prequalRequest)}");
+                    var httpRequestMessage = new HttpRequestMessage
+                    {
+                        Method = HttpMethod.Post,
+                        RequestUri = new Uri(_config.ATTV2APIConfig.APIUrl),
+                        Headers =
+                        {
+                            {
+                                "client_id",
+                                _config.ATTV2APIConfig.ClientId
+                            },
+                            {
+                                "client_secret",
+                                _config.ATTV2APIConfig.ClientSecret
+                            },
+                            {
+                                "x-trace-id",
+                                traceId
+                            },
+                            {
+                                "x-transaction-id",
+                                transactionId
+                            },
+                            {
+                                "source",
+                                _config.ATTV2APIConfig.Source
+                            }
+                        },
+                        Content = requestContent,
+                    };
+
+                    httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                        "application/json"
+                    );
+
+                    var responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
+                    var stringResponse = await responseObject.Content.ReadAsStringAsync();
+                    string logResponseString = $"{LoggingUtils.GetCallerName()} Response - Status Code: [{responseObject.StatusCode}] - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId}";
+
+                    if (
+                        responseObject.StatusCode == HttpStatusCode.RequestTimeout
+                        || responseObject.StatusCode == HttpStatusCode.InternalServerError
+                        || responseObject.StatusCode == HttpStatusCode.BadGateway
+                        || responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
+                        || responseObject.StatusCode == HttpStatusCode.GatewayTimeout
+                    )
+                    {
+                        var errorPrequal = JsonConvert.DeserializeObject<ATTV2.ErrorPrequalResponse>(stringResponse);
+                        logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(errorPrequal)}";
+                        _logger.LogInformation(logResponseString);
+                        _logger.LogInformation($"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}] | Sleeping for 2500ms before Querying Again | Count: {i + 1}");
+                        dto.PrequalResponse = errorPrequal;
+                        dto.Status = "failed";
+                        Thread.Sleep(2500);
+
+                        continue;
+                    }
+                    else
+                    {
+                        if (responseObject.StatusCode == HttpStatusCode.OK)
+                        {
+                            attResponse = JsonConvert.DeserializeObject<ATTV2.SuccessPrequalResponse>(stringResponse);
+                            dto.PrequalResponse = attResponse;
+                            dto.Status = "success";                            
+                        }
+                        else
+                        {
+                            var errorPrequal = JsonConvert.DeserializeObject<ATTV2.ErrorPrequalResponse>(stringResponse);
+                            dto.PrequalResponse = errorPrequal;
+                            dto.Status = "failed";
+                            logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(errorPrequal)}";
+                        }
+
+                        _logger.LogInformation(logResponseString);
+                        break;
+                    }                    
+                }
+
+                (DataTable mainResponse, DataTable alternateAddresses) = ATTV2ResponseMapper(attResponse, requestId, quoteLocationProductId);
+
+                if (!isCallFromController && StringHelper.CompareString(dto.Status, "success", StringHelper.ComparisonType.Equals))
+                {
+                    await _ebondedCarrierRepository.SaveAttRepsonse(
+                        mainResponse,
+                        alternateAddresses,
+                        isATTV2: true
+                    );
+                }
+                else if (!isCallFromController && StringHelper.CompareString(dto.Status, "failed", StringHelper.ComparisonType.Equals)) 
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(
+                        quoteLocationProductId,
+                        QuoteDetailStatus.EbondedCarrierFailed.ToString(),
+                        ebondedCarrierFailed: true,
+                        ebondedCarrierFailedVendorName: "ATT"
+                    );
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError(
+                   $"{LoggingUtils.GetCallerName()} (aef7f07d-f0c7-45c8-a85f-8cc9e1dc5452) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+               );
+
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    quoteLocationProductId,
+                    QuoteDetailStatus.EbondedCarrierFailed.ToString(),
+                    ebondedCarrierFailed: true,
+                    ebondedCarrierFailedVendorName: "ATT"
+                );
+
+                dto.Status = "failed";
+
+                APM.spanCaptureException(childSpan, ex);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (ef10d427-2916-4b40-a8cf-629c1e835a4e) Exception: {ex.Message}"
+                );
+
+                //Update status: FootprintFailed
+                await _quoteRepository.UpdateQuoteDetailStatus(
+                    quoteLocationProductId,
+                    QuoteDetailStatus.EbondedCarrierFailed.ToString(),
+                    ebondedCarrierFailed: true,
+                    ebondedCarrierFailedVendorName: "ATT"
+                );
+
+                dto.Status = "failed";
+
+                APM.spanCaptureException(childSpan, ex);
+            }
+            finally
+            {
+                _attPool.Release();
+
+                APM.endSpan(childSpan);
+            }            
+
+            return dto;
+        }
+
+        /// <summary>
         /// Maps the newer Verizon V2 POQ API to a DataTable for saving to the Database.
         /// </summary>
         /// <param name="verizonResponse">The actual Verizon Response</param>
@@ -6319,15 +6567,19 @@ namespace EbondedCarrier.Services
             )
             {
                 if (
-                    firstProductOffering.product != null
-                    && firstProductOffering.product.place.Count  > 0
+                    firstProductOffering?.product != null
+                    && firstProductOffering?.product?.place != null
+                    && firstProductOffering?.product?.place?.Count  > 0
                 )
                 {
                     // Got an address - maybe qualified
                     var firstPlace = firstProductOffering.product.place.FirstOrDefault();
-                    var firstSubLoc = firstPlace.geographicAddress.geographicSubAddress.FirstOrDefault();
-                    var verizonAddress = firstPlace.geographicAddress;
-                    string addressLine1 = AddressLine1FromParts(
+                    var firstSubLoc = firstPlace.geographicAddress?.geographicSubAddress?.FirstOrDefault();
+                    var verizonAddress = firstPlace?.geographicAddress;
+
+                    if (firstPlace != null && verizonAddress != null)
+                    {
+                        string addressLine1 = AddressLine1FromParts(
                         verizonAddress.houseNumber,
                         verizonAddress.houseNumberSuffix,
                         verizonAddress.streetPrefix,
@@ -6336,16 +6588,17 @@ namespace EbondedCarrier.Services
                         verizonAddress.thoroughfare
                     );
 
-                    responseRow["Address"] = addressLine1;
-                    responseRow["houseNumber"] = verizonAddress.houseNumber;
-                    responseRow["houseNumberSuffix"] = verizonAddress.houseNumberSuffix;
-                    responseRow["streetPrefix"] = verizonAddress.streetPrefix;
-                    responseRow["streetName"] = verizonAddress.streetName;
-                    responseRow["streetSuffix"] = verizonAddress.streetSuffix;
-                    responseRow["Thoroughfare"] = verizonAddress.thoroughfare;
-                    responseRow["City"] = verizonAddress.city;
-                    responseRow["State"] = verizonAddress.stateOrProvince;
-                    responseRow["ZipCode"] = verizonAddress.zipCode;
+                        responseRow["Address"] = addressLine1;
+                        responseRow["houseNumber"] = verizonAddress.houseNumber;
+                        responseRow["houseNumberSuffix"] = verizonAddress.houseNumberSuffix;
+                        responseRow["streetPrefix"] = verizonAddress.streetPrefix;
+                        responseRow["streetName"] = verizonAddress.streetName;
+                        responseRow["streetSuffix"] = verizonAddress.streetSuffix;
+                        responseRow["Thoroughfare"] = verizonAddress.thoroughfare;
+                        responseRow["City"] = verizonAddress.city;
+                        responseRow["State"] = verizonAddress.stateOrProvince;
+                        responseRow["ZipCode"] = verizonAddress.zipCode;
+                    }                    
 
                     if (
                         StringHelper.CompareString(verizonResponse.qualificationResult, "qualified", StringHelper.ComparisonType.Equals)
@@ -6528,7 +6781,24 @@ namespace EbondedCarrier.Services
                     responseRow["ExistingFIOSCustomerIndicator"] = false;
                     responseRow["broadbandQualifiedProduct"] = "";
                     responseRow["PrequalStatus"] = false;
-                    responseRow["Notes"] = "";
+                    string unavailabilityReasons = string.Empty;
+
+                    if (firstProductOffering?.eligibilityUnavailabilityReason != null)
+                    {
+                        foreach (var reason in firstProductOffering.eligibilityUnavailabilityReason)
+                        {
+                            unavailabilityReasons += $"{reason.code}: {reason.label}, ";
+                        }
+                    }
+                    else if (firstProductOffering?.product?.productCharacteristic != null && firstProductOffering?.product?.productCharacteristic?.Count > 0)
+                    {
+                        foreach (var characteristic in firstProductOffering.product.productCharacteristic)
+                        {
+                            unavailabilityReasons += $"{characteristic.name}: {characteristic.value}, ";
+                        }
+                    }
+
+                    responseRow["Notes"] = unavailabilityReasons;
                     verizonResponseTable.Rows.Add(responseRow);
                 }
             }
@@ -7395,6 +7665,491 @@ namespace EbondedCarrier.Services
             }
 
             return response;
+        }
+
+        /// <summary>
+        /// Maps the ATT V2 Response and Creates the appriopiate DataTables
+        /// </summary>
+        /// <param name="prequalResponse">ATT V2 Wholesale API Response</param>
+        /// <param name="requestId">The Request ID</param>
+        /// <param name="quoteLocationProductId">The id of the Quote Location Product</param>
+        /// <returns>2 DataTables for the Main Response and any Alternate Addresses</returns>
+        public (DataTable, DataTable) ATTV2ResponseMapper(ATTV2.SuccessPrequalResponse prequalResponse, int requestId, int quoteLocationProductId)
+        {
+            #region ATT Response Mapping
+            // Main Address fields
+            string submittedStreetaddress = string.Empty;
+            string houseNumber = string.Empty;
+            string houseNumberLast = string.Empty;
+            string streetName = string.Empty;
+            string streetThoroughfare = string.Empty;
+            string city = string.Empty;
+            string state = string.Empty;
+            string zipCode = string.Empty;
+
+            string unitType = string.Empty;
+            string unitValue = string.Empty;
+            string levelType = string.Empty;
+            string levelValue = string.Empty;
+            string structureType = string.Empty;
+            string structureValue = string.Empty;
+
+            string createdAt = string.Empty;
+            string lastUpdatedAt = string.Empty;
+            string resultDescrips = string.Empty;
+            List<AlternateAddressDB> alternateAddresses = new List<AlternateAddressDB> { };
+            GraniteSpeedAndUnit fttbFastestDownload = new GraniteSpeedAndUnit(string.Empty);
+            GraniteSpeedAndUnit fttbFastestUpload = new GraniteSpeedAndUnit(string.Empty);
+            GraniteSpeedAndUnit dslFastestDownload = new GraniteSpeedAndUnit(string.Empty);
+            GraniteSpeedAndUnit dslFastestUpload = new GraniteSpeedAndUnit(string.Empty);
+            string fttbServiceType = string.Empty;
+            string dslServiceType = string.Empty;
+            string locationServiceStatus = string.Empty;
+            bool addressMatch = false;
+
+            if (prequalResponse?.createdAt != null)
+            {
+                createdAt = prequalResponse.createdAt;
+            }
+
+            if (prequalResponse?.lastUpdatedAt != null)
+            {
+                lastUpdatedAt = prequalResponse.lastUpdatedAt;
+            }
+
+            if (prequalResponse?.addressResponse != null && prequalResponse.addressResponse.Count() > 0)
+            {
+                var firstAddressResponse = prequalResponse.addressResponse[0];
+
+                #region Address Match Process
+                if (
+                    firstAddressResponse?.place != null
+                    && firstAddressResponse.place?.error?.Count() > 0
+                    && firstAddressResponse.place?.validGeographicAddress == null
+                    && firstAddressResponse.place.error.Any(err => 
+                        StringHelper.CompareString(err.message, "Fail", StringHelper.ComparisonType.Equals)
+                        && StringHelper.CompareString(err.description, "Address Not Found", StringHelper.ComparisonType.Equals)
+                    )
+                )
+                {
+                    addressMatch = false;
+
+                    if (firstAddressResponse.place.submittedGeographicAddress != null)
+                    {
+                        submittedStreetaddress = firstAddressResponse.place.submittedGeographicAddress.streetaddress;
+                        city = firstAddressResponse.place.submittedGeographicAddress.city;
+                        state = firstAddressResponse.place.submittedGeographicAddress.stateOrProvince;
+                        zipCode = firstAddressResponse.place.submittedGeographicAddress.postcode;
+                    }
+                }
+                else
+                {
+                    addressMatch = true;
+
+                    if (firstAddressResponse.place?.validGeographicAddress?.Count() > 0)
+                    {
+                        firstAddressResponse.place.validGeographicAddress = firstAddressResponse.place.validGeographicAddress.OrderBy(x => x.type).ToList();
+                        var firstValidAddress = firstAddressResponse.place.validGeographicAddress.FirstOrDefault();
+
+                        if (firstValidAddress != null)
+                        {
+                            // Non-Ranged Address
+                            houseNumber = firstValidAddress.streetNr;
+                            streetName = firstValidAddress.streetName;
+                            streetThoroughfare = firstValidAddress.streetType;
+                            city = firstValidAddress.city;
+                            state = firstValidAddress.stateOrProvince;
+                            zipCode = firstValidAddress.postcode;
+
+                            // Ranged or Sublocation Mapping
+                            if (StringHelper.CompareString(firstValidAddress.type, "Ranged", StringHelper.ComparisonType.Contains))
+                            {
+                                houseNumberLast = firstValidAddress.streetNrLast;
+                            }
+                            else if (firstValidAddress?.geographySubAddress != null)
+                            {
+                                unitType = firstValidAddress.geographySubAddress.subUnitType ?? null;
+                                unitValue = firstValidAddress.geographySubAddress.subUnitNumber ?? null;
+
+                                structureType = firstValidAddress.geographySubAddress.subStructureType ?? null;
+                                structureValue = firstValidAddress.geographySubAddress.subStructureValue ?? null;
+                            }
+
+                            // Alternate Address Checking/Mapping
+                            firstAddressResponse.place.validGeographicAddress.RemoveAt(0);
+
+                            if (firstAddressResponse.place.validGeographicAddress.Count() > 0)
+                            {
+                                foreach (var validAddress in firstAddressResponse.place.validGeographicAddress)
+                                {
+                                    if (StringHelper.CompareString(validAddress.type, "Ranged", StringHelper.ComparisonType.Contains))
+                                    {
+                                        alternateAddresses.Add(
+                                            new AlternateAddressDB
+                                            {
+                                                rangeStartNumber = validAddress.streetNr,
+                                                rangeEndNumber = validAddress.streetNrLast,
+                                                streetName = validAddress.streetName,
+                                                Thoroughfare = validAddress.streetType,
+                                                City = validAddress.city,
+                                                State = validAddress.stateOrProvince,
+                                                ZipCode = validAddress.postcode
+                                            }
+                                        );
+                                    }
+                                    else
+                                    {
+                                        var addressToAdd = new AlternateAddressDB
+                                        {
+                                            houseNumber = validAddress.streetNr,
+                                            streetName = validAddress.streetName,
+                                            Thoroughfare = validAddress.streetType,
+                                            City = validAddress.city,
+                                            State = validAddress.stateOrProvince,
+                                            ZipCode = validAddress.postcode
+                                        };
+
+                                        if (validAddress?.geographySubAddress != null)
+                                        {
+                                            addressToAdd.unitType = validAddress.geographySubAddress.subUnitType ?? null;
+                                            addressToAdd.unitValue = validAddress.geographySubAddress.subUnitNumber ?? null;
+
+                                            addressToAdd.structureType = validAddress.geographySubAddress.subStructureType ?? null;
+                                            addressToAdd.structureValue = validAddress.geographySubAddress.subStructureValue ?? null;
+                                        }
+
+                                        alternateAddresses.Add(
+                                            addressToAdd  
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                    }                    
+                }
+                #endregion
+
+                #region Prequalification Process
+                if (
+                    firstAddressResponse?.qualifiedProducts != null
+                    && firstAddressResponse.qualifiedProducts.Count() > 0
+                )
+                {
+                    if (
+                        firstAddressResponse?.serviceQualificationItem != null
+                        && firstAddressResponse.serviceQualificationItem.Count() > 0
+                     )
+                    {
+                        #region Find Fast Speed - FTTB & DSL
+                        var fttbServices = firstAddressResponse.serviceQualificationItem.Where(val =>
+                            firstAddressResponse.qualifiedProducts.Any(qual =>
+                                StringHelper.CompareString(qual, val.service?.name, StringHelper.ComparisonType.Equals)
+                            ) && 
+                            (
+                                StringHelper.CompareString(val.service?.serviceSpecification?.name, "FTTB", StringHelper.ComparisonType.Contains)
+                                || StringHelper.CompareString(val.service?.serviceSpecification?.name, "ABF", StringHelper.ComparisonType.Contains)
+                                || StringHelper.CompareString(val.service?.serviceSpecification?.name, "GPON", StringHelper.ComparisonType.Contains)
+                            )
+                        ).ToList();
+
+                        var dslServices = firstAddressResponse.serviceQualificationItem.Where(val =>
+                            firstAddressResponse.qualifiedProducts.Any(qual =>
+                                StringHelper.CompareString(qual, val.service?.name, StringHelper.ComparisonType.Equals)
+                            ) 
+                            && !StringHelper.CompareString(val.service?.serviceSpecification?.name, "FTTB", StringHelper.ComparisonType.Contains)
+                            && !StringHelper.CompareString(val.service?.serviceSpecification?.name, "ABF", StringHelper.ComparisonType.Contains)
+                            && !StringHelper.CompareString(val.service?.serviceSpecification?.name, "GPON", StringHelper.ComparisonType.Contains)
+                        ).ToList();
+
+                        void findFastestSpeed(List<ATTV2.ServiceQualificationItem> services, ref GraniteSpeedAndUnit fastestDL, ref GraniteSpeedAndUnit fastestUL, ref string serviceTypeStr)
+                        {
+                            foreach (var item in services)
+                            {
+                                if (
+                                    StringHelper.CompareString(item.service.availability, "true", StringHelper.ComparisonType.Equals)
+                                    && item.service.serviceCharacteristic != null
+                                    && item.service.serviceCharacteristic.Count() > 0
+                                )
+                                {
+                                    var downStreamSpeed = item.service.serviceCharacteristic.Where(d =>
+                                        StringHelper.CompareString(d.name, "downStreamSpeed", StringHelper.ComparisonType.Equals)
+                                        && !string.IsNullOrEmpty(d.value)
+                                    ).FirstOrDefault();
+                                    var upStreamSpeed = item.service.serviceCharacteristic.Where(u =>
+                                        StringHelper.CompareString(u.name, "upStreamSpeed", StringHelper.ComparisonType.Equals)
+                                        && !string.IsNullOrEmpty(u.value)
+                                    ).FirstOrDefault();
+                                    var serviceType = item.service.serviceCharacteristic.Where(p =>
+                                        StringHelper.CompareString(p.name, "serviceType", StringHelper.ComparisonType.Equals)
+                                        && !string.IsNullOrEmpty(p.value)
+                                    ).FirstOrDefault();
+
+
+                                    if (downStreamSpeed != null)
+                                    {
+                                        GraniteSpeedAndUnit downGraniteSpeed = new GraniteSpeedAndUnit(downStreamSpeed.value);                                        
+
+                                        if (downGraniteSpeed.getSpeedInKbps() > fastestDL.getSpeedInKbps())
+                                        {
+                                            fastestDL = downGraniteSpeed;
+                                            
+                                            if (serviceType != null && !string.IsNullOrEmpty(serviceType.value))
+                                            {
+                                                serviceTypeStr = serviceType.value;
+                                            }
+                                        }
+                                    }
+
+                                    if (upStreamSpeed != null)
+                                    {
+                                        GraniteSpeedAndUnit upGraniteSpeed = new GraniteSpeedAndUnit(upStreamSpeed.value);
+
+                                        if (upGraniteSpeed.getSpeedInKbps() > fastestUL.getSpeedInKbps())
+                                        {
+                                            fastestUL = upGraniteSpeed;
+
+                                            if (serviceType != null && !string.IsNullOrEmpty(serviceType.value))
+                                            {
+                                                serviceTypeStr = serviceType.value;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        findFastestSpeed(fttbServices, ref fttbFastestDownload, ref fttbFastestUpload, ref fttbServiceType);
+                        findFastestSpeed(dslServices, ref dslFastestDownload, ref dslFastestUpload, ref dslServiceType);
+
+                        #endregion
+
+                        #region Location Service Status
+                        var fttbData = firstAddressResponse.serviceQualificationItem.Where(item =>
+                                StringHelper.CompareString(item?.service?.name, "FTTBData", StringHelper.ComparisonType.Equals)
+                        ).FirstOrDefault();
+
+                        if (fttbData != null)
+                        {
+                            var foundFiberStatusColor = fttbData.service?.serviceCharacteristic?.Where(data =>
+                                    StringHelper.CompareString(data.name, "BuildingFiberStatus.color", StringHelper.ComparisonType.Equals)
+                            ).FirstOrDefault();
+
+                            if (foundFiberStatusColor != null)
+                            {
+                                locationServiceStatus = foundFiberStatusColor.value;
+                            }
+                        }
+                        #endregion
+                    }
+                }
+                else
+                {
+                    if (firstAddressResponse?.resultResponse != null && firstAddressResponse?.resultResponse.Count() > 0)
+                    {
+                        foreach (var resp in firstAddressResponse.resultResponse)
+                        {
+                            if (resp?.characteristic != null && resp?.characteristic.Count() > 0)
+                            {
+                                foreach (var chacter in resp.characteristic.Where(x => StringHelper.CompareString(x.name, "description", StringHelper.ComparisonType.Contains)))
+                                {
+                                    if (!string.IsNullOrEmpty(chacter.value))
+                                    {
+                                        if (!string.IsNullOrEmpty(resultDescrips))
+                                        {
+                                            resultDescrips += ", ";
+                                        }
+
+                                        resultDescrips += $"{chacter.value}";
+                                    }
+                                }
+                            }
+                        }
+
+                        if (!string.IsNullOrEmpty(resultDescrips) && resultDescrips.Length > 500)
+                        {
+                            // Limit to 500 chars
+                            resultDescrips = resultDescrips.Substring(0, 500);
+                        }
+                    }
+                }
+                #endregion
+            }
+            #endregion
+
+            #region ATT DataTable Creationg
+            DataTable responseTable = _ebondedCarrierRepository.ATTV2Reponse();
+            DataTable alternateAddressTable = _ebondedCarrierRepository.AlternateAddress();
+
+            string attV2AddressLine1(string houseNumber, string streetName, string thoroughfare, string rangeStartNumber, string rangeEndNumber)
+            {
+                string result = string.Empty;
+
+                if (!string.IsNullOrEmpty(houseNumber))
+                {
+                    result = $"{houseNumber} {streetName} {thoroughfare}";
+                }
+                else if (!string.IsNullOrEmpty(rangeStartNumber) && !string.IsNullOrEmpty(rangeEndNumber))
+                {
+                    result = $"{rangeStartNumber}-{rangeEndNumber} {streetName} {thoroughfare}";
+                }
+                else
+                {
+                    result = $"{streetName} {thoroughfare}";
+                }
+
+                return result;
+            }
+
+            void loadBasicRowInfo(ref DataRow currentRow)
+            {
+                currentRow["RequestID"] = requestId;
+                currentRow["QuoteLocationProductID"] = quoteLocationProductId;
+                currentRow["ErrorMessage"] = "";
+                currentRow["AddressMatchStatus"] = addressMatch ? "Match" : "Not Match";
+
+                string addressLine1 = attV2AddressLine1(
+                    houseNumber,
+                    streetName,
+                    streetThoroughfare,
+                    houseNumber,
+                    houseNumberLast
+                );
+
+                currentRow["Address"] = addressLine1;
+                currentRow["houseNumber"] = houseNumber;
+                currentRow["houseNumberLast"] = houseNumberLast;
+                currentRow["streetName"] = streetName;
+                currentRow["StreetThoroughfare"] = streetThoroughfare;
+                currentRow["unitType"] = unitType;
+                currentRow["unitValue"] = unitValue;
+                currentRow["levelType"] = levelType;
+                currentRow["levelValue"] = levelValue;
+                currentRow["structureType"] = structureType;
+                currentRow["structureValue"] = structureValue;
+                currentRow["City"] = city;
+                currentRow["State"] = state;
+                currentRow["ZipCode"] = zipCode;
+
+                string qualTimestamp = string.Empty;
+
+                if (!string.IsNullOrEmpty(lastUpdatedAt))
+                {
+                    qualTimestamp = lastUpdatedAt;
+                }
+                else if (!string.IsNullOrEmpty(createdAt))
+                {
+                    qualTimestamp = createdAt;
+                }
+                else
+                {
+                    qualTimestamp = DateTime.Now.ToString();
+                }
+
+                currentRow["qualTimestamp"] = qualTimestamp;
+                currentRow["GraniteProductFamily"] = "Broadband";
+                currentRow["GraniteProductType"] = "Broadband";
+                currentRow["GraniteProductGroup"] = "Fiber";
+                currentRow["GraniteAccessType"] = "Dry Loop";
+                currentRow["GraniteVendor"] = "ATT";
+                currentRow["LocationServiceStatus"] = locationServiceStatus;
+            }
+
+            var dslRow = responseTable.NewRow();
+            var fttbRow = responseTable.NewRow();
+
+            loadBasicRowInfo(ref dslRow);
+            loadBasicRowInfo(ref fttbRow);
+
+            if (
+                !string.IsNullOrEmpty(dslServiceType)
+                && !string.IsNullOrEmpty(dslFastestDownload.input)
+                && !string.IsNullOrEmpty(dslFastestUpload.input)
+            )
+            {
+                dslRow["PrequalStatus"] = true;
+                dslRow["PrequalResults"] = $"MaxDownload:{dslFastestDownload.input} MaxUpload:{dslFastestUpload.input}";
+                dslRow["DownloadSpeed"] = dslFastestDownload.input;
+                dslRow["UploadSpeed"] = dslFastestUpload.input;
+                dslRow["ServiceType"] = dslServiceType;
+                dslRow["GraniteProductAlias"] = "";
+            }
+            else
+            {
+                dslRow["PrequalStatus"] = false;
+                dslRow["PrequalResults"] = $"MaxDownload: MaxUpload:";
+                dslRow["DownloadSpeed"] = null;
+                dslRow["UploadSpeed"] = null;
+                dslRow["ServiceType"] = null;
+                dslRow["GraniteProductAlias"] = "";
+            }
+
+            if (
+                !string.IsNullOrEmpty(fttbServiceType)
+                && !string.IsNullOrEmpty(fttbFastestDownload.input)
+                && !string.IsNullOrEmpty(fttbFastestUpload.input)
+            )
+            {
+                fttbRow["PrequalStatus"] = true;
+                fttbRow["PrequalResults"] = $"MaxDownload:{fttbFastestDownload.input} MaxUpload:{fttbFastestUpload.input}";
+                fttbRow["DownloadSpeed"] = fttbFastestDownload.input;
+                fttbRow["UploadSpeed"] = fttbFastestUpload.input;
+                fttbRow["ServiceType"] = fttbServiceType;
+                fttbRow["GraniteProductAlias"] = "FTTB";
+            }
+            else
+            {
+                fttbRow["PrequalStatus"] = false;
+                fttbRow["PrequalResults"] = $"MaxDownload: MaxUpload:";
+                fttbRow["DownloadSpeed"] = null;
+                fttbRow["UploadSpeed"] = null;
+                fttbRow["ServiceType"] = null;
+                fttbRow["GraniteProductAlias"] = "FTTB";
+            }
+
+            responseTable.Rows.Add(dslRow);
+            responseTable.Rows.Add(fttbRow);
+
+            // Loop through Alt
+            foreach (var altAdd in alternateAddresses)
+            {
+                var altRow = alternateAddressTable.NewRow();
+
+                altRow["RequestID"] = requestId;
+                altRow["QuoteLocationProductID"] = quoteLocationProductId;
+
+                string altAddressLine1 = attV2AddressLine1(
+                    altAdd.houseNumber,
+                    altAdd.streetName,
+                    altAdd.Thoroughfare,
+                    altAdd.rangeStartNumber,
+                    altAdd.rangeEndNumber
+                );
+
+                altRow["Address"] = altAddressLine1;
+                altRow["houseNumber"] = altAdd.houseNumber;
+                altRow["houseNumberSuffix"] = altAdd.houseNumberSuffix;
+                altRow["streetPrefix"] = altAdd.streetPrefix;
+                altRow["streetName"] = altAdd.streetName;
+                altRow["streetSuffix"] = altAdd.streetSuffix;
+                altRow["Thoroughfare"] = altAdd.Thoroughfare;
+                altRow["unitType"] = altAdd.unitType;
+                altRow["unitValue"] = altAdd.unitValue;
+                altRow["elevationType"] = altAdd.elevationType;
+                altRow["elevationValue"] = altAdd.elevationValue;
+                altRow["structureType"] = altAdd.structureType;
+                altRow["structureValue"] = altAdd.structureValue;
+                altRow["rangeStartNumber"] = altAdd.rangeStartNumber;
+                altRow["rangeEndNumber"] = altAdd.rangeEndNumber;
+                altRow["rangeSideType"] = altAdd.rangeSideType;
+                altRow["City"] = altAdd.City;
+                altRow["State"] = altAdd.State;
+                altRow["ZipCode"] = altAdd.ZipCode;
+
+                alternateAddressTable.Rows.Add(altRow);
+            }
+            #endregion
+
+            return (responseTable, alternateAddressTable);
         }
         #endregion
         #region Spectrum

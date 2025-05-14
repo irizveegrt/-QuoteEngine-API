@@ -151,6 +151,13 @@ namespace ServiceAvailabilityAPI
                     Scope = Configuration.GetSection("Server:AttAPIConfig")["Scope"],
                     GrantType = Configuration.GetSection("Server:AttAPIConfig")["GrantType"],
                 };
+                options.ATTV2APIConfig = new ServerConfiguration.ATTV2API
+                {
+                    APIUrl = Configuration.GetSection("Server:ATTV2APIConfig")["APIUrl"],
+                    ClientId = Configuration.GetSection("Server:ATTV2APIConfig")["ClientId"],
+                    ClientSecret = Configuration.GetSection("Server:ATTV2APIConfig")["ClientSecret"],
+                    Source = Configuration.GetSection("Server:ATTV2APIConfig")["Source"],
+                };
                 options.SpectrumAPIConfig = new ServerConfiguration.SpectrumAPI
                 {
                     APIUrl = Configuration.GetSection("Server:SpectrumAPIConfig")["APIUrl"],

@@ -6577,6 +6577,13 @@
             <param name="AttPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ATTV2Wholesale(System.Int32)">
+            <summary>
+            For Dev Testing a specific ID - doesn't update the Database
+            </summary>
+            <param name="quoteLocationProductId"></param>
+            <returns></returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.SpectrumPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
             <summary>
             Handles Spectrum prequalification queries for connected to fiber broadband events.
@@ -35914,6 +35921,21 @@
             <param name="thoroughfare">Generally used by Verizon, Road -> RD etc.</param>
             <returns></returns>
         </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ATTV2RequestMapper(System.Int32)">
+            <summary>
+            Maps the Address to the ATT Prequal Address Request
+            </summary>
+            <param name="quoteLocationProductId">Used to get the Address from the Database</param>
+            <returns>Mapped ATT V2 Prequal Address Request</returns>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryATTV2Prequal(System.Int32,System.Boolean)">
+            <summary>
+            Queries the new ATT V2 Prequal API for the given Quote Location Product ID
+            </summary>
+            <param name="quoteLocationProductId">Used to get the address and update the partner response table</param>
+            <param name="isCallFromController">Disables the SQL Update Calls etc if from Controller for Dev testing - Defaults to False</param>
+            <returns></returns>
+        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonV2ResponseMapper(ServiceAvailabilityAPI.Models.VerizonV2Response,System.Int32,System.Int32,System.Data.DataTable,System.Data.DataTable@)">
             <summary>
             Maps the newer Verizon V2 POQ API to a DataTable for saving to the Database.
@@ -35971,6 +35993,15 @@
             <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
             <param name="altAddress">The output DataTable containing alternate address information.</param>
             <returns>A DataTable containing the mapped AT&amp;T response information.</returns>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ATTV2ResponseMapper(ServiceAvailabilityAPI.Models.ATTV2.SuccessPrequalResponse,System.Int32,System.Int32)">
+            <summary>
+            Maps the ATT V2 Response and Creates the appriopiate DataTables
+            </summary>
+            <param name="prequalResponse">ATT V2 Wholesale API Response</param>
+            <param name="requestId">The Request ID</param>
+            <param name="quoteLocationProductId">The id of the Quote Location Product</param>
+            <returns>2 DataTables for the Main Response and any Alternate Addresses</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.SpectrumRequestMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
             <summary>
