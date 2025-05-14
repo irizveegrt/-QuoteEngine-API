@@ -17,7 +17,6 @@ BEGIN TRANSACTION
 GO
 IF @@ERROR <> 0 SET NOEXEC ON
 GO
-<<<<<<<< HEAD:QuoteEngineAPI/FlyWay/sql/V33__[Serviceability].[GetConnectBaseMapping].sql
 PRINT N'Creating [Serviceability].[GetConnectBaseMapping]'
 GO
 -- Alter procedure IE: create with parameters, headers and example
@@ -59,36 +58,12 @@ SELECT	@ErrInfo as N'@ErrInfo',
 SELECT	'Return Value' = @return_value
 
 GO
-========
-PRINT N'Create OR Altering [Quote].[InternalService].[GetPIMDetailsForDIAUpdateQuote]'
-GO
--- Alter procedure IE: create with parameters, headers and example
-
-ALTER   PROCEDURE [InternalService].[GetPIMDetailsForDIAUpdateQuote]( 
-    @QuoteLocationProductID     INT,
-    @Vendor                     VARCHAR(100), 
-	@Speed						NUMERIC(14, 6),
-    @MachineName				VARCHAR(100) = NULL,  
-    @AppCorrelationID			VARCHAR(100) = 'InternalService.PIMUpdate',  
-    @ApplicationName			VARCHAR(100) = NULL,
-    @ErrInfo					VARCHAR(MAX) = NULL OUTPUT, 
-    @ReturnCode					INT   = 0 OUTPUT  )
-AS
-/*******************************************************************************
-   Ver        Date          ITPL/Inc    	Author           Description
-   ---------  ----------    ---------   	---------------  ------------------------------------
-   1.0		  06/11/2024					JBromley		 Quoting middleware - bootstrap sproc to use for update quote details for DIA
-   1.1		  03/11/2025					JBromley		 Adding Provider Name and fixing access type
-   1.2        05/13/2025	Bug#148970		LVardhave		 Added logic to return GraniteSpeed in KBPS
-----
->>>>>>>> SIT:QuoteEngineAPI/FlyWay/sql/V15__Bug#148970_Quoting_[InternalService].[GetPIMDetailsForDIAUpdateQuote].SQL
 
 *********************************************************************************/
 
 BEGIN 
 	SET NOCOUNT ON;	
 	BEGIN TRY
-<<<<<<<< HEAD:QuoteEngineAPI/FlyWay/sql/V33__[Serviceability].[GetConnectBaseMapping].sql
 
 		SELECT 
 			cbm.ProviderMappingID,
@@ -111,55 +86,8 @@ BEGIN
 		(cbm.InactiveDate IS NULL AND cbp.InactiveDate IS NULL AND pc.InactiveDate IS NULL)
 		OR @FetchAllRecords = 1
 		ORDER BY cbm.EbondedCarrier DESC, pc.GraniteProductGroup, pc.GraniteAccessType, cbp.GraniteProvider, cbp.ProviderName
-========
-		SELECT 
-			QuoteRequestLocationProductId [PartnerResponseLocationProductID],
-			ProductDesc, 
-			ProductServiceLevelTier, 
-			Term * 12 [TermMonth], 
-			IpQuantity [A3IpQuantity], 
-			RouterRequested,
-			RouterPartNumber, 
-			AccessType [GraniteAccessType], 
-			CASE WHEN CONVERT(FLOAT,@Speed) >= 1000 THEN ((CONVERT(FLOAT,@Speed))/1000) * 1024 * 1024
-				                                    ELSE   CONVERT(FLOAT,@Speed) * 1024
-				 END [GraniteSpeed],	
-			'MRC' [AmountType], 
-			@Vendor [GraniteVendor],
-			@Vendor [ProviderName],
-			't' [ReadFlag]
-		FROM Quote.QuoteRequestLocationProduct
-		WHERE QuoteRequestLocationProductId = @QuoteLocationProductID
-
-		UNION ALL
-
-		SELECT 
-			QuoteRequestLocationProductId [PartnerResponseLocationProductID],
-			ProductDesc, 
-			ProductServiceLevelTier, 
-			Term * 12 [TermMonth], 
-			IpQuantity [A3IpQuantity], 
-			RouterRequested,
-			RouterPartNumber, 
-			AccessType [GraniteAccessType], 
-			CASE WHEN CONVERT(FLOAT,@Speed) >= 1000 THEN ((CONVERT(FLOAT,@Speed))/1000) * 1024 * 1024
-				                                    ELSE   CONVERT(FLOAT,@Speed) * 1024
-				 END [GraniteSpeed],
-			'NRC' [AmountType], 
-			@Vendor [GraniteVendor],
-			@Vendor [ProviderName],
-			't' [ReadFlag]
-		FROM Quote.QuoteRequestLocationProduct
-		WHERE QuoteRequestLocationProductId = @QuoteLocationProductID
-
-		SELECT IPBlock, Rate, Cost
-		FROM [InternalService].[DIAIpBlockMappedRate]
-		Where InactiveDate IS NULL
-	   
->>>>>>>> SIT:QuoteEngineAPI/FlyWay/sql/V15__Bug#148970_Quoting_[InternalService].[GetPIMDetailsForDIAUpdateQuote].SQL
 	
 	END TRY
-
 BEGIN CATCH   
               IF @@TRANCOUNT > 0 ROLLBACK
 
@@ -176,13 +104,8 @@ BEGIN CATCH
 
               -- Add to ErrorLog
               EXEC Error.ErrorLogAdd 
-<<<<<<<< HEAD:QuoteEngineAPI/FlyWay/sql/V33__[Serviceability].[GetConnectBaseMapping].sql
                      @SessionID = @SessionID    
                      ,@ErrDateTime = @ErrDateTime 
-========
-                     --@SessionID = @SessionID    
-                     @ErrDateTime = @ErrDateTime 
->>>>>>>> SIT:QuoteEngineAPI/FlyWay/sql/V15__Bug#148970_Quoting_[InternalService].[GetPIMDetailsForDIAUpdateQuote].SQL
                      ,@ErrCode = @ErrCode
                      ,@ErrMessage = @ErrMessage
                --      ,@UserPartyID = @EmployeeID
