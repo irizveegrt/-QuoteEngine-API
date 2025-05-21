@@ -6380,87 +6380,111 @@ namespace EbondedCarrier.Services
                     "application/json"
                 );
 
+                string traceId = string.Empty;
+                string transactionId = string.Empty;
+
                 for (int i = 0; i < 5; i++)
                 {
-                    string traceId = new UUID().ToString();
-                    string transactionId = new UUID().ToString();
-
-                    _logger.LogInformation($"{LoggingUtils.GetCallerName()} Request - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId} | Request Body:\n{JsonConvert.SerializeObject(prequalRequest)}");
-                    var httpRequestMessage = new HttpRequestMessage
+                    try
                     {
-                        Method = HttpMethod.Post,
-                        RequestUri = new Uri(_config.ATTV2APIConfig.APIUrl),
-                        Headers =
+                        traceId = new UUID().ToString();
+                        transactionId = new UUID().ToString();
+
+                        _logger.LogInformation($"{LoggingUtils.GetCallerName()} Request - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId} | Request Body:\n{JsonConvert.SerializeObject(prequalRequest)}");
+                        var httpRequestMessage = new HttpRequestMessage
                         {
+                            Method = HttpMethod.Post,
+                            RequestUri = new Uri(_config.ATTV2APIConfig.APIUrl),
+                            Headers =
                             {
-                                "client_id",
-                                _config.ATTV2APIConfig.ClientId
+                                {
+                                    "client_id",
+                                    _config.ATTV2APIConfig.ClientId
+                                },
+                                {
+                                    "client_secret",
+                                    _config.ATTV2APIConfig.ClientSecret
+                                },
+                                {
+                                    "x-trace-id",
+                                    traceId
+                                },
+                                {
+                                    "x-transaction-id",
+                                    transactionId
+                                },
+                                {
+                                    "source",
+                                    _config.ATTV2APIConfig.Source
+                                }
                             },
-                            {
-                                "client_secret",
-                                _config.ATTV2APIConfig.ClientSecret
-                            },
-                            {
-                                "x-trace-id",
-                                traceId
-                            },
-                            {
-                                "x-transaction-id",
-                                transactionId
-                            },
-                            {
-                                "source",
-                                _config.ATTV2APIConfig.Source
-                            }
-                        },
-                        Content = requestContent,
-                    };
+                            Content = requestContent,
+                        };
 
-                    httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
-                        "application/json"
-                    );
+                        httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                            "application/json"
+                        );
 
-                    var responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
-                    var stringResponse = await responseObject.Content.ReadAsStringAsync();
-                    string logResponseString = $"{LoggingUtils.GetCallerName()} Response - Status Code: [{responseObject.StatusCode}] - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId}";
+                        var responseObject = await client.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead);
+                        var stringResponse = await responseObject.Content.ReadAsStringAsync();
+                        string logResponseString = $"{LoggingUtils.GetCallerName()} Response - Status Code: [{responseObject.StatusCode}] - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId}";
 
-                    if (
-                        responseObject.StatusCode == HttpStatusCode.RequestTimeout
-                        || responseObject.StatusCode == HttpStatusCode.InternalServerError
-                        || responseObject.StatusCode == HttpStatusCode.BadGateway
-                        || responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
-                        || responseObject.StatusCode == HttpStatusCode.GatewayTimeout
-                    )
-                    {
-                        var errorPrequal = JsonConvert.DeserializeObject<ATTV2.ErrorPrequalResponse>(stringResponse);
-                        logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(errorPrequal)}";
-                        _logger.LogInformation(logResponseString);
-                        _logger.LogInformation($"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}] | Sleeping for 2500ms before Querying Again | Count: {i + 1}");
-                        dto.PrequalResponse = errorPrequal;
-                        dto.Status = "failed";
-                        Thread.Sleep(2500);
-
-                        continue;
-                    }
-                    else
-                    {
-                        if (responseObject.StatusCode == HttpStatusCode.OK)
+                        if (
+                            responseObject.StatusCode == HttpStatusCode.RequestTimeout
+                            || responseObject.StatusCode == HttpStatusCode.InternalServerError
+                            || responseObject.StatusCode == HttpStatusCode.BadGateway
+                            || responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
+                            || responseObject.StatusCode == HttpStatusCode.GatewayTimeout
+                        )
                         {
-                            attResponse = JsonConvert.DeserializeObject<ATTV2.SuccessPrequalResponse>(stringResponse);
-                            dto.PrequalResponse = attResponse;
-                            dto.Status = "success";                            
+                            var errorPrequal = JsonConvert.DeserializeObject<ATTV2.ErrorPrequalResponse>(stringResponse);
+                            logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(errorPrequal)}";
+                            _logger.LogInformation(logResponseString);
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}]  | Trace ID: {traceId} | Transaction ID: {transactionId} | Sleeping for 2500ms before Querying Again | Count: {i + 1}");
+                            dto.PrequalResponse = errorPrequal;
+                            dto.Status = "failed";
+                            Thread.Sleep(2500);
+
+                            continue;
                         }
                         else
                         {
-                            var errorPrequal = JsonConvert.DeserializeObject<ATTV2.ErrorPrequalResponse>(stringResponse);
-                            dto.PrequalResponse = errorPrequal;
-                            dto.Status = "failed";
-                            logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(errorPrequal)}";
-                        }
+                            if (responseObject.StatusCode == HttpStatusCode.OK)
+                            {
+                                attResponse = JsonConvert.DeserializeObject<ATTV2.SuccessPrequalResponse>(stringResponse);
+                                dto.PrequalResponse = attResponse;
+                                dto.Status = "success";
+                            }
+                            else
+                            {
+                                var errorPrequal = JsonConvert.DeserializeObject<ATTV2.ErrorPrequalResponse>(stringResponse);
+                                dto.PrequalResponse = errorPrequal;
+                                dto.Status = "failed";
+                                logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(errorPrequal)}";
+                            }
 
-                        _logger.LogInformation(logResponseString);
-                        break;
-                    }                    
+                            _logger.LogInformation(logResponseString);
+                            break;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        APM.spanCaptureException(childSpan, ex);
+
+                        if (StringHelper.CompareString(ex.Message, "copying content to a stream", StringHelper.ComparisonType.Contains))
+                        {
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()} Connection Closed Early - Error: {ex.Message} - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId}");
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}] | Sleeping for 2500ms before Querying Again | Count: {i + 1}");
+                            dto.Status = "failed";
+                            Thread.Sleep(2500);
+
+                            continue;
+                        }
+                        else
+                        {
+                            throw;
+                        }
+                    }                                        
                 }
 
                 (DataTable mainResponse, DataTable alternateAddresses) = ATTV2ResponseMapper(attResponse, requestId, quoteLocationProductId);
