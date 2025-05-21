@@ -712,54 +712,54 @@ FROM NormalProviders
 JOIN Serviceability.ProductCombinations pc ON UPPER(pc.GraniteProductGroup) = 'FIBER' AND UPPER(pc.GraniteAccessType) = 'DRY LOOP'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'BLACKFOOT COMMUNICATIONS' WHERE ProviderName = 'Blackfoot'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'BLACKFOOT COMMUNICATIONS' WHERE UPPER(ProviderName) = 'BLACKFOOT'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'C Spire' WHERE ProviderName = 'TROY CABLE'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'C Spire' WHERE UPPER(ProviderName) = 'TROY CABLE'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'CABLELYNX BROADBAND' WHERE ProviderName = 'CAM-TEL'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'CABLELYNX BROADBAND' WHERE UPPER(ProviderName) = 'CAM-TEL'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'COGECO' WHERE ProviderName = 'DERYTELECOM'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'COGECO' WHERE UPPER(ProviderName) = 'DERYTELECOM'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'Fastwyre' WHERE ProviderName = 'AMERICAN BROADBAND'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'Fastwyre' WHERE UPPER(ProviderName) = 'AMERICAN BROADBAND'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'Focus Broadband' WHERE ProviderName = 'ATLANTIC TELEPHONE MEMBERSHIP CORP'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'Focus Broadband' WHERE UPPER(ProviderName) = 'ATLANTIC TELEPHONE MEMBERSHIP CORP'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'WESTERN IOWA NETWORKS' WHERE ProviderName = 'BREDA TELEPHONE CORP'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'WESTERN IOWA NETWORKS' WHERE UPPER(ProviderName) = 'BREDA TELEPHONE CORP'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'Wired Or Wireless' WHERE ProviderName = 'AIR-PIPE'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'Wired Or Wireless' WHERE UPPER(ProviderName) = 'AIR-PIPE'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'Bluepeak' WHERE ProviderName = 'VAST BROADBAND'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'Bluepeak' WHERE UPPER(ProviderName) = 'VAST BROADBAND'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'GREATWAVE COMMUNICATIONS' WHERE ProviderName = 'THE CONNEAUT TELEPHONE COMPANY'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'GREATWAVE COMMUNICATIONS' WHERE UPPER(ProviderName) = 'THE CONNEAUT TELEPHONE COMPANY'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'LIGHTCURVE' WHERE ProviderName = 'RAINIER CONNECT'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'LIGHTCURVE' WHERE UPPER(ProviderName) = 'RAINIER CONNECT'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'MTC CABLE' WHERE ProviderName = 'MARGARETVILLE TELEPHONE COMPANY'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'MTC CABLE' WHERE UPPER(ProviderName) = 'MARGARETVILLE TELEPHONE COMPANY'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'NEFCOM COMMUNICATIONS' WHERE ProviderName = 'NEFCOM'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'NEFCOM COMMUNICATIONS' WHERE UPPER(ProviderName) = 'NEFCOM'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'PINPOINT FIBER' WHERE ProviderName = 'PINPOINT'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'PINPOINT FIBER' WHERE UPPER(ProviderName) = 'PINPOINT'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'Route 66 Broadband' WHERE ProviderName = 'Golden Valley Cable & Communications Inc'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'Route 66 Broadband' WHERE UPPER(ProviderName) = 'GOLDEN VALLEY CABLE & COMMUNICATIONS INC'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'SC Broadband' WHERE ProviderName = 'SOUTH CENTRAL COMMUNICATIONS'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'SC Broadband' WHERE UPPER(ProviderName) = 'SOUTH CENTRAL COMMUNICATIONS'
 ;
 
-UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'Varcomm' WHERE ProviderName = 'ROOME TELECOMMUNICATIONS INC'
+UPDATE Serviceability.ConnectBaseProviderProductMapping SET ProviderName = 'Varcomm' WHERE UPPER(ProviderName) = 'ROOME TELECOMMUNICATIONS INC'
 ;
 

@@ -37,7 +37,7 @@ AS
    1.0			6/16/2021	130860      Ilya			  Quoting Middleware
    2.0		    5/28/2024	US#102271   Loukik V		  Added columns - Notes, InactiveDate, ProviderMappingID
    3.0		    12/17/2024	Bug#130012  Loukik V		  Added column - EbondedCarrier
-   4.0		    04/10/2025	US#144338   James B			  Modified Select block to match new Connect Base Table Design
+   4.0		    05/21/2025	US#144338   James B			  Modified Select block to match new Connect Base Table Design
    ----
 USE [Broadband]
 GO
