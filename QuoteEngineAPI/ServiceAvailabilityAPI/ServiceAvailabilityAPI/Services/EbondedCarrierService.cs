@@ -9591,12 +9591,7 @@ namespace EbondedCarrier.Services
                             dr["GraniteProductFamily"] = "Broadband";
                             dr["GraniteProductType"] = "";
                             dr["GraniteProductDescription"] = "INTERNET ACCESS";
-                            dr["GraniteProductGroup"] =
-                                FrontierPrequalReponse.location[0].fe != null
-                                    ? GetPrequalLoopStatDescription(
-                                        FrontierPrequalReponse.location[0].fe.Value.ToString()
-                                    ).Item1
-                                    : "";
+                            dr["GraniteProductGroup"] = "Copper";
                             dr["GraniteProductDetail1"] = "";
                             dr["GraniteProductDetail2"] = "";
                             dr["GraniteProductDetail3"] = "";
@@ -9613,7 +9608,17 @@ namespace EbondedCarrier.Services
                     dr = dt.NewRow();
                     dr["RequestID"] = RequestID;
                     dr["QuoteLocationProductID"] = QuoteLocationProductID;
-                    dr["Address"] = FrontierPrequalReponse.location[0].aft.Value;
+
+                    string thoroughfare =
+                            FrontierPrequalReponse.location[0].sass != null
+                                ? FrontierPrequalReponse.location[0].sass.Value.ToString()
+                                : "";
+
+                    dr["Address"] = FrontierPrequalReponse.location[0].sano.Value.ToString()
+                            + " "
+                            + FrontierPrequalReponse.location[0].sasn.Value
+                            + " "
+                            + thoroughfare;
                     dr["StreetNumber"] = FrontierPrequalReponse.location[0].sano.Value;
                     dr["streetName"] = FrontierPrequalReponse.location[0].sasn.Value;
                     dr["streeType"] =
@@ -9650,12 +9655,7 @@ namespace EbondedCarrier.Services
                     dr["GraniteProductFamily"] = "Broadband";
                     dr["GraniteProductType"] = "";
                     dr["GraniteProductDescription"] = "INTERNET ACCESS";
-                    dr["GraniteProductGroup"] =
-                        FrontierPrequalReponse.location[0].fe != null
-                            ? GetPrequalLoopStatDescription(
-                                FrontierPrequalReponse.location[0].fe.Value.ToString()
-                            ).Item1
-                            : "";
+                    dr["GraniteProductGroup"] = "Copper";
                     dr["GraniteProductDetail1"] = "";
                     dr["GraniteProductDetail2"] = "";
                     dr["GraniteProductDetail3"] = "";
@@ -9663,6 +9663,8 @@ namespace EbondedCarrier.Services
                     dr["GraniteVendor"] = Carrier;
                     dr["GraniteSpeed"] = "";
                     dr["GraniteSpeedUnit"] = "";
+
+                    dt.Rows.Add(dr);
                 }
             }
 
