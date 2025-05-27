@@ -89,7 +89,7 @@ namespace Domain.Repositories
                 $"{LoggingUtils.GetCallerName()}: Attempting to retrieve the cache"
             );
 
-            if (!_memoryCache.TryGetValue("ProviderMapping", out dtos) || refreshCache)
+            if (refreshCache || !_memoryCache.TryGetValue("ProviderMapping", out dtos))
             {
                 try
                 {

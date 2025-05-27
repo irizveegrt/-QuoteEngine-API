@@ -40,9 +40,9 @@ namespace ServiceAvailabilityAPI.Services.HostedServices
             // Asynchronously get the exchange rate when the application starts
             using (var scope = _serviceProvider.CreateScope())
             {
-                var exchangeRateRespository =
+                var bbCachingRespository =
                     scope.ServiceProvider.GetRequiredService<BroadbandRepositoryExtCaching>();
-                await exchangeRateRespository.GetProviderMapping(true);
+                await bbCachingRespository.GetProviderMapping(true);
             }
         }
 
