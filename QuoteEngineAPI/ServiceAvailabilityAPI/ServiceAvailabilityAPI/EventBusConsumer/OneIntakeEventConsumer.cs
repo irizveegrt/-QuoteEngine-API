@@ -444,28 +444,98 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     {
                         #region Epik BB
 
-                        var _pimResponseEpikBB = await _pimService.QueryForEpikBB(
-                            productLocation.QuoteRequestLocationProductId,
-                            productLocation.Term,
-                            context.Message.QuoteBusinessUnit,
-                            context.Message.QuoteCurrencyType,
-                            productLocation.vendor,
-                            productLocation.State,
-                            productLocation.Country,
-                            new List<VendorMappingDto>(),
-                            QuoteType.OneIntake
-                        );
+                        decimal dlSpeed;
+                        decimal ulSpeed;
+                        PimResponse _pimResponseEpikBB = null;
+                        PimResponse _pimResponseBB = null;
 
-                        if (_pimResponseEpikBB != null && Shared.IsA3OrDev(context.Message.CompanyID))
+                        if (
+                                decimal.TryParse(productLocation.DownloadCircuitSpeedinMbps, out dlSpeed) 
+                                && decimal.TryParse(productLocation.UploadCircuitSpeedinMbps, out ulSpeed) 
+                                && (
+                                    dlSpeed > 10M
+                                    || ulSpeed > 5M
+                                )
+                            )
                         {
-                            await _cmsService.QueryCmsApiForEpikWireline(productLocation.QuoteRequestLocationProductId);
+                            var marketType = await QueryBBMarketType(
+                                productLocation.Zip,
+                                _broadbandRepository
+                            );
+
+                            BBPimDetails bBPimDetails = new BBPimDetails();
+                            bBPimDetails.vendor = productLocation.vendor;
+                            bBPimDetails.download = new GraniteSpeedAndUnit(
+                                productLocation.DownloadCircuitSpeedinMbps,
+                                "MBPS"
+                            );
+                            bBPimDetails.upload = new GraniteSpeedAndUnit(
+                                productLocation.UploadCircuitSpeedinMbps,
+                                "MBPS"
+                            );
+
+                            _pimResponseBB = await _pimService.QueryForBB(
+                                context.Message.QuoteBusinessUnit,
+                                context.Message.QuoteCurrencyType,
+                                productLocation.QuoteRequestLocationProductId,
+                                marketType,
+                                quoteType: QuoteType.OneIntake,
+                                companyId: context.Message.CompanyID,
+                                bBPimDetailsByVendor: bBPimDetails
+                            );
+
+                            if (_pimResponseBB != null)
+                            {
+                                if (
+                                    !_pimResponseBB.data.Any(x =>
+                                        StringHelper.CompareString(
+                                            x.productCodeDesc,
+                                            "Granite Unmatched Router",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                    ) && Shared.IsA3OrDev(context.Message.CompanyID)
+                                )
+                                {
+                                    await _cmsService.QueryCmsApiForBroadBandByProduct(
+                                        productLocation.QuoteRequestLocationProductId,
+                                        context.Message.QuoteCurrencyType,
+                                        QuoteType.OneIntake
+                                    );
+                                }
+                            }
+                            else
+                            {
+                                await _quoteRepository.UpdateQuoteDetailStatusList(
+                                    context.Message.QuoteRequestLocationProductIds,
+                                    QuoteDetailStatus.NoPIMProductFound.ToString()
+                                );
+                            }
                         }
                         else
                         {
-                            await _quoteRepository.UpdateQuoteDetailStatusList(
-                                context.Message.QuoteRequestLocationProductIds,
-                                QuoteDetailStatus.NoPIMProductFound.ToString()
-                            );
+                            _pimResponseEpikBB = await _pimService.QueryForEpikBB(
+                               productLocation.QuoteRequestLocationProductId,
+                               productLocation.Term,
+                               context.Message.QuoteBusinessUnit,
+                               context.Message.QuoteCurrencyType,
+                               productLocation.vendor,
+                               productLocation.State,
+                               productLocation.Country,
+                               new List<VendorMappingDto>(),
+                               QuoteType.OneIntake
+                           );
+
+                            if (_pimResponseEpikBB != null && Shared.IsA3OrDev(context.Message.CompanyID))
+                            {
+                                await _cmsService.QueryCmsApiForEpikWireline(productLocation.QuoteRequestLocationProductId);
+                            }
+                            else
+                            {
+                                await _quoteRepository.UpdateQuoteDetailStatusList(
+                                    context.Message.QuoteRequestLocationProductIds,
+                                    QuoteDetailStatus.NoPIMProductFound.ToString()
+                                );
+                            }
                         }
 
                         #endregion
