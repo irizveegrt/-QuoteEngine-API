@@ -972,7 +972,9 @@ namespace QuoteEngineAPI.EventBusConsumer
                                         Term = epikItem.product.Term,
                                         IPQty = epikItem.product.IpQuantity ?? "",
                                         AccessType = epikItem.product.AccessType,
-                                        ProductCodeDesc = epikItem.product.ProductCodeDesc                                        
+                                        ProductCodeDesc = epikItem.product.ProductCodeDesc,
+                                        DownloadCircuitSpeedinMbps = epikItem.product.DownloadCircuitSpeedinMbps,
+                                        UploadCircuitSpeedinMbps = epikItem.product.UploadCircuitSpeedinMbps
                                     }
                                 );
                             }
