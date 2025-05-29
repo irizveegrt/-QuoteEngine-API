@@ -9,3 +9,27 @@ export interface IConnectBaseMappingList {
   notes: string;
   inactiveDate: string; 
 }
+
+export interface IConnectBaseVendors {
+  providerMappingID: string;
+  providerName: string;
+  graniteProvider: string;
+  notes: string;
+  createdBy: string;
+  createdDate: string;
+  updatedBy: string;
+  updatedDate: string;
+  inactiveDate: string;
+}
+
+export interface IConnectBaseProducts {
+  productCombinationID: string;
+  connectBaseProductName: string;
+  graniteProductGroup: string;
+  graniteAccessType: string;
+  createdBy: string;
+  createdDate: string;
+  updatedBy: string;
+  updatedDate: string;
+  inactiveDate: string;
+}

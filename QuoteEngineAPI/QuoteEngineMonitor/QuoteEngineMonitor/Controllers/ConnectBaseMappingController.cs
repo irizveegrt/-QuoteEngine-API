@@ -31,7 +31,19 @@ namespace QuoteEngineMonitor.Controllers
         public async Task<IEnumerable<ConnectBaseMappingUI>> GetConnectBaseMapping()
         {
             return await _broadbandRepository.GetProviderMappingsFromStoredProc();
-        }   
+        }
+
+        [HttpGet("getConnectBaseVendors")]
+        public async Task<IEnumerable<ConnectBaseVendors>> GetConnectBaseVendors()
+        {
+            return await _broadbandRepository.GetConnectBaseVendors();
+        }
+
+        [HttpGet("getConnectBaseProducts")]
+        public async Task<IEnumerable<ConnectBaseProducts>> GetConnectBaseProducts()
+        {
+            return await _broadbandRepository.GetConnectBaseProducts();
+        }
 
         [HttpPost("updateMappingDetails")]
         public async Task<Boolean> UpdateProviderMappings([FromBody] ConnectBaseMappingUI mappingDetails)

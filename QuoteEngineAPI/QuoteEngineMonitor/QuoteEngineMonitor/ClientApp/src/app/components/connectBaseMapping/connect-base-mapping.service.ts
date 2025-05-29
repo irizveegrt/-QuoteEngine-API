@@ -3,7 +3,7 @@ import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http
 import { catchError, map } from 'rxjs/operators';
 import { Observable, throwError as observableThrowError } from 'rxjs';
 import { ComponentBaseService } from '../../shared/services/component-base.service';
-import { IConnectBaseMappingList } from './models/connect-base-mapping-list-model';
+import { IConnectBaseMappingList, IConnectBaseProducts, IConnectBaseVendors } from './models/connect-base-mapping-list-model';
 import { ConnectBaseMappingEditModel } from './models/connect-base-mapping-edit-model';
 
 @Injectable()
@@ -20,7 +20,19 @@ export class ConnectBaseMappingService extends ComponentBaseService {
     const url = "/api/connectBaseMapping/getConnectBaseMapping";
 
     return this._http.get<IConnectBaseMappingList[]>(url, {}).pipe(map(data => data), catchError(this.handleError) );
-  }  
+  }
+
+  getAllConnectBaseProductList(): Observable<IConnectBaseProducts[]> {
+    const url = "/api/connectBaseMapping/getConnectBaseProducts";
+
+    return this._http.get<IConnectBaseProducts[]>(url, {}).pipe(map(data => data), catchError(this.handleError));
+  }
+
+  getAllConnectBaseVendorList(): Observable<IConnectBaseVendors[]> {
+    const url = "/api/connectBaseMapping/getConnectBaseVendors";
+
+    return this._http.get<IConnectBaseVendors[]>(url, {}).pipe(map(data => data), catchError(this.handleError));
+  }
 
   saveConnectBaseMappingDetails(savedDetails: ConnectBaseMappingEditModel): Observable<any>{
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
