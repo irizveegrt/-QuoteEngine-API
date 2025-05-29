@@ -42,6 +42,7 @@ import { EditableOnblueDirective } from './directives/editable-onblur.directive'
 import { FavoriteLinkDirective } from './directives/favorite-link.directive';
 import { UpdateableOnEnterDirective } from './directives/updateable-on-enter.directive';
 import { ViewModeDirective } from './directives/view-mode.directive';
+import { UniqueProductName } from './pipes/uniqueProductName';
 
 @NgModule({
   imports: [
@@ -64,6 +65,7 @@ import { ViewModeDirective } from './directives/view-mode.directive';
     NullDatePipe,
     SafeUrlPipe,
     SplitCamelCase,
+    UniqueProductName,
     YesNoPipe,
     ZeroToNaPipe,
     CancelableOnEscapeDirective,
@@ -90,6 +92,7 @@ import { ViewModeDirective } from './directives/view-mode.directive';
     LooseCurrencyPipe,
     NullDatePipe,
     SplitCamelCase,
+    UniqueProductName,
     SafeUrlPipe,
     YesNoPipe,
     ZeroToNaPipe

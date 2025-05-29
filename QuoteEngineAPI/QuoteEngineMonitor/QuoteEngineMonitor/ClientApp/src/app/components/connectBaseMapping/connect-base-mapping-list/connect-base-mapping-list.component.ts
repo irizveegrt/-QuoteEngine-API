@@ -33,6 +33,7 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
   currentPage!: MatTableDataSource<IConnectBaseMappingList>;
   currentDisplay!: MatTableDataSource<IConnectBaseMappingList>;
   connectBaseProductsMapping!: MatTableDataSource<IConnectBaseProducts>;
+  dataConnectBaseProducts: IConnectBaseProducts[] = [];
   connectBaseVendors!: MatTableDataSource<IConnectBaseVendors>;
   currentConnectBaseVendors!: MatTableDataSource<IConnectBaseVendors>;
   displayedColumns: string[] = ['providerName', 'productName', 'graniteProvider', 'graniteProductGroup', 'graniteAccessType', 'notes', 'inactiveDate'];
@@ -92,7 +93,8 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
 
     this.connectBaseMappingService.getAllConnectBaseProductList().subscribe(
       data => {
-        this.connectBaseProductsMapping = new MatTableDataSource<IConnectBaseProducts>(data);        
+        this.dataConnectBaseProducts = data;
+        this.connectBaseProductsMapping = new MatTableDataSource<IConnectBaseProducts>(data);
         this.changeDetectorRef.detectChanges();
       }
     );
@@ -145,6 +147,7 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
     const dialogConfig = new MatDialogConfig();
     dialogConfig.disableClose = false; dialogConfig.autoFocus = false; dialogConfig.minWidth = dialogConfig.width = "1200px";
     dialogConfig.data = dataRow;
+    
     const dialogRef = this.dialog.open(ConnectBaseMappingDetailsDialogComponent, dialogConfig);
 
     dialogRef

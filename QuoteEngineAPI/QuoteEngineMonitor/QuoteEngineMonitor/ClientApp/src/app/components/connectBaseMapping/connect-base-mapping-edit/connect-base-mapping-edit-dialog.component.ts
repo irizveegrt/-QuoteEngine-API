@@ -4,6 +4,10 @@ import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
 import { UtilityService } from 'src/app/shared/services/utility.service';
 import { ConnectBaseMappingEditModel } from '../models/connect-base-mapping-edit-model';
 import { GraniteErrorStateMatcher } from 'src/app/shared/validators/granite-error-state-matcher';
+import { IConnectBaseProducts } from '../models/connect-base-mapping-list-model';
+import { ConnectBaseMappingService } from '../connect-base-mapping.service';
+import { FormControl } from '@angular/forms';
+import { MatSelectChange } from '@angular/material/select';
   
   @Component({
     selector: 'connect-base-mapping-edit-dialog',
@@ -14,24 +18,47 @@ import { GraniteErrorStateMatcher } from 'src/app/shared/validators/granite-erro
     constructor(     
       private readonly dialogRef: MatDialogRef<ConnectBaseMappingDetailsDialogComponent>,
       private readonly formBuilder: FormBuilder,
+      private connectBaseMappingService: ConnectBaseMappingService,
       @Inject(MAT_DIALOG_DATA) public data: Record<string, unknown>
     ) {
       this.mappingDetails = data as ConnectBaseMappingEditModel;
+         
     }  
     
     editConnectBaseMappingFormGroup: FormGroup = new FormGroup({});
     matcher: GraniteErrorStateMatcher = new GraniteErrorStateMatcher();
-    mappingDetails: ConnectBaseMappingEditModel;   
-  
+    mappingDetails: ConnectBaseMappingEditModel;
+    connectBaseProducts: IConnectBaseProducts[] = [];
+    productNameControl = new FormControl();
+    myTest = "test";
+
     ngOnInit() {
       this.initializeFormGroup();
+      this.getProducts();
       this.setFormControlValues(this.editConnectBaseMappingFormGroup, this.mappingDetails);
+
+      if (this.mappingDetails.productName !== null && this.mappingDetails.productName !== "") {
+        this.productNameControl.setValue(this.mappingDetails.productName);
+        console.log(`Set ${this.productNameControl.value}`);
+      }
     }
 
     initializeFormGroup(): void {
       this.editConnectBaseMappingFormGroup = this.formBuilder.group({
         ...UtilityService.CreateFormGroupFromClass(new ConnectBaseMappingEditModel(), this.formBuilder).controls
       });
+    }
+
+    getProducts = () => {
+      this.connectBaseMappingService.getAllConnectBaseProductList().subscribe(
+        data => {
+          this.connectBaseProducts = data;
+        }
+      );
+    }
+
+    productNameChange = (event: MatSelectChange) => {
+      //console.log(event);
     }
 
     close(): void {

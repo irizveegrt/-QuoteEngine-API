@@ -25,7 +25,18 @@ export class ConnectBaseMappingService extends ComponentBaseService {
   getAllConnectBaseProductList(): Observable<IConnectBaseProducts[]> {
     const url = "/api/connectBaseMapping/getConnectBaseProducts";
 
-    return this._http.get<IConnectBaseProducts[]>(url, {}).pipe(map(data => data), catchError(this.handleError));
+    if (this.getCache("connectBaseProducts", 30).data !== null) {
+      return this.getCache("connectBaseProducts").data;
+    }
+
+    const response = this._http.get<IConnectBaseProducts[]>(url, {}).pipe(map(data => data), catchError(this.handleError));
+
+    var expDate = new Date(Date.now());
+    expDate.setMinutes(expDate.getMinutes() + 30);
+    this._cache["connectBaseProducts"].data = response;
+    this._cache["connectBaseProducts"].expiresOn = expDate;
+
+    return response;
   }
 
   getAllConnectBaseVendorList(): Observable<IConnectBaseVendors[]> {
