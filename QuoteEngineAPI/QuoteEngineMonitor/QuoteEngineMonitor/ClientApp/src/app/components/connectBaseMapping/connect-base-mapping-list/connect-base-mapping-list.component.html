@@ -33,16 +33,16 @@
             </ng-container>
 
             <ng-container matColumnDef="providerName">
-              <mat-header-cell *matHeaderCellDef mat-sort-header>Provider Name</mat-header-cell>
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Connect Base Provider Name</mat-header-cell>
               <mat-cell *matCellDef="let row">{{row.providerName | splitCamelCase}}</mat-cell>
             </ng-container>
             <ng-container matColumnDef="productName">
-              <mat-header-cell *matHeaderCellDef mat-sort-header>Product Name</mat-header-cell>
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Connect Base Product Name</mat-header-cell>
               <mat-cell *matCellDef="let row">{{row.productName}}</mat-cell>
             </ng-container>
 
             <ng-container matColumnDef="graniteProvider">
-              <mat-header-cell *matHeaderCellDef mat-sort-header>Granite Provider</mat-header-cell>
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Granite Provider Name</mat-header-cell>
               <mat-cell *matCellDef="let row">{{row.graniteProvider}} </mat-cell>
             </ng-container>
 
@@ -56,11 +56,6 @@
               <mat-cell *matCellDef="let row">{{row.graniteAccessType}} </mat-cell>
             </ng-container>
 
-            <ng-container matColumnDef="notes">
-              <mat-header-cell *matHeaderCellDef mat-sort-header>Notes</mat-header-cell>
-              <mat-cell *matCellDef="let row">{{row.notes}}</mat-cell>
-            </ng-container>
-
             <ng-container matColumnDef="inactiveDate">
               <mat-header-cell *matHeaderCellDef mat-sort-header>InActive Date</mat-header-cell>
               <mat-cell *matCellDef="let row">{{row.inactiveDate | date: 'M/d/yyyy' }} </mat-cell>
@@ -68,6 +63,52 @@
 
             <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
             <mat-row *matRowDef="let row; columns: displayedColumns; let index=index; let even=even;"
+                     (click)="openMappingDetailsDialog(row)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
+                     #tableRow></mat-row>
+          </mat-table>
+        </div>
+      </div>
+    </ng-template>
+  </mat-tab>
+  <mat-tab label="Vendors">
+    <ng-template matTabContent>
+      <div class="filter-wrapper">
+        <mat-form-field class="filter">
+          <mat-label>Filter</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="Search Connect Base Mapping"
+                 autocomplete="off" #filterInput>
+        </mat-form-field>
+      </div>
+
+      <div class="table-wrapper">
+        <div class="mat-elevation-z10">
+          <mat-paginator [length]="vendorPageLength"
+                         [pageSize]="vendorPageSize"
+                         [pageSizeOptions]="[50, 100, 250, 500]"
+                         aria-label="Select page"
+                         (page)="onVendorPageEvent($event)">
+          </mat-paginator>
+          <ng-template [ngIf]="isLoading===true">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-template>
+          <mat-table #table [dataSource]="currentConnectBaseVendors" matSort>
+            <ng-container matColumnDef="providerName">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Connect Base Provider Name</mat-header-cell>
+              <mat-cell *matCellDef="let row">{{row.providerName}}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="graniteProvider">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Granite Provider Name</mat-header-cell>
+              <mat-cell *matCellDef="let row">{{row.graniteProvider}}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="inactiveDate">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>InActive Date</mat-header-cell>
+              <mat-cell *matCellDef="let row">{{row.inactiveDate | date: 'M/d/yyyy' }} </mat-cell>
+            </ng-container>
+
+            <mat-header-row *matHeaderRowDef="displayedVendorColumns; sticky: true"></mat-header-row>
+            <mat-row *matRowDef="let row; columns: displayedVendorColumns; let index=index; let even=even;"
                      (click)="openMappingDetailsDialog(row)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
                      #tableRow></mat-row>
           </mat-table>
@@ -103,55 +144,6 @@
 
             <mat-header-row *matHeaderRowDef="displayedProductColumns; sticky: true"></mat-header-row>
             <mat-row *matRowDef="let row; columns: displayedProductColumns; let index=index; let even=even;"
-                     (click)="openMappingDetailsDialog(row)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
-                     #tableRow></mat-row>
-          </mat-table>
-        </div>
-      </div>
-    </ng-template>
-  </mat-tab>
-  <mat-tab label="Vendors">
-    <ng-template matTabContent>
-      <!--<div class="filter-wrapper">
-      <mat-form-field class="filter">
-        <mat-label>Filter</mat-label>
-        <input matInput (keyup)="applyFilter($event)" placeholder="Search Connect Base Mapping"
-               autocomplete="off" #filterInput>
-      </mat-form-field>
-    </div>-->
-
-      <div class="table-wrapper">
-        <div class="mat-elevation-z10">
-          <mat-paginator [length]="vendorPageLength"
-                       [pageSize]="vendorPageSize"
-                       [pageSizeOptions]="[50, 100, 250, 500]"
-                       aria-label="Select page"
-                       (page)="onVendorPageEvent($event)">
-        </mat-paginator>
-          <ng-template [ngIf]="isLoading===true">
-            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-          </ng-template>
-          <mat-table #table [dataSource]="currentConnectBaseVendors" matSort>
-            <ng-container matColumnDef="providerName">
-              <mat-header-cell *matHeaderCellDef mat-sort-header>Connect Base Provider Name</mat-header-cell>
-              <mat-cell *matCellDef="let row">{{row.providerName}}</mat-cell>
-            </ng-container>
-            <ng-container matColumnDef="graniteProvider">
-              <mat-header-cell *matHeaderCellDef mat-sort-header>Granite Provider Name</mat-header-cell>
-              <mat-cell *matCellDef="let row">{{row.graniteProvider}}</mat-cell>
-            </ng-container>
-            <ng-container matColumnDef="notes">
-              <mat-header-cell *matHeaderCellDef mat-sort-header>Notes</mat-header-cell>
-              <mat-cell *matCellDef="let row">{{row.notes}}</mat-cell>
-            </ng-container>
-
-            <ng-container matColumnDef="inactiveDate">
-              <mat-header-cell *matHeaderCellDef mat-sort-header>InActive Date</mat-header-cell>
-              <mat-cell *matCellDef="let row">{{row.inactiveDate | date: 'M/d/yyyy' }} </mat-cell>
-            </ng-container>
-
-            <mat-header-row *matHeaderRowDef="displayedVendorColumns; sticky: true"></mat-header-row>
-            <mat-row *matRowDef="let row; columns: displayedVendorColumns; let index=index; let even=even;"
                      (click)="openMappingDetailsDialog(row)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
                      #tableRow></mat-row>
           </mat-table>

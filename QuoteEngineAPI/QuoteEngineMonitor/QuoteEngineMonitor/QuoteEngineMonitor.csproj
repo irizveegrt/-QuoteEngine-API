@@ -69,6 +69,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="ClientApp\src\app\shared\pipes\uniqueProductName.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="ClientApp\.angular\cache\13.3.1\angular-webpack\2898367164ba72b3948c9d51d8e5569104d4c797\0.pack" />
     <None Remove="ClientApp\.angular\cache\13.3.1\angular-webpack\2898367164ba72b3948c9d51d8e5569104d4c797\1.pack" />
     <None Remove="ClientApp\.angular\cache\13.3.1\angular-webpack\2898367164ba72b3948c9d51d8e5569104d4c797\2.pack" />

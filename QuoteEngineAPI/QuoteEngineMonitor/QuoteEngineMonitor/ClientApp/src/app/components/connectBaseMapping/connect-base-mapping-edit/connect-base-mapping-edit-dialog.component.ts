@@ -29,7 +29,11 @@ import { MatSelectChange } from '@angular/material/select';
     matcher: GraniteErrorStateMatcher = new GraniteErrorStateMatcher();
     mappingDetails: ConnectBaseMappingEditModel;
     connectBaseProducts: IConnectBaseProducts[] = [];
+    allowedGraniteProductGroups: string[] = [];
+    allowedGraniteAccessTypes: string[] = [];
     productNameControl = new FormControl();
+    graniteProductGroupControl = new FormControl();
+    graniteAccessTypeControl = new FormControl();
     myTest = "test";
 
     ngOnInit() {
@@ -39,26 +43,61 @@ import { MatSelectChange } from '@angular/material/select';
 
       if (this.mappingDetails.productName !== null && this.mappingDetails.productName !== "") {
         this.productNameControl.setValue(this.mappingDetails.productName);
-        console.log(`Set ${this.productNameControl.value}`);
       }
+
+      if (this.mappingDetails.graniteProductGroup !== null && this.mappingDetails.graniteProductGroup !== "") {
+        this.graniteProductGroupControl.setValue(this.mappingDetails.graniteProductGroup);
+      }
+
+      if (this.mappingDetails.graniteAccessType !== null && this.mappingDetails.graniteAccessType !== "") {
+        this.graniteAccessTypeControl.setValue(this.mappingDetails.graniteAccessType);
+      }      
     }
 
     initializeFormGroup(): void {
       this.editConnectBaseMappingFormGroup = this.formBuilder.group({
         ...UtilityService.CreateFormGroupFromClass(new ConnectBaseMappingEditModel(), this.formBuilder).controls
       });
+
+      var providerNameFormGroup = this.editConnectBaseMappingFormGroup.get("providerName");
+      var graniteProviderNameFormGroup = this.editConnectBaseMappingFormGroup.get("graniteProvider");
+
+      if (providerNameFormGroup) {
+        providerNameFormGroup.disable();
+      }
+
+      if (graniteProviderNameFormGroup) {
+        graniteProviderNameFormGroup.disable();
+      }
     }
 
     getProducts = () => {
       this.connectBaseMappingService.getAllConnectBaseProductList().subscribe(
         data => {
           this.connectBaseProducts = data;
+          this.groupsAndAccessTypeCalc();
         }
       );
     }
 
+    groupsAndAccessTypeCalc = () => {
+      this.allowedGraniteProductGroups = [];
+      this.allowedGraniteAccessTypes = [];
+      this.connectBaseProducts.forEach(product => {
+        if (product.connectBaseProductName.toUpperCase() === this.productNameControl.value.toUpperCase()) {
+          if (!this.allowedGraniteProductGroups.includes(product.graniteProductGroup)) {
+            this.allowedGraniteProductGroups.push(product.graniteProductGroup);
+          }
+
+          if (!this.allowedGraniteAccessTypes.includes(product.graniteAccessType)) {
+            this.allowedGraniteAccessTypes.push(product.graniteAccessType);
+          }
+        }
+      });
+    }
+
     productNameChange = (event: MatSelectChange) => {
-      //console.log(event);
+      this.groupsAndAccessTypeCalc();
     }
 
     close(): void {
