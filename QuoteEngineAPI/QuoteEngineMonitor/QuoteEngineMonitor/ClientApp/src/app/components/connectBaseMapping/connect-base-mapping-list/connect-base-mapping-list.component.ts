@@ -23,8 +23,13 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
   vendorPageLength = 0;
   vendorPageSize = 250;
   vendorCurrentPageNumber = 0;
-  constructor(private connectBaseMappingService: ConnectBaseMappingService, 
-              private dialog: MatDialog, private snackBar: MatSnackBar, private readonly changeDetectorRef: ChangeDetectorRef) {  }  
+  constructor(
+    private connectBaseMappingService: ConnectBaseMappingService, 
+    private dialog: MatDialog,
+    private snackBar: MatSnackBar,
+    private readonly changeDetectorRef: ChangeDetectorRef
+  )
+  { }  
 
   @ViewChild(MatSort) sort!: MatSort; 
 

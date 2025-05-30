@@ -1,57 +1,45 @@
 import { Component, OnInit, Inject } from '@angular/core'; 
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { UtilityService } from 'src/app/shared/services/utility.service';
 import { ConnectBaseMappingEditModel } from '../models/connect-base-mapping-edit-model';
 import { GraniteErrorStateMatcher } from 'src/app/shared/validators/granite-error-state-matcher';
 import { IConnectBaseProducts } from '../models/connect-base-mapping-list-model';
 import { ConnectBaseMappingService } from '../connect-base-mapping.service';
-import { FormControl } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
   
   @Component({
     selector: 'connect-base-mapping-edit-dialog',
     templateUrl: './connect-base-mapping-edit-dialog.component.html',
-    styleUrls: ['./connect-base-mapping-edit-dialog.component.css','../../../app-granite.component.css']
+    styleUrls: ['./connect-base-mapping-edit-dialog.component.css', '../../../app-granite.component.css']
   })
   export class ConnectBaseMappingDetailsDialogComponent implements OnInit {
     constructor(     
       private readonly dialogRef: MatDialogRef<ConnectBaseMappingDetailsDialogComponent>,
       private readonly formBuilder: FormBuilder,
       private connectBaseMappingService: ConnectBaseMappingService,
+      private _snackBar: MatSnackBar,
       @Inject(MAT_DIALOG_DATA) public data: Record<string, unknown>
     ) {
-      this.mappingDetails = data as ConnectBaseMappingEditModel;
-         
+      this.mappingDetails = data as ConnectBaseMappingEditModel;         
     }  
-    
+
     editConnectBaseMappingFormGroup: FormGroup = new FormGroup({});
     matcher: GraniteErrorStateMatcher = new GraniteErrorStateMatcher();
     mappingDetails: ConnectBaseMappingEditModel;
     connectBaseProducts: IConnectBaseProducts[] = [];
     allowedGraniteProductGroups: string[] = [];
     allowedGraniteAccessTypes: string[] = [];
-    productNameControl = new FormControl();
-    graniteProductGroupControl = new FormControl();
-    graniteAccessTypeControl = new FormControl();
-    myTest = "test";
+    isLoading = false;
 
     ngOnInit() {
+      this.isLoading = true;
       this.initializeFormGroup();
       this.getProducts();
       this.setFormControlValues(this.editConnectBaseMappingFormGroup, this.mappingDetails);
-
-      if (this.mappingDetails.productName !== null && this.mappingDetails.productName !== "") {
-        this.productNameControl.setValue(this.mappingDetails.productName);
-      }
-
-      if (this.mappingDetails.graniteProductGroup !== null && this.mappingDetails.graniteProductGroup !== "") {
-        this.graniteProductGroupControl.setValue(this.mappingDetails.graniteProductGroup);
-      }
-
-      if (this.mappingDetails.graniteAccessType !== null && this.mappingDetails.graniteAccessType !== "") {
-        this.graniteAccessTypeControl.setValue(this.mappingDetails.graniteAccessType);
-      }      
+      this.editConnectBaseMappingFormGroup.get("graniteProductGroup")?.setValidators(Validators.required);
+      this.editConnectBaseMappingFormGroup.get("graniteAccessType")?.setValidators(Validators.required);
     }
 
     initializeFormGroup(): void {
@@ -69,22 +57,45 @@ import { MatSelectChange } from '@angular/material/select';
       if (graniteProviderNameFormGroup) {
         graniteProviderNameFormGroup.disable();
       }
+
+      this.setProductsEnabled(false);
+    }
+
+    setProductsEnabled = (enable: boolean) => {
+      var productName = this.editConnectBaseMappingFormGroup.get("productName");
+      var graniteProductGroup = this.editConnectBaseMappingFormGroup.get("graniteProductGroup");
+      var graniteAccessType = this.editConnectBaseMappingFormGroup.get("graniteAccessType");
+
+      if (enable) {
+        productName?.enable();
+        graniteProductGroup?.enable();
+        graniteAccessType?.enable();
+      }
+      else {
+        productName?.disable();
+        graniteProductGroup?.disable();
+        graniteAccessType?.disable();
+      }
+      
     }
 
     getProducts = () => {
       this.connectBaseMappingService.getAllConnectBaseProductList().subscribe(
         data => {
           this.connectBaseProducts = data;
+          this.isLoading = false;
           this.groupsAndAccessTypeCalc();
+          this.setProductsEnabled(true);
         }
       );
     }
 
-    groupsAndAccessTypeCalc = () => {
+    groupsAndAccessTypeCalc = (clear = false) => {
+      var productName = this.editConnectBaseMappingFormGroup.get("productName");
       this.allowedGraniteProductGroups = [];
       this.allowedGraniteAccessTypes = [];
       this.connectBaseProducts.forEach(product => {
-        if (product.connectBaseProductName.toUpperCase() === this.productNameControl.value.toUpperCase()) {
+        if (product.connectBaseProductName.toUpperCase() === productName?.value.toUpperCase()) {
           if (!this.allowedGraniteProductGroups.includes(product.graniteProductGroup)) {
             this.allowedGraniteProductGroups.push(product.graniteProductGroup);
           }
@@ -92,22 +103,60 @@ import { MatSelectChange } from '@angular/material/select';
           if (!this.allowedGraniteAccessTypes.includes(product.graniteAccessType)) {
             this.allowedGraniteAccessTypes.push(product.graniteAccessType);
           }
+
+          if (clear) {
+            var graniteProductGroup = this.editConnectBaseMappingFormGroup.get("graniteProductGroup");
+            var graniteAccessType = this.editConnectBaseMappingFormGroup.get("graniteAccessType");
+
+            graniteProductGroup?.setValue("");
+            graniteAccessType?.setValue("");
+
+
+            graniteProductGroup?.markAsDirty();
+            graniteAccessType?.markAsDirty();
+            graniteProductGroup?.markAsTouched();
+            graniteAccessType?.markAsTouched();
+          }
         }
       });
     }
 
     productNameChange = (event: MatSelectChange) => {
-      this.groupsAndAccessTypeCalc();
+      this.groupsAndAccessTypeCalc(true);
     }
 
     close(): void {
       this.dialogRef.close();
     }
 
+    getErrorMessage = (key: string) => {
+      var field = this.editConnectBaseMappingFormGroup.get(key);
+
+      if (field && field.hasError("required")) {
+        return "You must select a value";
+      }
+
+      return '';
+    }
+
     saveClick(): void {
       const savedData: ConnectBaseMappingEditModel = new ConnectBaseMappingEditModel();
-      UtilityService.UpdateModelFromFormGroup(savedData,this.editConnectBaseMappingFormGroup,'', false, true);        
-      this.dialogRef.close({ mappingDetailsFormData: savedData });
+      UtilityService.UpdateModelFromFormGroup(savedData, this.editConnectBaseMappingFormGroup, '', false, true);
+      console.log(savedData);
+      if (
+        savedData.graniteProductGroup === undefined
+        || savedData.graniteProductGroup === null
+        || savedData.graniteProductGroup === ""
+        || savedData.graniteAccessType === undefined
+        || savedData.graniteAccessType === null
+        || savedData.graniteAccessType === ""
+      ) {
+        this._snackBar.open("Please complete all required* fields", "Close", {
+          duration: 3000
+        });        
+      }
+      
+      //this.dialogRef.close({ mappingDetailsFormData: savedData });
     }  
 
     setFormControlValues(formGroup: FormGroup, classInstance: ConnectBaseMappingEditModel): void {
