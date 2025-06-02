@@ -7,7 +7,8 @@ export interface IConnectBaseMappingList {
   graniteProductGroup: string;
   graniteAccessType: string;
   notes: string;
-  inactiveDate: string; 
+  inactiveDate: string;
+  ebondedCarrier: boolean;
 }
 
 export interface IConnectBaseVendors {

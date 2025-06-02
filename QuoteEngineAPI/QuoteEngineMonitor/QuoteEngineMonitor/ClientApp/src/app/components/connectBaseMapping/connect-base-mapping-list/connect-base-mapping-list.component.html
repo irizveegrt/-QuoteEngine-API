@@ -56,6 +56,13 @@
               <mat-cell *matCellDef="let row">{{row.graniteAccessType}} </mat-cell>
             </ng-container>
 
+            <ng-container matColumnDef="ebondedCarrier">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Ebonded Carrier</mat-header-cell>
+              <mat-cell *matCellDef="let row">
+                <mat-checkbox [disabled]="true" [checked]="row.ebondedCarrier"></mat-checkbox>
+              </mat-cell>
+            </ng-container>
+
             <ng-container matColumnDef="inactiveDate">
               <mat-header-cell *matHeaderCellDef mat-sort-header>InActive Date</mat-header-cell>
               <mat-cell *matCellDef="let row">{{row.inactiveDate | date: 'M/d/yyyy' }} </mat-cell>

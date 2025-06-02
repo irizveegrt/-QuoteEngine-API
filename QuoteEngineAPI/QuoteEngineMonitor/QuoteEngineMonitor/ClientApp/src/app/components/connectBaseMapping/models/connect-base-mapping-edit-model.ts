@@ -28,5 +28,8 @@ export class ConnectBaseMappingEditModel implements Record<string , unknown> {
   notes: string | null = null;
 
   @UtilityService.FormControlName()
+  ebondedCarrier: boolean | null = false;
+
+  @UtilityService.FormControlName()
   inactiveDate: Date | null = null;
 }

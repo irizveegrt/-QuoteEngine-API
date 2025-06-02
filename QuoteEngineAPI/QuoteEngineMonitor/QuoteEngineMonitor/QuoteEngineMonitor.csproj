@@ -427,6 +427,8 @@
     <TypeScriptCompile Remove="ClientApp\src\app\shared\models\keyValuePair.ts" />
     <TypeScriptCompile Remove="ClientApp\src\app\shared\pipes\nullDate.pipe.ts" />
     <TypeScriptCompile Remove="ClientApp\src\app\shared\pipes\splitCamelCase.pipe.ts" />
+    <TypeScriptCompile Remove="clientapp\src\app\shared\pipes\uniqueGraniteAccessType.ts" />
+    <TypeScriptCompile Remove="clientapp\src\app\shared\pipes\uniqueGraniteProductGroup.ts" />
     <TypeScriptCompile Remove="ClientApp\src\app\shared\pipes\yesNo.pipe.ts" />
     <TypeScriptCompile Remove="ClientApp\src\app\shared\pipes\zeroToNa.pipe.ts" />
     <TypeScriptCompile Remove="ClientApp\src\app\shared\services\file-upload.service.ts" />

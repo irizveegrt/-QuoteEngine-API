@@ -22,7 +22,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
       private _snackBar: MatSnackBar,
       @Inject(MAT_DIALOG_DATA) public data: Record<string, unknown>
     ) {
-      this.mappingDetails = data as ConnectBaseMappingEditModel;         
+      this.mappingDetails = data as ConnectBaseMappingEditModel;
     }  
 
     editConnectBaseMappingFormGroup: FormGroup = new FormGroup({});
@@ -32,6 +32,20 @@ import { MatSnackBar } from '@angular/material/snack-bar';
     allowedGraniteProductGroups: string[] = [];
     allowedGraniteAccessTypes: string[] = [];
     isLoading = false;
+
+    getBoolean = (value: boolean | string | number) => {
+      switch (value) {
+        case true:
+        case "true":
+        case 1:
+        case "1":
+        case "on":
+        case "yes":
+          return true;
+        default:
+          return false;
+      }
+    }
 
     ngOnInit() {
       this.isLoading = true;
@@ -59,6 +73,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
       }
 
       this.setProductsEnabled(false);
+      console.log(this.editConnectBaseMappingFormGroup);
     }
 
     setProductsEnabled = (enable: boolean) => {
@@ -153,10 +168,11 @@ import { MatSnackBar } from '@angular/material/snack-bar';
       ) {
         this._snackBar.open("Please complete all required* fields", "Close", {
           duration: 3000
-        });        
+        });
       }
-      
-      //this.dialogRef.close({ mappingDetailsFormData: savedData });
+      else {
+        //this.dialogRef.close({ mappingDetailsFormData: savedData });
+      }
     }  
 
     setFormControlValues(formGroup: FormGroup, classInstance: ConnectBaseMappingEditModel): void {

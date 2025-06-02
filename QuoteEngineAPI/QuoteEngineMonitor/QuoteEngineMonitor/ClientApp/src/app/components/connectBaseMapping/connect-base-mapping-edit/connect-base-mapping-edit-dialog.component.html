@@ -26,7 +26,6 @@
         <div class="col-lg-2 mt-1">
           <mat-form-field>
             <mat-label>Product Name</mat-label>
-            <!-- [formControl]="productNameControl" -->
             <mat-select formControlName="productName" (selectionChange)="productNameChange($event)">
               <mat-option *ngFor="let product of connectBaseProducts | uniqueProductName" [value]="product.connectBaseProductName">{{product.connectBaseProductName}}</mat-option>
             </mat-select>
@@ -51,6 +50,12 @@
             </mat-select>
             <mat-error *ngIf="editConnectBaseMappingFormGroup.get('graniteAccessType')?.invalid">{{getErrorMessage("graniteAccessType")}}</mat-error>
           </mat-form-field>
+        </div>
+
+        <div class="col-lg-2 mt-1">
+          <section formGroup="mappingDetails">
+            <mat-checkbox formControlName="ebondedCarrier" [checked]="getBoolean(editConnectBaseMappingFormGroup.get('ebondedCarrier')?.value)">Ebonded Carrier</mat-checkbox>
+          </section>
         </div>
 
         <div class="col-lg-6 mt-1">

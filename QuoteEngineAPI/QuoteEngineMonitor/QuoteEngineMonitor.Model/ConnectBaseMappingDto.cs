@@ -16,7 +16,7 @@ namespace QuoteEngineMonitor.Model
         public string CustomProducts { get; set; }
         public DateTime? InactiveDate { get; set; }
         public int UpdatedBy { get; set; }
-
+        public bool? EbondedCarrier { get; set; }
     }
 
     public class ConnectBaseVendors

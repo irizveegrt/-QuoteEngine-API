@@ -41,7 +41,7 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
   dataConnectBaseProducts: IConnectBaseProducts[] = [];
   connectBaseVendors!: MatTableDataSource<IConnectBaseVendors>;
   currentConnectBaseVendors!: MatTableDataSource<IConnectBaseVendors>;
-  displayedColumns: string[] = ['providerName', 'productName', 'graniteProvider', 'graniteProductGroup', 'graniteAccessType', 'inactiveDate'];
+  displayedColumns: string[] = ['providerName', 'productName', 'graniteProvider', 'graniteProductGroup', 'graniteAccessType', 'ebondedCarrier', 'inactiveDate'];
   displayedProductColumns: string[] = ['connectBaseProductName', 'graniteProductGroup', 'graniteAccessType', 'inactiveDate'];
   displayedVendorColumns: string[] = ['providerName', 'graniteProvider', 'inactiveDate'];
   filterValue = "";
