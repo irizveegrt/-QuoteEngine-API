@@ -158,8 +158,9 @@
             </ng-container>
 
             <mat-header-row *matHeaderRowDef="displayedProductColumns; sticky: true"></mat-header-row>
+            <!--TO RE ADD: (click)="openMappingDetailsDialog(row)"-->
             <mat-row *matRowDef="let row; columns: displayedProductColumns; let index=index; let even=even;"
-                     (click)="openMappingDetailsDialog(row)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
+                     [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
                      #tableRow></mat-row>
           </mat-table>
         </div>
