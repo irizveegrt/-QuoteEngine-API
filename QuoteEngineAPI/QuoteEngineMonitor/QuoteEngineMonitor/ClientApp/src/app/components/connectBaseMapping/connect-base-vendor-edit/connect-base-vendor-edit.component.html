@@ -1,19 +1,29 @@
 <div mat-dialog-content style="overflow:hidden">
   <div class="dialog-wrapper">
-    <div class="title">{{vendorDetails.providerName}} Mapping Details</div>
+    <div class="title">Vendor Details</div>
     <form [formGroup]="editVendorFormGroup">
       <div class="row my-4">
         <div class="col-lg-6 mt-1">
           <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
-            <input formControlName="providerName" matInput maxlength="100"
-                   name="providerName" placeholder="Provider Name" />
+            <input
+                   formControlName="providerName"
+                   matInput maxlength="100"
+                   name="providerName"
+                   placeholder="Provider Name"
+                   required
+                  />
           </mat-form-field>
         </div>
 
         <div class="col-lg-6 mt-1">
           <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
-            <input formControlName="graniteProvider" matInput maxlength="100"
-                   name="graniteProvidere" placeholder="Granite Provider" />
+            <input
+                   formControlName="graniteProvider"
+                   matInput maxlength="100"
+                   name="graniteProvidere"
+                   placeholder="Granite Provider"
+                   required
+                  />
           </mat-form-field>
         </div>
 

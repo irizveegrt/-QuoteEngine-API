@@ -1,6 +1,6 @@
 <div class="page-header">
   <div class="title">
-    Connect Base Mapping ({{ dataSourceForConnectBaseMapping?.filteredData.length }})
+    Connect Base Mapping
   </div>
 </div>
 
@@ -10,8 +10,12 @@
       <div class="filter-wrapper">
         <mat-form-field class="filter">
           <mat-label>Filter</mat-label>
-          <input matInput (keyup)="applyFilter($event)" placeholder="Search Connect Base Mapping"
-                 autocomplete="off" #filterInput>
+          <input
+                 matInput (keyup)="applyFilter($event)"
+                 placeholder="Search Connect Base Mapping"
+                 autocomplete="off"
+                 [value]="filterValue"
+                 #filterInput>
         </mat-form-field>
       </div>
 
@@ -37,7 +41,7 @@
               <mat-cell *matCellDef="let row">{{row.providerName | splitCamelCase}}</mat-cell>
             </ng-container>
             <ng-container matColumnDef="productName">
-              <mat-header-cell *matHeaderCellDef mat-sort-header>Connect Base Product Name</mat-header-cell>
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Connect Base Access Media</mat-header-cell>
               <mat-cell *matCellDef="let row">{{row.productName}}</mat-cell>
             </ng-container>
 
@@ -82,8 +86,12 @@
       <div class="filter-wrapper">
         <mat-form-field class="filter">
           <mat-label>Filter</mat-label>
-          <input matInput (keyup)="applyVendorFilter($event)" placeholder="Search Connect Base Vendors"
-                 autocomplete="off" #filterInput>
+          <input
+                 matInput (keyup)="applyVendorFilter($event)"
+                 placeholder="Search Connect Base Vendors"
+                 autocomplete="off"
+                 [value]="vendorFilterValue"
+                 #filterInput>
         </mat-form-field>
       </div>
 
@@ -132,7 +140,7 @@
           </ng-template>
           <mat-table #table [dataSource]="connectBaseProductsMapping" matSort>
             <ng-container matColumnDef="connectBaseProductName">
-              <mat-header-cell *matHeaderCellDef mat-sort-header>Connect Base Product Name</mat-header-cell>
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Connect Base Access Media</mat-header-cell>
               <mat-cell *matCellDef="let row">{{row.connectBaseProductName | splitCamelCase}}</mat-cell>
             </ng-container>
             <ng-container matColumnDef="graniteProductGroup">

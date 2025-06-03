@@ -170,7 +170,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
         });
       }
       else {
-        //this.dialogRef.close({ mappingDetailsFormData: savedData });
+        this.dialogRef.close({ mappingDetailsFormData: savedData });
       }
     }  
 
