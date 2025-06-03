@@ -67,8 +67,11 @@
 
         <div class="col-lg-2 mt-1">
           <section formGroup="mappingDetails">
-            <mat-checkbox formControlName="ebondedCarrier"
-                          [checked]="getBoolean(editConnectBaseMappingFormGroup.get('ebondedCarrier')?.value)">
+            <mat-checkbox
+                          formControlName="ebondedCarrier"
+                          [checked]="getBoolean(editConnectBaseMappingFormGroup.get('ebondedCarrier')?.value)"
+                          disabled
+            >
               Ebonded Carrier
             </mat-checkbox>
           </section>
