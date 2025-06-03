@@ -8,12 +8,14 @@ import { ConnectBaseMappingService } from './connect-base-mapping.service';
 import { ConnectBaseMappingRoutingModule } from './connect-base-mapping-routing.module';
 import { ConnectBaseMappingListComponent } from './connect-base-mapping-list/connect-base-mapping-list.component';
 import { ConnectBaseMappingDetailsDialogComponent } from './connect-base-mapping-edit/connect-base-mapping-edit-dialog.component';
+import { ConnectBaseVendorEditComponent } from '../connectBaseMapping/connect-base-vendor-edit/connect-base-vendor-edit.component';
 
 
 @NgModule({
   declarations: [   
    ConnectBaseMappingListComponent,
-   ConnectBaseMappingDetailsDialogComponent
+   ConnectBaseMappingDetailsDialogComponent,
+   ConnectBaseVendorEditComponent
   ],
   imports: [
     ConnectBaseMappingRoutingModule,

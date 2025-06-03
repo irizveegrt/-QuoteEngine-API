@@ -73,7 +73,6 @@ import { MatSnackBar } from '@angular/material/snack-bar';
       }
 
       this.setProductsEnabled(false);
-      console.log(this.editConnectBaseMappingFormGroup);
     }
 
     setProductsEnabled = (enable: boolean) => {

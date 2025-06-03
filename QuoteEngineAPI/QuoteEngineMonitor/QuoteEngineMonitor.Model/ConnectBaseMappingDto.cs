@@ -32,6 +32,15 @@ namespace QuoteEngineMonitor.Model
         public DateTime? InactiveDate { get; set; }
     }
 
+    public class ConnectBaseVendorUpdate
+    {
+        public int ProviderMappingID { get; set; }
+        public string ProviderName { get; set; }
+        public string GraniteProvider { get; set; }
+        public string Notes { get; set; }
+        public DateTime? InactiveDate { get; set; }
+    }
+
     public class ConnectBaseProducts
     {
         public int ProductCombinatID { get; set; }

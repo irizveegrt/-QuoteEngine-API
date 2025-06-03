@@ -1,14 +1,11 @@
 <div mat-dialog-content style="overflow:hidden">
   <div class="dialog-wrapper">
-    <form>
-    </form>
     <div class="title">{{mappingDetails.providerName}} Mapping Details</div>
     <ng-template [ngIf]="isLoading===true">
       <mat-progress-bar mode="indeterminate"></mat-progress-bar>
     </ng-template>
     <form [formGroup]="editConnectBaseMappingFormGroup">
       <div class="row my-4">
-
         <div class="col-lg-6 mt-1">
           <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
             <input formControlName="providerName" matInput maxlength="100"
@@ -52,12 +49,6 @@
           </mat-form-field>
         </div>
 
-        <div class="col-lg-2 mt-1">
-          <section formGroup="mappingDetails">
-            <mat-checkbox formControlName="ebondedCarrier" [checked]="getBoolean(editConnectBaseMappingFormGroup.get('ebondedCarrier')?.value)">Ebonded Carrier</mat-checkbox>
-          </section>
-        </div>
-
         <div class="col-lg-6 mt-1">
           <mat-form-field class="granite-material-form-width-date-control-100">
             <input [errorStateMatcher]="matcher" [matDatepicker]="inactiveDate" formControlName="inactiveDate" matInput
@@ -73,11 +64,19 @@
                    placeholder="Notes" />
           </mat-form-field>
         </div>
+
+        <div class="col-lg-2 mt-1">
+          <section formGroup="mappingDetails">
+            <mat-checkbox formControlName="ebondedCarrier"
+                          [checked]="getBoolean(editConnectBaseMappingFormGroup.get('ebondedCarrier')?.value)">
+              Ebonded Carrier
+            </mat-checkbox>
+          </section>
+        </div>
       </div>
     </form>
   </div>
 </div>
-
 <div mat-dialog-actions style="display: flex; justify-content: space-between; align-items: center;">
   <div>
     <button mat-button class="btn btn-granite btn-granite-primary" (click)="saveClick()">Save</button>

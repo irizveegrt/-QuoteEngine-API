@@ -243,7 +243,62 @@ namespace QuoteEngineMonitor.Repository
             }
 
             return true;
-        }        
+        }
+
+        public async Task<bool> UpdateVendorDatabase(ConnectBaseVendorUpdate savedDetails, EmployeeDto QuotingEngineUser)
+        {
+            try
+            {
+                var p = new DynamicParameters();
+                p.Add("@ProviderMappingID", value: savedDetails.ProviderMappingID, dbType: DbType.Int64, direction: ParameterDirection.Input);
+                p.Add("@ProviderName", value: savedDetails.ProviderName, dbType: DbType.String, direction: ParameterDirection.Input);
+                p.Add("@GraniteProvider", value: savedDetails.GraniteProvider, dbType: DbType.String, direction: ParameterDirection.Input);
+                p.Add("@InactiveDate", value: savedDetails.InactiveDate, dbType: DbType.DateTime, direction: ParameterDirection.Input);
+                p.Add("@UpdatedBy", value: QuotingEngineUser.Id, dbType: DbType.String, direction: ParameterDirection.Input);
+                p.Add("@Notes", value: savedDetails.Notes, dbType: DbType.String, direction: ParameterDirection.Input);
+                p.Add("@ApplicationName", value: _databaseOptions.ApplicationName);
+                p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+                p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+                p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+                // To be updated before checkin
+                using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+                await cnn.ExecuteAsync("[Serviceability].[UpdateConnectBaseVendor]", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+                if (p.Get<dynamic>("@ReturnCode") != null)
+                {
+                    int errorCode = p.Get<int>("@ReturnCode");
+                    string errorInfo = p.Get<string>("@ErrInfo");
+                    if (errorCode != 0)
+                    {
+                        _logger.LogError($"Error in Updating Connect Base Vendor Details - for ProviderMappingID: {savedDetails.ProviderMappingID}." +
+                            $"Error Info:  " + $"  {errorInfo} Return Code: {errorCode}");
+
+                        return false;
+                    }
+                }
+            }
+            catch (SqlException ex)
+            {
+                _logger.LogError($"Error in Updating Connect Base Vendor Details - for ProviderMappingID: {savedDetails.ProviderMappingID}." +
+                                 $"{LoggingUtils.GetCallerName()} (051fa3f1-8c9b-49c9-93ff-7b244df78c62) SQL Exception Info: {ex.Message}");
+                return false;
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"Error in Updating Connect Base Vendor Details - for ProviderMappingID: {savedDetails.ProviderMappingID}." +
+                    $"{LoggingUtils.GetCallerName()} (6aac39e4-dc62-437a-b689-d35271919a0c) Exception Info: Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error in Updating Connect Base Vendor Details - for ProviderMappingID: {savedDetails.ProviderMappingID}." +
+                    $"{LoggingUtils.GetCallerName()} (8f69b086-4df4-4d5d-a99d-70d0eca2b90e) Exception Info: {ex.Message}");
+                return false;
+            }
+
+            return true;
+        }
 
         #region Fields
         private ILogger _logger;

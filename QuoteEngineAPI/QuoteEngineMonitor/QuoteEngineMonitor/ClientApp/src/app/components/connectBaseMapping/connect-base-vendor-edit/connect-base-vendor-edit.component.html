@@ -1,0 +1,47 @@
+<div mat-dialog-content style="overflow:hidden">
+  <div class="dialog-wrapper">
+    <div class="title">{{vendorDetails.providerName}} Mapping Details</div>
+    <form [formGroup]="editVendorFormGroup">
+      <div class="row my-4">
+        <div class="col-lg-6 mt-1">
+          <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
+            <input formControlName="providerName" matInput maxlength="100"
+                   name="providerName" placeholder="Provider Name" />
+          </mat-form-field>
+        </div>
+
+        <div class="col-lg-6 mt-1">
+          <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
+            <input formControlName="graniteProvider" matInput maxlength="100"
+                   name="graniteProvidere" placeholder="Granite Provider" />
+          </mat-form-field>
+        </div>
+
+        <div class="col-lg-6 mt-1">
+          <mat-form-field class="granite-material-form-width-date-control-100">
+            <input [matDatepicker]="inactiveDate" formControlName="inactiveDate" matInput
+                   name="inactiveDate" placeholder="Inactive Date" maxlength="10" />
+            <mat-datepicker-toggle [for]="inactiveDate" matSuffix></mat-datepicker-toggle>
+            <mat-datepicker #inactiveDate></mat-datepicker>
+          </mat-form-field>
+        </div>
+
+        <div class="col-lg-12 mt-1">
+          <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
+            <input formControlName="notes" matInput maxlength="100" name="notes"
+                   placeholder="Notes" />
+          </mat-form-field>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div mat-dialog-actions style="display: flex; justify-content: space-between; align-items: center;">
+  <div>
+    <button mat-button class="btn btn-granite btn-granite-primary" (click)="saveClick()">Save</button>
+  </div>
+  <div>
+    <button mat-button class="btn btn-granite btn-granite-primary" (click)="close()">Close</button>
+  </div>
+</div>

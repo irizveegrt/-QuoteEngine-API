@@ -33,3 +33,22 @@ export class ConnectBaseMappingEditModel implements Record<string , unknown> {
   @UtilityService.FormControlName()
   inactiveDate: Date | null = null;
 }
+
+export class ConnectBaseVendorEditModel implements Record<string, unknown> {
+  [index: string]: unknown;
+
+  @UtilityService.FormControlName()
+  providerMappingID: string | null = null;
+
+  @UtilityService.FormControlName()
+  providerName: string | null = null;
+
+  @UtilityService.FormControlName()
+  graniteProvider: string | null = null;
+
+  @UtilityService.FormControlName()
+  inactiveDate: Date | null = null;
+
+  @UtilityService.FormControlName()
+  notes: string | null = null;
+}

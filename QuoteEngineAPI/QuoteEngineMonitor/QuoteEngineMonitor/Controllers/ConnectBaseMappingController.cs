@@ -55,6 +55,16 @@ namespace QuoteEngineMonitor.Controllers
             return updateSuccessful;
         }
 
+        [HttpPost("updateVendorDetails")]
+        public async Task<Boolean> UpdateVendorDetails([FromBody] ConnectBaseVendorUpdate vendorDetails)
+        {
+            bool updateSuccessful = await _broadbandRepository.UpdateVendorDatabase(vendorDetails, ApplicationUser);
+
+            if (updateSuccessful) SendRefreshMessage();
+
+            return updateSuccessful;
+        }
+
         private async void SendRefreshMessage()
         {
             var updateJob = new ConnectBaseMappingEvent{ RefreshCache = true };

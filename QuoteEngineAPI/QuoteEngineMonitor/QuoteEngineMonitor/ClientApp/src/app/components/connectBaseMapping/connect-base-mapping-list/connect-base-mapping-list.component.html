@@ -82,7 +82,7 @@
       <div class="filter-wrapper">
         <mat-form-field class="filter">
           <mat-label>Filter</mat-label>
-          <input matInput (keyup)="applyFilter($event)" placeholder="Search Connect Base Mapping"
+          <input matInput (keyup)="applyVendorFilter($event)" placeholder="Search Connect Base Vendors"
                  autocomplete="off" #filterInput>
         </mat-form-field>
       </div>
@@ -116,7 +116,7 @@
 
             <mat-header-row *matHeaderRowDef="displayedVendorColumns; sticky: true"></mat-header-row>
             <mat-row *matRowDef="let row; columns: displayedVendorColumns; let index=index; let even=even;"
-                     (click)="openMappingDetailsDialog(row)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
+                     (click)="openVendorDetailsDialog(row)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
                      #tableRow></mat-row>
           </mat-table>
         </div>
