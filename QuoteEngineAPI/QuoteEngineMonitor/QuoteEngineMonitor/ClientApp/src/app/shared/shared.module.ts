@@ -42,6 +42,9 @@ import { EditableOnblueDirective } from './directives/editable-onblur.directive'
 import { FavoriteLinkDirective } from './directives/favorite-link.directive';
 import { UpdateableOnEnterDirective } from './directives/updateable-on-enter.directive';
 import { ViewModeDirective } from './directives/view-mode.directive';
+import { UniqueProductName } from './pipes/uniqueProductName';
+import { UniqueGraniteProductGroup } from './pipes/uniqueGraniteProductGroup';
+import { UniqueGraniteAccessType } from './pipes/uniqueGraniteAccessType';
 
 @NgModule({
   imports: [
@@ -64,6 +67,9 @@ import { ViewModeDirective } from './directives/view-mode.directive';
     NullDatePipe,
     SafeUrlPipe,
     SplitCamelCase,
+    UniqueProductName,
+    UniqueGraniteProductGroup,
+    UniqueGraniteAccessType,
     YesNoPipe,
     ZeroToNaPipe,
     CancelableOnEscapeDirective,
@@ -90,6 +96,9 @@ import { ViewModeDirective } from './directives/view-mode.directive';
     LooseCurrencyPipe,
     NullDatePipe,
     SplitCamelCase,
+    UniqueProductName,
+    UniqueGraniteProductGroup,
+    UniqueGraniteAccessType,
     SafeUrlPipe,
     YesNoPipe,
     ZeroToNaPipe

@@ -31,7 +31,19 @@ namespace QuoteEngineMonitor.Controllers
         public async Task<IEnumerable<ConnectBaseMappingUI>> GetConnectBaseMapping()
         {
             return await _broadbandRepository.GetProviderMappingsFromStoredProc();
-        }   
+        }
+
+        [HttpGet("getConnectBaseVendors")]
+        public async Task<IEnumerable<ConnectBaseVendors>> GetConnectBaseVendors()
+        {
+            return await _broadbandRepository.GetConnectBaseVendors();
+        }
+
+        [HttpGet("getConnectBaseProducts")]
+        public async Task<IEnumerable<ConnectBaseProducts>> GetConnectBaseProducts()
+        {
+            return await _broadbandRepository.GetConnectBaseProducts();
+        }
 
         [HttpPost("updateMappingDetails")]
         public async Task<Boolean> UpdateProviderMappings([FromBody] ConnectBaseMappingUI mappingDetails)
@@ -39,6 +51,16 @@ namespace QuoteEngineMonitor.Controllers
             bool updateSuccessful = await _broadbandRepository.UpdateProviderMappings(mappingDetails, ApplicationUser);
 
             if(updateSuccessful) SendRefreshMessage();           
+
+            return updateSuccessful;
+        }
+
+        [HttpPost("updateVendorDetails")]
+        public async Task<Boolean> UpdateVendorDetails([FromBody] ConnectBaseVendorUpdate vendorDetails)
+        {
+            bool updateSuccessful = await _broadbandRepository.UpdateVendorDatabase(vendorDetails, ApplicationUser);
+
+            if (updateSuccessful) SendRefreshMessage();
 
             return updateSuccessful;
         }

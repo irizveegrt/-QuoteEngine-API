@@ -13,6 +13,11 @@
       {
         "Path": "StandardAddressAPI\\StandardAddress\\StandardAddressAPI.csproj",
         "Action": "Start"
+      },
+      {
+        "Path": "QuoteEngineMonitor\\QuoteEngineMonitor\\QuoteEngineMonitor.csproj",
+        "Action": "Start",
+        "DebugTarget": "IIS Express"
       }
     ]
   }

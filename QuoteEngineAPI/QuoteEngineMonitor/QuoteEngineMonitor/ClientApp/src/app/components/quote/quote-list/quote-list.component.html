@@ -27,8 +27,11 @@
   </mat-form-field>
 </div>
 
-<div class="table-warpper">
+<div class="table-wrapper">
   <div class="mat-elevation-z10">
+    <ng-template [ngIf]="isLoading===true">
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </ng-template>
     <mat-table #table [dataSource]="dataSource" matSort>
       <ng-container matColumnDef="quoteRequestID">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Quote ID</mat-header-cell>
