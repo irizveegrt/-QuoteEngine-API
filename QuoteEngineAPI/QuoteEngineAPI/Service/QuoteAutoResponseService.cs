@@ -313,7 +313,7 @@ namespace QuoteEngineAPI.Service
                         ((dynamic)result.FirstOrDefault()).Environment?.ToString(),
                         quoteId
                     );
-                    var access_token = GetA3Token();
+                    var access_token = await GetA3Token();
 
                     if (!string.IsNullOrEmpty(access_token))
                     {
@@ -422,8 +422,9 @@ namespace QuoteEngineAPI.Service
         /// <exception cref="Exception">
         /// Logs any exception that occurs during the execution of the method and returns an empty string.
         /// </exception>
-        string GetA3Token()
+        async Task<string> GetA3Token()
         {
+            ISpan tokenSpan = APM.getChildSpan("A3Token", ApiConstants.SubtypeHttp);
             int maxRetries = 5;
             int retryCount = 0;
 
@@ -454,44 +455,64 @@ namespace QuoteEngineAPI.Service
 
                 while (retryCount < maxRetries)
                 {
-                    #region RestClient Request
-                    var client = new RestClient(baseUrl);
-                    var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
-                        .AddParameter("grant_type", _config.GrantType)
-                        .AddParameter("client_id", clientId)
-                        .AddParameter("client_secret", clientSecret)
-                        .AddParameter("username", userName)
-                        .AddParameter("password", password);
-
-                    var restResponse = client.ExecuteAsync(restRequest);
-                    var restResult = restResponse.Result;
-
-                    if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
+                    try
                     {
-                        var tokenResponse = JsonConvert.DeserializeObject<JObject>(
-                            restResult.Content.ToString()
-                        );
-                        var token = tokenResponse["access_token"].ToString();
-                        return token; // tokenResponse["access_token"].toString();
+                        var client = new RestClient(baseUrl);
+                        var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
+                            .AddParameter("grant_type", _config.GrantType)
+                            .AddParameter("client_id", clientId)
+                            .AddParameter("client_secret", clientSecret)
+                            .AddParameter("username", userName)
+                            .AddParameter("password", password);
+
+                        var restResponse = await client.ExecuteAsync(restRequest);
+
+                        if (restResponse.StatusCode == HttpStatusCode.OK)
+                        {
+                            var tokenResponse = JsonConvert.DeserializeObject<JObject>(
+                                restResponse.Content.ToString()
+                            );
+                            var token = tokenResponse["access_token"].ToString();
+                            return token; // tokenResponse["access_token"].toString();
+                        }
+
+                        //Retry logic
+                        retryCount++;
+                        if (retryCount >= maxRetries)
+                        {
+                            throw new Exception(
+                                $"All {maxRetries} retry attempts failed for A3 token."
+                            );
+                        }
                     }
-                    #endregion
-
-                    //Retry logic
-                    retryCount++;
-                    if (retryCount >= maxRetries)
+                    catch (Exception ex)
                     {
-                        throw new Exception(
-                            $"All {maxRetries} retry attempts failed for A3 token."
-                        );
+                        APM.spanCaptureException(tokenSpan, ex);
+                        _logger.LogError($"A3 Token Failure (e11c2c19-f125-4f5d-9516-0436d511446b): {ex.Message}");
+                        retryCount++;
+                        if (retryCount >= maxRetries)
+                        {
+                            throw new Exception(
+                                $"All {maxRetries} retry attempts failed for A3 token. A3 Token failed."
+                            );
+                        }
+                        else
+                        {
+                            continue;
+                        }
                     }
                 }
             }
             catch (Exception e)
             {
+                APM.spanCaptureException(tokenSpan, e);
                 _logger.LogInformation(
-                    "Bad Connection A3 token access failed ",
-                    e.Message.ToString()
+                    $"Bad Connection A3 token access failed | Error: {e.Message}"
                 );
+            }
+            finally
+            {
+                APM.endSpan(tokenSpan);
             }
 
             //Already retried above if still empty
