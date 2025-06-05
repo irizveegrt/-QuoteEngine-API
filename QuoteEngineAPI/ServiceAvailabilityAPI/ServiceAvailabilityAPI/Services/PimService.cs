@@ -3214,40 +3214,82 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     else if (quoteType == QuoteType.OneIntake || quoteType == QuoteType.QuoteUpdate)
                     {
-                        _recordFilteredBySpeed = pimResponseData
-                            .Where(r =>
-                                !string.IsNullOrEmpty(r.productType)
-                                && r.productType.ToUpper() == "SERVICE"
-                                && (
-                                    (
-                                        StringHelper.CompareString(
-                                            r.productAlias,
-                                            "Tenant Broadband Access",
-                                            StringHelper.ComparisonType.Equals
+                        if (A3UploadSpeedInKbps != null && A3UploadSpeedInKbps > 0)
+                        {
+                            _recordFilteredBySpeed = pimResponseData
+                                .Where(r =>
+                                    !string.IsNullOrEmpty(r.productType)
+                                    && r.productType.ToUpper() == "SERVICE"
+                                    && (
+                                        (
+                                            StringHelper.CompareString(
+                                                r.productAlias,
+                                                "Tenant Broadband Access",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                            && StringHelper.CompareString(
+                                                r.productDetail1,
+                                                "MONTHLY SERVICE",
+                                                StringHelper.ComparisonType.Equals
+                                            )
                                         )
-                                        && StringHelper.CompareString(
-                                            r.productDetail1,
-                                            "MONTHLY SERVICE",
-                                            StringHelper.ComparisonType.Equals
+                                        || (
+                                            !StringHelper.CompareString(
+                                                r.productAlias,
+                                                "Tenant Broadband Access",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                            && StringHelper.CompareString(
+                                                r.productDetail2,
+                                                "MONTHLY SERVICE",
+                                                StringHelper.ComparisonType.Equals
+                                            )
                                         )
                                     )
-                                    || (
-                                        !StringHelper.CompareString(
-                                            r.productAlias,
-                                            "Tenant Broadband Access",
-                                            StringHelper.ComparisonType.Equals
-                                        )
-                                        && StringHelper.CompareString(
-                                            r.productDetail2,
-                                            "MONTHLY SERVICE",
-                                            StringHelper.ComparisonType.Equals
-                                        )
-                                    )
+                                    && r.downloadSpeedInKbps == A3DownloadSpeedInKbps
+                                    && r.uploadSpeedInKbps == A3UploadSpeedInKbps
+                                    && r.hasErrors == false
                                 )
-                                && r.downloadSpeedInKbps == A3DownloadSpeedInKbps
-                                && r.hasErrors == false
-                            )
-                            .FirstOrDefault();
+                                .FirstOrDefault();
+                        }
+                        else
+                        {
+                            _recordFilteredBySpeed = pimResponseData
+                                .Where(r =>
+                                    !string.IsNullOrEmpty(r.productType)
+                                    && r.productType.ToUpper() == "SERVICE"
+                                    && (
+                                        (
+                                            StringHelper.CompareString(
+                                                r.productAlias,
+                                                "Tenant Broadband Access",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                            && StringHelper.CompareString(
+                                                r.productDetail1,
+                                                "MONTHLY SERVICE",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                        )
+                                        || (
+                                            !StringHelper.CompareString(
+                                                r.productAlias,
+                                                "Tenant Broadband Access",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                            && StringHelper.CompareString(
+                                                r.productDetail2,
+                                                "MONTHLY SERVICE",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                        )
+                                    )
+                                    && r.downloadSpeedInKbps == A3DownloadSpeedInKbps
+                                    && r.hasErrors == false
+                                )
+                                .FirstOrDefault();
+                        }
+                            
 
                         // Remove other MRC
                         if (_recordFilteredBySpeed != null)
