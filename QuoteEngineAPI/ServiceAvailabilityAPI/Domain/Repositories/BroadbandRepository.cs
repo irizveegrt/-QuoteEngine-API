@@ -1711,28 +1711,17 @@ namespace ServiceAvailabilityAPI.Repositories
             bool blnGraniteTelcomAdded = false;
             foreach (BuildingSilverApiResponseResult bsResult in bsResponse.Body.results)
             {
-                ProviderMappingDto foundVendor = providerMapping
-                    .Where(p => p.ProviderName?.ToLower() == bsResult.provider?.ToLower())
-                    .FirstOrDefault();
+                ProviderMappingDto foundProduct = providerMapping
+                .Where(p =>
+                    p.ProviderName?.ToLower() == bsResult.provider?.ToLower()
+                    && bsResult.accessMediums != null
+                    && p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
+                )
+                .FirstOrDefault();
 
-                ProviderMappingDto foundProduct = null;
-
-                if (foundVendor != null)
+                if (foundProduct == null && providerMapping.Where(z => StringHelper.CompareString(bsResult.provider, z.ProviderName, StringHelper.ComparisonType.Equals) && z.EbondedCarrier).FirstOrDefault() != null)
                 {
-                    if (foundVendor.EbondedCarrier && !StringHelper.CompareString(productType, "Grid", StringHelper.ComparisonType.Contains))
-                    {
-                        foundProduct = foundVendor;
-                    }
-                    else
-                    {
-                        foundProduct = providerMapping
-                            .Where(p =>
-                                p.ProviderName?.ToLower() == bsResult.provider?.ToLower()
-                                && bsResult.accessMediums != null
-                                && p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
-                            )
-                            .FirstOrDefault();
-                    }
+                    foundProduct = providerMapping.Where(z => StringHelper.CompareString(bsResult.provider, z.ProviderName, StringHelper.ComparisonType.Equals) && z.EbondedCarrier).FirstOrDefault();
                 }
 
                 if (
@@ -2083,30 +2072,17 @@ namespace ServiceAvailabilityAPI.Repositories
                 if (string.IsNullOrWhiteSpace(broadbandResult.ProviderName))
                     continue;
 
-                ProviderMappingDto foundInternetProvider = providerMapping
-                    .Where(p =>
-                        p.ProviderName?.ToLower() == broadbandResult.ProviderName?.ToLower()
-                    )
-                    .FirstOrDefault();
+                ProviderMappingDto foundInternetProduct = providerMapping
+                .Where(p =>
+                    p.ProviderName?.ToLower() == broadbandResult.ProviderName?.ToLower()
+                    && p.ProductName?.ToLower()
+                        == broadbandResult.AccessMedia?.ToLower()
+                )
+                .FirstOrDefault();
 
-                ProviderMappingDto foundInternetProduct = null;
-
-                if (foundInternetProvider != null)
+                if (foundInternetProduct == null && providerMapping.Where(z => StringHelper.CompareString(broadbandResult.ProviderName, z.ProviderName, StringHelper.ComparisonType.Equals) && z.EbondedCarrier).FirstOrDefault() != null)
                 {
-                    if (foundInternetProvider.EbondedCarrier)
-                    {
-                        foundInternetProduct = foundInternetProvider;
-                    }
-                    else
-                    {
-                        foundInternetProduct = providerMapping
-                            .Where(p =>
-                                p.ProviderName?.ToLower() == broadbandResult.ProviderName?.ToLower()
-                                && p.ProductName?.ToLower()
-                                    == broadbandResult.AccessMedia?.ToLower()
-                            )
-                            .FirstOrDefault();
-                    }
+                    foundInternetProduct = providerMapping.Where(z => StringHelper.CompareString(broadbandResult.ProviderName, z.ProviderName, StringHelper.ComparisonType.Equals) && z.EbondedCarrier).FirstOrDefault();
                 }
 
                 if (foundInternetProduct == null)
@@ -2208,7 +2184,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     continue;
                 }
 
-                if (foundInternetProvider.EbondedCarrier)
+                if (foundInternetProvider.EbondedCarrier && foundProviders.Where(x => StringHelper.CompareString(x.ProviderName, providerName, StringHelper.ComparisonType.Equals)).FirstOrDefault() == null)
                 {
                     foundProviders.Add(foundInternetProvider);
                     NIAddDataRow(foundInternetProvider, null, isEbondedCarrierProvider: true, NIProviderName: providerName);
