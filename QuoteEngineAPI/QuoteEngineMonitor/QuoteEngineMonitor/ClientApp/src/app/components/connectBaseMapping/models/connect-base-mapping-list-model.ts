@@ -34,3 +34,8 @@ export interface IConnectBaseProducts {
   updatedDate: string;
   inactiveDate: string;
 }
+
+export interface ISaveDetails {
+  isSuccessful : boolean;
+  errorMessage : string;
+}

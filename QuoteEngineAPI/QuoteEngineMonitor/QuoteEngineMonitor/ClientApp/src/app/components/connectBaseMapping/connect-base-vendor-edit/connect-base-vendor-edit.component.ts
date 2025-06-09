@@ -14,6 +14,7 @@ export class ConnectBaseVendorEditComponent implements OnInit {
 
   vendorDetails: ConnectBaseVendorEditModel;
   editVendorFormGroup: FormGroup = new FormGroup({});
+  editVendor: boolean = true;
 
   constructor(
     private readonly dialogRef: MatDialogRef<ConnectBaseVendorEditComponent>,
@@ -21,12 +22,13 @@ export class ConnectBaseVendorEditComponent implements OnInit {
     private _snackBar: MatSnackBar,
     @Inject(MAT_DIALOG_DATA) public data: Record<string, unknown>
   ) {
-    this.vendorDetails = data as ConnectBaseVendorEditModel;
+    this.vendorDetails = data.dataRow as ConnectBaseVendorEditModel;
+    this.editVendor = data.editVendor as boolean;
   }
 
   ngOnInit(): void {
     this.initializeFormGroup();
-    this.setFormControlValues(this.editVendorFormGroup, this.vendorDetails);
+    this.setFormControlValues(this.editVendorFormGroup, this.vendorDetails);    
   }
 
   initializeFormGroup(): void {

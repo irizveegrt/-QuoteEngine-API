@@ -32,6 +32,8 @@ export class ConnectBaseMappingEditModel implements Record<string , unknown> {
 
   @UtilityService.FormControlName()
   inactiveDate: Date | null = null;
+
+  editMapping: boolean | null = true;
 }
 
 export class ConnectBaseVendorEditModel implements Record<string, unknown> {
@@ -51,4 +53,6 @@ export class ConnectBaseVendorEditModel implements Record<string, unknown> {
 
   @UtilityService.FormControlName()
   notes: string | null = null;
+
+  editVendor: boolean | null = true;
 }

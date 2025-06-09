@@ -3,12 +3,13 @@ import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { IConnectBaseMappingList, IConnectBaseProducts, IConnectBaseVendors } from '../models/connect-base-mapping-list-model';
+import { IConnectBaseMappingList, IConnectBaseProducts, IConnectBaseVendors, ISaveDetails } from '../models/connect-base-mapping-list-model';
 import { ConnectBaseMappingService } from '../connect-base-mapping.service';
 import { ConnectBaseMappingDetailsDialogComponent } from '../connect-base-mapping-edit/connect-base-mapping-edit-dialog.component';
 import { ConnectBaseMappingEditModel, ConnectBaseVendorEditModel } from '../models/connect-base-mapping-edit-model';
 import { PageEvent } from '@angular/material/paginator';
 import { ConnectBaseVendorEditComponent } from '../connect-base-vendor-edit/connect-base-vendor-edit.component';
+import { isEmpty, trim } from 'lodash';
 
 @Component({
   selector: 'connect-base-mapping-list',
@@ -59,7 +60,7 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
 
   ngAfterViewInit() {  }
 
-  applyFilter(event: Event) {
+  applyFilter(event: Event) {   
     this.filterValue = (event.target as HTMLInputElement).value;
     if (this.filterValue === "" || this.filterValue === null || this.filterValue === undefined) {
       console.log("Empty filter value, reset...");
@@ -73,7 +74,7 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
   }
 
   applyVendorFilter(event: Event) {
-    this.vendorFilterValue = (event.target as HTMLInputElement).value;
+    this.vendorFilterValue = (event.target as HTMLInputElement).value;   
     if (this.vendorFilterValue === "" || this.vendorFilterValue === null || this.vendorFilterValue === undefined) {
       console.log("Empty filter value, reset...");
       this.calculateVendorPage();
@@ -99,9 +100,9 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
         this.currentPage.filter = this.filterValue.trim().toLowerCase();
 
         this.vendorProductMappingPageLength = this.dataSourceForConnectBaseMapping.data.length;
-        this.currentPage.data = this.currentPage.data.slice(0, this.vendorProductMappingPageSize);
+        this.currentPage.data = this.currentPage.data.slice(0, this.vendorProductMappingPageSize);       
         
-        this.isLoading = false;
+        this.isLoading = false;        
         this.changeDetectorRef.detectChanges();
       },
       error => {
@@ -162,10 +163,14 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
     this.changeDetectorRef.detectChanges();
   }
 
-  openMappingDetailsDialog(dataRow: IConnectBaseMappingList) {    
+  openMappingDetailsDialog(dataRow: IConnectBaseMappingList, editMapping: boolean ) {    
     const dialogConfig = new MatDialogConfig();
     dialogConfig.disableClose = false; dialogConfig.autoFocus = false; dialogConfig.minWidth = dialogConfig.width = "1200px";
-    dialogConfig.data = dataRow;
+    dialogConfig.data = {
+      dataRow: dataRow,
+      editMapping : editMapping,
+      providerNames: this.connectBaseVendors.data.filter(item => trim(item.inactiveDate) == '')
+    }    
     
     const dialogRef = this.dialog.open(ConnectBaseMappingDetailsDialogComponent, dialogConfig);
 
@@ -175,11 +180,15 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
         if (typeof response !== 'undefined') {
           const savedDetails =
             response.mappingDetailsFormData as ConnectBaseMappingEditModel;
+
+          savedDetails.editMapping = editMapping; 
+          savedDetails.providerMappingID = !isEmpty(savedDetails.providerMappingID) ? savedDetails.providerMappingID : '0';
+
           this.connectBaseMappingService
             .saveConnectBaseMappingDetails(savedDetails)
-            .subscribe((response) => {
-              if (response === null || response == false) {
-                this.snackBar.open(`Save failed. Please try again.`, 'Dismiss');
+            .subscribe((saveResponse: ISaveDetails) => {
+              if (saveResponse === null || saveResponse?.isSuccessful == false) {
+                this.snackBar.open('ERROR: ' + saveResponse?.errorMessage, 'Dismiss');
                 console.log('SaveConnectBaseMapping failed with error - ', response);
                 return;
               } else {
@@ -191,11 +200,13 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
       });
   }
 
-  openVendorDetailsDialog(dataRow: IConnectBaseVendors) {
+  openVendorDetailsDialog(dataRow: IConnectBaseVendors, editVendor: boolean) {
     const dialogConfig = new MatDialogConfig();
     dialogConfig.disableClose = false; dialogConfig.autoFocus = false; dialogConfig.minWidth = dialogConfig.width = "1200px";
-    dialogConfig.data = dataRow;
-
+    dialogConfig.data = {
+      dataRow: dataRow,
+      editVendor : editVendor
+    }
     const dialogRef = this.dialog.open(ConnectBaseVendorEditComponent, dialogConfig);
 
     dialogRef
@@ -205,11 +216,14 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
           const savedDetails =
             response.vendorDetailsFormData as ConnectBaseVendorEditModel;
 
+          savedDetails.providerMappingID = !isEmpty(savedDetails.providerMappingID) ? savedDetails.providerMappingID : '0';
+          savedDetails.editVendor = editVendor;
+
           this.connectBaseMappingService
             .saveConnectBaseVendorDetails(savedDetails)
-            .subscribe((response) => {
-              if (response === null || response == false) {
-                this.snackBar.open(`Save failed. Please try again.`, 'Dismiss');
+            .subscribe((saveResponse: ISaveDetails) => {
+              if (saveResponse === null || saveResponse?.isSuccessful == false) {
+                this.snackBar.open('ERROR: ' + saveResponse?.errorMessage, 'Dismiss');
                 console.log('SaveConnectBaseVendor failed with error - ', response);
                 return;
               } else {

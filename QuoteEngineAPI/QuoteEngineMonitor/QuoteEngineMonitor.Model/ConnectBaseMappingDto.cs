@@ -13,10 +13,17 @@ namespace QuoteEngineMonitor.Model
         public string GraniteProductGroup { get; set; }
         public string GraniteAccessType { get; set; }
         public string Notes { get; set; }
-        public string CustomProducts { get; set; }
-        public DateTime? InactiveDate { get; set; }
+        public string CustomProducts { get; set; }        
+        public DateTime? InactiveDate {
+            get => MappingInactiveDate;
+            set => MappingInactiveDate = value;
+        }
         public int UpdatedBy { get; set; }
         public bool? EbondedCarrier { get; set; }
+        public bool EditMapping { get; set; }
+
+        [Newtonsoft.Json.JsonIgnore]
+        public DateTime? MappingInactiveDate { get; set; }
     }
 
     public class ConnectBaseVendors
@@ -39,6 +46,7 @@ namespace QuoteEngineMonitor.Model
         public string GraniteProvider { get; set; }
         public string Notes { get; set; }
         public DateTime? InactiveDate { get; set; }
+        public bool EditVendor { get; set; }
     }
 
     public class ConnectBaseProducts
@@ -52,5 +60,12 @@ namespace QuoteEngineMonitor.Model
         public int UpdatedBy { get; set; }
         public DateTime? UpdatedDate { get; set; }
         public DateTime? InactiveDate { get; set; }        
+    }
+
+    public class SaveDetails
+    {
+        public bool IsSuccessful { get; set; }
+        public string ErrorMessage { get; set; }
+
     }
 }

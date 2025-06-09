@@ -17,6 +17,9 @@
                  [value]="filterValue"
                  #filterInput>
         </mat-form-field>
+         <button class="btn btn-granite btn-granite-link ms-5" type="button" (click)="openMappingDetailsDialog($event, false)">
+          Add Connect Base Mapping
+        </button>
       </div>
 
       <div class="table-wrapper">
@@ -25,7 +28,7 @@
                          [pageSize]="vendorProductMappingPageSize"
                          [pageSizeOptions]="[50, 100, 250, 500]"
                          aria-label="Select page"
-                         (page)="onVendorProductMappingPageEvent($event)">
+                         (page)="onVendorProductMappingPageEvent($event, true)">
           </mat-paginator>
           <ng-template [ngIf]="isLoading===true">
             <mat-progress-bar mode="indeterminate"></mat-progress-bar>
@@ -74,7 +77,7 @@
 
             <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
             <mat-row *matRowDef="let row; columns: displayedColumns; let index=index; let even=even;"
-                     (click)="openMappingDetailsDialog(row)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
+                     (click)="openMappingDetailsDialog(row, true)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
                      #tableRow></mat-row>
           </mat-table>
         </div>
@@ -93,6 +96,9 @@
                  [value]="vendorFilterValue"
                  #filterInput>
         </mat-form-field>
+        <button class="btn btn-granite btn-granite-link ms-5" type="button" (click)="openVendorDetailsDialog($event, false)">
+          Add Vendor
+        </button>
       </div>
 
       <div class="table-wrapper">
@@ -124,7 +130,7 @@
 
             <mat-header-row *matHeaderRowDef="displayedVendorColumns; sticky: true"></mat-header-row>
             <mat-row *matRowDef="let row; columns: displayedVendorColumns; let index=index; let even=even;"
-                     (click)="openVendorDetailsDialog(row)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
+                     (click)="openVendorDetailsDialog(row, true)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
                      #tableRow></mat-row>
           </mat-table>
         </div>
@@ -132,7 +138,7 @@
     </ng-template>
   </mat-tab>
   <mat-tab label="Products">
-    <ng-template matTabContent>
+    <ng-template matTabContent>     
       <div class="table-wrapper">
         <div class="mat-elevation-z10">
           <ng-template [ngIf]="isLoading===true">

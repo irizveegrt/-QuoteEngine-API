@@ -5,17 +5,23 @@
       <mat-progress-bar mode="indeterminate"></mat-progress-bar>
     </ng-template>
     <form [formGroup]="editConnectBaseMappingFormGroup">
-      <div class="row my-4">
-        <div class="col-lg-6 mt-1">
-          <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
-            <input formControlName="providerName" matInput maxlength="100"
-                   name="providerName" placeholder="Provider Name" />
+    <div class="row my-4">
+      <div class="col-lg-6 mt-1">
+        <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
+          <input formControlName="providerName" matInput maxlength="100" name="providerName" required
+                placeholder="Provider Name" type="text"[matAutocomplete]="providerNameAutoComplete" (blur)="setGraniteProviderName()">
+            <mat-autocomplete autoActiveFirstOption #providerNameAutoComplete="matAutocomplete">
+              <mat-option *ngFor="let option of filteredProviderNameOptions | async"
+                          [value]="option">
+                {{option}}
+              </mat-option>
+            </mat-autocomplete>
           </mat-form-field>
-        </div>
+        </div>   
 
         <div class="col-lg-6 mt-1">
           <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
-            <input formControlName="graniteProvider" matInput maxlength="100"
+            <input formControlName="graniteProvider" matInput maxlength="100" required
                    name="graniteProvider" placeholder="Granite Provider" />
           </mat-form-field>
         </div>
@@ -32,7 +38,7 @@
         <div class="col-lg-2 mt-1">
           <mat-form-field>
             <mat-label>Granite Product Group</mat-label>
-            <mat-select formControlName="graniteProductGroup" [errorStateMatcher]="matcher" required>
+            <mat-select formControlName="graniteProductGroup" [errorStateMatcher]="matcher" required (selectionChange)="productNameChange($event)">
               <mat-option *ngFor="let productGroup of allowedGraniteProductGroups" [value]="productGroup">{{productGroup}}</mat-option>
             </mat-select>
             <mat-error *ngIf="editConnectBaseMappingFormGroup.get('graniteProductGroup')?.invalid">{{getErrorMessage("graniteProductGroup")}}</mat-error>
@@ -49,7 +55,7 @@
           </mat-form-field>
         </div>
 
-        <div class="col-lg-6 mt-1">
+        <div class="col-lg-6 mt-1" *ngIf="editMapping">
           <mat-form-field class="granite-material-form-width-date-control-100">
             <input [errorStateMatcher]="matcher" [matDatepicker]="inactiveDate" formControlName="inactiveDate" matInput
                    name="inactiveDate" placeholder="Inactive Date" maxlength="10" />
@@ -65,7 +71,7 @@
           </mat-form-field>
         </div>
 
-        <div class="col-lg-2 mt-1">
+        <div class="col-lg-2 mt-1" *ngIf="editMapping">
           <section formGroup="mappingDetails">
             <mat-checkbox
                           formControlName="ebondedCarrier"
@@ -73,7 +79,7 @@
                           disabled
             >
               Ebonded Carrier
-            </mat-checkbox>
+            </mat-checkbox>          
           </section>
         </div>
       </div>
@@ -82,7 +88,7 @@
 </div>
 <div mat-dialog-actions style="display: flex; justify-content: space-between; align-items: center;">
   <div>
-    <button mat-button class="btn btn-granite btn-granite-primary" (click)="saveClick()">Save</button>
+    <button mat-button class="btn btn-granite btn-granite-primary" (click)="saveClick()">{{ this.editMapping ? 'Save Mapping' : 'Add Mapping'}}</button>
   </div>
   <div>
     <button mat-button class="btn btn-granite btn-granite-primary" (click)="close()">Close</button>
