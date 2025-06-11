@@ -750,6 +750,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                                                 vendor = item.product.ProductVendor,
                                                 QuoteRequestLocationProductId =
                                                     item.product.QuoteRequestLocationProductId,
+                                                AccessType = item.product.AccessType,
+                                                AccessType2 = item.product.AccessType2
                                             }
                                         );
                                     }

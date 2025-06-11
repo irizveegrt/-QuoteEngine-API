@@ -1442,7 +1442,10 @@ namespace NetworkIntelligence.Services
                                 out quoteLocationProductID
                             )
                             && downloadSpeed.getSpeedInMbps() != 0
-                            && uploadSpeed.getSpeedInMbps() != 0
+                            && ( 
+                                    uploadSpeed.getSpeedInMbps() != 0
+                                    || StringHelper.CompareString(locationProduct.Vendor, "Granite Rural", StringHelper.ComparisonType.Contains) 
+                                  )
                         )
                         {
                             ISpan childSpan = APM.getSpan("Update-Location-Product", "custom");
