@@ -46,23 +46,33 @@ namespace QuoteEngineMonitor.Controllers
         }
 
         [HttpPost("updateMappingDetails")]
-        public async Task<Boolean> UpdateProviderMappings([FromBody] ConnectBaseMappingUI mappingDetails)
+        public async Task<SaveDetails> UpdateProviderMappings([FromBody] ConnectBaseMappingEdit mappingDetails)
         {
-            bool updateSuccessful = await _broadbandRepository.UpdateProviderMappings(mappingDetails, ApplicationUser);
+            SaveDetails savedDetails = await _broadbandRepository.UpdateProviderMappings(mappingDetails, ApplicationUser);
 
-            if(updateSuccessful) SendRefreshMessage();           
+            if((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();           
 
-            return updateSuccessful;
+            return savedDetails;
         }
 
         [HttpPost("updateVendorDetails")]
-        public async Task<Boolean> UpdateVendorDetails([FromBody] ConnectBaseVendorUpdate vendorDetails)
+        public async Task<SaveDetails> UpdateVendorDetails([FromBody] ConnectBaseVendorUpdate vendorDetails)
         {
-            bool updateSuccessful = await _broadbandRepository.UpdateVendorDatabase(vendorDetails, ApplicationUser);
+            SaveDetails savedDetails = await _broadbandRepository.UpdateVendorDatabase(vendorDetails, ApplicationUser);
 
-            if (updateSuccessful) SendRefreshMessage();
+            if ((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();
 
-            return updateSuccessful;
+            return savedDetails;
+        }
+
+        [HttpPost("updateProductDetails")]
+        public async Task<SaveDetails> UpdateProductDetails([FromBody] ConnectBaseProductUpdate productDetails)
+        {
+            SaveDetails savedDetails = await _broadbandRepository.UpdateProductDatabase(productDetails, ApplicationUser);
+
+            if ((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();
+
+            return savedDetails;
         }
 
         private async void SendRefreshMessage()

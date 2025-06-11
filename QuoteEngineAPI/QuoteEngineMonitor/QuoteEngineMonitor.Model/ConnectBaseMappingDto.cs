@@ -13,10 +13,14 @@ namespace QuoteEngineMonitor.Model
         public string GraniteProductGroup { get; set; }
         public string GraniteAccessType { get; set; }
         public string Notes { get; set; }
-        public string CustomProducts { get; set; }
-        public DateTime? InactiveDate { get; set; }
+        public string CustomProducts { get; set; }        
         public int UpdatedBy { get; set; }
         public bool? EbondedCarrier { get; set; }
+        public bool EditMapping { get; set; }
+
+        public DateTime? ProviderInactiveDate { get; set; }
+        public DateTime? MappingInactiveDate { get; set; }
+        public DateTime? ProductInactiveDate { get; set; }
     }
 
     public class ConnectBaseVendors
@@ -32,6 +36,24 @@ namespace QuoteEngineMonitor.Model
         public DateTime? InactiveDate { get; set; }
     }
 
+    public class ConnectBaseMappingEdit
+    {
+        public int ProviderMappingID { get; set; }
+        public string ProviderName { get; set; }
+        public string ProductName { get; set; }
+        public string ProductTech { get; set; }
+        public string GraniteProvider { get; set; }
+        public string GraniteProductGroup { get; set; }
+        public string GraniteAccessType { get; set; }
+        public string Notes { get; set; }
+        public bool? EbondedCarrier { get; set; }
+        public string CustomProducts { get; set; }
+        public DateTime? InactiveDate { get; set; }       
+        public int UpdatedBy { get; set; }       
+        public bool EditMapping { get; set; }
+     
+    }
+
     public class ConnectBaseVendorUpdate
     {
         public int ProviderMappingID { get; set; }
@@ -39,11 +61,12 @@ namespace QuoteEngineMonitor.Model
         public string GraniteProvider { get; set; }
         public string Notes { get; set; }
         public DateTime? InactiveDate { get; set; }
+        public bool EditVendor { get; set; }
     }
 
     public class ConnectBaseProducts
     {
-        public int ProductCombinatID { get; set; }
+        public int ProductCombinationID { get; set; }
         public string ConnectBaseProductName { get; set; }
         public string GraniteProductGroup { get; set; }
         public string GraniteAccessType { get; set; }
@@ -51,6 +74,29 @@ namespace QuoteEngineMonitor.Model
         public DateTime? CreatedDate { get; set; }
         public int UpdatedBy { get; set; }
         public DateTime? UpdatedDate { get; set; }
-        public DateTime? InactiveDate { get; set; }        
+        public DateTime? InactiveDate { get; set; }
+        public string Notes { get; set; }
+    }  
+
+        public class SaveDetails
+    {
+        public bool IsSuccessful { get; set; }
+        public string ErrorMessage { get; set; }
+
+    }
+
+    public class ConnectBaseProductUpdate
+    {
+        public int ProductCombinationID { get; set; }
+        public string ConnectBaseProductName { get; set; }
+        public string GraniteProductGroup { get; set; }
+        public string GraniteAccessType { get; set; }
+        public int CreatedBy { get; set; }
+        public DateTime? CreatedDate { get; set; }
+        public int UpdatedBy { get; set; }
+        public DateTime? UpdatedDate { get; set; }
+        public DateTime? InactiveDate { get; set; }
+        public bool EditProduct { get; set; }
+        public string Notes { get; set; }
     }
 }
