@@ -10,13 +10,14 @@ import { MatSelectChange } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Observable } from 'rxjs';
 import { map, startWith } from 'rxjs/operators';
+import { isEmpty } from 'lodash';
 
   @Component({
     selector: 'connect-base-mapping-edit-dialog',
     templateUrl: './connect-base-mapping-edit-dialog.component.html',
     styleUrls: ['./connect-base-mapping-edit-dialog.component.css', '../../../app-granite.component.css']
   })
-export class ConnectBaseMappingDetailsDialogComponent implements OnInit {
+export class ConnectBaseMappingDetailsDialogComponent implements OnInit {  
   constructor(
     private readonly dialogRef: MatDialogRef<ConnectBaseMappingDetailsDialogComponent>,
     private readonly formBuilder: FormBuilder,
@@ -26,7 +27,8 @@ export class ConnectBaseMappingDetailsDialogComponent implements OnInit {
   ) {
     this.mappingDetails = data.dataRow as ConnectBaseMappingEditModel;
     this.editMapping = data.editMapping as boolean;
-    this.connectBaseVendorsList = data.providerNames as IConnectBaseVendors[];    
+    this.connectBaseVendorsList = data.providerNames as IConnectBaseVendors[];  
+    this.readOnly = data.readOnly as boolean
   }
 
   editConnectBaseMappingFormGroup: FormGroup = new FormGroup({}); 
@@ -38,8 +40,9 @@ export class ConnectBaseMappingDetailsDialogComponent implements OnInit {
   isLoading = false;
   connectBaseVendorsList: IConnectBaseVendors[] = [] ; 
   editMapping: boolean = true;  
-  filteredProviderNameOptions: Observable<string[]> | undefined;  
-
+  filteredProviderNameOptions: Observable<string[]> | undefined; 
+  readOnly: boolean = false;
+  
     getBoolean = (value: boolean | string | number) => {
       switch (value) {
         case true:
@@ -60,18 +63,18 @@ export class ConnectBaseMappingDetailsDialogComponent implements OnInit {
     this.getProducts();
 this.setFormControlValues(this.editConnectBaseMappingFormGroup, this.mappingDetails);
     this.editConnectBaseMappingFormGroup.get("graniteProductGroup")?.setValidators(Validators.required);
-    this.editConnectBaseMappingFormGroup.get("graniteAccessType")?.setValidators(Validators.required);
+    this.editConnectBaseMappingFormGroup.get("graniteAccessType")?.setValidators(Validators.required);    
 
     this.filteredProviderNameOptions =
       this.editConnectBaseMappingFormGroup.controls.providerName.valueChanges.pipe(
         startWith(''),
         map((value) => this.filterText(value))
-      );   
+      );  
     }
 
     setGraniteProviderName(){
       var selectedProviderName =
-      this.editConnectBaseMappingFormGroup.get('providerName')?.value as string;
+      this.editConnectBaseMappingFormGroup.get('providerName')?.value as string;      
       var selectedGraniteProviderName = this.connectBaseVendorsList.filter((option) =>
         option.providerName.toLowerCase() == selectedProviderName.toLowerCase() && (selectedProviderName && selectedProviderName.trim() != '')
       ).map(item => item.graniteProvider)[0];   
@@ -96,7 +99,7 @@ var graniteProviderNameFormGroup = this.editConnectBaseMappingFormGroup.get("gra
 
     if (!this.editMapping && providerNameFormGroup) {
       providerNameFormGroup.enable();
-    }
+    }   
 
     this.setProductsEnabled(false);
   }
@@ -122,10 +125,13 @@ var graniteProviderNameFormGroup = this.editConnectBaseMappingFormGroup.get("gra
     getProducts = () => {
       this.connectBaseMappingService.getAllConnectBaseProductList().subscribe(
         data => {
-          this.connectBaseProducts = data;
+          this.connectBaseProducts = data.filter(item => isEmpty(item.inactiveDate)) ;
           this.isLoading = false;
           this.groupsAndAccessTypeCalc();
           this.setProductsEnabled(true);
+          if (this.readOnly) {
+            this.editConnectBaseMappingFormGroup.disable();
+          }
         }
       );
     }
@@ -180,7 +186,7 @@ var graniteProviderNameFormGroup = this.editConnectBaseMappingFormGroup.get("gra
     var field = this.editConnectBaseMappingFormGroup.get(key);
 
     if (field && field.hasError("required")) {
-      return "You must select a value";
+      return key == 'providerName' ? "Vendor is not valid or Add one from the Vendors tab." : "You must select a value.";
     }
 
     return '';
@@ -202,15 +208,34 @@ const savedData: ConnectBaseMappingEditModel = new ConnectBaseMappingEditModel()
         || savedData.graniteProvider === undefined
         || savedData.graniteProvider === null
         || savedData.graniteProvider === ""
-    ) {
+    ) {    
+      this.checkGraniteProviderName();
       this._snackBar.open("Please complete all required* fields", "Close", {
         duration: 3000
-      });
+      });      
+
+      this.editConnectBaseMappingFormGroup.markAllAsTouched();       
     } 
     else {
       this.dialogRef.close({ mappingDetailsFormData: savedData });
     }
   }
+
+  checkGraniteProviderName(){
+      var selectedGraniteProviderName =
+      this.editConnectBaseMappingFormGroup.get('graniteProvider')?.value as string;
+      if(isEmpty(selectedGraniteProviderName)){
+        var providerName = this.editConnectBaseMappingFormGroup.get("providerName");
+        var graniteProvider = this.editConnectBaseMappingFormGroup.get("graniteProvider");
+
+          providerName?.setValue("");
+          providerName?.markAsDirty();
+          providerName?.markAsTouched();
+                  
+          graniteProvider?.markAsDirty();         
+          graniteProvider?.markAsTouched();
+      }
+    }
 
   setFormControlValues(formGroup: FormGroup, classInstance: ConnectBaseMappingEditModel): void {
     for (const key in formGroup.controls) {

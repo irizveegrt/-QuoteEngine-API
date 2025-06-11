@@ -16,6 +16,7 @@
                 {{option}}
               </mat-option>
             </mat-autocomplete>
+            <mat-error *ngIf="editConnectBaseMappingFormGroup.get('providerName')?.invalid">{{getErrorMessage("providerName")}}</mat-error>
           </mat-form-field>
         </div>   
 
@@ -58,7 +59,7 @@
         <div class="col-lg-6 mt-1" *ngIf="editMapping">
           <mat-form-field class="granite-material-form-width-date-control-100">
             <input [errorStateMatcher]="matcher" [matDatepicker]="inactiveDate" formControlName="inactiveDate" matInput
-                   name="inactiveDate" placeholder="Inactive Date" maxlength="10" />
+                   name="inactiveDate" placeholder="Mapping InActive Date" maxlength="10" />
             <mat-datepicker-toggle [for]="inactiveDate" matSuffix></mat-datepicker-toggle>
             <mat-datepicker #inactiveDate></mat-datepicker>
           </mat-form-field>
@@ -75,7 +76,7 @@
           <section formGroup="mappingDetails">
             <mat-checkbox
                           formControlName="ebondedCarrier"
-                          [checked]="getBoolean(editConnectBaseMappingFormGroup.get('ebondedCarrier')?.value)"
+                          [checked]="getBoolean(editConnectBaseMappingFormGroup.get('ebondedCarrier')?.value)"                         
                           disabled
             >
               Ebonded Carrier
@@ -87,8 +88,8 @@
   </div>
 </div>
 <div mat-dialog-actions style="display: flex; justify-content: space-between; align-items: center;">
-  <div>
-    <button mat-button class="btn btn-granite btn-granite-primary" (click)="saveClick()">{{ this.editMapping ? 'Save Mapping' : 'Add Mapping'}}</button>
+  <div >
+    <button *ngIf="!readOnly" mat-button class="btn btn-granite btn-granite-primary" (click)="saveClick()">{{ this.editMapping ? 'Save Mapping' : 'Add Mapping'}}</button>
   </div>
   <div>
     <button mat-button class="btn btn-granite btn-granite-primary" (click)="close()">Close</button>

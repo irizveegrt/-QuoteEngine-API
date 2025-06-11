@@ -100,6 +100,7 @@ export class ConnectBaseVendorEditComponent implements OnInit {
       this._snackBar.open("Please complete all required* fields", "Close", {
         duration: 3000
       });
+      this.editVendorFormGroup.markAllAsTouched(); 
     }
     else {
       this.dialogRef.close({ vendorDetailsFormData: saveData });
@@ -109,4 +110,15 @@ export class ConnectBaseVendorEditComponent implements OnInit {
   close(): void {
     this.dialogRef.close();
   }
+
+    getErrorMessage = (key: string) => {
+    var field = this.editVendorFormGroup.get(key); 
+
+    if (field && field.hasError("required")) {
+      return "You must select a value";
+    }
+
+    return '';
+  }
+
 }

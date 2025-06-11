@@ -1,6 +1,6 @@
 <div mat-dialog-content style="overflow:hidden">
   <div class="dialog-wrapper">
-    <div class="title">Vendor Details</div>
+     <div class="title">{{vendorDetails.providerName}} Vendor Details</div>
     <form [formGroup]="editVendorFormGroup">
       <div class="row my-4">
         <div class="col-lg-6 mt-1">
@@ -12,6 +12,7 @@
                    placeholder="Provider Name"
                    required
                   />
+           <mat-error *ngIf="editVendorFormGroup.get('providerName')?.invalid">{{getErrorMessage("providerName")}}</mat-error>
           </mat-form-field>
         </div>
 
@@ -24,13 +25,14 @@
                    placeholder="Granite Provider"
                    required
                   />
+           <mat-error *ngIf="editVendorFormGroup.get('graniteProvider')?.invalid">{{getErrorMessage("graniteProvider")}}</mat-error>
           </mat-form-field>
         </div>
 
         <div class="col-lg-6 mt-1" *ngIf="editVendor">
           <mat-form-field class="granite-material-form-width-date-control-100">
             <input [matDatepicker]="inactiveDate" formControlName="inactiveDate" matInput
-                   name="inactiveDate" placeholder="Inactive Date" maxlength="10" />
+                   name="inactiveDate" placeholder="Provider InActive Date" maxlength="10" />
             <mat-datepicker-toggle [for]="inactiveDate" matSuffix></mat-datepicker-toggle>
             <mat-datepicker #inactiveDate></mat-datepicker>
           </mat-form-field>

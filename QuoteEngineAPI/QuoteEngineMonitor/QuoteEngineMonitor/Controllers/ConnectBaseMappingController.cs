@@ -46,7 +46,7 @@ namespace QuoteEngineMonitor.Controllers
         }
 
         [HttpPost("updateMappingDetails")]
-        public async Task<SaveDetails> UpdateProviderMappings([FromBody] ConnectBaseMappingUI mappingDetails)
+        public async Task<SaveDetails> UpdateProviderMappings([FromBody] ConnectBaseMappingEdit mappingDetails)
         {
             SaveDetails savedDetails = await _broadbandRepository.UpdateProviderMappings(mappingDetails, ApplicationUser);
 
@@ -59,6 +59,16 @@ namespace QuoteEngineMonitor.Controllers
         public async Task<SaveDetails> UpdateVendorDetails([FromBody] ConnectBaseVendorUpdate vendorDetails)
         {
             SaveDetails savedDetails = await _broadbandRepository.UpdateVendorDatabase(vendorDetails, ApplicationUser);
+
+            if ((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();
+
+            return savedDetails;
+        }
+
+        [HttpPost("updateProductDetails")]
+        public async Task<SaveDetails> UpdateProductDetails([FromBody] ConnectBaseProductUpdate productDetails)
+        {
+            SaveDetails savedDetails = await _broadbandRepository.UpdateProductDatabase(productDetails, ApplicationUser);
 
             if ((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();
 

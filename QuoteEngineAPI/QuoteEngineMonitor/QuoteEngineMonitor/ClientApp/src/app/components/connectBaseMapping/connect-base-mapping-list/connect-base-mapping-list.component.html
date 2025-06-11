@@ -4,7 +4,7 @@
   </div>
 </div>
 
-<mat-tab-group>
+<mat-tab-group [selectedIndex]="0">
   <mat-tab label="Connect Base Mapping">
     <ng-template matTabContent>
       <div class="filter-wrapper">
@@ -15,6 +15,7 @@
                  placeholder="Search Connect Base Mapping"
                  autocomplete="off"
                  [value]="filterValue"
+                 id = "filterInput"
                  #filterInput>
         </mat-form-field>
          <button class="btn btn-granite btn-granite-link ms-5" type="button" (click)="openMappingDetailsDialog($event, false)">
@@ -70,9 +71,19 @@
               </mat-cell>
             </ng-container>
 
-            <ng-container matColumnDef="inactiveDate">
-              <mat-header-cell *matHeaderCellDef mat-sort-header>InActive Date</mat-header-cell>
-              <mat-cell *matCellDef="let row">{{row.inactiveDate | date: 'M/d/yyyy' }} </mat-cell>
+            <ng-container matColumnDef="mappingInactiveDate">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Mapping InActive Date</mat-header-cell>
+              <mat-cell *matCellDef="let row">{{row.mappingInactiveDate | date: 'M/d/yyyy' }} </mat-cell>
+            </ng-container>
+
+             <ng-container matColumnDef="providerInactiveDate">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Provider InActive Date</mat-header-cell>
+              <mat-cell *matCellDef="let row">{{row.providerInactiveDate | date: 'M/d/yyyy' }} </mat-cell>
+            </ng-container>
+
+             <ng-container matColumnDef="productInactiveDate">
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Product InActive Date</mat-header-cell>
+              <mat-cell *matCellDef="let row">{{row.productInactiveDate | date: 'M/d/yyyy' }} </mat-cell>
             </ng-container>
 
             <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
@@ -94,6 +105,7 @@
                  placeholder="Search Connect Base Vendors"
                  autocomplete="off"
                  [value]="vendorFilterValue"
+                 id = "vendorFilter"
                  #filterInput>
         </mat-form-field>
         <button class="btn btn-granite btn-granite-link ms-5" type="button" (click)="openVendorDetailsDialog($event, false)">
@@ -124,7 +136,7 @@
             </ng-container>
 
             <ng-container matColumnDef="inactiveDate">
-              <mat-header-cell *matHeaderCellDef mat-sort-header>InActive Date</mat-header-cell>
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Provider InActive Date</mat-header-cell>
               <mat-cell *matCellDef="let row">{{row.inactiveDate | date: 'M/d/yyyy' }} </mat-cell>
             </ng-container>
 
@@ -138,7 +150,12 @@
     </ng-template>
   </mat-tab>
   <mat-tab label="Products">
-    <ng-template matTabContent>     
+    <ng-template matTabContent>   
+      <div class="filter-wrapper">    
+        <button class="btn btn-granite btn-granite-link ms-1 my-2" type="button" (click)="openProductDetailsDialog($event, false)">
+          Add Product
+        </button>
+      </div>  
       <div class="table-wrapper">
         <div class="mat-elevation-z10">
           <ng-template [ngIf]="isLoading===true">
@@ -159,14 +176,13 @@
             </ng-container>
 
             <ng-container matColumnDef="inactiveDate">
-              <mat-header-cell *matHeaderCellDef mat-sort-header>InActive Date</mat-header-cell>
+              <mat-header-cell *matHeaderCellDef mat-sort-header>Product InActive Date</mat-header-cell>
               <mat-cell *matCellDef="let row">{{row.inactiveDate | date: 'M/d/yyyy' }} </mat-cell>
             </ng-container>
 
             <mat-header-row *matHeaderRowDef="displayedProductColumns; sticky: true"></mat-header-row>
-            <!--TO RE ADD: (click)="openMappingDetailsDialog(row)"-->
             <mat-row *matRowDef="let row; columns: displayedProductColumns; let index=index; let even=even;"
-                     [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
+                     (click)="openProductDetailsDialog(row, true)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
                      #tableRow></mat-row>
           </mat-table>
         </div>
