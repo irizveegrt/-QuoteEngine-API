@@ -19,7 +19,7 @@ using EbondedCarrier.Services;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using ServiceAvailabilityAPI.Services;
-using NAPService;
+using ServiceAvailabilityAPI.NAPService;
 using ServiceAvailabilityAPI.Handlers;
 using RabbitMQ.Client;
 using Microsoft.Extensions.Caching.Memory;
@@ -108,10 +108,10 @@ namespace ServiceAvailabilityAPI
                     PimClientSecret = Configuration.GetSection("Server:PIMAPIConfig")["ClientSecret"],
                 };
 
-                options.ComastAPIConfig = new ServerConfiguration.ComastAPI
+                options.ComcastAPIConfig = new ServerConfiguration.ComcastAPI
                 {
-                    AuthUrl = Configuration.GetSection("Server:ComastAPIConfig")["AuthUrl"],
-                    AuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],
+                    ApiUrl = Configuration.GetSection("Server:ComcastAPIConfig")["ApiUrl"],
+                    AuthToken = Configuration.GetSection("Server:ComcastAPIConfig")["AuthToken"],
                 };
 
                 options.TelusAPIConfig = new ServerConfiguration.TelusAPI

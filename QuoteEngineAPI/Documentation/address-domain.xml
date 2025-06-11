@@ -301,7 +301,7 @@
             A string representing the client secret for the CMS API.
             </value>
         </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.ComastAPIConfig">
+        <member name="P:Domain.Configuration.ServerConfiguration.ComcastAPIConfig">
             <summary>
             Gets or sets the configuration for the Comcast API.
             </summary>
@@ -309,12 +309,12 @@
             An object of type ComastAPI representing the configuration for the Comcast API.
             </value>
         </member>
-        <member name="T:Domain.Configuration.ServerConfiguration.ComastAPI">
+        <member name="T:Domain.Configuration.ServerConfiguration.ComcastAPI">
             <summary>
             The ComastAPI class is used to set and get the configuration details for the Comcast API.
             </summary>
         </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.ComastAPI.AuthUrl">
+        <member name="P:Domain.Configuration.ServerConfiguration.ComcastAPI.ApiUrl">
             <summary>
             Gets or sets the authentication URL for the Comcast API.
             </summary>
@@ -322,7 +322,7 @@
             A string representing the authentication URL for the Comcast API.
             </value>
         </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.ComastAPI.AuthToken">
+        <member name="P:Domain.Configuration.ServerConfiguration.ComcastAPI.AuthToken">
             <summary>
             Gets or sets the authentication token for the Comcast API.
             </summary>

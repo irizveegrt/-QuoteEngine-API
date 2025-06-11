@@ -31,7 +31,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MoreLinq.Extensions;
-using NAPService;
+using ServiceAvailabilityAPI.NAPService;
 using Newtonsoft.Json;
 using QE.Business.Entities;
 using ServiceAvailabilityAPI.Handlers;
@@ -275,6 +275,7 @@ namespace EbondedCarrier.Services
         /// <param name="location">The location object containing address information of the site.</param>
         /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
         /// <param name="sourceType">Source Type for determing product.</param>
+        /// <param name="isCallFromController">Flag to save or not to the DB</param>
         /// <returns>
         /// A task representing the asynchronous operation, with a result of type EbondedCarrierResponse.
         /// The EbondedCarrierResponse object contains information about the prequalification status, request ID and prequalification response.
@@ -284,7 +285,8 @@ namespace EbondedCarrier.Services
         public async Task<EbondedCarrierResponse> QueryComcastPrequal(
             Location location,
             int quoteRequestLocationProductId,
-            string sourceType
+            string sourceType,
+            bool isCallFromController = false
         )
         {
             EbondedCarrierResponse dto = null;
@@ -298,21 +300,25 @@ namespace EbondedCarrier.Services
 
             try
             {
+                int requestId = 0;
                 // Update status: PendingDirectCarrier
-                await _quoteRepository.UpdateQuoteDetailStatus(
-                    quoteRequestLocationProductId,
-                    QuoteDetailStatus.PendingDirectCarrier.ToString()
-                );
+                if (!isCallFromController)
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(
+                        quoteRequestLocationProductId,
+                        QuoteDetailStatus.PendingDirectCarrier.ToString()
+                    );
 
-                int requestId = await _quoteRepository.SaveQueryRequest(
-                    Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
-                    quoteRequestLocationProductId
-                );
+                    requestId = await _quoteRepository.SaveQueryRequest(
+                        Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                        quoteRequestLocationProductId
+                    );
+                }
 
                 PrequalifyOrderRequestType comcastRequest = new PrequalifyOrderRequestType();
 
                 // Add AuthToken and URL
-                comcastRequest.authToken = _config.ComastAPIConfig.AuthToken;
+                comcastRequest.authToken = _config.ComcastAPIConfig.AuthToken;
 
                 // Add Location to Request
                 comcastRequest.siteDetails = new SiteDetails();
@@ -326,7 +332,7 @@ namespace EbondedCarrier.Services
                 var binding = new BasicHttpsBinding();
                 binding.ReceiveTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
                 binding.SendTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
-                var endpoint = new EndpointAddress(new Uri(_config.ComastAPIConfig.AuthUrl));
+                var endpoint = new EndpointAddress(new Uri(_config.ComcastAPIConfig.ApiUrl));
                 dynamic channelFactory = new ChannelFactory<NAPServicePort>(binding, endpoint);
                 var serviceClient = channelFactory.CreateChannel();
 
@@ -363,6 +369,7 @@ namespace EbondedCarrier.Services
 
                 // Save Comcast Response
                 if (
+                    !isCallFromController &&
                     await _ebondedCarrierRepository.SaveComcastRepsonse(
                         ComcastResponseMapper(
                             result,
@@ -395,6 +402,13 @@ namespace EbondedCarrier.Services
                         );
                     }
                 }
+                else if (isCallFromController)
+                {
+                    dto = new();
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = JsonConvert.SerializeObject(result).ToString();
+                }
                 else
                 {
                     dto = new();
@@ -411,12 +425,16 @@ namespace EbondedCarrier.Services
                 );
 
                 // Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(
-                    quoteRequestLocationProductId,
-                    QuoteDetailStatus.EbondedCarrierFailed.ToString(),
-                    ebondedCarrierFailed: true,
-                    ebondedCarrierFailedVendorName: "Comcast"
-                );
+                if (!isCallFromController)
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(
+                        quoteRequestLocationProductId,
+                        QuoteDetailStatus.EbondedCarrierFailed.ToString(),
+                        ebondedCarrierFailed: true,
+                        ebondedCarrierFailedVendorName: "Comcast"
+                    );
+                }
+                
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -431,12 +449,16 @@ namespace EbondedCarrier.Services
                 );
 
                 // Update status: FootprintFailed
-                await _quoteRepository.UpdateQuoteDetailStatus(
-                    quoteRequestLocationProductId,
-                    QuoteDetailStatus.EbondedCarrierFailed.ToString(),
-                    ebondedCarrierFailed: true,
-                    ebondedCarrierFailedVendorName: "Comcast"
-                );
+                if (!isCallFromController)
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(
+                        quoteRequestLocationProductId,
+                        QuoteDetailStatus.EbondedCarrierFailed.ToString(),
+                        ebondedCarrierFailed: true,
+                        ebondedCarrierFailedVendorName: "Comcast"
+                    );
+                }
+                
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                 dto.PrequalResponse = false;
@@ -4339,7 +4361,7 @@ namespace EbondedCarrier.Services
             dr["GraniteProductGroup"] = "COAX";
             dr["GraniteProductDetail1"] = "";
             dr["GraniteProductDetail2"] = "";
-            dr["GraniteProductDetail3"] = "";
+            dr["GraniteProductDetail3"] = comcastResponse.orderDetails.siteDetails.networkType ?? "";
             dr["GraniteAccessType"] = "CABLE";
             dr["GraniteVendor"] = "Comcast";
             dr["GraniteSpeed"] = comcastResponse.orderDetails.productDetails.downloadSpeed;
