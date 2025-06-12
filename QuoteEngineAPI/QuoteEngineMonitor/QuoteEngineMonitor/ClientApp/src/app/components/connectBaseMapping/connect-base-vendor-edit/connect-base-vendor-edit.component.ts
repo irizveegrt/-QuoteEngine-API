@@ -14,6 +14,7 @@ export class ConnectBaseVendorEditComponent implements OnInit {
 
   vendorDetails: ConnectBaseVendorEditModel;
   editVendorFormGroup: FormGroup = new FormGroup({});
+  editVendor: boolean = true;
 
   constructor(
     private readonly dialogRef: MatDialogRef<ConnectBaseVendorEditComponent>,
@@ -21,12 +22,13 @@ export class ConnectBaseVendorEditComponent implements OnInit {
     private _snackBar: MatSnackBar,
     @Inject(MAT_DIALOG_DATA) public data: Record<string, unknown>
   ) {
-    this.vendorDetails = data as ConnectBaseVendorEditModel;
+    this.vendorDetails = data.dataRow as ConnectBaseVendorEditModel;
+    this.editVendor = data.editVendor as boolean;
   }
 
   ngOnInit(): void {
     this.initializeFormGroup();
-    this.setFormControlValues(this.editVendorFormGroup, this.vendorDetails);
+    this.setFormControlValues(this.editVendorFormGroup, this.vendorDetails);    
   }
 
   initializeFormGroup(): void {
@@ -98,6 +100,7 @@ export class ConnectBaseVendorEditComponent implements OnInit {
       this._snackBar.open("Please complete all required* fields", "Close", {
         duration: 3000
       });
+      this.editVendorFormGroup.markAllAsTouched(); 
     }
     else {
       this.dialogRef.close({ vendorDetailsFormData: saveData });
@@ -107,4 +110,15 @@ export class ConnectBaseVendorEditComponent implements OnInit {
   close(): void {
     this.dialogRef.close();
   }
+
+    getErrorMessage = (key: string) => {
+    var field = this.editVendorFormGroup.get(key); 
+
+    if (field && field.hasError("required")) {
+      return "You must select a value";
+    }
+
+    return '';
+  }
+
 }

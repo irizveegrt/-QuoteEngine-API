@@ -3,17 +3,19 @@ import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { IConnectBaseMappingList, IConnectBaseProducts, IConnectBaseVendors } from '../models/connect-base-mapping-list-model';
+import { isEmpty, trim } from 'lodash';
+import { IConnectBaseMappingList, IConnectBaseProducts, IConnectBaseVendors, ISaveDetails } from '../models/connect-base-mapping-list-model';
 import { ConnectBaseMappingService } from '../connect-base-mapping.service';
 import { ConnectBaseMappingDetailsDialogComponent } from '../connect-base-mapping-edit/connect-base-mapping-edit-dialog.component';
-import { ConnectBaseMappingEditModel, ConnectBaseVendorEditModel } from '../models/connect-base-mapping-edit-model';
+import { ConnectBaseMappingEditModel, ConnectBaseVendorEditModel , ConnectBaseProductEditModel} from '../models/connect-base-mapping-edit-model';
 import { PageEvent } from '@angular/material/paginator';
 import { ConnectBaseVendorEditComponent } from '../connect-base-vendor-edit/connect-base-vendor-edit.component';
+import { ConnectBaseProductEditDialogComponent } from '../connect-base-product-edit/connect-base-product-edit-dialog.component';
 
 @Component({
   selector: 'connect-base-mapping-list',
   templateUrl: './connect-base-mapping-list.component.html',
-  styleUrls: ['./connect-base-mapping-list.component.css', '../../../app-granite.component.css']  
+  styleUrls: ['./connect-base-mapping-list.component.css', '../../../app-granite.component.css']
 })
 export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
   public isLoading = false;
@@ -25,14 +27,14 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
   vendorPageSize = 250;
   vendorCurrentPageNumber = 0;
   constructor(
-    private connectBaseMappingService: ConnectBaseMappingService, 
+    private connectBaseMappingService: ConnectBaseMappingService,
     private dialog: MatDialog,
     private snackBar: MatSnackBar,
     private readonly changeDetectorRef: ChangeDetectorRef
   )
-  { }  
+  { }
 
-  @ViewChild(MatSort) sort!: MatSort; 
+  @ViewChild(MatSort) sort!: MatSort;
 
   allConnectBaseMappingList: IConnectBaseMappingList[] = [];
   dataSourceForConnectBaseMapping!: MatTableDataSource<IConnectBaseMappingList>;
@@ -42,7 +44,7 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
   dataConnectBaseProducts: IConnectBaseProducts[] = [];
   connectBaseVendors!: MatTableDataSource<IConnectBaseVendors>;
   currentConnectBaseVendors!: MatTableDataSource<IConnectBaseVendors>;
-  displayedColumns: string[] = ['providerName', 'productName', 'graniteProvider', 'graniteProductGroup', 'graniteAccessType', 'ebondedCarrier', 'inactiveDate'];
+  displayedColumns: string[] = ['providerName', 'productName', 'graniteProvider', 'graniteProductGroup', 'graniteAccessType', 'ebondedCarrier', 'mappingInactiveDate', 'providerInactiveDate', 'productInactiveDate'];
   displayedProductColumns: string[] = ['connectBaseProductName', 'graniteProductGroup', 'graniteAccessType', 'inactiveDate'];
   displayedVendorColumns: string[] = ['providerName', 'graniteProvider', 'inactiveDate'];
   filterValue = "";
@@ -50,7 +52,7 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
 
   ngOnInit() {
     this.fetchMappingDetails();
-  } 
+  }
 
   ngAfterContentChecked(): void {
     this.changeDetectorRef.detectChanges();
@@ -65,7 +67,7 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
       console.log("Empty filter value, reset...");
       this.calculateVendorMappingPage();
     }
-    else {
+    else {      
       this.currentPage.data = this.dataSourceForConnectBaseMapping.data;
     }
 
@@ -77,8 +79,8 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
     if (this.vendorFilterValue === "" || this.vendorFilterValue === null || this.vendorFilterValue === undefined) {
       console.log("Empty filter value, reset...");
       this.calculateVendorPage();
-    }
-    else {
+    } 
+    else {     
       this.currentConnectBaseVendors.data = this.connectBaseVendors.data;
     }
 
@@ -90,7 +92,7 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
     this.dataSourceForConnectBaseMapping = new MatTableDataSource<IConnectBaseMappingList>();
     this.connectBaseMappingService.getAllConnectBaseMappingList().subscribe(
       data => {
-        this.allConnectBaseMappingList = data;  
+        this.allConnectBaseMappingList = data;
         this.dataSourceForConnectBaseMapping = new MatTableDataSource<IConnectBaseMappingList>(this.allConnectBaseMappingList);
         this.currentPage = new MatTableDataSource<IConnectBaseMappingList>(this.allConnectBaseMappingList);
         this.dataSourceForConnectBaseMapping.sort = this.sort;
@@ -100,8 +102,10 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
 
         this.vendorProductMappingPageLength = this.dataSourceForConnectBaseMapping.data.length;
         this.currentPage.data = this.currentPage.data.slice(0, this.vendorProductMappingPageSize);
-        
+
         this.isLoading = false;
+        this.reapplyFilter("ConnectBaseMapping");
+
         this.changeDetectorRef.detectChanges();
       },
       error => {
@@ -125,10 +129,11 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
         this.currentConnectBaseVendors = new MatTableDataSource<IConnectBaseVendors>(data);
         this.currentConnectBaseVendors.data = this.currentConnectBaseVendors.data.slice(0, this.vendorPageSize);
         this.vendorPageLength = this.connectBaseVendors.data.length;
+        this.reapplyFilter("ConnectBaseVendor");
         this.changeDetectorRef.detectChanges();
       }
     );
-  } 
+  }
 
   onVendorProductMappingPageEvent = (event: PageEvent) => {
     this.vendorProductMappingPageSize = event.pageSize;
@@ -162,11 +167,17 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
     this.changeDetectorRef.detectChanges();
   }
 
-  openMappingDetailsDialog(dataRow: IConnectBaseMappingList) {    
+  openMappingDetailsDialog(dataRow: IConnectBaseMappingList, editMapping: boolean ) {
     const dialogConfig = new MatDialogConfig();
     dialogConfig.disableClose = false; dialogConfig.autoFocus = false; dialogConfig.minWidth = dialogConfig.width = "1200px";
-    dialogConfig.data = dataRow;
-    
+    dataRow.inactiveDate = dataRow.mappingInactiveDate;
+    dialogConfig.data = {
+      dataRow: dataRow,
+      editMapping : editMapping,
+      providerNames: this.connectBaseVendors.data.filter(item => trim(item.inactiveDate) == ''), 
+      readOnly: this.hasInactiveDate(dataRow as IConnectBaseMappingList),
+    }
+
     const dialogRef = this.dialog.open(ConnectBaseMappingDetailsDialogComponent, dialogConfig);
 
     dialogRef
@@ -175,41 +186,50 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
         if (typeof response !== 'undefined') {
           const savedDetails =
             response.mappingDetailsFormData as ConnectBaseMappingEditModel;
+
+          savedDetails.editMapping = editMapping;
+          savedDetails.providerMappingID = !isEmpty(savedDetails.providerMappingID) ? savedDetails.providerMappingID : '0';
+
           this.connectBaseMappingService
             .saveConnectBaseMappingDetails(savedDetails)
-            .subscribe((response) => {
-              if (response === null || response == false) {
-                this.snackBar.open(`Save failed. Please try again.`, 'Dismiss');
+            .subscribe((saveResponse: ISaveDetails) => {
+              if (saveResponse === null || saveResponse?.isSuccessful == false) {
+                this.snackBar.open('ERROR: ' + saveResponse?.errorMessage, 'Dismiss');
                 console.log('SaveConnectBaseMapping failed with error - ', response);
                 return;
               } else {
                 this.snackBar.open(`Connect Base Mapping updated. Page will be refreshed.`, 'Dismiss');
-                this.fetchMappingDetails();               
+                this.fetchMappingDetails();
               }
             });
         }
       });
   }
 
-  openVendorDetailsDialog(dataRow: IConnectBaseVendors) {
+  openVendorDetailsDialog(dataRow: IConnectBaseVendors, editVendor: boolean) {
     const dialogConfig = new MatDialogConfig();
     dialogConfig.disableClose = false; dialogConfig.autoFocus = false; dialogConfig.minWidth = dialogConfig.width = "1200px";
-    dialogConfig.data = dataRow;
-
+    dialogConfig.data = {
+      dataRow: dataRow,
+      editVendor : editVendor
+    }
     const dialogRef = this.dialog.open(ConnectBaseVendorEditComponent, dialogConfig);
 
     dialogRef
       .afterClosed()
       .subscribe((response: ConnectBaseVendorEditModel): void => {
         if (typeof response !== 'undefined') {
-          const savedDetails =
-            response.vendorDetailsFormData as ConnectBaseVendorEditModel;
+          const savedDetails = 
+          response.vendorDetailsFormData as ConnectBaseVendorEditModel;
+
+          savedDetails.providerMappingID = !isEmpty(savedDetails.providerMappingID) ? savedDetails.providerMappingID : '0';
+          savedDetails.editVendor = editVendor;
 
           this.connectBaseMappingService
             .saveConnectBaseVendorDetails(savedDetails)
-            .subscribe((response) => {
-              if (response === null || response == false) {
-                this.snackBar.open(`Save failed. Please try again.`, 'Dismiss');
+            .subscribe((saveResponse: ISaveDetails) => {
+              if (saveResponse === null || saveResponse?.isSuccessful == false) {
+                this.snackBar.open('ERROR: ' + saveResponse?.errorMessage, 'Dismiss');
                 console.log('SaveConnectBaseVendor failed with error - ', response);
                 return;
               } else {
@@ -219,5 +239,71 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
             });
         }
       });
+  }
+
+  openProductDetailsDialog(
+    dataRow: IConnectBaseProducts,
+    editProduct: boolean
+  ) {
+    const dialogConfig = new MatDialogConfig();
+    dialogConfig.disableClose = false;
+    dialogConfig.autoFocus = false;
+    dialogConfig.minWidth = dialogConfig.width = "1200px";
+    dialogConfig.data = {
+      dataRow: dataRow,
+      editProduct: editProduct,
+    };
+
+    const dialogRef = this.dialog.open(ConnectBaseProductEditDialogComponent,dialogConfig);
+
+    dialogRef
+      .afterClosed()
+      .subscribe((response: ConnectBaseProductEditModel): void => {
+        if (typeof response !== 'undefined') {
+          const savedDetails =
+            response.mappingDetailsFormData as ConnectBaseProductEditModel;
+
+          savedDetails.editProduct = editProduct;
+          savedDetails.productCombinationID = !isEmpty(savedDetails.productCombinationID) ? savedDetails.productCombinationID : "0";
+
+          this.connectBaseMappingService
+            .saveConnectBaseProductDetails(savedDetails)
+            .subscribe((saveResponse: ISaveDetails) => {
+              if (saveResponse === null || saveResponse?.isSuccessful == false) 
+                {
+                this.snackBar.open('ERROR: ' + saveResponse?.errorMessage,'Dismiss');
+                console.log('saveConnectBaseProductDetails failed with error - ',response);
+                return;
+                } else {
+                this.snackBar.open(`Connect Base Product updated. Page will be refreshed.`,"Dismiss");
+                this.fetchMappingDetails();
+                }
+        });
+        }
+      });
+  }
+
+  hasInactiveDate(record: IConnectBaseMappingList): Boolean {
+    return (!isEmpty(record.providerInactiveDate) || !isEmpty(record.productInactiveDate));
+  }
+
+  reapplyFilter(pageToFilter: string) {
+    const event = new Event("input", {
+      bubbles: true,
+      cancelable: true,
+    });
+
+    if (pageToFilter == "ConnectBaseMapping") {
+      const inputElement = document.getElementById("filterInput") as HTMLInputElement;
+      inputElement.value = this.filterValue?.trim()?.toLowerCase();
+      inputElement.dispatchEvent(event);
+      this.applyFilter(event);
+    } else if (pageToFilter == "ConnectBaseVendor") {
+
+      const vendorInputElement = document.getElementById("vendorFilter") as HTMLInputElement;
+      vendorInputElement.value = this.vendorFilterValue?.trim()?.toLowerCase();
+      vendorInputElement.dispatchEvent(event);
+      this.applyVendorFilter(event);
+    }
   }
 }

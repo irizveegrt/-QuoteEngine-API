@@ -1,0 +1,61 @@
+<div mat-dialog-content style="overflow:hidden">
+  <div class="dialog-wrapper">
+    <div class="title">{{productDetails.connectBaseProductName}} Product Details</div>
+    <ng-template [ngIf]="isLoading===true">
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </ng-template>
+    <form [formGroup]="editConnectBaseProductFormGroup">
+      <div class="row my-4">
+        <div class="col-lg-6 mt-1">
+          <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
+            <input formControlName="connectBaseProductName" matInput maxlength="100" name="connectBaseProductName"
+              placeholder="Connect Base Access Media" required />
+          <mat-error *ngIf="editConnectBaseProductFormGroup.get('connectBaseProductName')?.invalid">{{getErrorMessage("connectBaseProductName")}}</mat-error>
+          </mat-form-field>         
+        </div>
+
+        <div class="col-lg-6 mt-1">
+          <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
+            <input formControlName="graniteProductGroup" matInput maxlength="100" name="graniteProductGroup"
+              placeholder="Granite Product Group" required />
+           <mat-error *ngIf="editConnectBaseProductFormGroup.get('graniteProductGroup')?.invalid">{{getErrorMessage("graniteProductGroup")}}</mat-error>
+          </mat-form-field>
+         
+        </div>
+        <div class="col-lg-6 mt-1">
+          <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
+            <input formControlName="graniteAccessType" matInput maxlength="100" name="graniteAccessType"
+              placeholder="Granite Access Type" required />
+          <mat-error *ngIf="editConnectBaseProductFormGroup.get('graniteAccessType')?.invalid">{{getErrorMessage("graniteAccessType")}}</mat-error>
+          </mat-form-field>
+         
+        </div>
+
+
+        <div class="col-lg-6 mt-1" *ngIf="editProduct">
+          <mat-form-field class="granite-material-form-width-date-control-100">
+            <input [errorStateMatcher]="matcher" [matDatepicker]="inactiveDate" formControlName="inactiveDate" matInput
+              name="inactiveDate" placeholder="Product InActive Date" maxlength="10" />
+            <mat-datepicker-toggle [for]="inactiveDate" matSuffix></mat-datepicker-toggle>
+            <mat-datepicker #inactiveDate></mat-datepicker>
+          </mat-form-field>
+        </div>
+
+        <div class="col-lg-12 mt-1">
+          <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
+            <input [errorStateMatcher]="matcher" formControlName="notes" matInput maxlength="100" name="notes"
+              placeholder="Notes" />
+          </mat-form-field>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div mat-dialog-actions style="display: flex; justify-content: space-between; align-items: center;">
+  <div>
+    <button mat-button class="btn btn-granite btn-granite-primary" (click)="saveClick()">{{ this.editProduct ? 'Save Product' : 'Add Product'}}</button>
+  </div>
+  <div>
+    <button mat-button class="btn btn-granite btn-granite-primary" (click)="close()">Close</button>
+  </div>
+</div>

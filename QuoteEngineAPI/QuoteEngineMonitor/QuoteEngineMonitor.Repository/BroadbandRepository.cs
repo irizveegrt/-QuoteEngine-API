@@ -186,21 +186,23 @@ namespace QuoteEngineMonitor.Repository
         /// <returns>Returns bool value based on the result.</returns>
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the process.</exception>
         /// <exception cref="Exception">Thrown when an error occurs during the process.</exception>
-        public async Task<bool> UpdateProviderMappings(ConnectBaseMappingUI savedDetails, EmployeeDto QuotingEngineUser)
-        {               
+        public async Task<SaveDetails> UpdateProviderMappings(ConnectBaseMappingEdit savedDetails, EmployeeDto QuotingEngineUser)
+        {
+            var response = new SaveDetails();
+
             try
             {
                 var p = new DynamicParameters();
-                p.Add("@ProviderMappingID", value: savedDetails.ProviderMappingID, dbType: DbType.Int64, direction: ParameterDirection.Input);               
+                p.Add("@ConnectBaseProductMappingID", value: savedDetails.ProviderMappingID, dbType: DbType.Int64, direction: ParameterDirection.Input);               
                 p.Add("@ProviderName", value: savedDetails.ProviderName, dbType: DbType.String, direction: ParameterDirection.Input);
                 p.Add("@ProductName", value: savedDetails.ProductName, dbType: DbType.String, direction: ParameterDirection.Input);
                 p.Add("@GraniteProvider", value: savedDetails.GraniteProvider, dbType: DbType.String, direction: ParameterDirection.Input);
                 p.Add("@GraniteProductGroup", value: savedDetails.GraniteProductGroup, dbType: DbType.String, direction: ParameterDirection.Input);
                 p.Add("@GraniteAccessType", value: savedDetails.GraniteAccessType, dbType: DbType.String, direction: ParameterDirection.Input);
                 p.Add("@InactiveDate", value: savedDetails.InactiveDate, dbType: DbType.DateTime, direction: ParameterDirection.Input);
-                p.Add("@ProductTech", value: savedDetails.ProductTech, dbType: DbType.String, direction: ParameterDirection.Input);
                 p.Add("@UpdatedBy", value: QuotingEngineUser.Id, dbType: DbType.String, direction: ParameterDirection.Input);
                 p.Add("@Notes", value: savedDetails.Notes, dbType: DbType.String, direction: ParameterDirection.Input);
+                p.Add("@EditMapping", value: savedDetails.EditMapping, dbType: (DbType?)SqlDbType.Bit, direction: ParameterDirection.Input);
                 p.Add("@ApplicationName", value: _databaseOptions.ApplicationName);
                 p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
                 p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
@@ -219,34 +221,45 @@ namespace QuoteEngineMonitor.Repository
                         _logger.LogError($"Error in Updating Connect Base Mapping Details - for ProviderMappingID: {savedDetails.ProviderMappingID}." +
                             $"Error Info:  " + $"  {errorInfo} Return Code: {errorCode}");
 
-                        return false;
+                        response.IsSuccessful = false;
+                        response.ErrorMessage = errorCode >= 100 ? errorInfo : "Save failed. Please try again.";                        
                     }
+                }
+                else
+                {
+                    response.IsSuccessful = true;
+                    response.ErrorMessage = "";
                 }
             }
             catch (SqlException ex)
             {
                 _logger.LogError($"Error in Updating Connect Base Mapping Details - for ProviderMappingID: {savedDetails.ProviderMappingID}." +
                                  $"{LoggingUtils.GetCallerName()} (8b6a2fa2-1616-4648-bbed-3e894cef2a65) SQL Exception Info: {ex.Message}");
-                return false;
+                response.IsSuccessful = false;
+                response.ErrorMessage = "Save failed. Please try again.";                
             }
             catch (NullReferenceException ex)
             {
                 _logger.LogError($"Error in Updating Connect Base Mapping Details - for ProviderMappingID: {savedDetails.ProviderMappingID}." +
                     $"{LoggingUtils.GetCallerName()} (b2b47207-b012-4fbf-b62e-baf680d4b3b7) Exception Info: Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                return false;
+                response.IsSuccessful = false;
+                response.ErrorMessage = "Save failed. Please try again.";               
             }
             catch (Exception ex)
             {
                 _logger.LogError($"Error in Updating Connect Base Mapping Details - for ProviderMappingID: {savedDetails.ProviderMappingID}." +
                     $"{LoggingUtils.GetCallerName()} (2c323ac8-2ccb-41e3-91d7-5acc807a5e2f) Exception Info: {ex.Message}");
-                return false;
+                response.IsSuccessful = false;
+                response.ErrorMessage = "Save failed. Please try again.";                
             }
-
-            return true;
+            
+            return response;
         }
 
-        public async Task<bool> UpdateVendorDatabase(ConnectBaseVendorUpdate savedDetails, EmployeeDto QuotingEngineUser)
+        public async Task<SaveDetails> UpdateVendorDatabase(ConnectBaseVendorUpdate savedDetails, EmployeeDto QuotingEngineUser)
         {
+            var response = new SaveDetails();
+
             try
             {
                 var p = new DynamicParameters();
@@ -256,6 +269,7 @@ namespace QuoteEngineMonitor.Repository
                 p.Add("@InactiveDate", value: savedDetails.InactiveDate, dbType: DbType.DateTime, direction: ParameterDirection.Input);
                 p.Add("@UpdatedBy", value: QuotingEngineUser.Id, dbType: DbType.String, direction: ParameterDirection.Input);
                 p.Add("@Notes", value: savedDetails.Notes, dbType: DbType.String, direction: ParameterDirection.Input);
+                p.Add("@EditVendor", value: savedDetails.EditVendor, dbType: (DbType?)SqlDbType.Bit, direction: ParameterDirection.Input);
                 p.Add("@ApplicationName", value: _databaseOptions.ApplicationName);
                 p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
                 p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
@@ -274,30 +288,106 @@ namespace QuoteEngineMonitor.Repository
                         _logger.LogError($"Error in Updating Connect Base Vendor Details - for ProviderMappingID: {savedDetails.ProviderMappingID}." +
                             $"Error Info:  " + $"  {errorInfo} Return Code: {errorCode}");
 
-                        return false;
+                        response.IsSuccessful = false;
+                        response.ErrorMessage = errorCode >= 100 ? errorInfo : "Save failed. Please try again.";
                     }
+                }
+                else
+                {
+                    response.IsSuccessful = true;
+                    response.ErrorMessage = "";
                 }
             }
             catch (SqlException ex)
             {
                 _logger.LogError($"Error in Updating Connect Base Vendor Details - for ProviderMappingID: {savedDetails.ProviderMappingID}." +
                                  $"{LoggingUtils.GetCallerName()} (051fa3f1-8c9b-49c9-93ff-7b244df78c62) SQL Exception Info: {ex.Message}");
-                return false;
+                response.IsSuccessful = false;
+                response.ErrorMessage = "Save failed. Please try again.";
             }
             catch (NullReferenceException ex)
             {
                 _logger.LogError($"Error in Updating Connect Base Vendor Details - for ProviderMappingID: {savedDetails.ProviderMappingID}." +
                     $"{LoggingUtils.GetCallerName()} (6aac39e4-dc62-437a-b689-d35271919a0c) Exception Info: Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
-                return false;
+                response.IsSuccessful = false;
+                response.ErrorMessage = "Save failed. Please try again.";
             }
             catch (Exception ex)
             {
                 _logger.LogError($"Error in Updating Connect Base Vendor Details - for ProviderMappingID: {savedDetails.ProviderMappingID}." +
                     $"{LoggingUtils.GetCallerName()} (8f69b086-4df4-4d5d-a99d-70d0eca2b90e) Exception Info: {ex.Message}");
-                return false;
+                response.IsSuccessful = false;
+                response.ErrorMessage = "Save failed. Please try again.";
+            }
+           
+            return response;
+        }
+
+        public async Task<SaveDetails> UpdateProductDatabase(ConnectBaseProductUpdate savedDetails, EmployeeDto QuotingEngineUser)
+        {
+            var response = new SaveDetails();
+
+            try
+            {
+                var p = new DynamicParameters();
+                p.Add("@ProductCombinationID", value: savedDetails.ProductCombinationID, dbType: DbType.Int64, direction: ParameterDirection.Input);
+                p.Add("@ConnectBaseProductName", value: savedDetails.ConnectBaseProductName, dbType: DbType.String, direction: ParameterDirection.Input);
+                p.Add("@GraniteProductGroup", value: savedDetails.GraniteProductGroup, dbType: DbType.String, direction: ParameterDirection.Input);
+                p.Add("@GraniteAccessType", value: savedDetails.GraniteAccessType, dbType: DbType.String, direction: ParameterDirection.Input);
+                p.Add("@InactiveDate", value: savedDetails.InactiveDate, dbType: DbType.DateTime, direction: ParameterDirection.Input);
+                p.Add("@UpdatedBy", value: QuotingEngineUser.Id, dbType: DbType.String, direction: ParameterDirection.Input);
+                p.Add("@Notes", value: savedDetails.Notes, dbType: DbType.String, direction: ParameterDirection.Input);
+                p.Add("@EditProduct", value: savedDetails.EditProduct, dbType: (DbType?)SqlDbType.Bit, direction: ParameterDirection.Input);
+                p.Add("@ApplicationName", value: _databaseOptions.ApplicationName);
+                p.Add("@MachineName", value: "", DbType.String, size: 100, direction: ParameterDirection.Input);
+                p.Add("@ErrInfo", dbType: DbType.String, size: 4000, direction: ParameterDirection.Output);
+                p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+                using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+                await cnn.ExecuteAsync("[Serviceability].[UpdateConnectBaseProduct]", param: p, commandType: CommandType.StoredProcedure, commandTimeout: 600);
+
+                if (p.Get<dynamic>("@ReturnCode") != null)
+                {
+                    int errorCode = p.Get<int>("@ReturnCode");
+                    string errorInfo = p.Get<string>("@ErrInfo");
+                    if (errorCode != 0)
+                    {
+                        _logger.LogError($"Error in Updating Connect Base Product Details - for ProductCombinatID: {savedDetails.ProductCombinationID}." +
+                            $"Error Info:  " + $"  {errorInfo} Return Code: {errorCode}");
+
+                        response.IsSuccessful = false;
+                        response.ErrorMessage = errorCode >= 100 ? errorInfo : "Save failed. Please try again.";
+                    }
+                }
+                else
+                {
+                    response.IsSuccessful = true;
+                    response.ErrorMessage = "";
+                }
+            }
+            catch (SqlException ex)
+            {
+                _logger.LogError($"Error in Updating Connect Base Product Details - for ProductCombinatID: {savedDetails.ProductCombinationID}." +
+                                 $"{LoggingUtils.GetCallerName()} (051fa3f1-8c9b-49c9-93ff-7b244df78c62) SQL Exception Info: {ex.Message}");
+                response.IsSuccessful = false;
+                response.ErrorMessage = "Save failed. Please try again.";
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError($"Error in Updating Connect Base Product Details - for ProductCombinatID: {savedDetails.ProductCombinationID}." +
+                    $"{LoggingUtils.GetCallerName()} (6aac39e4-dc62-437a-b689-d35271919a0c) Exception Info: Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}");
+                response.IsSuccessful = false;
+                response.ErrorMessage = "Save failed. Please try again.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error in Updating Connect Base Product Details - for ProductCombinatID: {savedDetails.ProductCombinationID}." +
+                    $"{LoggingUtils.GetCallerName()} (8f69b086-4df4-4d5d-a99d-70d0eca2b90e) Exception Info: {ex.Message}");
+                response.IsSuccessful = false;
+                response.ErrorMessage = "Save failed. Please try again.";
             }
 
-            return true;
+            return response;
         }
 
         #region Fields
