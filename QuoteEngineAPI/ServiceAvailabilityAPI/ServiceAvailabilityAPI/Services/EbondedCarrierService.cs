@@ -6383,7 +6383,7 @@ namespace EbondedCarrier.Services
                 string traceId = string.Empty;
                 string transactionId = string.Empty;
 
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < 3; i++)
                 {
                     try
                     {
@@ -6457,10 +6457,9 @@ namespace EbondedCarrier.Services
                             }
                             else
                             {
-                                var errorPrequal = JsonConvert.DeserializeObject<ATTV2.ErrorPrequalResponse>(stringResponse);
-                                dto.PrequalResponse = errorPrequal;
+                                dto.PrequalResponse = stringResponse;
                                 dto.Status = "failed";
-                                logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(errorPrequal)}";
+                                logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(stringResponse)}";
                             }
 
                             _logger.LogInformation(logResponseString);
