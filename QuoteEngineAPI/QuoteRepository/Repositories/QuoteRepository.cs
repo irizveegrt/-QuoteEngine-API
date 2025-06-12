@@ -1230,11 +1230,15 @@ where qr.QuoteRequestID = @QuoteRequestID"
                                     uploadSpeedInMBPS = uploadSpeedAndUnit.getSpeedInMbps();
                                 }
                             }
-                            else //Single speed e.g 1000MBPS 0r 1000M
+                            else  //Single speed e.g 1000MBPS 0r 1000M
                             {
                                 var speedAndUnit = new GraniteSpeedAndUnit(productSpeedNoSpace);
                                 downloadSpeedInMBPS = speedAndUnit.getSpeedInMbps();
-                                uploadSpeedInMBPS = downloadSpeedInMBPS;
+
+                                if (req?.OneIntake == null || req?.OneIntake == false)
+                                {
+                                    uploadSpeedInMBPS = downloadSpeedInMBPS;
+                                }
                             }
                         }
                         catch (Exception)

@@ -970,6 +970,7 @@
             The Access Type for Epik OneIntake
             </summary>
         </member>
+        <!-- Badly formed XML comment ignored for member "P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.AccessType2" -->
         <member name="P:EventBus.Messages.Events.OneIntakeNetworkIntelligenceApiV6Location.ProductCodeDesc">
             <summary>
             For Epik OneIntake Quotes
