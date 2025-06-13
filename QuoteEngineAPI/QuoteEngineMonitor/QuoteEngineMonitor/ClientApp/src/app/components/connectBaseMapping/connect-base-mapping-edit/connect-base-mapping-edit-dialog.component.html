@@ -1,77 +1,95 @@
 <div mat-dialog-content style="overflow:hidden">
   <div class="dialog-wrapper">
-    <div class="title">Connect Base Mapping Details</div>
+    <div class="title">{{mappingDetails.providerName}} Mapping Details</div>
+    <ng-template [ngIf]="isLoading===true">
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </ng-template>
     <form [formGroup]="editConnectBaseMappingFormGroup">
-      <div class="row my-4">
+    <div class="row my-4">
+      <div class="col-lg-6 mt-1">
+        <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
+          <input formControlName="providerName" matInput maxlength="100" name="providerName" required
+                placeholder="Provider Name" type="text"[matAutocomplete]="providerNameAutoComplete" (blur)="setGraniteProviderName()">
+            <mat-autocomplete autoActiveFirstOption #providerNameAutoComplete="matAutocomplete">
+              <mat-option *ngFor="let option of filteredProviderNameOptions | async"
+                          [value]="option">
+                {{option}}
+              </mat-option>
+            </mat-autocomplete>
+            <mat-error *ngIf="editConnectBaseMappingFormGroup.get('providerName')?.invalid">{{getErrorMessage("providerName")}}</mat-error>
+          </mat-form-field>
+        </div>   
 
         <div class="col-lg-6 mt-1">
           <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
-            <input [errorStateMatcher]="matcher" formControlName="providerName" matInput maxlength="100"
-              name="providerName" placeholder="Provider Name"  />            
+            <input formControlName="graniteProvider" matInput maxlength="100" required
+                   name="graniteProvider" placeholder="Granite Provider" />
           </mat-form-field>
         </div>
 
-        <div class="col-lg-6 mt-1">
-          <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
-            <input [errorStateMatcher]="matcher" formControlName="productName" matInput maxlength="100"
-              name="productName" placeholder="Product Name"  />          
+        <div class="col-lg-2 mt-1">
+          <mat-form-field>
+            <mat-label>Access Media</mat-label>
+            <mat-select formControlName="productName" (selectionChange)="productNameChange($event)">
+              <mat-option *ngFor="let product of connectBaseProducts | uniqueProductName" [value]="product.connectBaseProductName">{{product.connectBaseProductName}}</mat-option>
+            </mat-select>
           </mat-form-field>
         </div>
 
-
-        <div class="col-lg-6 mt-1">
-          <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
-            <input [errorStateMatcher]="matcher" formControlName="graniteProvider" matInput maxlength="100"
-              name="graniteProvider" placeholder="Granite Provider"  />          
+        <div class="col-lg-2 mt-1">
+          <mat-form-field>
+            <mat-label>Granite Product Group</mat-label>
+            <mat-select formControlName="graniteProductGroup" [errorStateMatcher]="matcher" required (selectionChange)="productNameChange($event)">
+              <mat-option *ngFor="let productGroup of allowedGraniteProductGroups" [value]="productGroup">{{productGroup}}</mat-option>
+            </mat-select>
+            <mat-error *ngIf="editConnectBaseMappingFormGroup.get('graniteProductGroup')?.invalid">{{getErrorMessage("graniteProductGroup")}}</mat-error>
           </mat-form-field>
         </div>
 
-        <div class="col-lg-6 mt-1">
-          <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
-            <input [errorStateMatcher]="matcher" formControlName="graniteProductGroup" matInput maxlength="100"
-              name="graniteProductGroup" placeholder="Granite Product Group"
-               />         
+        <div class="col-lg-2 mt-1">
+          <mat-form-field>
+            <mat-label>Granite Access Type</mat-label>
+            <mat-select formControlName="graniteAccessType" [errorStateMatcher]="matcher" required>
+              <mat-option *ngFor="let accessType of allowedGraniteAccessTypes" [value]="accessType">{{accessType}}</mat-option>
+            </mat-select>
+            <mat-error *ngIf="editConnectBaseMappingFormGroup.get('graniteAccessType')?.invalid">{{getErrorMessage("graniteAccessType")}}</mat-error>
           </mat-form-field>
         </div>
 
-        <div class="col-lg-6 mt-1">
-          <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
-            <input [errorStateMatcher]="matcher" formControlName="graniteAccessType" matInput maxlength="100"
-              name="graniteAccessType" placeholder="Granite Access Type"
-               />          
-          </mat-form-field>
-        </div>
-      
-        <div class="col-lg-6 mt-1">
+        <div class="col-lg-6 mt-1" *ngIf="editMapping">
           <mat-form-field class="granite-material-form-width-date-control-100">
             <input [errorStateMatcher]="matcher" [matDatepicker]="inactiveDate" formControlName="inactiveDate" matInput
-              name="inactiveDate" placeholder="Inactive Date" maxlength="10" />
+                   name="inactiveDate" placeholder="Mapping InActive Date" maxlength="10" />
             <mat-datepicker-toggle [for]="inactiveDate" matSuffix></mat-datepicker-toggle>
-            <mat-datepicker #inactiveDate></mat-datepicker>           
-          </mat-form-field>
-        </div>
-
-        <div class="col-lg-12 mt-1">
-          <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
-            <input [errorStateMatcher]="matcher" formControlName="productTech" matInput maxlength="1000"
-              name="productTech" placeholder="Product Tech"  />          
+            <mat-datepicker #inactiveDate></mat-datepicker>
           </mat-form-field>
         </div>
 
         <div class="col-lg-12 mt-1">
           <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
             <input [errorStateMatcher]="matcher" formControlName="notes" matInput maxlength="100" name="notes"
-              placeholder="Notes"  />         
+                   placeholder="Notes" />
           </mat-form-field>
+        </div>
+
+        <div class="col-lg-2 mt-1" *ngIf="editMapping">
+          <section formGroup="mappingDetails">
+            <mat-checkbox
+                          formControlName="ebondedCarrier"
+                          [checked]="getBoolean(editConnectBaseMappingFormGroup.get('ebondedCarrier')?.value)"                         
+                          disabled
+            >
+              Ebonded Carrier
+            </mat-checkbox>          
+          </section>
         </div>
       </div>
     </form>
   </div>
 </div>
-
 <div mat-dialog-actions style="display: flex; justify-content: space-between; align-items: center;">
-  <div>
-    <button mat-button class="btn btn-granite btn-granite-primary" (click)="saveClick()">Save</button>
+  <div >
+    <button *ngIf="!readOnly" mat-button class="btn btn-granite btn-granite-primary" (click)="saveClick()">{{ this.editMapping ? 'Save Mapping' : 'Add Mapping'}}</button>
   </div>
   <div>
     <button mat-button class="btn btn-granite btn-granite-primary" (click)="close()">Close</button>

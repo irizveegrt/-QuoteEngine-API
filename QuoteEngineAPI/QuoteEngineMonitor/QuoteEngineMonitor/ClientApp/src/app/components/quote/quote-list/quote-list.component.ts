@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
 
 import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
 import { MatDatepickerInputEvent } from '@angular/material/datepicker';
@@ -16,12 +16,13 @@ import { QuoteService } from '../quote.service';
   templateUrl: './quote-list.component.html',
   styleUrls: ['./quote-list.component.css', '../../../app-granite.component.css'],
 })
-export class QuoteListComponent implements AfterViewInit,OnInit {
-
-  constructor(private quoteService: QuoteService, private dialog: MatDialog, private snackBar: MatSnackBar) {
+export class QuoteListComponent implements OnInit {
+  
+  constructor(private quoteService: QuoteService, private dialog: MatDialog, private snackBar: MatSnackBar, private readonly changeDetectorRef: ChangeDetectorRef) {
       // NOP. 
   }
 
+  public isLoading = false;
   quoteStatusList: KeyValuePair<number, string>[] = [];
   allQuotes: IQuoteRequest[] = [];
   dataSource!: MatTableDataSource<IQuoteRequest>;
@@ -41,28 +42,37 @@ export class QuoteListComponent implements AfterViewInit,OnInit {
   ngOnInit() {
     this.startDate.setDate(this.today.getDate() - 7);
     this.savedStartDate = new Date(this.startDate);
-
+    this.loadQuotes(this.startDate, this.endDate);
   }
-  ngAfterViewInit() { this.loadQuotes(this.startDate, this.endDate); }
 
   showSnackbar(msg: string, panelClass?:string, duration?:number) { this.snackBar.open(msg, 'Dismiss', { verticalPosition: 'top', panelClass:panelClass? panelClass: "", duration:(1000*(duration? duration: 4)) }); }
 
   loadQuotes(startDate?: Date, endDate?: Date) {
+    this.isLoading = true;
     this.quoteService.getAllQuoteStatusList("Quote Request").subscribe(
       data => {
         this.quoteStatusList = data;
+        this.isLoading = false;
+        this.changeDetectorRef.detectChanges();
       },
-      error => { console.log("_quoteService.getAllQuoteStatusList failed", error); }
+      error => {
+        console.log("_quoteService.getAllQuoteStatusList failed", error);
+        this.isLoading = false;
+      }
     );  
 
 
     this.quoteService.getQuotes(startDate, endDate).subscribe(
       data => {
-        this.allQuotes = data;  // console.log("this.allQuotes", this.allQuotes);
+        this.allQuotes = data;
         this.dataSource = new MatTableDataSource<IQuoteRequest>(this.allQuotes);
         this.dataSource.sort = this.sort;
+        this.isLoading = false;
       },
-      error => { console.log("_quoteService.getQuotes failed", error); }
+      error => {
+        console.log("_quoteService.getQuotes failed", error);
+        this.isLoading = false;
+      }
     );  
   }
 

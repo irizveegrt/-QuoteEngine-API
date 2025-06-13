@@ -1,0 +1,12 @@
+.dialog-wrapper {
+  padding-bottom: 0px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.mat-dialog-actions {
+  padding-bottom: 30px;
+}

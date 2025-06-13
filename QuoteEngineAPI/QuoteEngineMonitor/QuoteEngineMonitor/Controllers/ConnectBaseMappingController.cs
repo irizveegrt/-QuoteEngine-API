@@ -31,16 +31,48 @@ namespace QuoteEngineMonitor.Controllers
         public async Task<IEnumerable<ConnectBaseMappingUI>> GetConnectBaseMapping()
         {
             return await _broadbandRepository.GetProviderMappingsFromStoredProc();
-        }   
+        }
+
+        [HttpGet("getConnectBaseVendors")]
+        public async Task<IEnumerable<ConnectBaseVendors>> GetConnectBaseVendors()
+        {
+            return await _broadbandRepository.GetConnectBaseVendors();
+        }
+
+        [HttpGet("getConnectBaseProducts")]
+        public async Task<IEnumerable<ConnectBaseProducts>> GetConnectBaseProducts()
+        {
+            return await _broadbandRepository.GetConnectBaseProducts();
+        }
 
         [HttpPost("updateMappingDetails")]
-        public async Task<Boolean> UpdateProviderMappings([FromBody] ConnectBaseMappingUI mappingDetails)
+        public async Task<SaveDetails> UpdateProviderMappings([FromBody] ConnectBaseMappingEdit mappingDetails)
         {
-            bool updateSuccessful = await _broadbandRepository.UpdateProviderMappings(mappingDetails, ApplicationUser);
+            SaveDetails savedDetails = await _broadbandRepository.UpdateProviderMappings(mappingDetails, ApplicationUser);
 
-            if(updateSuccessful) SendRefreshMessage();           
+            if((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();           
 
-            return updateSuccessful;
+            return savedDetails;
+        }
+
+        [HttpPost("updateVendorDetails")]
+        public async Task<SaveDetails> UpdateVendorDetails([FromBody] ConnectBaseVendorUpdate vendorDetails)
+        {
+            SaveDetails savedDetails = await _broadbandRepository.UpdateVendorDatabase(vendorDetails, ApplicationUser);
+
+            if ((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();
+
+            return savedDetails;
+        }
+
+        [HttpPost("updateProductDetails")]
+        public async Task<SaveDetails> UpdateProductDetails([FromBody] ConnectBaseProductUpdate productDetails)
+        {
+            SaveDetails savedDetails = await _broadbandRepository.UpdateProductDatabase(productDetails, ApplicationUser);
+
+            if ((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();
+
+            return savedDetails;
         }
 
         private async void SendRefreshMessage()

@@ -8,9 +8,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using Domain.Configuration;
 using Domain.Model;
-using DomainQE.Models;
 using Domain.Repositories;
 using Domain.SARepositories.Extensions;
+using DomainQE.Models;
 using Elastic.Apm.Api;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -673,7 +673,9 @@ namespace ServiceAvailabilityAPI.Repositories
                                             "GraniteAccessType"
                                         ),
                                         GraniteVendor = sqlDataReader.GetStringEx("GraniteVendor"),
-                                        GraniteProductAlias = sqlDataReader.GetStringEx("ProductAlias"),
+                                        GraniteProductAlias = sqlDataReader.GetStringEx(
+                                            "ProductAlias"
+                                        ),
                                         MarketType = marketType,
                                         BusinessUnit = sqlDataReader.GetStringEx(
                                             "QuoteBusinessUnit"
@@ -1207,6 +1209,113 @@ namespace ServiceAvailabilityAPI.Repositories
         }
 
         /// <summary>
+        /// Updates the PIM Response Table for OneIntake BB Quotes. Updates the BBIsAdditionalSpeed based on AccessType 1/2
+        /// </summary>
+        /// <param name="quoteRequestLocationProductID">The ID of the Quote Request Location Product ID</param>
+        /// <returns>A bool if the SQL DB Sproc ran sucessfully</returns>
+        public async Task<bool> OneIntakeBBUpdateDefaultFlag(int quoteRequestLocationProductID)
+        {
+            bool success = false;
+
+            try
+            {
+                using (
+                    SqlConnection sqlConnection = new SqlConnection(
+                        _databaseOptions.QuotingConnectionString
+                    )
+                )
+                {
+                    using (
+                        SqlCommand sqlCommand = new SqlCommand(
+                            "[Serviceability].[UpdateOneIntakeBB]",
+                            sqlConnection
+                        )
+                        {
+                            CommandType = CommandType.StoredProcedure,
+                            CommandTimeout = 600,
+                        }
+                    )
+                    {
+                        sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter(
+                                "QuoteLocationProductID",
+                                quoteRequestLocationProductID
+                            )
+                        );
+
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter("MachineName", DBNull.Value)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                            }
+                        );
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter("AppCorrelationID", DBNull.Value)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                            }
+                        );
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter("ApplicationName", _databaseOptions.ApplicationName)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                                Size = 100,
+                            }
+                        );
+                        SqlParameter errInfoOut = sqlCommand.Parameters.Add(
+                            new SqlParameter
+                            {
+                                ParameterName = "ErrInfo",
+                                SqlDbType = SqlDbType.VarChar,
+                                Direction = ParameterDirection.Output,
+                                Size = -1,
+                            }
+                        );
+                        SqlParameter returnCodeOut = sqlCommand.Parameters.Add(
+                            new SqlParameter
+                            {
+                                ParameterName = "ReturnCode",
+                                SqlDbType = SqlDbType.Int,
+                                Direction = ParameterDirection.Output,
+                            }
+                        );
+
+                        await sqlConnection.OpenAsync();
+                        await sqlCommand.ExecuteNonQueryAsync();
+
+                        if (
+                            errInfoOut.Value != DBNull.Value
+                            && !string.IsNullOrEmpty(errInfoOut.Value.ToString())
+                        )
+                        {
+                            throw new Exception(errInfoOut.Value.ToString());
+                        }
+                        else
+                        {
+                            success = true;
+                        }
+                            
+                    }
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (f393856c-9f29-40c5-a3fc-fe35e45e179a) [{quoteRequestLocationProductID}], Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (47fc9f7f-32c7-40a4-b475-e13e638d0b3f) [{quoteRequestLocationProductID}], Exception: {ex.Message}"
+                );
+            }
+
+            return success;
+        }
+
+        /// <summary>
         /// Asynchronously retrieves a list of preferred broadband response products based on the given quote request location product ID.
         /// </summary>
         /// <param name="quoteRequestLocationProductID">The quote request location product ID used to filter the preferred products.</param>
@@ -1582,17 +1691,33 @@ namespace ServiceAvailabilityAPI.Repositories
             bsDataTable.Columns.Add("MaxDownload", typeof(decimal));
             bsDataTable.Columns.Add("MaxUpload", typeof(decimal));
 
-            #endregion          
+            #endregion
 
-            string BuildingSilverBuildingConnectionStatus(string BuildingSilverResponse, ProviderMappingDto providerMap = null,BuildingSilverApiResponseResult bsResult = null)
+            string BuildingSilverBuildingConnectionStatus(
+                string BuildingSilverResponse,
+                ProviderMappingDto providerMap = null,
+                BuildingSilverApiResponseResult bsResult = null
+            )
             {
                 if (IsProviderConsolidated(bsResult?.provider, providerMap?.GraniteProvider))
                 {
-                    if (StringHelper.CompareString(bsResult?.customField?.pon, "Active", StringHelper.ComparisonType.Equals))
+                    if (
+                        StringHelper.CompareString(
+                            bsResult?.customField?.pon,
+                            "Active",
+                            StringHelper.ComparisonType.Equals
+                        )
+                    )
                     {
                         BuildingSilverResponse = "OnNet";
                     }
-                    else if (StringHelper.CompareString(bsResult?.customField?.pon, "Augment", StringHelper.ComparisonType.Equals))
+                    else if (
+                        StringHelper.CompareString(
+                            bsResult?.customField?.pon,
+                            "Augment",
+                            StringHelper.ComparisonType.Equals
+                        )
+                    )
                     {
                         BuildingSilverResponse = "NearNet";
                     }
@@ -1615,7 +1740,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     "CONSOLIDATED COMMUNICATIONS",
                     "FAIRPOINT",
                     "CONSOLIDATED",
-                };               
+                };
 
                 return validProviders.Contains(provider?.ToUpper())
                     || validProviders.Contains(graniteProvider?.ToUpper());
@@ -1633,7 +1758,13 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["QuoteLocationID"] = bsResponse.QuoteRequestLocationId;
                 string saveProductType = productType;
 
-                if (StringHelper.CompareString(saveProductType, "Grid", StringHelper.ComparisonType.Contains))
+                if (
+                    StringHelper.CompareString(
+                        saveProductType,
+                        "Grid",
+                        StringHelper.ComparisonType.Contains
+                    )
+                )
                 {
                     saveProductType = "Grid";
                 }
@@ -1649,7 +1780,11 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["Longitude"] = bsResult.longitude;
                 row["BuildingCategory"] = bsResult.buildingCategory.FirstOrDefault();
                 row["NetworkBuildStatus"] = bsResult.networkBuildStatus;
-                row["BuildingConnectionStatus"] = BuildingSilverBuildingConnectionStatus(bsResult.buildingConnectionStatus, providerMap, bsResult);
+                row["BuildingConnectionStatus"] = BuildingSilverBuildingConnectionStatus(
+                    bsResult.buildingConnectionStatus,
+                    providerMap,
+                    bsResult
+                );
                 row["ClliCode"] = bsResult.cllicode;
                 row["LataName"] = bsResult.lata;
 
@@ -1693,14 +1828,26 @@ namespace ServiceAvailabilityAPI.Repositories
                     row["ReadFlag"] = "t";
 
                     row["GridLevelTier"] = bsResult.customPricingZone;
-                }               
+                }
 
                 if (IsProviderConsolidated(bsResult?.provider, providerMap?.GraniteProvider))
                 {
-                    if (StringHelper.CompareString(bsResult?.customField?.pon, "Active", StringHelper.ComparisonType.Equals) ||
-                        StringHelper.CompareString(bsResult?.customField?.pon, "Augment", StringHelper.ComparisonType.Equals))
+                    if (
+                        StringHelper.CompareString(
+                            bsResult?.customField?.pon,
+                            "Active",
+                            StringHelper.ComparisonType.Equals
+                        )
+                        || StringHelper.CompareString(
+                            bsResult?.customField?.pon,
+                            "Augment",
+                            StringHelper.ComparisonType.Equals
+                        )
+                    )
                     {
-                        GraniteSpeedAndUnit convertedMaxBandwidth = new GraniteSpeedAndUnit(bsResult?.customField?.max_bandwidth.ToString() + "M");
+                        GraniteSpeedAndUnit convertedMaxBandwidth = new GraniteSpeedAndUnit(
+                            bsResult?.customField?.max_bandwidth.ToString() + "M"
+                        );
                         var speedInKbps = convertedMaxBandwidth.getSpeedInKbps();
 
                         row["MaxDownload"] = speedInKbps;
@@ -1711,28 +1858,36 @@ namespace ServiceAvailabilityAPI.Repositories
             bool blnGraniteTelcomAdded = false;
             foreach (BuildingSilverApiResponseResult bsResult in bsResponse.Body.results)
             {
-                ProviderMappingDto foundVendor = providerMapping
-                    .Where(p => p.ProviderName?.ToLower() == bsResult.provider?.ToLower())
+                ProviderMappingDto foundProduct = providerMapping
+                    .Where(p =>
+                        p.ProviderName?.ToLower() == bsResult.provider?.ToLower()
+                        && bsResult.accessMediums != null
+                        && p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
+                    )
                     .FirstOrDefault();
 
-                ProviderMappingDto foundProduct = null;
-
-                if (foundVendor != null)
+                if (
+                    foundProduct == null
+                    && providerMapping
+                        .Where(z =>
+                            StringHelper.CompareString(
+                                bsResult.provider,
+                                z.ProviderName,
+                                StringHelper.ComparisonType.Equals
+                            ) && z.EbondedCarrier
+                        )
+                        .FirstOrDefault() != null
+                )
                 {
-                    if (foundVendor.EbondedCarrier && !StringHelper.CompareString(productType, "Grid", StringHelper.ComparisonType.Contains))
-                    {
-                        foundProduct = foundVendor;
-                    }
-                    else
-                    {
-                        foundProduct = providerMapping
-                            .Where(p =>
-                                p.ProviderName?.ToLower() == bsResult.provider?.ToLower()
-                                && bsResult.accessMediums != null
-                                && p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
-                            )
-                            .FirstOrDefault();
-                    }
+                    foundProduct = providerMapping
+                        .Where(z =>
+                            StringHelper.CompareString(
+                                bsResult.provider,
+                                z.ProviderName,
+                                StringHelper.ComparisonType.Equals
+                            ) && z.EbondedCarrier
+                        )
+                        .FirstOrDefault();
                 }
 
                 if (
@@ -2017,7 +2172,10 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["Latitude"] = location.Latitude;
                 row["Longitude"] = location.Longitude;
                 row["NiProductType"] = null; // niResponse.IsSuccessful? telco.Type: null;
-                row["Provider"] = broadbandResult != null ? broadbandResult.ProviderName : isEbondedCarrierProvider ? NIProviderName : null;
+                row["Provider"] =
+                    broadbandResult != null ? broadbandResult.ProviderName
+                    : isEbondedCarrierProvider ? NIProviderName
+                    : null;
                 row["BuildingClli"] = // niResponse.IsSuccessful? telco.BuildingClli: null;
                     row["SWCClli"] = // niResponse.IsSuccessful? telco.SwcClli: null;
                     row["LataName"] = // niResponse.IsSuccessful? telco.Lata: null;
@@ -2066,12 +2224,16 @@ namespace ServiceAvailabilityAPI.Repositories
                 //row["GraniteProductType"]		 = "SERVICE";
                 row["GraniteProductDescription"] = "INTERNET ACCESS";
                 row["GraniteProductGroup"] =
-                    broadbandResult == null ? (isEbondedCarrierProvider ? providerMap.GraniteProductGroup : null) : providerMap.GraniteProductGroup; // Teleco.lec specialization.
+                    broadbandResult == null
+                        ? (isEbondedCarrierProvider ? providerMap.GraniteProductGroup : null)
+                        : providerMap.GraniteProductGroup; // Teleco.lec specialization.
                 row["GraniteProductDetail1"] = null;
                 row["GraniteProductDetail2"] = "Monthly Service";
                 row["GraniteProductDetail3"] = null;
                 row["GraniteAccessType"] =
-                    broadbandResult == null ? (isEbondedCarrierProvider ? providerMap.GraniteAccessType : null) : providerMap.GraniteAccessType; // Teleco.lec specialization.
+                    broadbandResult == null
+                        ? (isEbondedCarrierProvider ? providerMap.GraniteAccessType : null)
+                        : providerMap.GraniteAccessType; // Teleco.lec specialization.
                 row["GraniteVendor"] = providerMap.GraniteProvider;
                 row["GraniteSpeed"] = null;
                 row["GraniteSpeedUnit"] = null;
@@ -2083,30 +2245,35 @@ namespace ServiceAvailabilityAPI.Repositories
                 if (string.IsNullOrWhiteSpace(broadbandResult.ProviderName))
                     continue;
 
-                ProviderMappingDto foundInternetProvider = providerMapping
+                ProviderMappingDto foundInternetProduct = providerMapping
                     .Where(p =>
                         p.ProviderName?.ToLower() == broadbandResult.ProviderName?.ToLower()
+                        && p.ProductName?.ToLower() == broadbandResult.AccessMedia?.ToLower()
                     )
                     .FirstOrDefault();
 
-                ProviderMappingDto foundInternetProduct = null;
-
-                if (foundInternetProvider != null)
+                if (
+                    foundInternetProduct == null
+                    && providerMapping
+                        .Where(z =>
+                            StringHelper.CompareString(
+                                broadbandResult.ProviderName,
+                                z.ProviderName,
+                                StringHelper.ComparisonType.Equals
+                            ) && z.EbondedCarrier
+                        )
+                        .FirstOrDefault() != null
+                )
                 {
-                    if (foundInternetProvider.EbondedCarrier)
-                    {
-                        foundInternetProduct = foundInternetProvider;
-                    }
-                    else
-                    {
-                        foundInternetProduct = providerMapping
-                            .Where(p =>
-                                p.ProviderName?.ToLower() == broadbandResult.ProviderName?.ToLower()
-                                && p.ProductName?.ToLower()
-                                    == broadbandResult.AccessMedia?.ToLower()
-                            )
-                            .FirstOrDefault();
-                    }
+                    foundInternetProduct = providerMapping
+                        .Where(z =>
+                            StringHelper.CompareString(
+                                broadbandResult.ProviderName,
+                                z.ProviderName,
+                                StringHelper.ComparisonType.Equals
+                            ) && z.EbondedCarrier
+                        )
+                        .FirstOrDefault();
                 }
 
                 if (foundInternetProduct == null)
@@ -2204,18 +2371,38 @@ namespace ServiceAvailabilityAPI.Repositories
 
                 if (foundProviders.Contains(foundInternetProvider))
                 {
-                    _logger.LogWarning("Provider already accounted for [" + providerName + "]" + ", skipping...");
+                    _logger.LogWarning(
+                        "Provider already accounted for [" + providerName + "]" + ", skipping..."
+                    );
                     continue;
                 }
 
-                if (foundInternetProvider.EbondedCarrier)
+                if (
+                    foundInternetProvider.EbondedCarrier
+                    && foundProviders
+                        .Where(x =>
+                            StringHelper.CompareString(
+                                x.ProviderName,
+                                providerName,
+                                StringHelper.ComparisonType.Equals
+                            )
+                        )
+                        .FirstOrDefault() == null
+                )
                 {
                     foundProviders.Add(foundInternetProvider);
-                    NIAddDataRow(foundInternetProvider, null, isEbondedCarrierProvider: true, NIProviderName: providerName);
+                    NIAddDataRow(
+                        foundInternetProvider,
+                        null,
+                        isEbondedCarrierProvider: true,
+                        NIProviderName: providerName
+                    );
                 }
                 else
                 {
-                    _logger.LogWarning("Provider not ebonded carrier [" + providerName + "]" + ", skipping...");
+                    _logger.LogWarning(
+                        "Provider not ebonded carrier [" + providerName + "]" + ", skipping..."
+                    );
                 }
             }
             #endregion

@@ -162,6 +162,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 returnEventData.CompanyID = context.Message.CompanyID;
                 returnEventData.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
+                List<Task<bool>> updateFlagTasks = new List<Task<bool>>();
+
                 #region pim - FindCheapeastProduct and cms invocation
 
                 //PIM Call invocation: with Default Flag set with Cheapest product and CMS API call
@@ -222,6 +224,17 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         );
                     }
                 }
+
+                foreach (var id in context.Message.QuoteRequestLocationProductIds)
+                {
+                    updateFlagTasks.Add(
+                        Task.Run(
+                            () => _broadbandRepository.OneIntakeBBUpdateDefaultFlag(id)    
+                        )    
+                    );
+                }
+
+                await Task.WhenAll(updateFlagTasks);
                 #endregion
             }
             catch (NullReferenceException ex)
