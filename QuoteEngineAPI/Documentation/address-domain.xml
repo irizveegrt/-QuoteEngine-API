@@ -2575,6 +2575,21 @@
             - "ReturnCode" as an output parameter for the return code.
             </remarks>
         </member>
+        <member name="F:Domain.Repositories.CarrierCachingRepository._logger">
+            <summary>
+            An instance of ILogger used for logging.
+            </summary>
+        </member>
+        <member name="F:Domain.Repositories.CarrierCachingRepository._config">
+            <summary>
+            The ServerConfiguration instance used for accessing the server configuration.
+            </summary>
+        </member>
+        <member name="F:Domain.Repositories.CarrierCachingRepository._databaseOptions">
+            <summary>
+            An instance of DatabaseOptions used for database connection settings.
+            </summary>
+        </member>
         <member name="T:Domain.Repositories.CurrencyRespository">
             <summary>
             This class is part of the Quoting Engine API and is responsible for caching and retrieving currency exchange rates, namely CAD to USD

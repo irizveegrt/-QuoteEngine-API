@@ -28477,6 +28477,36 @@
             <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> used to observe when the shutdown process has been aborted.</param>
             <returns>A <see cref="T:System.Threading.Tasks.Task"/> representing the completion of the shutdown process.</returns>
         </member>
+        <member name="T:ServiceAvailabilityAPI.Services.HostedServices.RedisHostedService">
+            <summary>
+            Hosted Service to load and check the Redis cache
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Services.HostedServices.RedisHostedService._serviceProvider">
+            <summary>
+            The service provider for dependency injection.
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.HostedServices.RedisHostedService.#ctor(System.IServiceProvider)">
+            <summary>
+            Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Services.HostedServices.RedisHostedService"/> class.
+            </summary>
+            <param name="serviceProvider">An instance of <see cref="T:System.IServiceProvider"/> used for dependency injection.</param>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.HostedServices.RedisHostedService.StartAsync(System.Threading.CancellationToken)">
+            <summary>
+            Starts the hosted service asynchronously. This method is called when the application starts.
+            </summary>
+            <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> used to observe when the start process has been aborted.</param>
+            <returns>A <see cref="T:System.Threading.Tasks.Task"/> representing the asynchronous operation.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.HostedServices.RedisHostedService.StopAsync(System.Threading.CancellationToken)">
+            <summary>
+            Triggered when the application host is performing a graceful shutdown. Any cleanup can be implemented here.
+            </summary>
+            <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> used to observe when the shutdown process has been aborted.</param>
+            <returns>A <see cref="T:System.Threading.Tasks.Task"/> representing the completion of the shutdown process.</returns>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Services.PimService">
             <summary>
             The PimService class provides methods to query the PIM (Product Information Management) API for various product types and process the responses.

@@ -62,6 +62,8 @@ namespace Domain.Configuration
         /// </value>
         public ExchangeAPI ExchangeAPIConfig { get; set; }
 
+        public RedisAPIConfig RedisConfig { get; set; }
+
         /// <summary>
         /// Config class for Elastic APM
         /// </summary>
@@ -91,6 +93,11 @@ namespace Domain.Configuration
             /// UAT, Prod etc.
             /// </summary>
             public string Environment { get; set; }
+        }
+
+        public class RedisAPIConfig
+        {
+            public string Url { get; set; }
         }
 
         /// <summary>

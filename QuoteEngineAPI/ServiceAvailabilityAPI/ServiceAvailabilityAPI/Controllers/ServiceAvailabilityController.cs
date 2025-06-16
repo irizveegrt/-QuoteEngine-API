@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json;
-using System.Threading.Tasks;
-using Domain.Configuration;
+﻿using Domain.Configuration;
 using Domain.Model;
 using Domain.Repositories;
 using Domain.SAModel;
@@ -23,6 +18,12 @@ using RestSharp.Authenticators;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using StackExchange.Redis;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
 using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.Controllers
@@ -183,6 +184,33 @@ namespace ServiceAvailabilityAPI.Controllers
             return result;
         }
 
+        [HttpGet]
+        [Route("RedisTest")]
+        public async Task<string> RedisTestConnection()
+        {
+            string result = string.Empty;
+
+            try
+            {
+                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(_config.RedisConfig.Url);
+
+                if (redis.IsConnected)
+                {
+                    result = $"Connection Succeeded to: {_config.RedisConfig.Url}";
+                    redis.Close();
+                }
+                else
+                {
+                    result = $"Connection Failed to: {_config.RedisConfig.Url}";
+                }
+            }
+            catch (Exception ex)
+            {
+                result = $"Connection Failed to: {_config.RedisConfig.Url}, with the error: {ex.Message}";
+            }
+
+            return result;
+        }
         /// <summary>
         /// This function makes an asynchronous GET request to an external API via a proxy using the provided RequestTestMSGET object.
         /// </summary>

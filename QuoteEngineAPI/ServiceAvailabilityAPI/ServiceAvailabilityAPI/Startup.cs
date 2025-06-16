@@ -3,28 +3,28 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.OpenApi.Models;
+using Domain.Configuration;
+using Domain.Repositories;
+using Domain.SARepositories;
+using EbondedCarrier.Services;
+using Elastic.Apm.AspNetCore;
+using EventBus.Messages.Core;
+using HealthChecks.UI.Client;
+using MassTransit;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using MassTransit;
-using Domain.Configuration;
-using Domain.SARepositories;
-using ServiceAvailabilityAPI.Repositories;
-using EventBus.Messages.Core;
-using ServiceAvailabilityAPI.EventBusConsumer;
-using NetworkIntelligence.Services;
-using EbondedCarrier.Services;
-using HealthChecks.UI.Client;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using ServiceAvailabilityAPI.Services;
+using Microsoft.OpenApi.Models;
 using NAPService;
-using ServiceAvailabilityAPI.Handlers;
+using NetworkIntelligence.Services;
 using RabbitMQ.Client;
-using Microsoft.Extensions.Caching.Memory;
-using Domain.Repositories;
-using Elastic.Apm.AspNetCore;
+using ServiceAvailabilityAPI.EventBusConsumer;
+using ServiceAvailabilityAPI.Handlers;
+using ServiceAvailabilityAPI.Repositories;
+using ServiceAvailabilityAPI.Services;
 using ServiceAvailabilityAPI.Services.HostedServices;
 
 #endregion
@@ -47,26 +47,41 @@ namespace ServiceAvailabilityAPI
             {
                 options.ApplicationName = "QuoteEngine";
                 options.ApplicationCode = "QE";
-                options.QuotingConnectionString = Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString");
-                options.CornerstoneConnectionString = Configuration.GetConnectionString("CornerstoneConnectionString");
-                options.CornerstoneServerConnectionString = Configuration.GetConnectionString("CornerstoneServerConnectionString");
-                options.CanadaCornerstoneServerConnectionString = Configuration.GetConnectionString("CanadaCornerstoneServerConnectionString");
+                options.QuotingConnectionString = Configuration.GetConnectionString(
+                    "ServiceAvailabilitySqlServerConnectionString"
+                );
+                options.CornerstoneConnectionString = Configuration.GetConnectionString(
+                    "CornerstoneConnectionString"
+                );
+                options.CornerstoneServerConnectionString = Configuration.GetConnectionString(
+                    "CornerstoneServerConnectionString"
+                );
+                options.CanadaCornerstoneServerConnectionString = Configuration.GetConnectionString(
+                    "CanadaCornerstoneServerConnectionString"
+                );
             });
             services.AddMemoryCache();
             services.Configure<ServerConfiguration>(options =>
             {
                 options.QEUrl = Configuration.GetSection("Server:QE_Service")["Url"];
-                options.MasterStreamAPIUrl = Configuration.GetSection("Server")["MasterStreamAPIUrl"];
+                options.MasterStreamAPIUrl = Configuration.GetSection("Server")[
+                    "MasterStreamAPIUrl"
+                ];
                 options.token1 = Configuration.GetSection("Server:rfqeasyquote")["Token"];
                 options.tokenSecret1 = Configuration.GetSection("Server:rfqeasyquote")["Secret"];
 
                 options.token2 = Configuration.GetSection("Server:rfqgetquote")["Token"];
                 options.tokenSecret2 = Configuration.GetSection("Server:rfqgetquote")["Secret"];
 
+                options.RedisConfig = new ServerConfiguration.RedisAPIConfig
+                {
+                    Url = Configuration.GetSection("Server:Redis")["Url"],
+                };
+
                 options.ExchangeAPIConfig = new ServerConfiguration.ExchangeAPI
                 {
                     BaseUrl = Configuration.GetSection("Server:ExchangeAPI")["BaseUrl"],
-                    APIKey = Configuration.GetSection("Server:ExchangeAPI")["APIKey"]
+                    APIKey = Configuration.GetSection("Server:ExchangeAPI")["APIKey"],
                 };
 
                 options.ElastAPMConfig = new ServerConfiguration.ElasticAPM
@@ -77,27 +92,42 @@ namespace ServiceAvailabilityAPI
                     Environment = Configuration.GetSection("Server:ElasticAPM")["Environment"],
                 };
 
-                options.NetworkIntelligenceApiV6Config = new ServerConfiguration.NetworkIntelligenceApiV6
-                {
-                    BaseUrl = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["BaseUrl"],
-                    PrimaryKey = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["PrimaryKey"],
-                    SecondaryKey = Configuration.GetSection("Server:NetworkIntelligenceApiV6")["SecondaryKey"]
-                };
+                options.NetworkIntelligenceApiV6Config =
+                    new ServerConfiguration.NetworkIntelligenceApiV6
+                    {
+                        BaseUrl = Configuration.GetSection("Server:NetworkIntelligenceApiV6")[
+                            "BaseUrl"
+                        ],
+                        PrimaryKey = Configuration.GetSection("Server:NetworkIntelligenceApiV6")[
+                            "PrimaryKey"
+                        ],
+                        SecondaryKey = Configuration.GetSection("Server:NetworkIntelligenceApiV6")[
+                            "SecondaryKey"
+                        ],
+                    };
 
-
-                options.ConnectedWorldBuildingSilverConfig = new ServerConfiguration.NetworkIntelligenceApiV6
-                {
-                    BaseUrl = Configuration.GetSection("Server:ConnectedWorldBuildingSilver")["BaseUrl"],
-                    PrimaryKey = Configuration.GetSection("Server:ConnectedWorldBuildingSilver")["PrimaryKey"],
-                    SecondaryKey = Configuration.GetSection("Server:ConnectedWorldBuildingSilver")["SecondaryKey"]
-                };
+                options.ConnectedWorldBuildingSilverConfig =
+                    new ServerConfiguration.NetworkIntelligenceApiV6
+                    {
+                        BaseUrl = Configuration.GetSection("Server:ConnectedWorldBuildingSilver")[
+                            "BaseUrl"
+                        ],
+                        PrimaryKey = Configuration.GetSection(
+                            "Server:ConnectedWorldBuildingSilver"
+                        )["PrimaryKey"],
+                        SecondaryKey = Configuration.GetSection(
+                            "Server:ConnectedWorldBuildingSilver"
+                        )["SecondaryKey"],
+                    };
 
                 options.CmsApiConfig = new ServerConfiguration.CmsApi
                 {
                     CmsAuthUrl = Configuration.GetSection("Server:CMSAPIConfig")["AuthUrl"],
                     CmsBaseUrl = Configuration.GetSection("Server:CMSAPIConfig")["BaseUrl"],
                     CmsClientId = Configuration.GetSection("Server:CMSAPIConfig")["ClientId"],
-                    CmsClientSecret = Configuration.GetSection("Server:CMSAPIConfig")["ClientSecret"],
+                    CmsClientSecret = Configuration.GetSection("Server:CMSAPIConfig")[
+                        "ClientSecret"
+                    ],
                 };
 
                 options.PIMAPIConfig = new ServerConfiguration.PIMAPI
@@ -105,7 +135,9 @@ namespace ServiceAvailabilityAPI
                     PimAuthUrl = Configuration.GetSection("Server:PIMAPIConfig")["AuthUrl"],
                     PimBaseUrl = Configuration.GetSection("Server:PIMAPIConfig")["BaseUrl"],
                     PimClientID = Configuration.GetSection("Server:PIMAPIConfig")["ClientId"],
-                    PimClientSecret = Configuration.GetSection("Server:PIMAPIConfig")["ClientSecret"],
+                    PimClientSecret = Configuration.GetSection("Server:PIMAPIConfig")[
+                        "ClientSecret"
+                    ],
                 };
 
                 options.ComastAPIConfig = new ServerConfiguration.ComastAPI
@@ -118,29 +150,33 @@ namespace ServiceAvailabilityAPI
                 {
                     CertName = Configuration.GetSection("Server:TelusAPIConfig")["CertName"],
                     APIKey = Configuration.GetSection("Server:TelusAPIConfig")["APIKey"],
-                    AddressValidationUrl = Configuration.GetSection("Server:TelusAPIConfig")["AddressValidationBaseURL"],
-                    ServiceQualificationUrl = Configuration.GetSection("Server:TelusAPIConfig")["ServiceQualificationBaseURL"]
+                    AddressValidationUrl = Configuration.GetSection("Server:TelusAPIConfig")[
+                        "AddressValidationBaseURL"
+                    ],
+                    ServiceQualificationUrl = Configuration.GetSection("Server:TelusAPIConfig")[
+                        "ServiceQualificationBaseURL"
+                    ],
                 };
                 options.VerizonAPIConfig = new ServerConfiguration.VerizonAPI
                 {
                     APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
                     CertName = Configuration.GetSection("Server:VerizonAPIConfig")["CertName"],
                     apiKey = Configuration.GetSection("Server:VerizonAPIConfig")["apiKey"],
-                    authType = Configuration.GetSection("Server:VerizonAPIConfig")["authType"]
+                    authType = Configuration.GetSection("Server:VerizonAPIConfig")["authType"],
                 };
                 options.VerizonV2APIConfig = new ServerConfiguration.VerizonAPI
                 {
                     APIUrl = Configuration.GetSection("Server:VerizonV2APIConfig")["APIUrl"],
                     CertName = Configuration.GetSection("Server:VerizonV2APIConfig")["CertName"],
                     apiKey = Configuration.GetSection("Server:VerizonV2APIConfig")["apiKey"],
-                    authType = Configuration.GetSection("Server:VerizonV2APIConfig")["authType"]
+                    authType = Configuration.GetSection("Server:VerizonV2APIConfig")["authType"],
                 };
                 options.VerizonFWAAPIConfig = new ServerConfiguration.VerizonAPI
                 {
                     APIUrl = Configuration.GetSection("Server:VerizonFWAAPIConfig")["APIUrl"],
                     CertName = Configuration.GetSection("Server:VerizonFWAAPIConfig")["CertName"],
                     apiKey = Configuration.GetSection("Server:VerizonFWAAPIConfig")["apiKey"],
-                    authType = Configuration.GetSection("Server:VerizonFWAAPIConfig")["authType"]
+                    authType = Configuration.GetSection("Server:VerizonFWAAPIConfig")["authType"],
                 };
                 options.AttAPIConfig = new ServerConfiguration.AttAPI
                 {
@@ -155,7 +191,9 @@ namespace ServiceAvailabilityAPI
                 {
                     APIUrl = Configuration.GetSection("Server:ATTV2APIConfig")["APIUrl"],
                     ClientId = Configuration.GetSection("Server:ATTV2APIConfig")["ClientId"],
-                    ClientSecret = Configuration.GetSection("Server:ATTV2APIConfig")["ClientSecret"],
+                    ClientSecret = Configuration.GetSection("Server:ATTV2APIConfig")[
+                        "ClientSecret"
+                    ],
                     Source = Configuration.GetSection("Server:ATTV2APIConfig")["Source"],
                 };
                 options.SpectrumAPIConfig = new ServerConfiguration.SpectrumAPI
@@ -164,19 +202,31 @@ namespace ServiceAvailabilityAPI
                     TokenUrl = Configuration.GetSection("Server:SpectrumAPIConfig")["TokenUrl"],
                     ClientId = Configuration.GetSection("Server:SpectrumAPIConfig")["ClientId"],
                     ClientPwd = Configuration.GetSection("Server:SpectrumAPIConfig")["ClientPwd"],
-                    TokenClientId = Configuration.GetSection("Server:SpectrumAPIConfig")["TokenClientId"],
-                    TokenClientPwd = Configuration.GetSection("Server:SpectrumAPIConfig")["TokenClientPwd"],
+                    TokenClientId = Configuration.GetSection("Server:SpectrumAPIConfig")[
+                        "TokenClientId"
+                    ],
+                    TokenClientPwd = Configuration.GetSection("Server:SpectrumAPIConfig")[
+                        "TokenClientPwd"
+                    ],
                     Scope = Configuration.GetSection("Server:SpectrumAPIConfig")["Scope"],
                     GrantType = Configuration.GetSection("Server:SpectrumAPIConfig")["GrantType"],
-                    TokenValidityInSeconds = Convert.ToInt32(Configuration.GetSection("Server:SpectrumAPIConfig")["tokenValidityInSeconds"]),
-                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:SpectrumAPIConfig")["Enabled"]),
+                    TokenValidityInSeconds = Convert.ToInt32(
+                        Configuration.GetSection("Server:SpectrumAPIConfig")[
+                            "tokenValidityInSeconds"
+                        ]
+                    ),
+                    Enabled = Convert.ToBoolean(
+                        Configuration.GetSection("Server:SpectrumAPIConfig")["Enabled"]
+                    ),
                 };
                 options.LumenAPIConfig = new ServerConfiguration.LumenAPI
                 {
                     APIUrl = Configuration.GetSection("Server:LumenAPIConfig")["APIUrl"],
                     TokenUrl = Configuration.GetSection("Server:LumenAPIConfig")["TokenUrl"],
                     ClientId = Configuration.GetSection("Server:LumenAPIConfig")["ClientId"],
-                    ClientSecret = Configuration.GetSection("Server:LumenAPIConfig")["ClientSecret"],
+                    ClientSecret = Configuration.GetSection("Server:LumenAPIConfig")[
+                        "ClientSecret"
+                    ],
                     GrantType = Configuration.GetSection("Server:LumenAPIConfig")["GrantType"],
                 };
                 options.FrontierAPIConfig = new ServerConfiguration.FrontierAPI
@@ -184,7 +234,7 @@ namespace ServiceAvailabilityAPI
                     APIUrl = Configuration.GetSection("Server:FrontierAPIConfig")["APIUrl"],
                     TokenUrl = Configuration.GetSection("Server:FrontierAPIConfig")["TokenUrl"],
                     CertName = Configuration.GetSection("Server:FrontierAPIConfig")["CertName"],
-                };                
+                };
                 options.WindstreamAPIConfig = new ServerConfiguration.WindstreamAPI
                 {
                     APIUrl = Configuration.GetSection("Server:WindstreamAPIConfig")["APIUrl"],
@@ -194,229 +244,342 @@ namespace ServiceAvailabilityAPI
                 options.MobilityGatewayConfig = new ServerConfiguration.MobilityGatewayAPI
                 {
                     APIUrl = Configuration.GetSection("Server:MobilityGatewayAPIConfig")["APIUrl"],
-                    TokenUrl = Configuration.GetSection("Server:MobilityGatewayAPIConfig")["TokenUrl"],
+                    TokenUrl = Configuration.GetSection("Server:MobilityGatewayAPIConfig")[
+                        "TokenUrl"
+                    ],
                     Email = Configuration.GetSection("Server:MobilityGatewayAPIConfig")["Email"],
-                    Password = Configuration.GetSection("Server:MobilityGatewayAPIConfig")["Password"]
+                    Password = Configuration.GetSection("Server:MobilityGatewayAPIConfig")[
+                        "Password"
+                    ],
                 };
             });
 
             services.AddAllElasticApm();
 
             #region Add MassTransit-RabbitMQ Configuration
-            services.AddMassTransit(config => {
+            services.AddMassTransit(config =>
+            {
+                config
+                    .AddConsumer<DIAResumableQuoteConsumer>()
+                    .Endpoint(e =>
+                    {
+                        e.ConcurrentMessageLimit = 8;
+                        e.PrefetchCount = 8;
+                    });
+                config
+                    .AddConsumer<DIAServiceEventConsumer>()
+                    .Endpoint(e =>
+                    {
+                        e.ConcurrentMessageLimit = 8;
+                        e.PrefetchCount = 8;
+                    });
+                config
+                    .AddConsumer<NetworkIntelligenceConsumer>()
+                    .Endpoint(e =>
+                    {
+                        e.ConcurrentMessageLimit = 8;
+                        e.PrefetchCount = 8;
+                    });
 
-                config.AddConsumer<DIAResumableQuoteConsumer>().Endpoint(e =>
-                {
-                    e.ConcurrentMessageLimit = 8;
-                    e.PrefetchCount = 8;
-                });
-                config.AddConsumer<DIAServiceEventConsumer>().Endpoint(e =>
-                {
-                    e.ConcurrentMessageLimit = 8;
-                    e.PrefetchCount = 8;
-                });
-                config.AddConsumer<NetworkIntelligenceConsumer>().Endpoint(e =>
-                {
-                    e.ConcurrentMessageLimit = 8;
-                    e.PrefetchCount = 8;
-                });
+                config
+                    .AddConsumer<EquipmentServiceEventConsumer>()
+                    .Endpoint(e =>
+                    {
+                        e.ConcurrentMessageLimit = 8;
+                        e.PrefetchCount = 8;
+                    });
+                config
+                    .AddConsumer<OneIntakeEventConsumer>()
+                    .Endpoint(e =>
+                    {
+                        e.ConcurrentMessageLimit = 8;
+                        e.PrefetchCount = 8;
+                    });
 
-                config.AddConsumer<EquipmentServiceEventConsumer>().Endpoint(e =>
-                {
-                    e.ConcurrentMessageLimit = 8;
-                    e.PrefetchCount = 8;
-                });
-                config.AddConsumer<OneIntakeEventConsumer>().Endpoint(e =>
-                {
-                    e.ConcurrentMessageLimit = 8;
-                    e.PrefetchCount = 8;
-                });
-
-                config.AddConsumer<GridConsumer>().Endpoint(e =>
-                {
-                    e.ConcurrentMessageLimit = 8;
-                    e.PrefetchCount = 8;
-                });
-                config.AddConsumer<POTSServiceEventConsumer>().Endpoint(e =>
-                {
-                    e.ConcurrentMessageLimit = 8;
-                    e.PrefetchCount = 8;
-                });
-                config.AddConsumer<VoipServiceConsumer>().Endpoint(e =>
-                {
-                    e.ConcurrentMessageLimit = 8;
-                    e.PrefetchCount = 8;
-                });
-                config.AddConsumer<MobilityEventServiceConsumer>().Endpoint(e =>
-                {
-                    e.ConcurrentMessageLimit = 8;
-                    e.PrefetchCount = 8;
-                });
-                config.AddConsumer<EpikEventConsumer>().Endpoint(e =>
-                {
-                    e.ConcurrentMessageLimit = 8;
-                    e.PrefetchCount = 8;
-                });
-                config.AddConsumer<VocConsumer>().Endpoint(e =>
-                {
-                    e.ConcurrentMessageLimit = 8;
-                    e.PrefetchCount = 8;
-                });
-                config.AddConsumer<EdgebootEventServiceConsumer>().Endpoint(e =>
-                {
-                    e.ConcurrentMessageLimit = 8;
-                    e.PrefetchCount = 8;
-                });
-                config.AddConsumer<ConnectBaseMappingConsumer>().Endpoint(e =>
-                {
-                    e.ConcurrentMessageLimit = 8;
-                    e.PrefetchCount = 8;
-                });
-                config.AddConsumer<ManagedStarlinkEventServiceConsumer>().Endpoint(e =>
-                {
-                    e.ConcurrentMessageLimit = 8;
-                    e.PrefetchCount = 8;
-                });
-                #endregion
+                config
+                    .AddConsumer<GridConsumer>()
+                    .Endpoint(e =>
+                    {
+                        e.ConcurrentMessageLimit = 8;
+                        e.PrefetchCount = 8;
+                    });
+                config
+                    .AddConsumer<POTSServiceEventConsumer>()
+                    .Endpoint(e =>
+                    {
+                        e.ConcurrentMessageLimit = 8;
+                        e.PrefetchCount = 8;
+                    });
+                config
+                    .AddConsumer<VoipServiceConsumer>()
+                    .Endpoint(e =>
+                    {
+                        e.ConcurrentMessageLimit = 8;
+                        e.PrefetchCount = 8;
+                    });
+                config
+                    .AddConsumer<MobilityEventServiceConsumer>()
+                    .Endpoint(e =>
+                    {
+                        e.ConcurrentMessageLimit = 8;
+                        e.PrefetchCount = 8;
+                    });
+                config
+                    .AddConsumer<EpikEventConsumer>()
+                    .Endpoint(e =>
+                    {
+                        e.ConcurrentMessageLimit = 8;
+                        e.PrefetchCount = 8;
+                    });
+                config
+                    .AddConsumer<VocConsumer>()
+                    .Endpoint(e =>
+                    {
+                        e.ConcurrentMessageLimit = 8;
+                        e.PrefetchCount = 8;
+                    });
+                config
+                    .AddConsumer<EdgebootEventServiceConsumer>()
+                    .Endpoint(e =>
+                    {
+                        e.ConcurrentMessageLimit = 8;
+                        e.PrefetchCount = 8;
+                    });
+                config
+                    .AddConsumer<ConnectBaseMappingConsumer>()
+                    .Endpoint(e =>
+                    {
+                        e.ConcurrentMessageLimit = 8;
+                        e.PrefetchCount = 8;
+                    });
+                config
+                    .AddConsumer<ManagedStarlinkEventServiceConsumer>()
+                    .Endpoint(e =>
+                    {
+                        e.ConcurrentMessageLimit = 8;
+                        e.PrefetchCount = 8;
+                    });
+            #endregion
 
 
                 #region Configure Mass Transit to use RabbitMq
-                config.UsingRabbitMq((ctx, cfg) => {
-                    cfg.Host(Configuration["EventBusSettings:HostAddress"]);
-                    cfg.UseHealthCheck(ctx);
-
-                    cfg.ReceiveEndpoint(EventBusConstants.DIAResumableQueue, c => {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<DIAResumableQuoteConsumer>(ctx);
-                    });
-                    cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAQueue, c => {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
-                    });
-                    cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAHPQueue, c => {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
-                    });
-                    cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAG360Queue, c => {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
-                    });
-
-                    cfg.ReceiveEndpoint(EventBusConstants.ServiceDIAUpdateQueue, c => {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
-                    });
-
-                    cfg.ReceiveEndpoint(EventBusConstants.OneIntakeBBQueue, c => {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<OneIntakeEventConsumer>(ctx);
-                    });
-
-                    cfg.ReceiveEndpoint(EventBusConstants.OneIntakeDIAQueue, c => {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<OneIntakeEventConsumer>(ctx);
-                    });
-
-                    cfg.ReceiveEndpoint(EventBusConstants.OneIntakeEpikQueue, c => {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<OneIntakeEventConsumer>(ctx);
-                    });
-
-                    cfg.ReceiveEndpoint(EventBusConstants.ServiceBBQueue, c => {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
-                    });
-
-                    cfg.ReceiveEndpoint(EventBusConstants.ServiceBBHPQueue, c => {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
-                    });
-
-                    cfg.ReceiveEndpoint(EventBusConstants.ServiceBBG360Queue, c => {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
-                    });
-
-                    cfg.ReceiveEndpoint(EventBusConstants.ServiceBBUpdateQueue, c => {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
-                    });
-
-                    cfg.ReceiveEndpoint(EventBusConstants.ServiceEqupimentQueue, c =>
+                config.UsingRabbitMq(
+                    (ctx, cfg) =>
                     {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<EquipmentServiceEventConsumer>(ctx);
-                    });
+                        cfg.Host(Configuration["EventBusSettings:HostAddress"]);
+                        cfg.UseHealthCheck(ctx);
 
-                    cfg.ReceiveEndpoint(EventBusConstants.ServiceGridQueue, c =>
-                    {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<GridConsumer>(ctx);
-                    });
-                    cfg.ReceiveEndpoint(EventBusConstants.ServicePOTSQueue, c =>
-                    {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<POTSServiceEventConsumer>(ctx);
-                    });
-                    cfg.ReceiveEndpoint(EventBusConstants.ServiceVoipQueue, c =>
-                    {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<VoipServiceConsumer>(ctx);
-                    });
-                    cfg.ReceiveEndpoint(EventBusConstants.ServiceMobilityQueue, c =>
-                    {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<MobilityEventServiceConsumer>(ctx);
-                    });
-                    cfg.ReceiveEndpoint(EventBusConstants.EpikQueue, c =>
-                    {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<EpikEventConsumer>(ctx);
-                    });
-                    cfg.ReceiveEndpoint(EventBusConstants.ServiceVOCQueue, c =>
-                    {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<VocConsumer>(ctx);
-                    });
-                    cfg.ReceiveEndpoint(EventBusConstants.EdgeBootQueue, c =>
-                    {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<EdgebootEventServiceConsumer>(ctx);
-                    });
-                    cfg.ReceiveEndpoint(EventBusConstants.ConnectBaseMappingQueue, c =>
-                    {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<ConnectBaseMappingConsumer>(ctx);
-                    });
-                    cfg.ReceiveEndpoint(EventBusConstants.ManagedStarlinkQueue, c =>
-                    {
-                        c.ConcurrentMessageLimit = 8;
-                        c.PrefetchCount = 8;
-                        c.ConfigureConsumer<ManagedStarlinkEventServiceConsumer>(ctx);
-                    });
-                });
-                
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.DIAResumableQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<DIAResumableQuoteConsumer>(ctx);
+                            }
+                        );
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ServiceDIAQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
+                            }
+                        );
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ServiceDIAHPQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
+                            }
+                        );
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ServiceDIAG360Queue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
+                            }
+                        );
+
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ServiceDIAUpdateQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<DIAServiceEventConsumer>(ctx);
+                            }
+                        );
+
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.OneIntakeBBQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<OneIntakeEventConsumer>(ctx);
+                            }
+                        );
+
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.OneIntakeDIAQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<OneIntakeEventConsumer>(ctx);
+                            }
+                        );
+
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.OneIntakeEpikQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<OneIntakeEventConsumer>(ctx);
+                            }
+                        );
+
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ServiceBBQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
+                            }
+                        );
+
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ServiceBBHPQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
+                            }
+                        );
+
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ServiceBBG360Queue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
+                            }
+                        );
+
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ServiceBBUpdateQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<NetworkIntelligenceConsumer>(ctx);
+                            }
+                        );
+
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ServiceEqupimentQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<EquipmentServiceEventConsumer>(ctx);
+                            }
+                        );
+
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ServiceGridQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<GridConsumer>(ctx);
+                            }
+                        );
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ServicePOTSQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<POTSServiceEventConsumer>(ctx);
+                            }
+                        );
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ServiceVoipQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<VoipServiceConsumer>(ctx);
+                            }
+                        );
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ServiceMobilityQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<MobilityEventServiceConsumer>(ctx);
+                            }
+                        );
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.EpikQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<EpikEventConsumer>(ctx);
+                            }
+                        );
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ServiceVOCQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<VocConsumer>(ctx);
+                            }
+                        );
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.EdgeBootQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<EdgebootEventServiceConsumer>(ctx);
+                            }
+                        );
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ConnectBaseMappingQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<ConnectBaseMappingConsumer>(ctx);
+                            }
+                        );
+                        cfg.ReceiveEndpoint(
+                            EventBusConstants.ManagedStarlinkQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<ManagedStarlinkEventServiceConsumer>(ctx);
+                            }
+                        );
+                    }
+                );
+
                 #endregion
             });
             services.AddMassTransitHostedService();
@@ -449,27 +612,38 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<ConnectBaseMappingConsumer>();
 
             services.AddScoped<BroadbandRepositoryExtCaching>();
+            services.AddScoped<CarrierCachingRepository>();
 
             services.AddHostedService<ExchangeRateHostedService>();
             services.AddHostedService<CBMappingHostedService>();
+            services.AddHostedService<RedisHostedService>();
 
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {
-                c.SwaggerDoc("v1", new OpenApiInfo { Title = "ServiceAvailabilityAPI", Version = "v1" });
+                c.SwaggerDoc(
+                    "v1",
+                    new OpenApiInfo { Title = "ServiceAvailabilityAPI", Version = "v1" }
+                );
             });
 
-            services.AddHealthChecks()
-                    .AddSqlServer(Configuration.GetConnectionString("ServiceAvailabilitySqlServerConnectionString"));
+            services
+                .AddHealthChecks()
+                .AddSqlServer(
+                    Configuration.GetConnectionString(
+                        "ServiceAvailabilitySqlServerConnectionString"
+                    )
+                );
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-
             app.UseDeveloperExceptionPage();
             app.UseSwagger();
-            app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "ServiceAvailabilityAPI v1"));
+            app.UseSwaggerUI(c =>
+                c.SwaggerEndpoint("/swagger/v1/swagger.json", "ServiceAvailabilityAPI v1")
+            );
 
             app.UseHttpsRedirection();
 
@@ -480,11 +654,14 @@ namespace ServiceAvailabilityAPI
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
-                endpoints.MapHealthChecks("/hc", new HealthCheckOptions()
-                {
-                    Predicate = _ => true,
-                    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-                });
+                endpoints.MapHealthChecks(
+                    "/hc",
+                    new HealthCheckOptions()
+                    {
+                        Predicate = _ => true,
+                        ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,
+                    }
+                );
             });
         }
     }
