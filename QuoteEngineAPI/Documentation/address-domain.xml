@@ -2096,6 +2096,53 @@
             The cost of the product.
             </summary>
         </member>
+        <member name="T:Domain.Model.RedisModel">
+            <summary>
+            Redis Model class for interacting with the Redis Carrier Cache
+            </summary>
+        </member>
+        <member name="P:Domain.Model.RedisModel.currentDatabase">
+            <summary>
+            The current Database represented as an Enum
+            </summary>
+        </member>
+        <member name="M:Domain.Model.RedisModel.GetAddressHaskKey(Domain.Model.CarrierDatabaseCacheRecord)">
+            <summary>
+            Generates a Hash Key based on address fields
+            </summary>
+            <param name="standAddr">The Carrier Cache record with address fields</param>
+            <returns>String hash of the address</returns>
+        </member>
+        <member name="T:Domain.Model.RedisEnums">
+            <summary>
+            Enums to connect a Carrier to specific Redis Database
+            </summary>
+        </member>
+        <member name="T:Domain.Model.RedisEnums.Databases">
+            <summary>
+            Database Enums. Redis uses integers to index databases.
+            </summary>
+        </member>
+        <member name="T:Domain.Model.CarrierDatabaseCacheRecord">
+            <summary>
+            Record of Carrier Cache Response
+            </summary>
+        </member>
+        <member name="P:Domain.Model.CarrierDatabaseCacheRecord.API">
+            <summary>
+            The API for the record
+            </summary>
+        </member>
+        <member name="P:Domain.Model.CarrierDatabaseCacheRecord.CreateDate">
+            <summary>
+            When it was first cached in the Database
+            </summary>
+        </member>
+        <member name="P:Domain.Model.CarrierDatabaseCacheRecord.ApiResponse">
+            <summary>
+            The raw API response
+            </summary>
+        </member>
         <member name="T:Domain.Model.StandardizedAddress">
             <summary>
             Represents a standardized address as provided by Melissa Data address standardization.
@@ -2589,6 +2636,32 @@
             <summary>
             An instance of DatabaseOptions used for database connection settings.
             </summary>
+        </member>
+        <member name="M:Domain.Repositories.CarrierCachingRepository.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{Domain.Repositories.BroadbandRepositoryExtCaching},Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions})">
+            <summary>
+            Repository in charge of loading and setting the Carrier API Responses
+            </summary>
+            <param name="config">For the App Settings etc</param>
+            <param name="logger"></param>
+            <param name="databaseOptions"></param>
+        </member>
+        <member name="M:Domain.Repositories.CarrierCachingRepository.LoadAndCheck">
+            <summary>
+            Loads the Carrier API Responses from the Database then sets the Redis cache based on this.
+            </summary>
+            <returns>A bool indicating if the Redis cache was set.</returns>
+        </member>
+        <member name="M:Domain.Repositories.CarrierCachingRepository.RetrieveDatabaseCache">
+            <summary>
+            Retrieves all Carrier API Responses from the SQL Database
+            </summary>
+            <returns>List of Cache Carrier API Response records</returns>
+        </member>
+        <member name="M:Domain.Repositories.CarrierCachingRepository.RedisLoad(System.Collections.Generic.List{Domain.Model.CarrierDatabaseCacheRecord})">
+            <summary>
+            Sets the Redis cache from the SQL Database
+            </summary>
+            <param name="dbCache">List of API Responses and corresponding Addresses</param>
         </member>
         <member name="T:Domain.Repositories.CurrencyRespository">
             <summary>

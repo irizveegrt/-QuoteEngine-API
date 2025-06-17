@@ -3,18 +3,16 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Dapper;
 using Domain.Configuration;
 using Domain.Model;
-using Elastic.Apm.Api;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 using static DomainQE.Models.Shared;
-using ITransaction = Elastic.Apm.Api.ITransaction;
 using ISpan = Elastic.Apm.Api.ISpan;
+using ITransaction = Elastic.Apm.Api.ITransaction;
 
 namespace Domain.Repositories
 {
@@ -37,6 +35,12 @@ namespace Domain.Repositories
         /// </summary>
         private DatabaseOptions _databaseOptions;
 
+        /// <summary>
+        /// Repository in charge of loading and setting the Carrier API Responses
+        /// </summary>
+        /// <param name="config">For the App Settings etc</param>
+        /// <param name="logger"></param>
+        /// <param name="databaseOptions"></param>
         public CarrierCachingRepository(
             IOptionsMonitor<ServerConfiguration> config,
             ILogger<BroadbandRepositoryExtCaching> logger,
@@ -48,10 +52,14 @@ namespace Domain.Repositories
             _databaseOptions = databaseOptions.Value;
         }
 
+        /// <summary>
+        /// Loads the Carrier API Responses from the Database then sets the Redis cache based on this.
+        /// </summary>
+        /// <returns>A bool indicating if the Redis cache was set.</returns>
         public async Task<bool> LoadAndCheck()
         {
             bool result = false;
-            ITransaction transaction = APM.getTransaction("RedisLoad", "Redis");
+            ITransaction transaction = APM.getTransaction("CarrierCacheLoad", "Cache");
 
             try
             {
@@ -68,12 +76,11 @@ namespace Domain.Repositories
                     {
                         _logger.LogInformation("DB load complete");
 
-                        var cacheResult = await RedisLoad(dbLoad);
+                        RedisLoad(dbLoad);
+                        result = true;
                     }
-                    else
-                    {
-                        // TODO
-                    }
+
+                    redis.Close();
                 }
                 else
                 {
@@ -95,6 +102,10 @@ namespace Domain.Repositories
             return result;
         }
 
+        /// <summary>
+        /// Retrieves all Carrier API Responses from the SQL Database
+        /// </summary>
+        /// <returns>List of Cache Carrier API Response records</returns>
         public async Task<List<CarrierDatabaseCacheRecord>> RetrieveDatabaseCache()
         {
             var p = new DynamicParameters();
@@ -104,12 +115,12 @@ namespace Domain.Repositories
             try
             {
                 p.Add(
-                "@AppCorrelationID",
-                value: "",
-                DbType.String,
-                size: 100,
-                direction: ParameterDirection.Input
-            );
+                    "@AppCorrelationID",
+                    value: "",
+                    DbType.String,
+                    size: 100,
+                    direction: ParameterDirection.Input
+                );
                 p.Add(
                     "@MachineName",
                     value: "",
@@ -132,6 +143,7 @@ namespace Domain.Repositories
                     commandType: CommandType.StoredProcedure,
                     commandTimeout: 600
                 );
+                ISpan childSpan = APM.getChildSpan("ReadingDatabase", "custom");
 
                 if (p.Get<dynamic>("@ReturnCode") != null)
                 {
@@ -143,14 +155,31 @@ namespace Domain.Repositories
                             $"{LoggingUtils.GetCallerName()} (7a2e00c4-a960-45db-9737-6b224dcf8b7e): Error when getting Carrier Response from Database | Calling Cache.GetAllResponses: {errorInfo} Return Code: {errorCode}"
                         );
                     }
+                    APM.endSpan(childSpan);
                     return null;
                 }
                 else
                 {
-                    result = results.ToList();
+                    // Remove older than 100 days
+                    result = results
+                        .Where(x =>
+                        {
+                            var difference = DateTime.Now - x.CreateDate;
+
+                            if ((int)difference.TotalDays < 100)
+                            {
+                                return true;
+                            }
+                            else
+                            {
+                                return false;
+                            }
+                        })
+                        .ToList();
+                    APM.endSpan(childSpan);
                 }
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
                 APM.spanCaptureException(span, ex);
 
@@ -166,9 +195,12 @@ namespace Domain.Repositories
             return result;
         }
 
-        public async Task<bool> RedisLoad(List<CarrierDatabaseCacheRecord> dbCache)
+        /// <summary>
+        /// Sets the Redis cache from the SQL Database
+        /// </summary>
+        /// <param name="dbCache">List of API Responses and corresponding Addresses</param>
+        public void RedisLoad(List<CarrierDatabaseCacheRecord> dbCache)
         {
-            bool result = false;
             ISpan span = APM.getSpan("RedisCaching", "Redis");
             try
             {
@@ -192,62 +224,108 @@ namespace Domain.Repositories
                     );
                 }
 
-                // Now for each list of carrier responses;
-                // Check redis then set?
-                // Just set then invalidate?
                 RedisModel redisModel = new RedisModel();
 
                 foreach (var carrierResponses in apiResponses)
                 {
                     var firstRecord = carrierResponses.FirstOrDefault();
 
-                    if (firstRecord != null) 
+                    if (firstRecord != null)
                     {
                         switch (firstRecord.API)
                         {
-                            case string API when StringHelper.CompareString(API, RedisEnums.Databases.ATT.ToString(), StringHelper.ComparisonType.Equals):
+                            case string API
+                                when StringHelper.CompareString(
+                                    API,
+                                    RedisEnums.Databases.ATT.ToString(),
+                                    StringHelper.ComparisonType.Equals
+                                ):
                                 redisModel.currentDatabase = RedisEnums.Databases.ATT;
                                 break;
-                            case string API when StringHelper.CompareString(API, RedisEnums.Databases.BRIGHTSPEED.ToString(), StringHelper.ComparisonType.Equals):
+                            case string API
+                                when StringHelper.CompareString(
+                                    API,
+                                    RedisEnums.Databases.BRIGHTSPEED.ToString(),
+                                    StringHelper.ComparisonType.Equals
+                                ):
                                 redisModel.currentDatabase = RedisEnums.Databases.BRIGHTSPEED;
                                 break;
-                            case string API when StringHelper.CompareString(API, RedisEnums.Databases.COMCAST.ToString(), StringHelper.ComparisonType.Equals):
+                            case string API
+                                when StringHelper.CompareString(
+                                    API,
+                                    RedisEnums.Databases.COMCAST.ToString(),
+                                    StringHelper.ComparisonType.Equals
+                                ):
                                 redisModel.currentDatabase = RedisEnums.Databases.COMCAST;
                                 break;
-                            case string API when StringHelper.CompareString(API, RedisEnums.Databases.FRONTIER.ToString(), StringHelper.ComparisonType.Equals):
+                            case string API
+                                when StringHelper.CompareString(
+                                    API,
+                                    RedisEnums.Databases.FRONTIER.ToString(),
+                                    StringHelper.ComparisonType.Equals
+                                ):
                                 redisModel.currentDatabase = RedisEnums.Databases.FRONTIER;
                                 break;
-                            case string API when StringHelper.CompareString(API, RedisEnums.Databases.LUMEN.ToString(), StringHelper.ComparisonType.Equals):
+                            case string API
+                                when StringHelper.CompareString(
+                                    API,
+                                    RedisEnums.Databases.LUMEN.ToString(),
+                                    StringHelper.ComparisonType.Equals
+                                ):
                                 redisModel.currentDatabase = RedisEnums.Databases.LUMEN;
                                 break;
-                            case string API when StringHelper.CompareString(API, RedisEnums.Databases.SPECTRUM.ToString(), StringHelper.ComparisonType.Equals):
+                            case string API
+                                when StringHelper.CompareString(
+                                    API,
+                                    RedisEnums.Databases.SPECTRUM.ToString(),
+                                    StringHelper.ComparisonType.Equals
+                                ):
                                 redisModel.currentDatabase = RedisEnums.Databases.SPECTRUM;
                                 break;
-                            case string API when StringHelper.CompareString(API, RedisEnums.Databases.VERIZON.ToString(), StringHelper.ComparisonType.Equals):
+                            case string API
+                                when StringHelper.CompareString(
+                                    API,
+                                    RedisEnums.Databases.VERIZON.ToString(),
+                                    StringHelper.ComparisonType.Equals
+                                ):
                                 redisModel.currentDatabase = RedisEnums.Databases.VERIZON;
                                 break;
-                            case string API when StringHelper.CompareString(API, RedisEnums.Databases.VERIZONV2.ToString(), StringHelper.ComparisonType.Equals):
+                            case string API
+                                when StringHelper.CompareString(
+                                    API,
+                                    RedisEnums.Databases.VERIZONV2.ToString(),
+                                    StringHelper.ComparisonType.Equals
+                                ):
                                 redisModel.currentDatabase = RedisEnums.Databases.VERIZONV2;
                                 break;
-                            case string API when StringHelper.CompareString(API, RedisEnums.Databases.WINDSTREAM.ToString(), StringHelper.ComparisonType.Equals):
+                            case string API
+                                when StringHelper.CompareString(
+                                    API,
+                                    RedisEnums.Databases.WINDSTREAM.ToString(),
+                                    StringHelper.ComparisonType.Equals
+                                ):
                                 redisModel.currentDatabase = RedisEnums.Databases.WINDSTREAM;
                                 break;
                             default:
                                 redisModel.currentDatabase = RedisEnums.Databases.NoCarrier;
                                 break;
                         }
-                        // Expire date?
+
                         if (redisModel.currentDatabase != RedisEnums.Databases.NoCarrier)
                         {
-                            var currentDatabase = redis.GetDatabase(((int)redisModel.currentDatabase));
+                            var currentDatabase = redis.GetDatabase(
+                                ((int)redisModel.currentDatabase)
+                            );
                             foreach (var record in carrierResponses)
                             {
-                                currentDatabase.StringSet(redisModel.GetAddressHaskKey(record), record.ApiResponse);
+                                var expireTimeSpan =
+                                    record.CreateDate.AddDays(100) - record.CreateDate;
+                                currentDatabase.StringSet(
+                                    redisModel.GetAddressHaskKey(record),
+                                    record.ApiResponse,
+                                    expireTimeSpan
+                                );
                             }
-
-                            // TODO: Invalidate records in Redis cache not in DB.
-                            // Maybe not?
-                            //var hashes = currentDatabase.HashGetAll();
                         }
                     }
                 }
@@ -263,23 +341,6 @@ namespace Domain.Repositories
             {
                 APM.endSpan(span);
             }
-
-            return result;
         }
-
-        /*
-        
-        TODO:
-        Initial Loader Function:
-            Determines Tables, IE only Windstream & Lumen have tables now.
-            Pulls DB Carrier Cache for each Carrier, Task all.
-            Just responsible for pulling down DB cache
-
-        Redis Cache load & check:
-            For Each Carrier: Loop Through Each Address;
-                If not in Redis, add it
-                how to check what is in redis that is not in db? This is the Invalidation case to remove a Redis entry
-
-         */
     }
 }

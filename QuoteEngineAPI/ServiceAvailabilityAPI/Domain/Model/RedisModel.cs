@@ -7,12 +7,21 @@ using System.Threading.Tasks;
 
 namespace Domain.Model
 {
+    /// <summary>
+    /// Redis Model class for interacting with the Redis Carrier Cache
+    /// </summary>
     public class RedisModel
     {
-        public RedisEnums redisEnums { get; set; }
-
+        /// <summary>
+        /// The current Database represented as an Enum
+        /// </summary>
         public RedisEnums.Databases currentDatabase { get; set; }
 
+        /// <summary>
+        /// Generates a Hash Key based on address fields
+        /// </summary>
+        /// <param name="standAddr">The Carrier Cache record with address fields</param>
+        /// <returns>String hash of the address</returns>
         public string GetAddressHaskKey(CarrierDatabaseCacheRecord standAddr)
         {
             string result = string.Empty;
@@ -51,8 +60,14 @@ namespace Domain.Model
         }
     }
 
+    /// <summary>
+    /// Enums to connect a Carrier to specific Redis Database
+    /// </summary>
     public class RedisEnums
     {
+        /// <summary>
+        /// Database Enums. Redis uses integers to index databases.
+        /// </summary>
         public enum Databases
         {
             ATT,
@@ -68,10 +83,24 @@ namespace Domain.Model
         }
     }
 
+    /// <summary>
+    /// Record of Carrier Cache Response
+    /// </summary>
     public class CarrierDatabaseCacheRecord : StandardizedAddress
     {
+        /// <summary>
+        /// The API for the record
+        /// </summary>
         public string API { get; set; }
 
+        /// <summary>
+        /// When it was first cached in the Database
+        /// </summary>
+        public DateTime CreateDate { get; set; }
+
+        /// <summary>
+        /// The raw API response
+        /// </summary>
         public string ApiResponse { get; set; }
     }
 }

@@ -1,10 +1,9 @@
-﻿using Domain.Repositories;
-using Microsoft.Extensions.Hosting;
+﻿using System;
 using System.Threading;
-using System;
 using System.Threading.Tasks;
+using Domain.Repositories;
 using Microsoft.Extensions.DependencyInjection;
-using Domain.Model;
+using Microsoft.Extensions.Hosting;
 
 namespace ServiceAvailabilityAPI.Services.HostedServices
 {
