@@ -2101,12 +2101,24 @@
             Redis Model class for interacting with the Redis Carrier Cache
             </summary>
         </member>
+        <member name="M:Domain.Model.RedisModel.#ctor">
+            <summary>
+            Constructor, namely to set the current database to no carrier.
+            </summary>
+        </member>
         <member name="P:Domain.Model.RedisModel.currentDatabase">
             <summary>
             The current Database represented as an Enum
             </summary>
         </member>
         <member name="M:Domain.Model.RedisModel.GetAddressHaskKey(Domain.Model.CarrierDatabaseCacheRecord)">
+            <summary>
+            Generates a Hash Key based on address fields
+            </summary>
+            <param name="standAddr">The Carrier Cache record with address fields</param>
+            <returns>String hash of the address</returns>
+        </member>
+        <member name="M:Domain.Model.RedisModel.GetAddressHaskKey(Domain.Model.StandardizedAddress)">
             <summary>
             Generates a Hash Key based on address fields
             </summary>
@@ -6778,12 +6790,17 @@
             Private field to hold the database options.
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository._config">
+            <summary>
+            The ServerConfiguration instance used for accessing the server configuration.
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository._logger">
             <summary>
             Private field to hold the logger instance.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.#ctor(Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions},Microsoft.Extensions.Logging.ILoggerFactory)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.#ctor(Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILoggerFactory)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository"/> class.
             </summary>
@@ -7298,7 +7315,7 @@
             If any exceptions occur during the process, they are logged using the _logger instance.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveApiResponseToCache(System.Int32,System.String,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveApiResponseToCache(System.Int32,System.String,System.String,System.String,Domain.Model.StandardizedAddress)">
             <summary>
             This method calls a stored procedure in the database to save api response.
             </summary>

@@ -10,6 +10,7 @@ using Domain.Model;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
+using Elastic.Apm.StackExchange.Redis;
 using static DomainQE.Models.Shared;
 using ISpan = Elastic.Apm.Api.ISpan;
 using ITransaction = Elastic.Apm.Api.ITransaction;
@@ -64,6 +65,7 @@ namespace Domain.Repositories
             try
             {
                 redis = ConnectionMultiplexer.Connect(_config.RedisConfig.Url);
+                redis.UseElasticApm();
 
                 if (redis.IsConnected)
                 {
@@ -232,84 +234,7 @@ namespace Domain.Repositories
 
                     if (firstRecord != null)
                     {
-                        switch (firstRecord.API)
-                        {
-                            case string API
-                                when StringHelper.CompareString(
-                                    API,
-                                    RedisEnums.Databases.ATT.ToString(),
-                                    StringHelper.ComparisonType.Equals
-                                ):
-                                redisModel.currentDatabase = RedisEnums.Databases.ATT;
-                                break;
-                            case string API
-                                when StringHelper.CompareString(
-                                    API,
-                                    RedisEnums.Databases.BRIGHTSPEED.ToString(),
-                                    StringHelper.ComparisonType.Equals
-                                ):
-                                redisModel.currentDatabase = RedisEnums.Databases.BRIGHTSPEED;
-                                break;
-                            case string API
-                                when StringHelper.CompareString(
-                                    API,
-                                    RedisEnums.Databases.COMCAST.ToString(),
-                                    StringHelper.ComparisonType.Equals
-                                ):
-                                redisModel.currentDatabase = RedisEnums.Databases.COMCAST;
-                                break;
-                            case string API
-                                when StringHelper.CompareString(
-                                    API,
-                                    RedisEnums.Databases.FRONTIER.ToString(),
-                                    StringHelper.ComparisonType.Equals
-                                ):
-                                redisModel.currentDatabase = RedisEnums.Databases.FRONTIER;
-                                break;
-                            case string API
-                                when StringHelper.CompareString(
-                                    API,
-                                    RedisEnums.Databases.LUMEN.ToString(),
-                                    StringHelper.ComparisonType.Equals
-                                ):
-                                redisModel.currentDatabase = RedisEnums.Databases.LUMEN;
-                                break;
-                            case string API
-                                when StringHelper.CompareString(
-                                    API,
-                                    RedisEnums.Databases.SPECTRUM.ToString(),
-                                    StringHelper.ComparisonType.Equals
-                                ):
-                                redisModel.currentDatabase = RedisEnums.Databases.SPECTRUM;
-                                break;
-                            case string API
-                                when StringHelper.CompareString(
-                                    API,
-                                    RedisEnums.Databases.VERIZON.ToString(),
-                                    StringHelper.ComparisonType.Equals
-                                ):
-                                redisModel.currentDatabase = RedisEnums.Databases.VERIZON;
-                                break;
-                            case string API
-                                when StringHelper.CompareString(
-                                    API,
-                                    RedisEnums.Databases.VERIZONV2.ToString(),
-                                    StringHelper.ComparisonType.Equals
-                                ):
-                                redisModel.currentDatabase = RedisEnums.Databases.VERIZONV2;
-                                break;
-                            case string API
-                                when StringHelper.CompareString(
-                                    API,
-                                    RedisEnums.Databases.WINDSTREAM.ToString(),
-                                    StringHelper.ComparisonType.Equals
-                                ):
-                                redisModel.currentDatabase = RedisEnums.Databases.WINDSTREAM;
-                                break;
-                            default:
-                                redisModel.currentDatabase = RedisEnums.Databases.NoCarrier;
-                                break;
-                        }
+                        redisModel.setCurrentDatabase(firstRecord.API);
 
                         if (redisModel.currentDatabase != RedisEnums.Databases.NoCarrier)
                         {

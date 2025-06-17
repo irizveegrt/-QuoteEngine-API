@@ -1,4 +1,26 @@
 ﻿#region Using
+using Automatonymous;
+using Domain.Configuration;
+using Domain.Model;
+using DomainQE.Models;
+using Elastic.Apm.Api;
+using Elastic.Apm.StackExchange.Redis;
+using Elasticsearch.Net;
+using EventBus.Messages.Events;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using MoreLinq.Extensions;
+using NAPService;
+using Newtonsoft.Json;
+using QE.Business.Entities;
+using ServiceAvailabilityAPI.Handlers;
+using ServiceAvailabilityAPI.Handlers.Frontier;
+using ServiceAvailabilityAPI.Handlers.Lumen;
+using ServiceAvailabilityAPI.Models;
+using ServiceAvailabilityAPI.Repositories;
+using SpectrumSVC;
+using StackExchange.Redis;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -20,26 +42,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using System.Xml;
-using Automatonymous;
-using Domain.Configuration;
-using Domain.Model;
-using DomainQE.Models;
-using Elastic.Apm.Api;
-using Elasticsearch.Net;
-using EventBus.Messages.Events;
-using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using MoreLinq.Extensions;
-using NAPService;
-using Newtonsoft.Json;
-using QE.Business.Entities;
-using ServiceAvailabilityAPI.Handlers;
-using ServiceAvailabilityAPI.Handlers.Frontier;
-using ServiceAvailabilityAPI.Handlers.Lumen;
-using ServiceAvailabilityAPI.Models;
-using ServiceAvailabilityAPI.Repositories;
-using SpectrumSVC;
 using static DomainQE.Models.Shared;
 using static ServiceAvailabilityAPI.Models.EbondedCarrierRequest;
 using static ServiceAvailabilityAPI.Models.MobilityGatewayResponse;
@@ -2620,6 +2622,8 @@ namespace EbondedCarrier.Services
                     QuoteDetailStatus.PendingDirectCarrier.ToString()
                 );
 
+                var standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteRequestLocationProductId);
+
                 int requestId = await _quoteRepository.SaveQueryRequest(
                     Convert.ToInt32(Domain.Model.ServiceRequestType.LumenPrequal),
                     quoteRequestLocationProductId
@@ -2779,11 +2783,12 @@ namespace EbondedCarrier.Services
                     if (string.IsNullOrEmpty(cachedLumenResponse) && saveResponseToCache)
                     {
                         _ebondedCarrierRepository.SaveApiResponseToCache(
-                        quoteRequestLocationProductId,
-                        soapInspector.soapRequestForCache,
-                        soapInspector.rawSoapResponseXml,
-                                "Lumen"
-                           );
+                            quoteRequestLocationProductId,
+                            soapInspector.soapRequestForCache,
+                            soapInspector.rawSoapResponseXml,
+                            "Lumen",
+                            standardizedAddress
+                        );
                     }
                 }
                 else
@@ -3357,12 +3362,30 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
+                var standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteRequestLocationProductId);
+
                 string responseWS = string.Empty;
                 string windstreamRequestForLogging = string.Empty;
                 WindstreamResponse.WindstreamPrequalResponse windstreamResponse =
                         new WindstreamResponse.WindstreamPrequalResponse();
 
-                string cachedWindstreamResponse = await _ebondedCarrierRepository.GetApiCachedResponseAsync(quoteRequestLocationProductId, "Windstream");
+                string cachedWindstreamResponse = string.Empty;
+                RedisModel redisModel = new RedisModel();
+                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(_config.RedisConfig.Url);
+                redis.UseElasticApm();
+
+                if (redis.IsConnected)
+                {                    
+                    var windstreamCache = redis.GetDatabase(((int)RedisEnums.Databases.WINDSTREAM));
+                    var redisValue = windstreamCache.StringGet(redisModel.GetAddressHaskKey(standardizedAddress));
+
+                    if (redisValue.HasValue)
+                    {
+                        cachedWindstreamResponse = redisValue.ToString();
+                    }
+
+                    redis.Close();
+                }
 
                 if (!string.IsNullOrEmpty(cachedWindstreamResponse))
                 {
@@ -3495,7 +3518,8 @@ namespace EbondedCarrier.Services
                              quoteRequestLocationProductId,
                               windstreamRequestForLogging.ToString(),
                               responseWS.ToString(),
-                              "Windstream"
+                              "Windstream",
+                              standardizedAddress
                          );
                     }
                 }
