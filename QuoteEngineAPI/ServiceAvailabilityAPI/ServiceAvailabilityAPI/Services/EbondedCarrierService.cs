@@ -6437,11 +6437,10 @@ namespace EbondedCarrier.Services
                             || responseObject.StatusCode == HttpStatusCode.GatewayTimeout
                         )
                         {
-                            var errorPrequal = JsonConvert.DeserializeObject<ATTV2.ErrorPrequalResponse>(stringResponse);
-                            logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(errorPrequal)}";
+                            logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(stringResponse)}";
                             _logger.LogInformation(logResponseString);
                             _logger.LogInformation($"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}]  | Trace ID: {traceId} | Transaction ID: {transactionId} | Sleeping for 2500ms before Querying Again | Count: {i + 1}");
-                            dto.PrequalResponse = errorPrequal;
+                            dto.PrequalResponse = stringResponse;
                             dto.Status = "failed";
                             Thread.Sleep(2500);
 
