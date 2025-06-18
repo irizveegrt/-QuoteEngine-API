@@ -2629,7 +2629,26 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
-                string cachedLumenResponse = await _ebondedCarrierRepository.GetApiCachedResponseAsync(quoteRequestLocationProductId, "Lumen");
+
+                //string cachedLumenResponse = await _ebondedCarrierRepository.GetApiCachedResponseAsync(quoteRequestLocationProductId, "Lumen");
+                string cachedLumenResponse = string.Empty;
+                RedisModel redisModel = new RedisModel();
+                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(_config.RedisConfig.Url);
+                redis.UseElasticApm();
+
+                if (redis.IsConnected)
+                {
+                    var lumenCache = redis.GetDatabase(((int)RedisEnums.Databases.LUMEN));
+                    var redisValue = lumenCache.StringGet(redisModel.GetAddressHaskKey(standardizedAddress));
+
+                    if (redisValue.HasValue)
+                    {
+                        cachedLumenResponse = redisValue.ToString();
+                    }
+
+                    redis.Close();
+                }
+
                 bool isSuccess = false;
                 string result = string.Empty;
                 LSR_PO_RESP LumenResponse = new LSR_PO_RESP();
@@ -2723,7 +2742,7 @@ namespace EbondedCarrier.Services
 
                                 _logger.LogInformation($"{LoggingUtils.GetCallerName()}: {quoteRequestLocationProductId} | Retry Attempt #: {retryCount}");
                             }
-                        }                       
+                        }
 
                         channelFactory.Close();
 
@@ -6461,11 +6480,10 @@ namespace EbondedCarrier.Services
                             || responseObject.StatusCode == HttpStatusCode.GatewayTimeout
                         )
                         {
-                            var errorPrequal = JsonConvert.DeserializeObject<ATTV2.ErrorPrequalResponse>(stringResponse);
-                            logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(errorPrequal)}";
+                            logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(stringResponse)}";
                             _logger.LogInformation(logResponseString);
                             _logger.LogInformation($"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}]  | Trace ID: {traceId} | Transaction ID: {transactionId} | Sleeping for 2500ms before Querying Again | Count: {i + 1}");
-                            dto.PrequalResponse = errorPrequal;
+                            dto.PrequalResponse = stringResponse;
                             dto.Status = "failed";
                             Thread.Sleep(2500);
 

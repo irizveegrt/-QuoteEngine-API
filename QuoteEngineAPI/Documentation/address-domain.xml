@@ -7323,6 +7323,7 @@
             <param name="apiRequest">API request is passed for saving to the DB.</param>
             <param name="apiResponse">API response is passed for saving to the DB.</param>
             <param name="vendorName">Vendor Name for which response needs to be saved.</param>
+            <param name="standardizedAddress">The Standardized Address for the Location</param>
             <returns>
             Returns APIResponse or null
             </returns>
