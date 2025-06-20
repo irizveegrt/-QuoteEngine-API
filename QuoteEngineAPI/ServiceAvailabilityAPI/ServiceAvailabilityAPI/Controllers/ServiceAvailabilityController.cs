@@ -339,9 +339,9 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("VerizonV2Address")]
-        public async Task<EbondedCarrierRequest.Verizon.V2AddressInput> CheckVerizonV2Address(int quoteLocationProductID)
+        public async Task<EbondedCarrierRequest.Verizon.V2AddressInput> CheckVerizonV2Address(int quoteLocationProductID, StandardizedAddress standardizedAddress)
         {
-            return await _ebondedCarrierService.VerizonV2AddressMapper(quoteLocationProductID);
+            return await _ebondedCarrierService.VerizonV2AddressMapper(quoteLocationProductID, standardizedAddress);
         }
 
         /// <summary>

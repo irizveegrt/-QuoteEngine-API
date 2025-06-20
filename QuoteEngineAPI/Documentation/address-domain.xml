@@ -7569,6 +7569,20 @@
             The stored procedure is expected to return a standardized address based on the provided quote location product ID.
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.GetStandardizedAddressByLocationID(System.Int32)">
+            <summary>
+            Asynchronously retrieves a standardized address for a given quote location ID.
+            This method calls a stored procedure in the database to fetch the standardized address details.
+            </summary>
+            <param name="quoteLocationId">The ID of the quote location product for which the standardized address is to be retrieved.</param>
+            <returns>
+            A task that represents the asynchronous operation. The task result contains the <see cref="T:Domain.Model.StandardizedAddress"/> object if found; otherwise, null.
+            </returns>
+            <remarks>
+            This method uses Dapper to execute a stored procedure named "Quoting.Addresses.GetStandardizedAddressByLocation" in the database.
+            The stored procedure is expected to return a standardized address based on the provided quote location ID.
+            </remarks>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.GetBuildingName(System.String,System.String,System.String,System.String)">
             <summary>
             Gets the Building Name from Partner Response Location Product Detail for the given address
