@@ -6351,6 +6351,13 @@
             It passes several parameters to the stored procedure, including the quoteRequestLocationProductID, and handles any exceptions that may occur during the process.
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.OneIntakeBBUpdateDefaultFlag(System.Int32)">
+            <summary>
+            Updates the PIM Response Table for OneIntake BB Quotes. Updates the BBIsAdditionalSpeed based on AccessType 1/2
+            </summary>
+            <param name="quoteRequestLocationProductID">The ID of the Quote Request Location Product ID</param>
+            <returns>A bool if the SQL DB Sproc ran sucessfully</returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetBroadbandResponseProducts(System.Int32)">
             <summary>
             Asynchronously retrieves a list of preferred broadband response products based on the given quote request location product ID.

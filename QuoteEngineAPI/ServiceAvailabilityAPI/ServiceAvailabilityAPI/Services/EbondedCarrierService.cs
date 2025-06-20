@@ -6405,7 +6405,7 @@ namespace EbondedCarrier.Services
                 string traceId = string.Empty;
                 string transactionId = string.Empty;
 
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < 3; i++)
                 {
                     try
                     {
@@ -6459,11 +6459,10 @@ namespace EbondedCarrier.Services
                             || responseObject.StatusCode == HttpStatusCode.GatewayTimeout
                         )
                         {
-                            var errorPrequal = JsonConvert.DeserializeObject<ATTV2.ErrorPrequalResponse>(stringResponse);
-                            logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(errorPrequal)}";
+                            logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(stringResponse)}";
                             _logger.LogInformation(logResponseString);
                             _logger.LogInformation($"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}]  | Trace ID: {traceId} | Transaction ID: {transactionId} | Sleeping for 2500ms before Querying Again | Count: {i + 1}");
-                            dto.PrequalResponse = errorPrequal;
+                            dto.PrequalResponse = stringResponse;
                             dto.Status = "failed";
                             Thread.Sleep(2500);
 
@@ -6479,10 +6478,9 @@ namespace EbondedCarrier.Services
                             }
                             else
                             {
-                                var errorPrequal = JsonConvert.DeserializeObject<ATTV2.ErrorPrequalResponse>(stringResponse);
-                                dto.PrequalResponse = errorPrequal;
+                                dto.PrequalResponse = stringResponse;
                                 dto.Status = "failed";
-                                logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(errorPrequal)}";
+                                logResponseString += $" | Failure response:\n{JsonConvert.SerializeObject(stringResponse)}";
                             }
 
                             _logger.LogInformation(logResponseString);

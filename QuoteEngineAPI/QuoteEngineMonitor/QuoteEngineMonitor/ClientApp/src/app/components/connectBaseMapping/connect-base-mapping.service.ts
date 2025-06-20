@@ -4,7 +4,7 @@ import { catchError, map } from 'rxjs/operators';
 import { Observable, throwError as observableThrowError } from 'rxjs';
 import { ComponentBaseService } from '../../shared/services/component-base.service';
 import { IConnectBaseMappingList, IConnectBaseProducts, IConnectBaseVendors } from './models/connect-base-mapping-list-model';
-import { ConnectBaseMappingEditModel, ConnectBaseVendorEditModel } from './models/connect-base-mapping-edit-model';
+import { ConnectBaseMappingEditModel, ConnectBaseProductEditModel, ConnectBaseVendorEditModel } from './models/connect-base-mapping-edit-model';
 
 @Injectable()
 export class ConnectBaseMappingService extends ComponentBaseService {
@@ -59,6 +59,15 @@ export class ConnectBaseMappingService extends ComponentBaseService {
 
     return this._http
       .post('/api/connectBaseMapping/updateVendorDetails/', savedDetails, { headers })
+      .pipe(catchError(this.handleError));
+
+  }
+
+    saveConnectBaseProductDetails(savedDetails: ConnectBaseProductEditModel): Observable<any>{
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    
+    return this._http
+      .post('/api/connectBaseMapping/updateProductDetails/', savedDetails , { headers })
       .pipe(catchError(this.handleError));
 
   }

@@ -4275,7 +4275,7 @@ namespace ServiceAvailabilityAPI.Services
                         )
                     );
 
-                    //Update status : see Parent Method for ProductID:CompletedPIM, ProductandPricingPending
+                    pimResponse.data = pimResponseData.ToArray();
                 }
                 else
                 {
