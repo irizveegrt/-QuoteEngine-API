@@ -2617,8 +2617,6 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId
         )
         {
-            await _lumenPool.WaitAsync();
-
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Lumen", "EbondedCarrier");
 
@@ -2668,6 +2666,7 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedLumenResponse))
                 {
+                    await _lumenPool.WaitAsync();
                     AccessToken access_token = await GetLumenToken();
 
                     if (!string.IsNullOrEmpty(access_token.token))
@@ -2873,7 +2872,11 @@ namespace EbondedCarrier.Services
             finally
             {
                 APM.endSpan(childSpan);
-                _lumenPool.Release();
+
+                if (_lumenPool.CurrentCount > 0) 
+                {
+                    _lumenPool.Release();
+                }                
             }
             return dto;
         }
@@ -3369,8 +3372,6 @@ namespace EbondedCarrier.Services
         )
         {
 
-            await _windstreamPool.WaitAsync();
-
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Windstream", "EbondedCarrier");
 
@@ -3422,6 +3423,8 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedWindstreamResponse))
                 {
+                    await _windstreamPool.WaitAsync();
+
                     bool isSuccess = false;
                     int retryCount = 0;
                     EbondedCarrierRequest.Windstream.WindstreamRequest WSRequest =
@@ -3607,7 +3610,10 @@ namespace EbondedCarrier.Services
             finally
             {
                 APM.endSpan(childSpan);
-                _windstreamPool.Release();
+                if (_windstreamPool.CurrentCount != 0)
+                {
+                    _windstreamPool.Release();
+                }                
             }
 
             return dto;
