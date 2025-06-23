@@ -76,6 +76,8 @@ namespace ServiceAvailabilityAPI
                 options.RedisConfig = new ServerConfiguration.RedisAPIConfig
                 {
                     Url = Configuration.GetSection("Server:Redis")["Url"],
+                    User = Configuration.GetSection("Server:Redis")["User"],
+                    Password = Configuration.GetSection("Server:Redis")["Password"],
                 };
 
                 options.ExchangeAPIConfig = new ServerConfiguration.ExchangeAPI

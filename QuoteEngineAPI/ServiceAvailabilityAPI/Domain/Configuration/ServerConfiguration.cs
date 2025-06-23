@@ -98,6 +98,10 @@ namespace Domain.Configuration
         public class RedisAPIConfig
         {
             public string Url { get; set; }
+
+            public string User {  get; set; }
+
+            public string Password { get; set; }
         }
 
         /// <summary>

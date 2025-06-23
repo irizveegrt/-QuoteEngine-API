@@ -140,6 +140,8 @@ namespace EbondedCarrier.Services
         /// </summary>
         private static SemaphoreSlim _verizonV2Pool = new SemaphoreSlim(5);
 
+        private ConfigurationOptions redisConfig;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="EbondedCarrierService"/> class.
         /// </summary>
@@ -167,6 +169,14 @@ namespace EbondedCarrier.Services
             _ebondedCarrierRepository = ebondedCarrierRepository;
             _EbondedCarrierHandlers = ebondedCarrierHandlers;
             _memoryCache = memoryCache;
+
+            redisConfig = new ConfigurationOptions
+            {
+                EndPoints = { _config.RedisConfig.Url },
+                User = _config.RedisConfig.User,
+                Password = _config.RedisConfig.Password,
+                Ssl = true
+            };
         }
 
         /// <summary>
@@ -2637,7 +2647,7 @@ namespace EbondedCarrier.Services
 
                 string cachedLumenResponse = string.Empty;
                 RedisModel redisModel = new RedisModel();
-                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(_config.RedisConfig.Url);
+                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
                 redis.UseElasticApm();
 
                 if (redis.IsConnected)
@@ -3399,7 +3409,7 @@ namespace EbondedCarrier.Services
 
                 string cachedWindstreamResponse = string.Empty;
                 RedisModel redisModel = new RedisModel();
-                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(_config.RedisConfig.Url);
+                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
                 redis.UseElasticApm();
 
                 if (redis.IsConnected)

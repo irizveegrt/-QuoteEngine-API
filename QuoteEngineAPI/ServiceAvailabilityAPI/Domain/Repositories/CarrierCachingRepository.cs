@@ -36,6 +36,8 @@ namespace Domain.Repositories
         /// </summary>
         private DatabaseOptions _databaseOptions;
 
+        private ConfigurationOptions redisConfig;
+
         /// <summary>
         /// Repository in charge of loading and setting the Carrier API Responses
         /// </summary>
@@ -51,6 +53,14 @@ namespace Domain.Repositories
             _config = config.CurrentValue;
             _logger = logger;
             _databaseOptions = databaseOptions.Value;
+
+            redisConfig = new ConfigurationOptions
+            {
+                EndPoints = { _config.RedisConfig.Url },
+                User = _config.RedisConfig.User,
+                Password = _config.RedisConfig.Password,
+                Ssl = true
+            };
         }
 
         /// <summary>
@@ -64,7 +74,7 @@ namespace Domain.Repositories
 
             try
             {
-                redis = ConnectionMultiplexer.Connect(_config.RedisConfig.Url);
+                redis = ConnectionMultiplexer.Connect(redisConfig);
                 redis.UseElasticApm();
 
                 if (redis.IsConnected)
