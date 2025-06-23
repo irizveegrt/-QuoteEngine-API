@@ -3600,7 +3600,7 @@ namespace ServiceAvailabilityAPI.Services
 
                             // Remove those that have speed more than Carrier offered
                             foreach (var item in MorethanCarrier)
-                                pimResponseData.Remove(item);
+                                _multipleRecords.Remove(item);
 
                             bool blnExistsCarrierSpeedMatch = _multipleRecords.Exists(c =>
                                 c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps
