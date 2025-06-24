@@ -26,6 +26,10 @@ namespace Domain.Model
         /// </summary>
         public RedisEnums.Databases currentDatabase { get; set; }
 
+        /// <summary>
+        /// Set the current Redis Database based on the API
+        /// </summary>
+        /// <param name="inputAPI"></param>
         public void setCurrentDatabase (string inputAPI)
         {
             switch (inputAPI)
@@ -111,7 +115,7 @@ namespace Domain.Model
         /// <summary>
         /// Generates a Hash Key based on address fields
         /// </summary>
-        /// <param name="standAddr">The Carrier Cache record with address fields</param>
+        /// <param name="carrierDatabaseCacheRecord">The Carrier Cache record with address fields</param>
         /// <returns>String hash of the address</returns>
         public string GetAddressHaskKey(CarrierDatabaseCacheRecord carrierDatabaseCacheRecord)
         {

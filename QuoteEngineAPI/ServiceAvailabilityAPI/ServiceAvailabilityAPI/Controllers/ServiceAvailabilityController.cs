@@ -184,15 +184,26 @@ namespace ServiceAvailabilityAPI.Controllers
             return result;
         }
 
+        /// <summary>
+        /// Used for testing initial connection Redis
+        /// </summary>
+        /// <returns>Message of connection status</returns>
         [HttpGet]
         [Route("RedisTest")]
-        public async Task<string> RedisTestConnection()
+        public string RedisTestConnection()
         {
             string result = string.Empty;
 
             try
             {
-                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(_config.RedisConfig.Url);
+                var redisConfig = new ConfigurationOptions
+                {
+                    EndPoints = { _config.RedisConfig.Url },
+                    User = _config.RedisConfig.User,
+                    Password = _config.RedisConfig.Password,
+                    Ssl = true
+                };
+                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
 
                 if (redis.IsConnected)
                 {

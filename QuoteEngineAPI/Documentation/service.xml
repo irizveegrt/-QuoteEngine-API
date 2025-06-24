@@ -6779,6 +6779,12 @@
             A <see cref="T:System.Threading.Tasks.Task"/> representing the asynchronous operation. The task result contains the exchange rate from CAD to USD.
             </returns>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.RedisTestConnection">
+            <summary>
+            Used for testing initial connection Redis
+            </summary>
+            <returns>Message of connection status</returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallMSGETViaProxy(Domain.Model.RequestTestMSGET)">
             <summary>
             This function makes an asynchronous GET request to an external API via a proxy using the provided RequestTestMSGET object.
@@ -35432,6 +35438,11 @@
         <member name="F:EbondedCarrier.Services.EbondedCarrierService._verizonV2Pool">
             <summary>
             Verizon V2 Pool for Load Balancing
+            </summary>
+        </member>
+        <member name="F:EbondedCarrier.Services.EbondedCarrierService.redisConfig">
+            <summary>
+            The configuration to connect to Redis
             </summary>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.#ctor(Microsoft.Extensions.Logging.ILogger{EbondedCarrier.Services.EbondedCarrierService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers,Microsoft.Extensions.Caching.Memory.IMemoryCache)">

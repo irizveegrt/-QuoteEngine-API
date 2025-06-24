@@ -62,6 +62,9 @@ namespace Domain.Configuration
         /// </value>
         public ExchangeAPI ExchangeAPIConfig { get; set; }
 
+        /// <summary>
+        /// The configuration for the Redis connection
+        /// </summary>
         public RedisAPIConfig RedisConfig { get; set; }
 
         /// <summary>
@@ -95,12 +98,24 @@ namespace Domain.Configuration
             public string Environment { get; set; }
         }
 
+        /// <summary>
+        /// The specific config to connect to the Redis API
+        /// </summary>
         public class RedisAPIConfig
         {
+            /// <summary>
+            /// URL to reach Redis
+            /// </summary>
             public string Url { get; set; }
 
+            /// <summary>
+            /// Username for Auth
+            /// </summary>
             public string User {  get; set; }
 
+            /// <summary>
+            /// Password for Auth
+            /// </summary>
             public string Password { get; set; }
         }
 

@@ -140,6 +140,9 @@ namespace EbondedCarrier.Services
         /// </summary>
         private static SemaphoreSlim _verizonV2Pool = new SemaphoreSlim(5);
 
+        /// <summary>
+        /// The configuration to connect to Redis
+        /// </summary>
         private ConfigurationOptions redisConfig;
 
         /// <summary>
