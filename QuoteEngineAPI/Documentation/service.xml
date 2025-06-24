@@ -35448,13 +35448,6 @@
             This constructor is used to inject dependencies into the <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/> class.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryNoMatchVendor(System.Int32)">
-            <summary>
-            Asynchronously updates the status of a quote request location product to "NoEbondedCarrierFound" and logs the information.
-            </summary>
-            <param name="quoteRequestLocationProductId">The unique identifier of the quote request location product.</param>
-            <returns>A boolean value indicating the success of the operation.</returns>
-        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.IBBRequest,System.String)">
             <summary>
             Queries Comcast for prequalification information based on the given EbondedCarrierEvent.

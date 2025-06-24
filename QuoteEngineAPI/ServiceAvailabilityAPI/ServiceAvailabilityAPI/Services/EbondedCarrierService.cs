@@ -179,26 +179,6 @@ namespace EbondedCarrier.Services
             };
         }
 
-        /// <summary>
-        /// Asynchronously updates the status of a quote request location product to "NoEbondedCarrierFound" and logs the information.
-        /// </summary>
-        /// <param name="quoteRequestLocationProductId">The unique identifier of the quote request location product.</param>
-        /// <returns>A boolean value indicating the success of the operation.</returns>
-        public async Task<bool> QueryNoMatchVendor(int quoteRequestLocationProductId)
-        {
-            _logger.LogInformation(
-                "EbondedCarrierService:QueryNoMatchPrequal - " + quoteRequestLocationProductId
-            );
-
-            //Update status: PendingDirectCarrier
-            await _quoteRepository.UpdateQuoteDetailStatus(
-                quoteRequestLocationProductId,
-                QuoteDetailStatus.NoEbondedCarrierFound.ToString()
-            );
-
-            return true;
-        }
-
         #region ComastPrequal
 
         /// <summary>
