@@ -35646,6 +35646,7 @@
             Queries Lumen Prequal for a given location and quote request location product ID.
             </summary>
             <param name="location">The location object containing address information.</param>
+            <param name="standardizedAddress">The Melissa Data Standardized Address</param>
             <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
             <returns>
             An EbondedCarrierResponse object containing the status of the query, the request ID, the quote request location product ID, and the prequal response.
@@ -35719,6 +35720,7 @@
             Queries Windstream Prequal for a given location and quote request location product ID.
             </summary>
             <param name="location">The location object containing the address information to be queried.</param>
+            <param name="standardizedAddress">The Melissa Data Standardized Address</param>
             <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
             <returns>
             A task that represents the asynchronous operation.

@@ -2589,6 +2589,7 @@ namespace EbondedCarrier.Services
         /// Queries Lumen Prequal for a given location and quote request location product ID.
         /// </summary>
         /// <param name="location">The location object containing address information.</param>
+        /// <param name="standardizedAddress">The Melissa Data Standardized Address</param>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
         /// <returns>
         /// An EbondedCarrierResponse object containing the status of the query, the request ID, the quote request location product ID, and the prequal response.
@@ -2630,11 +2631,13 @@ namespace EbondedCarrier.Services
 
                 string cachedLumenResponse = string.Empty;
                 RedisModel redisModel = new RedisModel();
+                var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
                 ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
                 redis.UseElasticApm();
 
                 if (redis.IsConnected)
                 {
+                    APM.endSpan(connectingSpan);
                     var lumenCache = redis.GetDatabase(((int)RedisEnums.Databases.LUMEN));
                     var redisValue = lumenCache.StringGet(redisModel.GetAddressHaskKey(standardizedAddress));
 
@@ -2644,6 +2647,10 @@ namespace EbondedCarrier.Services
                     }
 
                     redis.Close();
+                }
+                else
+                {
+                    APM.endSpan(connectingSpan);
                 }
 
                 bool isSuccess = false;
@@ -3341,6 +3348,7 @@ namespace EbondedCarrier.Services
         /// Queries Windstream Prequal for a given location and quote request location product ID.
         /// </summary>
         /// <param name="location">The location object containing the address information to be queried.</param>
+        /// <param name="standardizedAddress">The Melissa Data Standardized Address</param>
         /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
         /// <returns>
         /// A task that represents the asynchronous operation.
@@ -3392,11 +3400,13 @@ namespace EbondedCarrier.Services
 
                 string cachedWindstreamResponse = string.Empty;
                 RedisModel redisModel = new RedisModel();
+                var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
                 ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
                 redis.UseElasticApm();
 
                 if (redis.IsConnected)
-                {                    
+                {
+                    APM.endSpan(connectingSpan);
                     var windstreamCache = redis.GetDatabase(((int)RedisEnums.Databases.WINDSTREAM));
                     var redisValue = windstreamCache.StringGet(redisModel.GetAddressHaskKey(standardizedAddress));
 
@@ -3406,6 +3416,10 @@ namespace EbondedCarrier.Services
                     }
 
                     redis.Close();
+                }
+                else
+                {
+                    APM.endSpan(connectingSpan);
                 }
 
                 if (!string.IsNullOrEmpty(cachedWindstreamResponse))
