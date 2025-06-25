@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json;
-using System.Threading.Tasks;
-using Domain.Configuration;
+﻿using Domain.Configuration;
 using Domain.Model;
 using Domain.Repositories;
 using Domain.SAModel;
@@ -23,6 +18,12 @@ using RestSharp.Authenticators;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using StackExchange.Redis;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
 using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.Controllers
@@ -184,6 +185,44 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
+        /// Used for testing initial connection Redis
+        /// </summary>
+        /// <returns>Message of connection status</returns>
+        [HttpGet]
+        [Route("RedisTest")]
+        public string RedisTestConnection()
+        {
+            string result = string.Empty;
+
+            try
+            {
+                var redisConfig = new ConfigurationOptions
+                {
+                    EndPoints = { _config.RedisConfig.Url },
+                    User = _config.RedisConfig.User,
+                    Password = _config.RedisConfig.Password,
+                    Ssl = true
+                };
+                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
+
+                if (redis.IsConnected)
+                {
+                    result = $"Connection Succeeded to: {_config.RedisConfig.Url}";
+                    redis.Close();
+                }
+                else
+                {
+                    result = $"Connection Failed to: {_config.RedisConfig.Url}";
+                }
+            }
+            catch (Exception ex)
+            {
+                result = $"Connection Failed to: {_config.RedisConfig.Url}, with the error: {ex.Message}";
+            }
+
+            return result;
+        }
+        /// <summary>
         /// This function makes an asynchronous GET request to an external API via a proxy using the provided RequestTestMSGET object.
         /// </summary>
         /// <param name="requestTestMSGET">An object containing the necessary information for the GET request, including the proxy URL and RFQ number.</param>
@@ -311,9 +350,9 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("VerizonV2Address")]
-        public async Task<EbondedCarrierRequest.Verizon.V2AddressInput> CheckVerizonV2Address(int quoteLocationProductID)
+        public async Task<EbondedCarrierRequest.Verizon.V2AddressInput> CheckVerizonV2Address(int quoteLocationProductID, StandardizedAddress standardizedAddress)
         {
-            return await _ebondedCarrierService.VerizonV2AddressMapper(quoteLocationProductID);
+            return await _ebondedCarrierService.VerizonV2AddressMapper(quoteLocationProductID, standardizedAddress);
         }
 
         /// <summary>
