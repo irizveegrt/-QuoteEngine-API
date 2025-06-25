@@ -3617,13 +3617,14 @@ namespace ServiceAvailabilityAPI.Services
                                     .ToList();
                             }
 
+                            _multipleRecords = _multipleRecords.OrderByDescending(dw => dw.downloadSpeedInKbps)
+                                    .ThenByDescending(up => up.uploadSpeedInKbps).ToList();
+
                             _recordFilteredBySpeed = _multipleRecords
                                 .Where(r =>
                                     r.downloadSpeedInKbps >= A3DownloadSpeedInKbps
                                     && r.uploadSpeedInKbps >= A3UploadSpeedInKbps
                                 )
-                                .OrderBy(dw => dw.downloadSpeedInKbps)
-                                .ThenBy(up => up.uploadSpeedInKbps)
                                 .GroupBy(data => data.callerQueryId)
                                 .Select(x => x.FirstOrDefault())
                                 .ToList()
@@ -3631,9 +3632,7 @@ namespace ServiceAvailabilityAPI.Services
                             if (_recordFilteredBySpeed == null)
                             {
                                 _recordFilteredBySpeed = _multipleRecords
-                                    .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
-                                    .OrderBy(dw => dw.downloadSpeedInKbps)
-                                    .ThenBy(up => up.uploadSpeedInKbps)
+                                    .Where(r => r.downloadSpeedInKbps <= A3DownloadSpeedInKbps)
                                     .GroupBy(data => data.callerQueryId)
                                     .Select(x => x.FirstOrDefault())
                                     .ToList()
@@ -3644,8 +3643,6 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     _recordFilteredBySpeed = _multipleRecords
                                         .Where(r => r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
-                                        .OrderByDescending(dw => dw.downloadSpeedInKbps)
-                                        .ThenBy(up => up.uploadSpeedInKbps)
                                         .GroupBy(data => data.callerQueryId)
                                         .Select(x => x.FirstOrDefault())
                                         .ToList()
@@ -3683,7 +3680,7 @@ namespace ServiceAvailabilityAPI.Services
                                             !string.IsNullOrEmpty(s.productType)
                                             && s.productType.ToUpper() == "SERVICE"
                                             && !string.IsNullOrEmpty(s.productDetail2)
-                                            && s.productDetail2 == "MONTHLY SERVICE"
+                                            && (s.productDetail1 == "MONTHLY SERVICE" || s.productDetail2 == "MONTHLY SERVICE")
                                             && s.vendorName.ToUpper()
                                                 == grtVendorDecidedWhenMultipleVendorExist
                                             && s.hasErrors == false
@@ -5265,6 +5262,7 @@ namespace ServiceAvailabilityAPI.Services
 
             if (isBBGrid)
             {
+                monthlyRecord.DownloadSpeedInKbps = null;
                 monthlyRecord.UploadSpeedInKbps = null;
             }
 
