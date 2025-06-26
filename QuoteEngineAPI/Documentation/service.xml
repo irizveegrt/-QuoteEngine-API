@@ -36053,13 +36053,14 @@
             to make a request to the Spectrum API.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.SpectrumResponseMapper(SpectrumSVC.channelPartnerCoaxCheckResponse,System.Int32,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.SpectrumResponseMapper(SpectrumSVC.channelPartnerCoaxCheckResponse,System.Int32,System.Int32,System.Boolean@)">
             <summary>
             Maps the Spectrum prequalification response to a DataTable object.
             </summary>
             <param name="spectrumPrequalReponse">The channelPartnerCoaxCheckResponse object containing the Spectrum prequalification response.</param>
             <param name="RequestID">The unique identifier for the request.</param>
             <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+            <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
             <returns>A DataTable object containing the mapped Spectrum prequalification response data.</returns>
             <remarks>
             This function takes a Spectrum prequalification response and maps its data to a new DataTable object.
@@ -36186,14 +36187,15 @@
             The function also handles Frontier Fort Hill address exceptions and sets appropriate values for the mapped request object.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.FrontierResponseMapper(ServiceAvailabilityAPI.Handlers.Frontier.localserviceporesponseLoopqualificationdslresponse,System.Int32,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.FrontierResponseMapper(ServiceAvailabilityAPI.Handlers.Frontier.localserviceporesponseLoopqualificationdslresponse,System.Int32,System.Int32,System.Boolean@)">
             <summary>
             Maps the Frontier prequalification response to a DataTable.
             </summary>
             <param name="FrontierPrequalReponse">The Frontier prequalification response object.</param>
             <param name="RequestID">The unique identifier for the request.</param>
             <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
-            <returns>A DataTable containing the mapped Frontier prequalification response data.</returns>
+            <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
+            <returns>A DataTable containing the mapped Frontier prequalification response data.</returns>      
             <remarks>
             This function takes a Frontier prequalification response object, a request ID, and a quote location product ID as input parameters.
             It then processes the response data and maps it to a DataTable with appropriate column names and values.
