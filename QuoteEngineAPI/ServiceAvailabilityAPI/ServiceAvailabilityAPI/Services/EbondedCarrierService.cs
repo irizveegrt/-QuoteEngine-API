@@ -351,6 +351,8 @@ namespace EbondedCarrier.Services
                                 $"All {maxRetries} retry attempts failed for quoteRequestLocationProductId {quoteRequestLocationProductId}. Last exception message: {ex.Message}"
                             );
                         }
+
+                        Thread.Sleep(1500);
                     }
                 }
 
