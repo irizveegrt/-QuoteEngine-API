@@ -1,4 +1,9 @@
-﻿using Domain.Configuration;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Domain.Configuration;
 using Domain.Model;
 using Domain.Repositories;
 using Domain.SAModel;
@@ -19,11 +24,6 @@ using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
 using StackExchange.Redis;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json;
-using System.Threading.Tasks;
 using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.Controllers
@@ -193,35 +193,39 @@ namespace ServiceAvailabilityAPI.Controllers
         public string RedisTestConnection()
         {
             string result = string.Empty;
+            var redisConfig = new ConfigurationOptions
+            {
+                EndPoints = { _config.RedisConfig.Url },
+                User = _config.RedisConfig.User,
+                Password = _config.RedisConfig.Password,
+                Ssl = true,
+            };
 
             try
             {
-                var redisConfig = new ConfigurationOptions
-                {
-                    EndPoints = { _config.RedisConfig.Url },
-                    User = _config.RedisConfig.User,
-                    Password = _config.RedisConfig.Password,
-                    Ssl = true
-                };
                 ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
 
                 if (redis.IsConnected)
                 {
-                    result = $"Connection Succeeded to: {_config.RedisConfig.Url}";
+                    result =
+                        $"Connection Succeeded to: {JsonConvert.SerializeObject(redisConfig.EndPoints)}";
                     redis.Close();
                 }
                 else
                 {
-                    result = $"Connection Failed to: {_config.RedisConfig.Url}";
+                    result =
+                        $"Connection Failed to: {JsonConvert.SerializeObject(redisConfig.EndPoints)}";
                 }
             }
             catch (Exception ex)
             {
-                result = $"Connection Failed to: {_config.RedisConfig.Url}, with the error: {ex.Message}";
+                result =
+                    $"Connection Failed to: {JsonConvert.SerializeObject(redisConfig.EndPoints)}, with the error: {ex.Message}";
             }
 
             return result;
         }
+
         /// <summary>
         /// This function makes an asynchronous GET request to an external API via a proxy using the provided RequestTestMSGET object.
         /// </summary>
@@ -350,9 +354,15 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("VerizonV2Address")]
-        public async Task<EbondedCarrierRequest.Verizon.V2AddressInput> CheckVerizonV2Address(int quoteLocationProductID, StandardizedAddress standardizedAddress)
+        public async Task<EbondedCarrierRequest.Verizon.V2AddressInput> CheckVerizonV2Address(
+            int quoteLocationProductID,
+            StandardizedAddress standardizedAddress
+        )
         {
-            return await _ebondedCarrierService.VerizonV2AddressMapper(quoteLocationProductID, standardizedAddress);
+            return await _ebondedCarrierService.VerizonV2AddressMapper(
+                quoteLocationProductID,
+                standardizedAddress
+            );
         }
 
         /// <summary>
