@@ -2428,7 +2428,8 @@ namespace ServiceAvailabilityAPI.Services
                                         ? item.GraniteProductAlias
                                     : "",
                                 gridLevelTier: isBroadbandGrid ? item.GridLevelTier : null,
-                                isBBGrid: isBroadbandGrid
+                                isBBGrid: isBroadbandGrid,
+                                isBroadbandQuote: true
                             )
                         );
 
@@ -5181,6 +5182,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="providerName">providerName for Provider specific logic</param>
         /// <param name="productAlias">productAlias for Grid</param>
         /// <param name="isBBGrid">Is request for BroadbandGrid</param>
+        /// <param name="isBroadbandQuote">Handles Broadband quotes MRC request little differently, no speed on the request</param>
         /// <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
         public PimSearch GetPIMSearchRecord_GridMonthlyService(
             string PartnerResponseLocationProductID,
@@ -5192,7 +5194,8 @@ namespace ServiceAvailabilityAPI.Services
             string gridLevelTier = "",
             string providerName = "",
             string productAlias = "",
-            bool isBBGrid = false
+            bool isBBGrid = false,
+            bool isBroadbandQuote = false
         )
         {
             string GraniteVendor = "Granite";
@@ -5262,7 +5265,11 @@ namespace ServiceAvailabilityAPI.Services
 
             if (isBBGrid)
             {
-                monthlyRecord.DownloadSpeedInKbps = null;
+                if (isBroadbandQuote)
+                {
+                    monthlyRecord.DownloadSpeedInKbps = null;
+                }
+                
                 monthlyRecord.UploadSpeedInKbps = null;
             }
 

@@ -28786,7 +28786,7 @@
             A3AccessType : FE TAIL or GE TAIL
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridMonthlyService(System.String,System.String,System.String,System.Nullable{System.Decimal},System.Nullable{System.Decimal},System.Int32,System.String,System.String,System.String,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridMonthlyService(System.String,System.String,System.String,System.Nullable{System.Decimal},System.Nullable{System.Decimal},System.Int32,System.String,System.String,System.String,System.Boolean,System.Boolean)">
             <summary>
             Generates a PimSearch object with the specified parameters for a monthly service.
             </summary>
@@ -28800,6 +28800,7 @@
             <param name="providerName">providerName for Provider specific logic</param>
             <param name="productAlias">productAlias for Grid</param>
             <param name="isBBGrid">Is request for BroadbandGrid</param>
+            <param name="isBroadbandQuote">Handles Broadband quotes MRC request little differently, no speed on the request</param>
             <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridIPBlock(System.String,System.String,System.String,System.String,System.Int32)">
