@@ -35473,7 +35473,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when a required field in the input object is null.</exception>
             <exception cref="T:System.Exception">Thrown when a general exception occurs during the process.</exception>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32,System.String)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,Domain.Model.StandardizedAddress,System.Int32,System.String)">
             <summary>
             Queries Comcast for prequalification status of a location for a given quote request location product ID.
             </summary>
@@ -35574,7 +35574,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when the provided ConnectedToFiberBroadbandEvent object or its properties are null.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified exception occurs during the Spectrum Prequal query.</exception>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QuerySpectrumPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QuerySpectrumPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,Domain.Model.StandardizedAddress,System.Int32)">
             <summary>
             Queries the Spectrum Prequal service for a given location and quote request location product ID and returns an EbondedCarrierResponse.
             </summary>
@@ -36053,13 +36053,14 @@
             to make a request to the Spectrum API.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.SpectrumResponseMapper(SpectrumSVC.channelPartnerCoaxCheckResponse,System.Int32,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.SpectrumResponseMapper(SpectrumSVC.channelPartnerCoaxCheckResponse,System.Int32,System.Int32,System.Boolean@)">
             <summary>
             Maps the Spectrum prequalification response to a DataTable object.
             </summary>
             <param name="spectrumPrequalReponse">The channelPartnerCoaxCheckResponse object containing the Spectrum prequalification response.</param>
             <param name="RequestID">The unique identifier for the request.</param>
             <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+            <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
             <returns>A DataTable object containing the mapped Spectrum prequalification response data.</returns>
             <remarks>
             This function takes a Spectrum prequalification response and maps its data to a new DataTable object.
@@ -36186,13 +36187,14 @@
             The function also handles Frontier Fort Hill address exceptions and sets appropriate values for the mapped request object.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.FrontierResponseMapper(ServiceAvailabilityAPI.Handlers.Frontier.localserviceporesponseLoopqualificationdslresponse,System.Int32,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.FrontierResponseMapper(ServiceAvailabilityAPI.Handlers.Frontier.localserviceporesponseLoopqualificationdslresponse,System.Int32,System.Int32,System.Boolean@)">
             <summary>
             Maps the Frontier prequalification response to a DataTable.
             </summary>
             <param name="FrontierPrequalReponse">The Frontier prequalification response object.</param>
             <param name="RequestID">The unique identifier for the request.</param>
             <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+            <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
             <returns>A DataTable containing the mapped Frontier prequalification response data.</returns>
             <remarks>
             This function takes a Frontier prequalification response object, a request ID, and a quote location product ID as input parameters.
