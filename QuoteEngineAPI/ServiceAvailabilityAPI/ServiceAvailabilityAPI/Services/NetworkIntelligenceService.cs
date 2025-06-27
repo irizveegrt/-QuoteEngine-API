@@ -1307,30 +1307,6 @@ namespace NetworkIntelligence.Services
             return true;
         }
 
-        public async Task<bool> QueryBSAndDirect(
-            int quoteRequestId,
-            int quoteRequestLocationId,
-            List<int> quoteRequestLocationProductIds,
-            NetworkIntelligenceApiV6Location location
-        )
-        {
-            await QueryBuildingSilverApi(
-                quoteRequestId,
-                quoteRequestLocationId,
-                quoteRequestLocationProductIds,
-                location,
-                "BROADBAND"
-            );
-
-            await _carriersService.QueryEbondedVendors(
-                quoteRequestLocationId,
-                location,
-                "Broadband"
-            );
-
-            return true;
-        }
-
         /// <summary>
         /// Queries the Connect Base APIs, NetworkIntelligence and BuildingSilver,
         /// </summary>

@@ -6831,6 +6831,11 @@
             Private field to hold the logger instance.
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.redisConfig">
+            <summary>
+            The configuration to connect to Redis
+            </summary>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.#ctor(Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILoggerFactory)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository"/> class.
