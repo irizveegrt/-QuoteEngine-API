@@ -344,7 +344,7 @@ namespace EbondedCarrier.Services
                 return dto;
             }
             return dto;
-        }        
+        }
 
         /// <summary>
         /// Queries Comcast for prequalification status of a location for a given quote request location product ID.
@@ -2292,6 +2292,7 @@ namespace EbondedCarrier.Services
         /// Queries the Spectrum Prequal service for a given location and quote request location product ID and returns an EbondedCarrierResponse.
         /// </summary>
         /// <param name="location">The location for which the Spectrum Prequal service is to be queried.</param>
+        /// <param name="standardizedAddress">The Melissa Data Standardized Address</param>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID associated with the location.</param>
         /// <returns>
         /// A Task containing an EbondedCarrierResponse object with the QuoteRequestLocationProductId, RequestId, PrequalResponse, and Status.
