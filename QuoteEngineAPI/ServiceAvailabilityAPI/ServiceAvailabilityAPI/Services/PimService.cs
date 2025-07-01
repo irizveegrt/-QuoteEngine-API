@@ -3130,16 +3130,12 @@ namespace ServiceAvailabilityAPI.Services
                     ? ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString())
                     : string.Empty;
 
-                string strConvertSpeedUpload = !string.IsNullOrEmpty(
-                    connectedResponse.UploadCircuitSpeedinMbps.ToString()
-                )
-                    ? ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString())
-                    : string.Empty;
+                var graniteUploadSpeed = new GraniteSpeedAndUnit(connectedResponse.UploadCircuitSpeedinMbps.ToString(), "M");
 
                 if (quoteType != QuoteType.Epik)
                 {
                     A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload); //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
-                    A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
+                    A3UploadSpeedInKbps = graniteUploadSpeed.getSpeedInKbps();
                 }
                 A3ipQuantity = connectedResponse.A3IpQuantity;
 
