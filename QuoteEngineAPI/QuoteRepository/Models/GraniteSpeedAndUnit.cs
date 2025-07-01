@@ -112,6 +112,10 @@ namespace DomainQE.Models
                 {
                     speedInKbps = speed / 1000 * 1024 * 1024;
                 }
+                else if (speed < 1)
+                {
+                    speedInKbps = speed * 1000;
+                }
                 else
                 {
                     speedInKbps = speed * 1024;
