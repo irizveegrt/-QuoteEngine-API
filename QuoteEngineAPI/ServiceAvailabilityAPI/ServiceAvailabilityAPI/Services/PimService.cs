@@ -3123,18 +3123,14 @@ namespace ServiceAvailabilityAPI.Services
                             ? Convert.ToDecimal(connectedResponse.CarrierMaxUploadSpeedInKbps)
                             : 9999999999;
                 }
-                //Rule: Pick the circuit speed from PIM response that is Greater than or equal to speed asked by A3
-                string strConvertSpeedDownload = !string.IsNullOrEmpty(
-                    connectedResponse.DownloadCircuitSpeedinMbps.ToString()
-                )
-                    ? ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString())
-                    : string.Empty;
 
+                //Rule: Pick the circuit speed from PIM response that is Greater than or equal to speed asked by A3
+                var graniteDownloadSpeed = new GraniteSpeedAndUnit(connectedResponse.DownloadCircuitSpeedinMbps.ToString(), "M");
                 var graniteUploadSpeed = new GraniteSpeedAndUnit(connectedResponse.UploadCircuitSpeedinMbps.ToString(), "M");
 
                 if (quoteType != QuoteType.Epik)
                 {
-                    A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload); //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
+                    A3DownloadSpeedInKbps = graniteDownloadSpeed.getSpeedInKbps(); //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
                     A3UploadSpeedInKbps = graniteUploadSpeed.getSpeedInKbps();
                 }
                 A3ipQuantity = connectedResponse.A3IpQuantity;
