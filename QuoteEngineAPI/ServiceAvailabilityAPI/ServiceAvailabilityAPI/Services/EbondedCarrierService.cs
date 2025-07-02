@@ -404,8 +404,7 @@ namespace EbondedCarrier.Services
                 }
 
                 if (string.IsNullOrEmpty(cachedComcastResponse))
-                {
-                    await _comcastPool.WaitAsync();
+                {                    
                     PrequalifyOrderRequestType comcastRequest = new PrequalifyOrderRequestType();
 
                     // Add AuthToken and URL
