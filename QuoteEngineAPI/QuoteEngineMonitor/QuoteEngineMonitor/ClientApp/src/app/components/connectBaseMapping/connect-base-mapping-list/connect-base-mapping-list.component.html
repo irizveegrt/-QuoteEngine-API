@@ -10,16 +10,23 @@
       <div class="filter-wrapper">
         <mat-form-field class="filter">
           <mat-label>Filter</mat-label>
-          <input
-                 matInput (keyup)="applyFilter($event)"
+          <input matInput (keyup)="applyFilter($event)"
                  placeholder="Search Connect Base Mapping"
                  autocomplete="off"
                  [value]="filterValue"
-                 id = "filterInput"
+                 id="filterInput"
                  #filterInput>
         </mat-form-field>
-         <button class="btn btn-granite btn-granite-link ms-5" type="button" (click)="openMappingDetailsDialog($event, false)">
+        <button class="btn btn-granite btn-granite-link ms-5" type="button" (click)="openMappingDetailsDialog($event, false)">
           Add Connect Base Mapping
+        </button>
+        <button
+                mat-raised-button color="primary"
+                class="green-button"
+                style="float: right"
+                (click)="exportConnectBaseMappingToExcel()"
+          >
+          Export Mapping to Excel
         </button>
       </div>
 
@@ -100,16 +107,22 @@
       <div class="filter-wrapper">
         <mat-form-field class="filter">
           <mat-label>Filter</mat-label>
-          <input
-                 matInput (keyup)="applyVendorFilter($event)"
+          <input matInput (keyup)="applyVendorFilter($event)"
                  placeholder="Search Connect Base Vendors"
                  autocomplete="off"
                  [value]="vendorFilterValue"
-                 id = "vendorFilter"
+                 id="vendorFilter"
                  #filterInput>
         </mat-form-field>
         <button class="btn btn-granite btn-granite-link ms-5" type="button" (click)="openVendorDetailsDialog($event, false)">
           Add Vendor
+        </button>
+
+        <button mat-raised-button color="primary"
+                class="green-button"
+                style="float: right"
+                (click)="exportConnectBaseVendorsToExcel()">
+          Export Vendors to Excel
         </button>
       </div>
 
