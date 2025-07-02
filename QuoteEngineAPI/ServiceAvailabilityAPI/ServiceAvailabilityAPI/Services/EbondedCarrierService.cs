@@ -1049,7 +1049,7 @@ namespace EbondedCarrier.Services
                 _verizonPool.Release();
             }
             return dto;
-        }
+        }  
 
         /// <summary>
         /// Queries Verizon V2 POQ API for a given location and quote request location product ID.
@@ -1078,7 +1078,7 @@ namespace EbondedCarrier.Services
             );
 
             try
-            {
+            {      
                 //Update status: PendingDirectCarrier
                 if (isCallFromController == false)
                 {
@@ -1093,339 +1093,375 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
-                Verizon.V2PrequalRequest verizonPrequalRequest = new Verizon.V2PrequalRequest();
-                Verizon.V2AddressInput initialAddressRequest;
+                string apiResult = string.Empty;                
+                var requestForLogging = string.Empty;
+                bool isSuccess = false;
+                VerizonV2Response result = null;
+                string cachedVerizonV2Response = GetCarrierAPIResponse(RedisEnums.Databases.VERIZONV2, quoteRequestLocationProductId, standardizedAddress);
 
-                //map verizon request
-                (verizonPrequalRequest, initialAddressRequest) = await VerizonV2RequestMapper(
-                    requestId,
-                    quoteRequestLocationProductId,
-                    standardizedAddress
-                );
-
-                X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
-                store.Open(OpenFlags.ReadOnly);
-                X509Certificate2 cert = null;
-                X509Certificate2Collection certCollection = store.Certificates.Find(
-                    X509FindType.FindBySubjectName,
-                    _config.VerizonV2APIConfig.CertName,
-                    true
-                );
-                store.Close();
-
-                if (certCollection.Count > 0)
+                if (isCallFromController == false && !string.IsNullOrEmpty(cachedVerizonV2Response))
                 {
-                    cert = certCollection[0];
-                }
-                else
+                    apiResult = cachedVerizonV2Response;
+                    isSuccess = true;
+                    _logger.LogInformation($"VerizonV2 Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}].");
+                }               
+
+                if (string.IsNullOrEmpty(cachedVerizonV2Response))
                 {
-                    throw new Exception(
-                        $"The Verizon V2 POQ Certificate was not found: {_config.VerizonV2APIConfig.CertName}"
+                    Verizon.V2PrequalRequest verizonPrequalRequest = new Verizon.V2PrequalRequest();
+                    Verizon.V2AddressInput initialAddressRequest;
+
+                    //map verizon request
+                    (verizonPrequalRequest, initialAddressRequest) = await VerizonV2RequestMapper(
+                        requestId,
+                        quoteRequestLocationProductId,
+                        standardizedAddress
                     );
-                }
 
-                var handler = new HttpClientHandler();
-                handler.ClientCertificates.Add(cert);
-                string apiResult = "";
+                    X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
+                    store.Open(OpenFlags.ReadOnly);
+                    X509Certificate2 cert = null;
+                    X509Certificate2Collection certCollection = store.Certificates.Find(
+                        X509FindType.FindBySubjectName,
+                        _config.VerizonV2APIConfig.CertName,
+                        true
+                    );
+                    store.Close();
 
-                //Call Verizon API
-                var client = new HttpClient(handler);
+                    if (certCollection.Count > 0)
+                    {
+                        cert = certCollection[0];
+                    }
+                    else
+                    {
+                        throw new Exception(
+                            $"The Verizon V2 POQ Certificate was not found: {_config.VerizonV2APIConfig.CertName}"
+                        );
+                    }
 
-                ServicePointManager.Expect100Continue = true;
-                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                _logger.LogInformation(
-                    $"Verizon V2 POQ Request: \n{JsonConvert.SerializeObject(verizonPrequalRequest)}"
-                );
-                var verizonRequest = new HttpRequestMessage
-                {
-                    Method = HttpMethod.Post,
-                    RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
-                    Headers =
+                    var handler = new HttpClientHandler();
+                    handler.ClientCertificates.Add(cert);
+                    
+                    //Call Verizon API
+                    var client = new HttpClient(handler);
+
+                    ServicePointManager.Expect100Continue = true;
+                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                    _logger.LogInformation(
+                        $"Verizon V2 POQ Request: \n{JsonConvert.SerializeObject(verizonPrequalRequest)}"
+                    );
+                    var verizonRequest = new HttpRequestMessage
+                    {
+                        Method = HttpMethod.Post,
+                        RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
+                        Headers =
                     {
                         { "authType", _config.VerizonV2APIConfig.authType },
                         { "apiKey", _config.VerizonV2APIConfig.apiKey },
                     },
-                    Content = new StringContent(
-                        JsonConvert.SerializeObject(verizonPrequalRequest),
-                        Encoding.UTF8,
+                        Content = new StringContent(
+                            JsonConvert.SerializeObject(verizonPrequalRequest),
+                            Encoding.UTF8,
+                            "application/json"
+                        ),
+                    };
+
+                    requestForLogging = JsonConvert.SerializeObject(verizonPrequalRequest);
+
+                    verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
                         "application/json"
-                    ),
-                };
-
-                verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
-                    "application/json"
-                );
-
-                HttpResponseMessage apiResponse;
-
-                bool isSuccess = false;
-                int retryAttempt = 0;
-
-                while (!isSuccess && retryAttempt < 5)
-                {
-                    retryAttempt++;
-                    apiResponse = await client.SendAsync(verizonRequest);
-
-                    _logger.LogInformation(
-                        $"{LoggingUtils.GetCallerName()} V2 POQ API Response | Request ID: [{requestId}] | QLP ID: [{quoteRequestLocationProductId}]  | Status Code: [{apiResponse.StatusCode}]"
                     );
 
-                    if (
-                        apiResponse.StatusCode == HttpStatusCode.OK
-                        || apiResponse.StatusCode == HttpStatusCode.BadRequest
-                    )
+                    HttpResponseMessage apiResponse;
+                    
+                    int retryAttempt = 0;
+
+                    while (!isSuccess && retryAttempt < 5)
                     {
+                        retryAttempt++;
+                        apiResponse = await client.SendAsync(verizonRequest);
+
                         _logger.LogInformation(
-                            $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Request was Successful"
+                            $"{LoggingUtils.GetCallerName()} V2 POQ API Response | Request ID: [{requestId}] | QLP ID: [{quoteRequestLocationProductId}]  | Status Code: [{apiResponse.StatusCode}]"
                         );
-                        isSuccess = true;
-                        apiResult = await apiResponse.Content.ReadAsStringAsync();
-                        break;
-                    }
-                    else
-                    {
-                        verizonRequest = new HttpRequestMessage
+
+                        if (
+                            apiResponse.StatusCode == HttpStatusCode.OK
+                            || apiResponse.StatusCode == HttpStatusCode.BadRequest
+                        )
                         {
-                            Method = HttpMethod.Post,
-                            RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
-                            Headers =
+                            _logger.LogInformation(
+                                $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Request was Successful"
+                            );
+                            isSuccess = true;
+                            apiResult = await apiResponse.Content.ReadAsStringAsync();
+                            if (apiResponse.StatusCode == HttpStatusCode.OK)
+                            {
+                                requestForLogging = JsonConvert.SerializeObject(verizonPrequalRequest);
+                            }
+                            break;
+                        }
+                        else
+                        {
+                            verizonRequest = new HttpRequestMessage
+                            {
+                                Method = HttpMethod.Post,
+                                RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
+                                Headers =
                             {
                                 { "authType", _config.VerizonV2APIConfig.authType },
                                 { "apiKey", _config.VerizonV2APIConfig.apiKey },
                             },
-                            Content = new StringContent(
-                                JsonConvert.SerializeObject(verizonPrequalRequest),
-                                Encoding.UTF8,
+                                Content = new StringContent(
+                                    JsonConvert.SerializeObject(verizonPrequalRequest),
+                                    Encoding.UTF8,
+                                    "application/json"
+                                ),
+                            };
+
+                            verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
                                 "application/json"
-                            ),
-                        };
+                            );
 
-                        verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
-                            "application/json"
+                            requestForLogging = JsonConvert.SerializeObject(verizonPrequalRequest);
+
+                            _logger.LogInformation(
+                                $"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon V2 POQ Again"
+                            );
+
+                            Thread.Sleep(5000);
+
+                            _logger.LogInformation(
+                                $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Retry Attempt #: {retryAttempt}"
+                            );
+                        }
+                    }
+
+                    if (isSuccess && HelperClass.IsValidJson(apiResult))
+                    {
+                        result = JsonConvert.DeserializeObject<VerizonV2Response>(
+                            apiResult
                         );
+                        var firstProductQualItem =
+                            result.productOfferingQualificationItem.FirstOrDefault();
 
-                        _logger.LogInformation(
-                            $"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon V2 POQ Again"
-                        );
+                        if (
+                            StringHelper.CompareString(
+                                result.qualificationResult,
+                                "qualified",
+                                StringHelper.ComparisonType.Equals
+                            )
+                            && firstProductQualItem != null
+                            && StringHelper.CompareString(
+                                firstProductQualItem.qualificationItemResult,
+                                "qualified",
+                                StringHelper.ComparisonType.Equals
+                            )
+                            && firstProductQualItem.product.productCharacteristic?.Count > 0
+                        )
+                        {
+                            // Qualified Address on First Request
+                        }
+                        else
+                        {
+                            if (
+                                firstProductQualItem != null
+                                && firstProductQualItem?.eligibilityUnavailabilityReason != null
+                            )
+                            {
+                                var unavailabilityReason =
+                                    firstProductQualItem.eligibilityUnavailabilityReason.FirstOrDefault();
 
-                        Thread.Sleep(5000);
+                                if (
+                                    unavailabilityReason != null
+                                    && (
+                                        StringHelper.CompareString(
+                                            unavailabilityReason.label,
+                                            "Close Match Address Found",
+                                            StringHelper.ComparisonType.Contains
+                                        )
+                                        || StringHelper.CompareString(
+                                            unavailabilityReason.label,
+                                            "Range Address Found",
+                                            StringHelper.ComparisonType.Contains
+                                        )
+                                    )
+                                    && firstProductQualItem.product.place?.Count > 0
+                                )
+                                {
+                                    // Verizon API Bug: Filter only on installationAddress for now, to remove lecAddress. Verizon to fix this bug in the future.
+                                    firstProductQualItem.product.place = firstProductQualItem
+                                        .product.place.Where(place =>
+                                            StringHelper.CompareString(
+                                                place.role,
+                                                "installationAddress",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                        )
+                                        .ToList();
 
-                        _logger.LogInformation(
-                            $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Retry Attempt #: {retryAttempt}"
-                        );
+                                    if (
+                                        firstProductQualItem.product.place.Count > 0
+                                        && firstProductQualItem.product.place[0].geographicAddress
+                                            != null
+                                    )
+                                    {
+                                        VerizonV2AltAddressMapper(
+                                            requestId,
+                                            quoteRequestLocationProductId,
+                                            firstProductQualItem.product.place[0].geographicAddress,
+                                            out alternateAddressIn
+                                        );
+                                    }
+
+                                    Verizon.V2PrequalRequest verizonRequestClosestMatch =
+                                        new Verizon.V2PrequalRequest();
+                                    Verizon.V2AddressInput secondAddressRequest;
+                                    (verizonRequestClosestMatch, secondAddressRequest) =
+                                        await VerizonV2RequestMapper(
+                                            requestId,
+                                            quoteRequestLocationProductId,
+                                            standardizedAddress,
+                                            true,
+                                            firstProductQualItem.product.place[0],
+                                            initialAddressRequest
+                                        );
+
+                                    isSuccess = false;
+                                    retryAttempt = 0;
+                                    _logger.LogInformation(
+                                        $"Verizon V2 POQ Request Closest Match: \n{JsonConvert.SerializeObject(verizonRequestClosestMatch)}"
+                                    );
+                                    verizonRequest = new HttpRequestMessage
+                                    {
+                                        Method = HttpMethod.Post,
+                                        RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
+                                        Headers =
+                                    {
+                                        { "authType", _config.VerizonV2APIConfig.authType },
+                                        { "apiKey", _config.VerizonV2APIConfig.apiKey },
+                                    },
+                                        Content = new StringContent(
+                                            JsonConvert.SerializeObject(verizonRequestClosestMatch),
+                                            Encoding.UTF8,
+                                            "application/json"
+                                        ),
+                                    };
+
+                                    requestForLogging = JsonConvert.SerializeObject(verizonRequestClosestMatch);
+
+                                    verizonRequest.Content.Headers.ContentType =
+                                        new MediaTypeHeaderValue("application/json");
+
+                                    while (!isSuccess && retryAttempt < 5)
+                                    {
+                                        retryAttempt++;
+                                        apiResponse = await client.SendAsync(verizonRequest);
+
+                                        _logger.LogInformation(
+                                            $"{LoggingUtils.GetCallerName()} V2 POQ API Response | Request ID: [{requestId}] | QLP ID: [{quoteRequestLocationProductId}]  | Status Code: [{apiResponse.StatusCode}]"
+                                        );
+
+                                        if (
+                                            apiResponse.StatusCode == HttpStatusCode.OK
+                                            || apiResponse.StatusCode == HttpStatusCode.BadRequest
+                                        )
+                                        {
+                                            _logger.LogInformation(
+                                                $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Request was Successful"
+                                            );
+                                            isSuccess = true;
+                                            apiResult = await apiResponse.Content.ReadAsStringAsync();
+                                            break;
+                                        }
+                                        else
+                                        {
+                                            verizonRequest = new HttpRequestMessage
+                                            {
+                                                Method = HttpMethod.Post,
+                                                RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
+                                                Headers =
+                                            {
+                                                { "authType", _config.VerizonV2APIConfig.authType },
+                                                { "apiKey", _config.VerizonV2APIConfig.apiKey },
+                                            },
+                                                Content = new StringContent(
+                                                    JsonConvert.SerializeObject(
+                                                        verizonRequestClosestMatch
+                                                    ),
+                                                    Encoding.UTF8,
+                                                    "application/json"
+                                                ),
+                                            };
+
+                                            verizonRequest.Content.Headers.ContentType =
+                                                new MediaTypeHeaderValue("application/json");
+
+                                            _logger.LogInformation(
+                                                $"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon V2 POQ Again"
+                                            );
+
+                                            Thread.Sleep(5000);
+
+                                            _logger.LogInformation(
+                                                $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Retry Attempt #: {retryAttempt}"
+                                            );
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
                 if (isSuccess && HelperClass.IsValidJson(apiResult))
                 {
-                    VerizonV2Response result = JsonConvert.DeserializeObject<VerizonV2Response>(
+                    result = JsonConvert.DeserializeObject<VerizonV2Response>(
                         apiResult
                     );
-                    var firstProductQualItem =
-                        result.productOfferingQualificationItem.FirstOrDefault();
+                }
 
-                    if (
-                        StringHelper.CompareString(
-                            result.qualificationResult,
-                            "qualified",
-                            StringHelper.ComparisonType.Equals
-                        )
-                        && firstProductQualItem != null
-                        && StringHelper.CompareString(
-                            firstProductQualItem.qualificationItemResult,
-                            "qualified",
-                            StringHelper.ComparisonType.Equals
-                        )
-                        && firstProductQualItem.product.productCharacteristic?.Count > 0
+                DataTable verizonMappedDataTable = VerizonV2ResponseMapper(
+                    result,
+                    requestId,
+                    quoteRequestLocationProductId,
+                    alternateAddressIn,
+                    out alternateAddressOut,
+                    out bool saveResponseToCache
+                );
+
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.RequestId = requestId;
+                dto.PrequalResponse = result;
+
+                //Save Verizon Response
+                if (
+                    isCallFromController == false
+                    && await _ebondedCarrierRepository.SaveVerizonReponse(
+                        verizonMappedDataTable,
+                        alternateAddressOut,
+                        v2Api: true
                     )
+                )
+                {
+                    dto.Status = "success";                   
+                    if (string.IsNullOrEmpty(cachedVerizonV2Response) && saveResponseToCache)
                     {
-                        // Qualified Address on First Request
-                    }
-                    else
-                    {
-                        if (
-                            firstProductQualItem != null
-                            && firstProductQualItem?.eligibilityUnavailabilityReason != null
-                        )
-                        {
-                            var unavailabilityReason =
-                                firstProductQualItem.eligibilityUnavailabilityReason.FirstOrDefault();
-
-                            if (
-                                unavailabilityReason != null
-                                && (
-                                    StringHelper.CompareString(
-                                        unavailabilityReason.label,
-                                        "Close Match Address Found",
-                                        StringHelper.ComparisonType.Contains
-                                    )
-                                    || StringHelper.CompareString(
-                                        unavailabilityReason.label,
-                                        "Range Address Found",
-                                        StringHelper.ComparisonType.Contains
-                                    )
-                                )
-                                && firstProductQualItem.product.place?.Count > 0
-                            )
-                            {
-                                // Verizon API Bug: Filter only on installationAddress for now, to remove lecAddress. Verizon to fix this bug in the future.
-                                firstProductQualItem.product.place = firstProductQualItem
-                                    .product.place.Where(place =>
-                                        StringHelper.CompareString(
-                                            place.role,
-                                            "installationAddress",
-                                            StringHelper.ComparisonType.Equals
-                                        )
-                                    )
-                                    .ToList();
-
-                                if (
-                                    firstProductQualItem.product.place.Count > 0
-                                    && firstProductQualItem.product.place[0].geographicAddress
-                                        != null
-                                )
-                                {
-                                    VerizonV2AltAddressMapper(
-                                        requestId,
-                                        quoteRequestLocationProductId,
-                                        firstProductQualItem.product.place[0].geographicAddress,
-                                        out alternateAddressIn
-                                    );
-                                }
-
-                                Verizon.V2PrequalRequest verizonRequestClosestMatch =
-                                    new Verizon.V2PrequalRequest();
-                                Verizon.V2AddressInput secondAddressRequest;
-                                (verizonRequestClosestMatch, secondAddressRequest) =
-                                    await VerizonV2RequestMapper(
-                                        requestId,
-                                        quoteRequestLocationProductId,
-                                        standardizedAddress,
-                                        true,
-                                        firstProductQualItem.product.place[0],
-                                        initialAddressRequest
-                                    );
-
-                                isSuccess = false;
-                                retryAttempt = 0;
-                                _logger.LogInformation(
-                                    $"Verizon V2 POQ Request Closest Match: \n{JsonConvert.SerializeObject(verizonRequestClosestMatch)}"
-                                );
-                                verizonRequest = new HttpRequestMessage
-                                {
-                                    Method = HttpMethod.Post,
-                                    RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
-                                    Headers =
-                                    {
-                                        { "authType", _config.VerizonV2APIConfig.authType },
-                                        { "apiKey", _config.VerizonV2APIConfig.apiKey },
-                                    },
-                                    Content = new StringContent(
-                                        JsonConvert.SerializeObject(verizonRequestClosestMatch),
-                                        Encoding.UTF8,
-                                        "application/json"
-                                    ),
-                                };
-
-                                verizonRequest.Content.Headers.ContentType =
-                                    new MediaTypeHeaderValue("application/json");
-
-                                while (!isSuccess && retryAttempt < 5)
-                                {
-                                    retryAttempt++;
-                                    apiResponse = await client.SendAsync(verizonRequest);
-
-                                    _logger.LogInformation(
-                                        $"{LoggingUtils.GetCallerName()} V2 POQ API Response | Request ID: [{requestId}] | QLP ID: [{quoteRequestLocationProductId}]  | Status Code: [{apiResponse.StatusCode}]"
-                                    );
-
-                                    if (
-                                        apiResponse.StatusCode == HttpStatusCode.OK
-                                        || apiResponse.StatusCode == HttpStatusCode.BadRequest
-                                    )
-                                    {
-                                        _logger.LogInformation(
-                                            $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Request was Successful"
-                                        );
-                                        isSuccess = true;
-                                        apiResult = await apiResponse.Content.ReadAsStringAsync();
-                                        break;
-                                    }
-                                    else
-                                    {
-                                        verizonRequest = new HttpRequestMessage
-                                        {
-                                            Method = HttpMethod.Post,
-                                            RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
-                                            Headers =
-                                            {
-                                                { "authType", _config.VerizonV2APIConfig.authType },
-                                                { "apiKey", _config.VerizonV2APIConfig.apiKey },
-                                            },
-                                            Content = new StringContent(
-                                                JsonConvert.SerializeObject(
-                                                    verizonRequestClosestMatch
-                                                ),
-                                                Encoding.UTF8,
-                                                "application/json"
-                                            ),
-                                        };
-
-                                        verizonRequest.Content.Headers.ContentType =
-                                            new MediaTypeHeaderValue("application/json");
-
-                                        _logger.LogInformation(
-                                            $"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon V2 POQ Again"
-                                        );
-
-                                        Thread.Sleep(5000);
-
-                                        _logger.LogInformation(
-                                            $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Retry Attempt #: {retryAttempt}"
-                                        );
-                                    }
-                                }
-
-                                if (isSuccess && HelperClass.IsValidJson(apiResult))
-                                {
-                                    result = JsonConvert.DeserializeObject<VerizonV2Response>(
-                                        apiResult
-                                    );
-                                }
-                            }
-                        }
-                    }
-
-                    DataTable verizonMappedDataTable = VerizonV2ResponseMapper(
-                        result,
-                        requestId,
+                        _ebondedCarrierRepository.SaveApiResponseToCache(
                         quoteRequestLocationProductId,
-                        alternateAddressIn,
-                        out alternateAddressOut
-                    );
-
-                    dto = new();
-                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                    dto.RequestId = requestId;
-                    dto.PrequalResponse = result;
-
-                    //Save Verizon Response
-                    if (
-                        isCallFromController == false
-                        && await _ebondedCarrierRepository.SaveVerizonReponse(
-                            verizonMappedDataTable,
-                            alternateAddressOut,
-                            v2Api: true
-                        )
-                    )
-                    {
-                        dto.Status = "success";
-                    }
-                    else
-                    {
-                        dto.Status = "failed";
+                        requestForLogging,
+                        apiResult,
+                                "VerizonV2",
+                                standardizedAddress
+                           );
                     }
                 }
+                else
+                {
+                    dto.Status = "failed";
+                }
+
             }
             catch (NullReferenceException ex)
             {
@@ -3018,51 +3054,7 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
-                string cachedLumenResponse = GetCarrierAPIResponse(
-                    RedisEnums.Databases.LUMEN,
-                    quoteRequestLocationProductId,
-                    standardizedAddress
-                );
-                /*RedisModel redisModel = new RedisModel();
-                var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
-                try
-                {
-                    _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Connecting to Redis for {quoteRequestLocationProductId}");
-                    ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
-                    redis.UseElasticApm();
-
-                    if (redis.IsConnected)
-                    {
-                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Connected to Redis for {quoteRequestLocationProductId}");
-                        APM.endSpan(connectingSpan);
-                        var lumenCache = redis.GetDatabase(((int)RedisEnums.Databases.LUMEN));
-                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Attempting to find in Redis Cache for: {quoteRequestLocationProductId}");
-                        var redisValue = lumenCache.StringGet(redisModel.GetAddressHaskKey(standardizedAddress));
-
-                        if (redisValue.HasValue)
-                        {
-                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Redis Found Value in Cache for: {quoteRequestLocationProductId}");
-                            cachedLumenResponse = redisValue.ToString();
-                        }
-                        else
-                        {
-                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Redis Failed to Find Value in Cache for: {quoteRequestLocationProductId}");
-                        }
-
-                        redis.Close();
-                    }
-                    else
-                    {
-                        _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Failed to Connect to Redis for {quoteRequestLocationProductId}");
-                        APM.endSpan(connectingSpan);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    APM.spanCaptureException(connectingSpan, ex);
-                    cachedLumenResponse = string.Empty;
-                    _logger.LogError($"{LoggingUtils.GetCallerName()}: Error interacting with Redis: {ex.Message}");
-                }*/
+                string cachedLumenResponse = GetCarrierAPIResponse(RedisEnums.Databases.LUMEN, quoteRequestLocationProductId,standardizedAddress);
 
                 bool isSuccess = false;
                 string result = string.Empty;
@@ -3075,6 +3067,7 @@ namespace EbondedCarrier.Services
                     _logger.LogInformation(
                         $"Lumen Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}]."
                     );
+                    isSuccess = true;
                 }
 
                 if (string.IsNullOrEmpty(cachedLumenResponse))
@@ -3455,8 +3448,7 @@ namespace EbondedCarrier.Services
                 string result = string.Empty;
                 localserviceporesponse FrontierResponse = new localserviceporesponse();
                 FrontierSoapHeader.SecurityHeader securityHeader = securityHeader =
-                    FrontierHeaderSecurity();
-                ;
+                    FrontierHeaderSecurity();                
 
                 if (!string.IsNullOrEmpty(cachedFrontierResponse))
                 {
@@ -7188,46 +7180,57 @@ namespace EbondedCarrier.Services
                     );
                 }
 
-                ATTV2.SuccessPrequalResponse attResponse = new ATTV2.SuccessPrequalResponse();
-                var client = new HttpClient();
-                client.DefaultRequestHeaders.Accept.Clear();
+                ATTV2WholesaleRequest.PrequalRequest prequalRequest = new ATTV2WholesaleRequest.PrequalRequest();
+                ATTV2.SuccessPrequalResponse attResponse = new ATTV2.SuccessPrequalResponse();                
+                string cachedAttV2Response = GetCarrierAPIResponse(RedisEnums.Databases.ATTV2, quoteLocationProductId, standardizedAddress);
 
-                ATTV2WholesaleRequest.PrequalRequest prequalRequest =
-                    new ATTV2WholesaleRequest.PrequalRequest();
-                prequalRequest.requestId = !isCallFromController
-                    ? requestId.ToString()
-                    : quoteLocationProductId.ToString();
-
-                var addressRequest = await ATTV2RequestMapper(
-                    quoteLocationProductId,
-                    standardizedAddress
-                );
-                prequalRequest.addresses.Add(addressRequest);
-
-                var requestContent = new StringContent(
-                    JsonConvert.SerializeObject(prequalRequest),
-                    Encoding.UTF8,
-                    "application/json"
-                );
-
-                string traceId = string.Empty;
-                string transactionId = string.Empty;
-
-                for (int i = 0; i < 3; i++)
+                if (!isCallFromController && !string.IsNullOrEmpty(cachedAttV2Response))
                 {
-                    try
-                    {
-                        traceId = new UUID().ToString();
-                        transactionId = new UUID().ToString();
+                    attResponse = JsonConvert.DeserializeObject<ATTV2.SuccessPrequalResponse>(cachedAttV2Response);                   
+                    dto.PrequalResponse = attResponse;
+                    dto.Status = "success";                    
+                    _logger.LogInformation($"AttV2 Cached Response exists for QuoteRequestLocationProductId's location - [{quoteLocationProductId}].");
+                }
 
-                        _logger.LogInformation(
-                            $"{LoggingUtils.GetCallerName()} Request - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId} | Request Body:\n{JsonConvert.SerializeObject(prequalRequest)}"
-                        );
-                        var httpRequestMessage = new HttpRequestMessage
+                if (string.IsNullOrEmpty(cachedAttV2Response) || isCallFromController)
+                {
+                    var client = new HttpClient();
+                    client.DefaultRequestHeaders.Accept.Clear();
+                    
+                    prequalRequest.requestId = !isCallFromController
+                        ? requestId.ToString()
+                        : quoteLocationProductId.ToString();
+
+                    var addressRequest = await ATTV2RequestMapper(
+                        quoteLocationProductId,
+                        standardizedAddress
+                    );
+                    prequalRequest.addresses.Add(addressRequest);
+
+                    var requestContent = new StringContent(
+                        JsonConvert.SerializeObject(prequalRequest),
+                        Encoding.UTF8,
+                        "application/json"
+                    );
+
+                    string traceId = string.Empty;
+                    string transactionId = string.Empty;
+
+                    for (int i = 0; i < 3; i++)
+                    {
+                        try
                         {
-                            Method = HttpMethod.Post,
-                            RequestUri = new Uri(_config.ATTV2APIConfig.APIUrl),
-                            Headers =
+                            traceId = new UUID().ToString();
+                            transactionId = new UUID().ToString();
+
+                            _logger.LogInformation(
+                                $"{LoggingUtils.GetCallerName()} Request - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId} | Request Body:\n{JsonConvert.SerializeObject(prequalRequest)}"
+                            );
+                            var httpRequestMessage = new HttpRequestMessage
+                            {
+                                Method = HttpMethod.Post,
+                                RequestUri = new Uri(_config.ATTV2APIConfig.APIUrl),
+                                Headers =
                             {
                                 { "client_id", _config.ATTV2APIConfig.ClientId },
                                 { "client_secret", _config.ATTV2APIConfig.ClientSecret },
@@ -7235,90 +7238,91 @@ namespace EbondedCarrier.Services
                                 { "x-transaction-id", transactionId },
                                 { "source", _config.ATTV2APIConfig.Source },
                             },
-                            Content = requestContent,
-                        };
+                                Content = requestContent,
+                            };
 
-                        httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
-                            "application/json"
-                        );
-
-                        var responseObject = await client.SendAsync(
-                            httpRequestMessage,
-                            HttpCompletionOption.ResponseHeadersRead
-                        );
-                        var stringResponse = await responseObject.Content.ReadAsStringAsync();
-                        string logResponseString =
-                            $"{LoggingUtils.GetCallerName()} Response - Status Code: [{responseObject.StatusCode}] - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId}";
-
-                        if (
-                            responseObject.StatusCode == HttpStatusCode.RequestTimeout
-                            || responseObject.StatusCode == HttpStatusCode.InternalServerError
-                            || responseObject.StatusCode == HttpStatusCode.BadGateway
-                            || responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
-                            || responseObject.StatusCode == HttpStatusCode.GatewayTimeout
-                        )
-                        {
-                            logResponseString +=
-                                $" | Failure response:\n{JsonConvert.SerializeObject(stringResponse)}";
-                            _logger.LogInformation(logResponseString);
-                            _logger.LogInformation(
-                                $"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}]  | Trace ID: {traceId} | Transaction ID: {transactionId} | Sleeping for 2500ms before Querying Again | Count: {i + 1}"
+                            httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                                "application/json"
                             );
-                            dto.PrequalResponse = stringResponse;
-                            dto.Status = "failed";
-                            Thread.Sleep(2500);
 
-                            continue;
-                        }
-                        else
-                        {
-                            if (responseObject.StatusCode == HttpStatusCode.OK)
+                            var responseObject = await client.SendAsync(
+                                httpRequestMessage,
+                                HttpCompletionOption.ResponseHeadersRead
+                            );
+                            var stringResponse = await responseObject.Content.ReadAsStringAsync();
+                            string logResponseString =
+                                $"{LoggingUtils.GetCallerName()} Response - Status Code: [{responseObject.StatusCode}] - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId}";
+
+                            if (
+                                responseObject.StatusCode == HttpStatusCode.RequestTimeout
+                                || responseObject.StatusCode == HttpStatusCode.InternalServerError
+                                || responseObject.StatusCode == HttpStatusCode.BadGateway
+                                || responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
+                                || responseObject.StatusCode == HttpStatusCode.GatewayTimeout
+                            )
                             {
-                                attResponse =
-                                    JsonConvert.DeserializeObject<ATTV2.SuccessPrequalResponse>(
-                                        stringResponse
-                                    );
-                                dto.PrequalResponse = attResponse;
-                                dto.Status = "success";
+                                logResponseString +=
+                                    $" | Failure response:\n{JsonConvert.SerializeObject(stringResponse)}";
+                                _logger.LogInformation(logResponseString);
+                                _logger.LogInformation(
+                                    $"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}]  | Trace ID: {traceId} | Transaction ID: {transactionId} | Sleeping for 2500ms before Querying Again | Count: {i + 1}"
+                                );
+                                dto.PrequalResponse = stringResponse;
+                                dto.Status = "failed";
+                                Thread.Sleep(2500);
+
+                                continue;
                             }
                             else
                             {
-                                dto.PrequalResponse = stringResponse;
-                                dto.Status = "failed";
-                                logResponseString +=
-                                    $" | Failure response:\n{JsonConvert.SerializeObject(stringResponse)}";
+                                if (responseObject.StatusCode == HttpStatusCode.OK)
+                                {
+                                    attResponse =
+                                        JsonConvert.DeserializeObject<ATTV2.SuccessPrequalResponse>(
+                                            stringResponse
+                                        );
+                                    dto.PrequalResponse = attResponse;
+                                    dto.Status = "success";
+                                }
+                                else
+                                {
+                                    dto.PrequalResponse = stringResponse;
+                                    dto.Status = "failed";
+                                    logResponseString +=
+                                        $" | Failure response:\n{JsonConvert.SerializeObject(stringResponse)}";
+                                }
+
+                                _logger.LogInformation(logResponseString);
+                                break;
                             }
-
-                            _logger.LogInformation(logResponseString);
-                            break;
                         }
-                    }
-                    catch (Exception ex)
-                    {
-                        APM.spanCaptureException(childSpan, ex);
+                        catch (Exception ex)
+                        {
+                            APM.spanCaptureException(childSpan, ex);
 
-                        if (
-                            StringHelper.CompareString(
-                                ex.Message,
-                                "copying content to a stream",
-                                StringHelper.ComparisonType.Contains
+                            if (
+                                StringHelper.CompareString(
+                                    ex.Message,
+                                    "copying content to a stream",
+                                    StringHelper.ComparisonType.Contains
+                                )
                             )
-                        )
-                        {
-                            _logger.LogInformation(
-                                $"{LoggingUtils.GetCallerName()} Connection Closed Early - Error: {ex.Message} - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId}"
-                            );
-                            _logger.LogInformation(
-                                $"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}] | Sleeping for 2500ms before Querying Again | Count: {i + 1}"
-                            );
-                            dto.Status = "failed";
-                            Thread.Sleep(2500);
+                            {
+                                _logger.LogInformation(
+                                    $"{LoggingUtils.GetCallerName()} Connection Closed Early - Error: {ex.Message} - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId}"
+                                );
+                                _logger.LogInformation(
+                                    $"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}] | Sleeping for 2500ms before Querying Again | Count: {i + 1}"
+                                );
+                                dto.Status = "failed";
+                                Thread.Sleep(2500);
 
-                            continue;
-                        }
-                        else
-                        {
-                            throw;
+                                continue;
+                            }
+                            else
+                            {
+                                throw;
+                            }
                         }
                     }
                 }
@@ -7326,7 +7330,8 @@ namespace EbondedCarrier.Services
                 (DataTable mainResponse, DataTable alternateAddresses) = ATTV2ResponseMapper(
                     attResponse,
                     requestId,
-                    quoteLocationProductId
+                    quoteLocationProductId,
+                    out bool saveResponseToCache
                 );
 
                 if (
@@ -7343,6 +7348,17 @@ namespace EbondedCarrier.Services
                         alternateAddresses,
                         isATTV2: true
                     );
+
+                    if (string.IsNullOrEmpty(cachedAttV2Response) && saveResponseToCache)
+                    {
+                        _ebondedCarrierRepository.SaveApiResponseToCache(
+                        quoteLocationProductId,
+                        JsonConvert.SerializeObject(prequalRequest),
+                        JsonConvert.SerializeObject(attResponse),
+                                "ATTV2",
+                                standardizedAddress
+                           );
+                    }
                 }
                 else if (
                     !isCallFromController
@@ -7415,15 +7431,18 @@ namespace EbondedCarrier.Services
         /// <param name="QuoteLocationProductID">The Product Quote Location ID</param>
         /// <param name="altAddressIn">Alternate Addresses to add in</param>
         /// <param name="altAddressOut">Alternate addresses that returns the final alternate addresses to be saved to the database</param>
+        /// <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
         /// <returns>The VerizonV2Prequal DataTable</returns>
         public DataTable VerizonV2ResponseMapper(
             VerizonV2Response verizonResponse,
             int RequestID,
             int QuoteLocationProductID,
             DataTable altAddressIn,
-            out DataTable altAddressOut
+            out DataTable altAddressOut,
+            out bool saveResponseToCache
         )
         {
+            saveResponseToCache = true;
             altAddressOut = _ebondedCarrierRepository.AlternateAddress();
             DataTable verizonResponseTable = _ebondedCarrierRepository.VerizonV2Reponse();
             DataRow responseRow = verizonResponseTable.NewRow();
@@ -7746,6 +7765,17 @@ namespace EbondedCarrier.Services
                 verizonResponseTable.Rows.Add(responseRow);
             }
 
+            if (verizonResponseTable?.Rows?.Count > 0)
+            {
+                if (verizonResponseTable.AsEnumerable().Any(row => row.Field<bool>("PrequalStatus") == false))
+                {
+                    saveResponseToCache = false;
+                }
+            }
+            else
+            {
+                saveResponseToCache = false;
+            }
             return verizonResponseTable;
         }
 
@@ -8631,14 +8661,17 @@ namespace EbondedCarrier.Services
         /// <param name="prequalResponse">ATT V2 Wholesale API Response</param>
         /// <param name="requestId">The Request ID</param>
         /// <param name="quoteLocationProductId">The id of the Quote Location Product</param>
+        /// <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
         /// <returns>2 DataTables for the Main Response and any Alternate Addresses</returns>
         public (DataTable, DataTable) ATTV2ResponseMapper(
             ATTV2.SuccessPrequalResponse prequalResponse,
             int requestId,
-            int quoteLocationProductId
+            int quoteLocationProductId,
+            out bool saveResponseToCache
         )
         {
             #region ATT Response Mapping
+            saveResponseToCache = true;
             // Main Address fields
             string submittedStreetaddress = string.Empty;
             string houseNumber = string.Empty;
@@ -9273,6 +9306,17 @@ namespace EbondedCarrier.Services
             }
             #endregion
 
+            if (responseTable?.Rows?.Count > 0)
+            {
+                if (responseTable.AsEnumerable().Any(row => row.Field<bool>("PrequalStatus") == false))
+                {
+                    saveResponseToCache = false;
+                }
+            }
+            else
+            {
+                saveResponseToCache = false;
+            }
             return (responseTable, alternateAddressTable);
         }
         #endregion
