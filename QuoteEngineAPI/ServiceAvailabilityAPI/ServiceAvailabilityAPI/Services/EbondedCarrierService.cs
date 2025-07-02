@@ -1,4 +1,26 @@
 ﻿#region Using
+using Automatonymous;
+using Domain.Configuration;
+using Domain.Model;
+using DomainQE.Models;
+using Elastic.Apm.Api;
+using Elastic.Apm.StackExchange.Redis;
+using Elasticsearch.Net;
+using EventBus.Messages.Events;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using MoreLinq.Extensions;
+using NAPService;
+using Newtonsoft.Json;
+using QE.Business.Entities;
+using ServiceAvailabilityAPI.Handlers;
+using ServiceAvailabilityAPI.Handlers.Frontier;
+using ServiceAvailabilityAPI.Handlers.Lumen;
+using ServiceAvailabilityAPI.Models;
+using ServiceAvailabilityAPI.Repositories;
+using SpectrumSVC;
+using StackExchange.Redis;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -20,26 +42,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using System.Xml;
-using Automatonymous;
-using Domain.Configuration;
-using Domain.Model;
-using DomainQE.Models;
-using Elastic.Apm.Api;
-using Elasticsearch.Net;
-using EventBus.Messages.Events;
-using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using MoreLinq.Extensions;
-using NAPService;
-using Newtonsoft.Json;
-using QE.Business.Entities;
-using ServiceAvailabilityAPI.Handlers;
-using ServiceAvailabilityAPI.Handlers.Frontier;
-using ServiceAvailabilityAPI.Handlers.Lumen;
-using ServiceAvailabilityAPI.Models;
-using ServiceAvailabilityAPI.Repositories;
-using SpectrumSVC;
 using static DomainQE.Models.Shared;
 using static ServiceAvailabilityAPI.Models.EbondedCarrierRequest;
 using static ServiceAvailabilityAPI.Models.MobilityGatewayResponse;
@@ -139,6 +141,11 @@ namespace EbondedCarrier.Services
         private static SemaphoreSlim _verizonV2Pool = new SemaphoreSlim(5);
 
         /// <summary>
+        /// The configuration to connect to Redis
+        /// </summary>
+        private ConfigurationOptions redisConfig;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="EbondedCarrierService"/> class.
         /// </summary>
         /// <param name="logger">The logger used for logging events in the application.</param>
@@ -165,26 +172,14 @@ namespace EbondedCarrier.Services
             _ebondedCarrierRepository = ebondedCarrierRepository;
             _EbondedCarrierHandlers = ebondedCarrierHandlers;
             _memoryCache = memoryCache;
-        }
 
-        /// <summary>
-        /// Asynchronously updates the status of a quote request location product to "NoEbondedCarrierFound" and logs the information.
-        /// </summary>
-        /// <param name="quoteRequestLocationProductId">The unique identifier of the quote request location product.</param>
-        /// <returns>A boolean value indicating the success of the operation.</returns>
-        public async Task<bool> QueryNoMatchVendor(int quoteRequestLocationProductId)
-        {
-            _logger.LogInformation(
-                "EbondedCarrierService:QueryNoMatchPrequal - " + quoteRequestLocationProductId
-            );
-
-            //Update status: PendingDirectCarrier
-            await _quoteRepository.UpdateQuoteDetailStatus(
-                quoteRequestLocationProductId,
-                QuoteDetailStatus.NoEbondedCarrierFound.ToString()
-            );
-
-            return true;
+            redisConfig = new ConfigurationOptions
+            {
+                EndPoints = { _config.RedisConfig.Url },
+                User = _config.RedisConfig.User,
+                Password = _config.RedisConfig.Password,
+                Ssl = true
+            };
         }
 
         #region ComastPrequal
@@ -356,6 +351,8 @@ namespace EbondedCarrier.Services
                                 $"All {maxRetries} retry attempts failed for quoteRequestLocationProductId {quoteRequestLocationProductId}. Last exception message: {ex.Message}"
                             );
                         }
+
+                        Thread.Sleep(1500);
                     }
                 }
 
@@ -463,6 +460,7 @@ namespace EbondedCarrier.Services
         /// Queries Verizon Prequalification status for a given ConnectedToFiberBroadbandEvent object.
         /// </summary>
         /// <param name="ebondedCarrierEvent">The ConnectedToFiberBroadbandEvent object containing location and product information.</param>
+        /// <param name="standardizedAddress">The address to query</param>
         /// <returns>A Task that represents the asynchronous operation, with an EbondedCarrierResponse object containing the prequalification status and additional information.</returns>
         /// <exception cref="NullReferenceException">Thrown when required properties in the ConnectedToFiberBroadbandEvent object are null or missing.</exception>
         /// <exception cref="Exception">Thrown when an unspecified error occurs during the processing of the request.</exception>
@@ -499,12 +497,14 @@ namespace EbondedCarrier.Services
                     return dto;
                 }
 
+                StandardizedAddress standardizedAddress = await _quoteRepository.GetStandardizedAddress(ebondedCarrierEvent.QuoteRequestLocationProductIds.FirstOrDefault());
+
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[
                     0
                 ];
 
                 dto = await QueryVerizonPrequal(
-                    ebondedCarrierEvent.Locations,
+                    standardizedAddress,
                     quoteRequestLocationProductId
                 );
             }
@@ -536,12 +536,11 @@ namespace EbondedCarrier.Services
         /// <summary>
         /// Queries Verizon Prequalification API for a given location and quote request location product ID.
         /// </summary>
-        /// <param name="location">The location object containing address information for the prequalification request.</param>
+        /// <param name="standardizedAddress">The location object containing address information for the prequalification request.</param>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID associated with the prequalification request.</param>
-        /// <param name="graniteProductGroup">Product Group of the product requested in the Quote</param>
         /// <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         public async Task<EbondedCarrierResponse> QueryVerizonPrequal(
-            Location location,
+            StandardizedAddress standardizedAddress,
             int quoteRequestLocationProductId
         )
         {
@@ -578,8 +577,7 @@ namespace EbondedCarrier.Services
 
                 //map verizon request
                 verizonPrequalRequest = await VerizonRequestMapper(
-                    location,
-                    1,
+                    standardizedAddress,
                     quoteRequestLocationProductId
                 );
 
@@ -701,7 +699,7 @@ namespace EbondedCarrier.Services
                     if (result.exactMatchAddressIndicator == "No")
                     {
                         System.Threading.Thread.Sleep(350);
-                        verizonPrequalRequest = VerizonAutoAddressMapper(result, 1, location);
+                        verizonPrequalRequest = VerizonAutoAddressMapper(result, quoteRequestLocationProductId, standardizedAddress);
                         handler = new HttpClientHandler();
                         handler.ClientCertificates.Add(cert);
 
@@ -909,6 +907,7 @@ namespace EbondedCarrier.Services
         /// <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         public async Task<EbondedCarrierResponse> QueryVerizonV2Prequal(
             int quoteRequestLocationProductId,
+            StandardizedAddress standardizedAddress,
             bool isCallFromController = false
         )
         {
@@ -948,7 +947,8 @@ namespace EbondedCarrier.Services
                 //map verizon request
                 (verizonPrequalRequest, initialAddressRequest) = await VerizonV2RequestMapper(
                     requestId,
-                    quoteRequestLocationProductId
+                    quoteRequestLocationProductId,
+                    standardizedAddress
                 );
 
                 X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
@@ -1106,6 +1106,7 @@ namespace EbondedCarrier.Services
                                 (verizonRequestClosestMatch, secondAddressRequest) = await VerizonV2RequestMapper(
                                     requestId,
                                     quoteRequestLocationProductId,
+                                    standardizedAddress,
                                     true,
                                     firstProductQualItem.product.place[0],
                                     initialAddressRequest
@@ -2262,12 +2263,14 @@ namespace EbondedCarrier.Services
                     return dto;
                 }
 
+                StandardizedAddress standardizedAddress = await _quoteRepository.GetStandardizedAddress(ebondedCarrierEvent.QuoteRequestLocationProductIds.FirstOrDefault());
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[
                     0
                 ];
 
                 dto = await QueryBrightspeedPrequal(
                     ebondedCarrierEvent.Locations,
+                    standardizedAddress,
                     quoteRequestLocationProductId
                 );
             }
@@ -2321,6 +2324,7 @@ namespace EbondedCarrier.Services
         /// </remarks>
         public async Task<EbondedCarrierResponse> QueryBrightspeedPrequal(
             Location location,
+            StandardizedAddress standardizedAddress,
             int quoteRequestLocationProductId
         )
         {
@@ -2357,7 +2361,7 @@ namespace EbondedCarrier.Services
                 if (!string.IsNullOrEmpty(access_token.token))
                 {
                     LSR_PO_REQ clRequest = new LSR_PO_REQ();
-                    clRequest = await LumenRequestMapper(location, quoteRequestLocationProductId);
+                    clRequest = await LumenRequestMapper(location, standardizedAddress, quoteRequestLocationProductId);
                     ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader _tmlHeader =
                         LumenHeaderMapper();
 
@@ -2547,13 +2551,15 @@ namespace EbondedCarrier.Services
                     return dto;
                 }
 
+                StandardizedAddress standardizedAddress = await _quoteRepository.GetStandardizedAddress(ebondedCarrierEvent.QuoteRequestLocationProductIds.FirstOrDefault());
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[
                     0
                 ];
 
                 dto = await QueryLumenPrequal(
                     ebondedCarrierEvent.Locations,
-                    quoteRequestLocationProductId
+                    standardizedAddress,
+                    quoteRequestLocationProductId                    
                 );
             }
             catch (NullReferenceException ex)
@@ -2585,6 +2591,7 @@ namespace EbondedCarrier.Services
         /// Queries Lumen Prequal for a given location and quote request location product ID.
         /// </summary>
         /// <param name="location">The location object containing address information.</param>
+        /// <param name="standardizedAddress">The Melissa Data Standardized Address</param>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
         /// <returns>
         /// An EbondedCarrierResponse object containing the status of the query, the request ID, the quote request location product ID, and the prequal response.
@@ -2602,11 +2609,10 @@ namespace EbondedCarrier.Services
         /// </remarks>
         public async Task<EbondedCarrierResponse> QueryLumenPrequal(
             Location location,
+            StandardizedAddress standardizedAddress,
             int quoteRequestLocationProductId
         )
         {
-            await _lumenPool.WaitAsync();
-
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Lumen", "EbondedCarrier");
 
@@ -2625,7 +2631,30 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
-                string cachedLumenResponse = await _ebondedCarrierRepository.GetApiCachedResponseAsync(quoteRequestLocationProductId, "Lumen");
+                string cachedLumenResponse = string.Empty;
+                RedisModel redisModel = new RedisModel();
+                var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
+                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
+                redis.UseElasticApm();
+
+                if (redis.IsConnected)
+                {
+                    APM.endSpan(connectingSpan);
+                    var lumenCache = redis.GetDatabase(((int)RedisEnums.Databases.LUMEN));
+                    var redisValue = lumenCache.StringGet(redisModel.GetAddressHaskKey(standardizedAddress));
+
+                    if (redisValue.HasValue)
+                    {
+                        cachedLumenResponse = redisValue.ToString();
+                    }
+
+                    redis.Close();
+                }
+                else
+                {
+                    APM.endSpan(connectingSpan);
+                }
+
                 bool isSuccess = false;
                 string result = string.Empty;
                 LSR_PO_RESP LumenResponse = new LSR_PO_RESP();
@@ -2639,12 +2668,13 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedLumenResponse))
                 {
+                    await _lumenPool.WaitAsync();
                     AccessToken access_token = await GetLumenToken();
 
                     if (!string.IsNullOrEmpty(access_token.token))
                     {
                         LSR_PO_REQ clRequest = new LSR_PO_REQ();
-                        clRequest = await LumenRequestMapper(location, quoteRequestLocationProductId);
+                        clRequest = await LumenRequestMapper(location, standardizedAddress, quoteRequestLocationProductId);
                         ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader _tmlHeader =
                             LumenHeaderMapper();
 
@@ -2719,7 +2749,7 @@ namespace EbondedCarrier.Services
 
                                 _logger.LogInformation($"{LoggingUtils.GetCallerName()}: {quoteRequestLocationProductId} | Retry Attempt #: {retryCount}");
                             }
-                        }                       
+                        }
 
                         channelFactory.Close();
 
@@ -2779,11 +2809,12 @@ namespace EbondedCarrier.Services
                     if (string.IsNullOrEmpty(cachedLumenResponse) && saveResponseToCache)
                     {
                         _ebondedCarrierRepository.SaveApiResponseToCache(
-                        quoteRequestLocationProductId,
-                        soapInspector.soapRequestForCache,
-                        soapInspector.rawSoapResponseXml,
-                                "Lumen"
-                           );
+                            quoteRequestLocationProductId,
+                            soapInspector.soapRequestForCache,
+                            soapInspector.rawSoapResponseXml,
+                            "Lumen",
+                            standardizedAddress
+                        );
                     }
                 }
                 else
@@ -2843,7 +2874,11 @@ namespace EbondedCarrier.Services
             finally
             {
                 APM.endSpan(childSpan);
-                _lumenPool.Release();
+
+                if (_lumenPool.CurrentCount > 0) 
+                {
+                    _lumenPool.Release();
+                }                
             }
             return dto;
         }
@@ -2894,12 +2929,13 @@ namespace EbondedCarrier.Services
                     return dto;
                 }
 
+                StandardizedAddress standardizedAddress = await _quoteRepository.GetStandardizedAddress(ebondedCarrierEvent.QuoteRequestLocationProductIds.FirstOrDefault());
                 quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[
                     0
                 ];
 
                 dto = await QueryFrontierPrequal(
-                    ebondedCarrierEvent.Locations,
+                    standardizedAddress,
                     quoteRequestLocationProductId
                 );
             }
@@ -2931,7 +2967,7 @@ namespace EbondedCarrier.Services
         /// <summary>
         /// Queries the Frontier Prequal service for a given location and quote request location product ID.
         /// </summary>
-        /// <param name="location">The location object containing the address information to be queried.</param>
+        /// <param name="standardizedAddress">The location object containing the address information to be queried.</param>
         /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
         /// <returns>
         /// An EbondedCarrierResponse object containing the following properties:
@@ -2953,7 +2989,7 @@ namespace EbondedCarrier.Services
         /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during processing.</exception>
         /// <exception cref="Exception">Thrown when an unexpected exception occurs during processing.</exception>
         public async Task<EbondedCarrierResponse> QueryFrontierPrequal(
-            Location location,
+            StandardizedAddress standardizedAddress,
             int quoteRequestLocationProductId
         )
         {
@@ -2983,7 +3019,7 @@ namespace EbondedCarrier.Services
                 //Map request
                 localserviceporequestLoopqualificationdsl frontierRequest =
                     new localserviceporequestLoopqualificationdsl();
-                frontierRequest = await frontierRequestMapper(location, quoteRequestLocationProductId);
+                frontierRequest = await frontierRequestMapper(standardizedAddress, quoteRequestLocationProductId);
                 localserviceporequest lsr = new localserviceporequest() { Item = frontierRequest };
                 FrontierSoapHeader.SecurityHeader securityHeader = FrontierHeaderSecurity();
                 ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader tmlHeader = FrontierHeaderTml();
@@ -3240,7 +3276,8 @@ namespace EbondedCarrier.Services
         /// 3. Handles NullReferenceException and other exceptions, logging the error and returning a failed EbondedCarrierResponse.
         /// </remarks>
         public async Task<EbondedCarrierResponse> QueryWindstreamPrequal(
-            ConnectedToFiberBroadbandEvent ebondedCarrierEvent
+            ConnectedToFiberBroadbandEvent ebondedCarrierEvent,
+            StandardizedAddress standardizedAddress
         )
         {
             EbondedCarrierResponse dto = null;
@@ -3280,6 +3317,7 @@ namespace EbondedCarrier.Services
 
                 dto = await QueryWindstreamPrequal(
                     ebondedCarrierEvent.Locations,
+                    standardizedAddress,
                     quoteRequestLocationProductId
                 );
             }
@@ -3312,6 +3350,7 @@ namespace EbondedCarrier.Services
         /// Queries Windstream Prequal for a given location and quote request location product ID.
         /// </summary>
         /// <param name="location">The location object containing the address information to be queried.</param>
+        /// <param name="standardizedAddress">The Melissa Data Standardized Address</param>
         /// <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
         /// <returns>
         /// A task that represents the asynchronous operation.
@@ -3331,11 +3370,10 @@ namespace EbondedCarrier.Services
         /// </remarks>
         public async Task<EbondedCarrierResponse> QueryWindstreamPrequal(
             Location location,
+            StandardizedAddress standardizedAddress,
             int quoteRequestLocationProductId
         )
         {
-
-            await _windstreamPool.WaitAsync();
 
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Windstream", "EbondedCarrier");
@@ -3362,7 +3400,29 @@ namespace EbondedCarrier.Services
                 WindstreamResponse.WindstreamPrequalResponse windstreamResponse =
                         new WindstreamResponse.WindstreamPrequalResponse();
 
-                string cachedWindstreamResponse = await _ebondedCarrierRepository.GetApiCachedResponseAsync(quoteRequestLocationProductId, "Windstream");
+                string cachedWindstreamResponse = string.Empty;
+                RedisModel redisModel = new RedisModel();
+                var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
+                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
+                redis.UseElasticApm();
+
+                if (redis.IsConnected)
+                {
+                    APM.endSpan(connectingSpan);
+                    var windstreamCache = redis.GetDatabase(((int)RedisEnums.Databases.WINDSTREAM));
+                    var redisValue = windstreamCache.StringGet(redisModel.GetAddressHaskKey(standardizedAddress));
+
+                    if (redisValue.HasValue)
+                    {
+                        cachedWindstreamResponse = redisValue.ToString();
+                    }
+
+                    redis.Close();
+                }
+                else
+                {
+                    APM.endSpan(connectingSpan);
+                }
 
                 if (!string.IsNullOrEmpty(cachedWindstreamResponse))
                 {
@@ -3372,6 +3432,8 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedWindstreamResponse))
                 {
+                    await _windstreamPool.WaitAsync();
+
                     bool isSuccess = false;
                     int retryCount = 0;
                     EbondedCarrierRequest.Windstream.WindstreamRequest WSRequest =
@@ -3495,7 +3557,8 @@ namespace EbondedCarrier.Services
                              quoteRequestLocationProductId,
                               windstreamRequestForLogging.ToString(),
                               responseWS.ToString(),
-                              "Windstream"
+                              "Windstream",
+                              standardizedAddress
                          );
                     }
                 }
@@ -3556,7 +3619,10 @@ namespace EbondedCarrier.Services
             finally
             {
                 APM.endSpan(childSpan);
-                _windstreamPool.Release();
+                if (_windstreamPool.CurrentCount != 0)
+                {
+                    _windstreamPool.Release();
+                }                
             }
 
             return dto;
@@ -4418,25 +4484,24 @@ namespace EbondedCarrier.Services
         /// <summary>
         /// Maps a given Location object and quote-related IDs to a Verizon PrequalRequest object.
         /// </summary>
-        /// <param name="location">A Location object containing address information.</param>
+        /// <param name="standardizedAddress">A Location object containing address information.</param>
         /// <param name="quoteID">An integer representing the quote ID.</param>
         /// <param name="quotelocationID">An integer representing the quote location ID.</param>
         /// <returns>A Verizon PrequalRequest object with the mapped information from the input parameters.</returns>
         public async Task<EbondedCarrierRequest.Verizon.PrequalRequest> VerizonRequestMapper(
-            Location location,
-            int quoteID,
+            StandardizedAddress standardizedAddress,
             int quotelocationID
         )
         {
             EbondedCarrierRequest.Verizon.PrequalRequest VerizonRequestMapped =
                 new EbondedCarrierRequest.Verizon.PrequalRequest();
 
-            VerizonRequestMapped.messageId = "GRT" + quoteID;
+            VerizonRequestMapped.messageId = "GRT" + quotelocationID;
             VerizonRequestMapped.interactionDate = DateTime.Now.ToString();
             VerizonRequestMapped.companyCode = "GIM";
-            VerizonRequestMapped.stateOrProvince = location.State;
+            VerizonRequestMapped.stateOrProvince = standardizedAddress.State;
             VerizonRequestMapped.workingTelephoneNumber = null;
-            var vzAddr = await NewVerizonAddressMapper(quotelocationID);
+            var vzAddr = await NewVerizonAddressMapper(standardizedAddress);
             VerizonRequestMapped.address = vzAddr;
 
             return VerizonRequestMapped;
@@ -4454,6 +4519,7 @@ namespace EbondedCarrier.Services
         public async Task<(Verizon.V2PrequalRequest, Verizon.V2AddressInput)> VerizonV2RequestMapper(
             int requestID,
             int quotelocationID,
+            StandardizedAddress standardizedAddress,
             bool autoAddressMapper = false,
             VerizonV2Response.BBProductOfferingQualificationItem.BBProduct.BBPlace verizonPlace = null,
             Verizon.V2AddressInput initialRequest = null
@@ -4484,7 +4550,7 @@ namespace EbondedCarrier.Services
 
             if (!autoAddressMapper)
             {
-                v2Place.geographicAddress = await VerizonV2AddressMapper(quotelocationID);
+                v2Place.geographicAddress = await VerizonV2AddressMapper(quotelocationID, standardizedAddress);
             }
             else
             {
@@ -4638,15 +4704,14 @@ namespace EbondedCarrier.Services
         /// <summary>
         /// New Verizon Address Mapper that uses Melissa Data Standardized Address and Sub Location Unit Parsing.
         /// </summary>
-        /// <param name="quoteLocationProductID">The Quote Location Product ID</param>
+        /// <param name="standardizedAddress">The Address</param>
         /// <returns>Address formatted for Verizon Request</returns>
         public async Task<Verizon.AddressInput> NewVerizonAddressMapper(
-            int quoteLocationProductID
+            StandardizedAddress standardizedAddress
         )
         {
             Verizon.AddressInput address = new Verizon.AddressInput();
 
-            var standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteLocationProductID);
             var verizonThoroughfare = _ebondedCarrierRepository.VerizonThoroughfare();
 
             var houseNumSplit = standardizedAddress.HouseNumber.Split(" ", StringSplitOptions.TrimEntries);
@@ -4723,14 +4788,15 @@ namespace EbondedCarrier.Services
         /// New Verizon Address Mapper that uses Melissa Data Standardized Address and Sub Location Unit Parsing.
         /// </summary>
         /// <param name="quoteLocationProductID">The Quote Location Product ID</param>
+        /// <param name="standardizedAddress">The Address for the request</param>
         /// <returns>Address formatted for Verizon Request</returns>
         public async Task<Verizon.V2AddressInput> VerizonV2AddressMapper(
-            int quoteLocationProductID
+            int quoteLocationProductID,
+            StandardizedAddress standardizedAddress
         )
         {
             Verizon.V2AddressInput address = new Verizon.V2AddressInput();
 
-            var standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteLocationProductID);
             var verizonThoroughfare = _ebondedCarrierRepository.VerizonThoroughfare();
             var verizonStructures = _ebondedCarrierRepository.VerizonStructureValues();
             var verizonLevels = _ebondedCarrierRepository.VerizonElevationValues();
@@ -5481,7 +5547,7 @@ namespace EbondedCarrier.Services
         /// Maps a VerizonResponse.ResponseObject to an EbondedCarrierRequest.Verizon.PrequalRequest object.
         /// </summary>
         /// <param name="verizonMappedResponse">The VerizonResponse.ResponseObject containing the address information to be mapped.</param>
-        /// <param name="quoteID">The quote ID to be used for generating the messageId in the PrequalRequest object.</param>
+        /// <param name="quoteRequestLocationProductId">The Quote Request Location Product ID to be used for generating the messageId in the PrequalRequest object.</param>
         /// <param name="location">The Location object containing the state and zip code information to be used in the PrequalRequest object.</param>
         /// <returns>An EbondedCarrierRequest.Verizon.PrequalRequest object with the mapped address information from the VerizonResponse.ResponseObject.</returns>
         /// <remarks>
@@ -5493,18 +5559,20 @@ namespace EbondedCarrier.Services
         /// </remarks>
         public EbondedCarrierRequest.Verizon.PrequalRequest VerizonAutoAddressMapper(
             VerizonResponse.ResponseObject verizonMappedResponse,
-            int quoteID,
-            Location location
+            int quoteRequestLocationProductId,
+            StandardizedAddress location
         )
         {
             EbondedCarrierRequest.Verizon.PrequalRequest prequalRequest =
                 new EbondedCarrierRequest.Verizon.PrequalRequest();
 
-            prequalRequest.messageId = "GRT" + quoteID;
+            prequalRequest.messageId = "GRT" + quoteRequestLocationProductId;
             prequalRequest.interactionDate = DateTime.Now.ToString();
             prequalRequest.companyCode = "GIM";
             prequalRequest.stateOrProvince = location.State;
             prequalRequest.workingTelephoneNumber = "";
+            var zipSplit = location.ZipCode.Split("-", StringSplitOptions.TrimEntries);
+            string zip = zipSplit.FirstOrDefault();
 
             if (verizonMappedResponse.exactMatchAddressIndicator == "No")
             {
@@ -5534,7 +5602,7 @@ namespace EbondedCarrier.Services
                     if (TotalRows == houseNumber && TotalRows == streetName && TotalRows == zipCode)
                     {
                         int i = addressOutputs.Count == 1 ? 0 : 1;
-                        if (firstUnit == null && addressOutputs[i].zipCode == location.Zip)
+                        if (firstUnit == null && addressOutputs[i].zipCode == zip)
                         {
                             prequalRequest.address =
                                 new EbondedCarrierRequest.Verizon.AddressInput();
@@ -5560,7 +5628,7 @@ namespace EbondedCarrier.Services
                             prequalRequest.address.unitValue = addressOutputs[i].unitValue;
                             prequalRequest.address.zipCode = addressOutputs[i].zipCode;
                         }
-                        else if (firstUnit != null && firstUnit?.zipCode == location.Zip)
+                        else if (firstUnit != null && firstUnit?.zipCode == zip)
                         {
                             prequalRequest.address =
                                 new EbondedCarrierRequest.Verizon.AddressInput();
@@ -5588,7 +5656,7 @@ namespace EbondedCarrier.Services
                     )
                     {
                         int i = addressOutputs.Count - 1;
-                        if (addressOutputs[i].zipCode == location.Zip)
+                        if (addressOutputs[i].zipCode == zip)
                         {
                             prequalRequest.address =
                                 new EbondedCarrierRequest.Verizon.AddressInput();
@@ -6287,12 +6355,10 @@ namespace EbondedCarrier.Services
         /// </summary>
         /// <param name="quoteLocationProductId">Used to get the Address from the Database</param>
         /// <returns>Mapped ATT V2 Prequal Address Request</returns>
-        public async Task<ATTV2WholesaleRequest.PrequalAddressRequest> ATTV2RequestMapper(int quoteLocationProductId)
+        public async Task<ATTV2WholesaleRequest.PrequalAddressRequest> ATTV2RequestMapper(int quoteLocationProductId, StandardizedAddress standardizedAddress)
         {
             ATTV2WholesaleRequest.PrequalAddressRequest addressRequest = new ATTV2WholesaleRequest.PrequalAddressRequest();
             DataTable responseTable = _ebondedCarrierRepository.ATTV2Reponse();
-
-            var standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteLocationProductId);
 
             if (standardizedAddress != null)
             {
@@ -6332,7 +6398,7 @@ namespace EbondedCarrier.Services
         /// <param name="quoteLocationProductId">Used to get the address and update the partner response table</param>
         /// <param name="isCallFromController">Disables the SQL Update Calls etc if from Controller for Dev testing - Defaults to False</param>
         /// <returns></returns>
-        public async Task<EbondedCarrierResponse> QueryATTV2Prequal(int quoteLocationProductId, bool isCallFromController = false)
+        public async Task<EbondedCarrierResponse> QueryATTV2Prequal(int quoteLocationProductId, StandardizedAddress standardizedAddress, bool isCallFromController = false)
         {
             EbondedCarrierResponse dto = new EbondedCarrierResponse();
             dto.QuoteRequestLocationProductId = quoteLocationProductId;
@@ -6371,7 +6437,7 @@ namespace EbondedCarrier.Services
                 ATTV2WholesaleRequest.PrequalRequest prequalRequest = new ATTV2WholesaleRequest.PrequalRequest();
                 prequalRequest.requestId = !isCallFromController ? requestId.ToString() : quoteLocationProductId.ToString();
 
-                var addressRequest = await ATTV2RequestMapper(quoteLocationProductId);
+                var addressRequest = await ATTV2RequestMapper(quoteLocationProductId, standardizedAddress);
                 prequalRequest.addresses.Add(addressRequest);
 
                 var requestContent = new StringContent(
@@ -8679,16 +8745,14 @@ namespace EbondedCarrier.Services
         /// </remarks>
         public async Task<LSR_PO_REQ> LumenRequestMapper(
             Location location,
+            StandardizedAddress standardizedAddress,
             int quoteLocationProductID
         )
         {
-            StandardizedAddress standardizedAddress = new StandardizedAddress();
             string standardizedZip = "";
             string standardizedThoroughfare = "";
             Dictionary<string, string> sStreetIdentifiers = null;
             sStreetIdentifiers = _ebondedCarrierRepository.VerizonThoroughfare();
-
-            standardizedAddress = await _quoteRepository.GetStandardizedAddress(quoteLocationProductID);
 
             if (standardizedAddress == null)
             {
@@ -9218,20 +9282,17 @@ namespace EbondedCarrier.Services
         /// The function also handles Frontier Fort Hill address exceptions and sets appropriate values for the mapped request object.
         /// </remarks>
         public async Task<localserviceporequestLoopqualificationdsl> frontierRequestMapper(
-            Location location,
+            StandardizedAddress standardizedAddress,
             int RequestID
         )
         {
             localserviceporequestLoopqualificationdsl mappedRequest =
                 new localserviceporequestLoopqualificationdsl();
 
-            StandardizedAddress standardizedAddress = new StandardizedAddress();
             string standardizedZip = "";
             string standardizedThoroughfare = "";
             Dictionary<string, string> sStreetIdentifiers = null;
             sStreetIdentifiers = _ebondedCarrierRepository.VerizonThoroughfare();
-            
-            standardizedAddress = await _quoteRepository.GetStandardizedAddress(RequestID);
 
             if (standardizedAddress == null)
             {

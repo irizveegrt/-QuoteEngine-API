@@ -23,6 +23,7 @@ using RestSharp.Authenticators;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using StackExchange.Redis;
 using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.Controllers
@@ -184,6 +185,48 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
+        /// Used for testing initial connection Redis
+        /// </summary>
+        /// <returns>Message of connection status</returns>
+        [HttpGet]
+        [Route("RedisTest")]
+        public string RedisTestConnection()
+        {
+            string result = string.Empty;
+            var redisConfig = new ConfigurationOptions
+            {
+                EndPoints = { _config.RedisConfig.Url },
+                User = _config.RedisConfig.User,
+                Password = _config.RedisConfig.Password,
+                Ssl = true,
+            };
+
+            try
+            {
+                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
+
+                if (redis.IsConnected)
+                {
+                    result =
+                        $"Connection Succeeded to: {JsonConvert.SerializeObject(redisConfig.EndPoints)}";
+                    redis.Close();
+                }
+                else
+                {
+                    result =
+                        $"Connection Failed to: {JsonConvert.SerializeObject(redisConfig.EndPoints)}";
+                }
+            }
+            catch (Exception ex)
+            {
+                result =
+                    $"Connection Failed to: {JsonConvert.SerializeObject(redisConfig.EndPoints)}, with the error: {ex.Message}";
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// This function makes an asynchronous GET request to an external API via a proxy using the provided RequestTestMSGET object.
         /// </summary>
         /// <param name="requestTestMSGET">An object containing the necessary information for the GET request, including the proxy URL and RFQ number.</param>
@@ -311,9 +354,15 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("VerizonV2Address")]
-        public async Task<EbondedCarrierRequest.Verizon.V2AddressInput> CheckVerizonV2Address(int quoteLocationProductID)
+        public async Task<EbondedCarrierRequest.Verizon.V2AddressInput> CheckVerizonV2Address(
+            int quoteLocationProductID,
+            StandardizedAddress standardizedAddress
+        )
         {
-            return await _ebondedCarrierService.VerizonV2AddressMapper(quoteLocationProductID);
+            return await _ebondedCarrierService.VerizonV2AddressMapper(
+                quoteLocationProductID,
+                standardizedAddress
+            );
         }
 
         /// <summary>

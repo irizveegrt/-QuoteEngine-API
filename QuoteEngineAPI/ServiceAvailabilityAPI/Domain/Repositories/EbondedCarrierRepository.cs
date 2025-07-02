@@ -1,15 +1,17 @@
-﻿using System;
+﻿using Dapper;
+using Domain.Configuration;
+using Domain.Model;
+using Elastic.Apm.StackExchange.Redis;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using ServiceAvailabilityAPI.Models;
+using StackExchange.Redis;
+using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Data;
 using System.Data.SqlClient;
 using System.Threading.Tasks;
-using Dapper;
-using Domain.Configuration;
-using Domain.Model;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using ServiceAvailabilityAPI.Models;
 
 namespace ServiceAvailabilityAPI.Repositories
 {
@@ -24,6 +26,11 @@ namespace ServiceAvailabilityAPI.Repositories
         private DatabaseOptions _databaseOptions;
 
         /// <summary>
+        /// The ServerConfiguration instance used for accessing the server configuration.
+        /// </summary>
+        private readonly ServerConfiguration _config;
+
+        /// <summary>
         /// Private field to hold the logger instance.
         /// </summary>
         private ILogger _logger;
@@ -35,10 +42,12 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <param name="loggerFactory">The factory that creates instances of <see cref="ILogger"/>.</param>
         public EbondedCarrierRepository(
             IOptions<DatabaseOptions> databaseOptions,
+            IOptionsMonitor<ServerConfiguration> config,
             ILoggerFactory loggerFactory
         )
         {
             _databaseOptions = databaseOptions.Value;
+            _config = config.CurrentValue;
             _logger = loggerFactory.CreateLogger<EbondedCarrierRepository>();
         }
 
@@ -179,10 +188,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 dbType: DbType.Int32,
                 direction: ParameterDirection.Input
             );
-            p.Add(
-                "@ResponseDetails",
-                verizonPrequalResponse.AsTableValuedParameter(tableTypeName)
-            );
+            p.Add("@ResponseDetails", verizonPrequalResponse.AsTableValuedParameter(tableTypeName));
             p.Add(
                 "@AlternativeAddress",
                 AltAddress.AsTableValuedParameter("[Serviceability].[AlternatePrequalAddress]")
@@ -253,7 +259,11 @@ namespace ServiceAvailabilityAPI.Repositories
         /// 5. Checks for any errors returned by the stored procedure and logs them if present.
         /// 6. Returns true if the save operation was successful, otherwise returns false.
         /// </remarks>
-        public async Task<bool> SaveAttRepsonse(DataTable attPrequalResponse, DataTable altAdress, bool isATTV2 = true)
+        public async Task<bool> SaveAttRepsonse(
+            DataTable attPrequalResponse,
+            DataTable altAdress,
+            bool isATTV2 = true
+        )
         {
             if (attPrequalResponse == null)
             {
@@ -279,10 +289,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 dbType: DbType.Int32,
                 direction: ParameterDirection.Input
             );
-            p.Add(
-                "@ResponseDetails",
-                attPrequalResponse.AsTableValuedParameter(mainTableType)
-            );
+            p.Add("@ResponseDetails", attPrequalResponse.AsTableValuedParameter(mainTableType));
             p.Add(
                 "@AlternativeAddress",
                 altAdress.AsTableValuedParameter("[Serviceability].[AlternatePrequalAddress]")
@@ -1721,6 +1728,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <param name="apiRequest">API request is passed for saving to the DB.</param>
         /// <param name="apiResponse">API response is passed for saving to the DB.</param>
         /// <param name="vendorName">Vendor Name for which response needs to be saved.</param>
+        /// <param name="standardizedAddress">The Standardized Address for the Location</param>
         /// <returns>
         /// Returns APIResponse or null
         /// </returns>
@@ -1728,11 +1736,41 @@ namespace ServiceAvailabilityAPI.Repositories
         /// This method uses Dapper to execute a stored procedure named "[Cache].[SaveApiResponseToCache]" in the database.
         /// The stored saves API request and response for the passed vendor.
         /// </remarks>
-        public void SaveApiResponseToCache(int quoteRequestLocationProductId, string apiRequest, string apiResponse, string vendorName)
+        public void SaveApiResponseToCache(
+            int quoteRequestLocationProductId,
+            string apiRequest,
+            string apiResponse,
+            string vendorName,
+            StandardizedAddress standardizedAddress
+        )
         {
+            var redis = ConnectionMultiplexer.Connect(_config.RedisConfig.Url);
+            RedisModel redisModel = new RedisModel();
+            redis.UseElasticApm();
+
+            if (redis.IsConnected)
+            {
+                redisModel.setCurrentDatabase(vendorName);
+
+                if (redisModel.currentDatabase != RedisEnums.Databases.NoCarrier)
+                {
+                    var currentDatabase = redis.GetDatabase(
+                        ((int)redisModel.currentDatabase)
+                    );
+                    DateTime currentDateTime = DateTime.Now;
+                    var expireTimeSpan = currentDateTime.AddDays(100) - currentDateTime;
+
+                    currentDatabase.StringSet(
+                        redisModel.GetAddressHaskKey(standardizedAddress),
+                        apiResponse,
+                        expireTimeSpan
+                    );
+                }
+                redis.Close();
+            }
+
             Task.Run(async () =>
             {
-
                 try
                 {
                     var p = new DynamicParameters();
@@ -1748,7 +1786,11 @@ namespace ServiceAvailabilityAPI.Repositories
                         size: 4000,
                         direction: ParameterDirection.Output
                     );
-                    p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+                    p.Add(
+                        "@ReturnCode",
+                        dbType: DbType.Int32,
+                        direction: ParameterDirection.Output
+                    );
 
                     using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
                     await cnn.ExecuteAsync(
@@ -1767,25 +1809,23 @@ namespace ServiceAvailabilityAPI.Repositories
                             if (errorCode != 0)
                             {
                                 _logger.LogError(
-                                     $"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: [Cache].[SaveApiResponseToCache] for Quote Location Product ID: {quoteRequestLocationProductId} | Vendor - {vendorName} | calling QuoteDB: {errorInfo} Return Code: {errorCode}"
+                                    $"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: [Cache].[SaveApiResponseToCache] for Quote Location Product ID: {quoteRequestLocationProductId} | Vendor - {vendorName} | calling QuoteDB: {errorInfo} Return Code: {errorCode}"
                                 );
                             }
                         }
-
                     }
                     else
                     {
-                        _logger.LogInformation($"{LoggingUtils.GetCallerName()} API Request/Response saved successfully to DB, recieved for Quote Location Product ID - {quoteRequestLocationProductId} | Vendor - {vendorName}.");
+                        _logger.LogInformation(
+                            $"{LoggingUtils.GetCallerName()} API Request/Response saved successfully to DB, recieved for Quote Location Product ID - {quoteRequestLocationProductId} | Vendor - {vendorName}."
+                        );
                     }
                 }
-
                 catch (Exception ex)
                 {
                     _logger.LogError(
-                     $"{LoggingUtils.GetCallerName()} (377d374c-9c72-4d45-906c-9d7aa6f0f09f) Exception: {ex.Message}"
-
-                 );
-
+                        $"{LoggingUtils.GetCallerName()} (377d374c-9c72-4d45-906c-9d7aa6f0f09f) Exception: {ex.Message}"
+                    );
                 }
             });
         }
@@ -1803,24 +1843,86 @@ namespace ServiceAvailabilityAPI.Repositories
         /// This method uses Dapper to execute a stored procedure named "[Cache].[GetApiResponseFromCache]" in the database.
         /// The stored procedure is expected to return API response for the passed vendor.
         /// </remarks>
-        public async Task<string> GetApiCachedResponseAsync(int quoteRequestLocationProductId, string vendorName)
+        public async Task<string> GetApiCachedResponseAsync(
+            int quoteRequestLocationProductId,
+            string vendorName
+        )
         {
             try
             {
                 string apiResponse = "";
 
-                using (SqlConnection sqlConnection = new SqlConnection(_databaseOptions.QuotingConnectionString))
+                using (
+                    SqlConnection sqlConnection = new SqlConnection(
+                        _databaseOptions.QuotingConnectionString
+                    )
+                )
                 {
-                    using (SqlCommand cmd = new SqlCommand("Cache.GetApiResponseFromCache", sqlConnection) { CommandType = CommandType.StoredProcedure })
+                    using (
+                        SqlCommand cmd = new SqlCommand(
+                            "Cache.GetApiResponseFromCache",
+                            sqlConnection
+                        )
+                        {
+                            CommandType = CommandType.StoredProcedure,
+                        }
+                    )
                     {
-                        cmd.Parameters.Add(new SqlParameter("QuoteRequestLocationProductId", quoteRequestLocationProductId) { SqlDbType = SqlDbType.Int });
-                        cmd.Parameters.Add(new SqlParameter("VendorName", vendorName) { SqlDbType = SqlDbType.VarChar, Size = 100 });
+                        cmd.Parameters.Add(
+                            new SqlParameter(
+                                "QuoteRequestLocationProductId",
+                                quoteRequestLocationProductId
+                            )
+                            {
+                                SqlDbType = SqlDbType.Int,
+                            }
+                        );
+                        cmd.Parameters.Add(
+                            new SqlParameter("VendorName", vendorName)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                                Size = 100,
+                            }
+                        );
                         cmd.Parameters.Add(new SqlParameter("SessionID", 0));
-                        cmd.Parameters.Add(new SqlParameter("MachineName", DBNull.Value) { SqlDbType = SqlDbType.VarChar, Size = 250 });
-                        cmd.Parameters.Add(new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar, Size = 250 });
-                        cmd.Parameters.Add(new SqlParameter("ApplicationName", DBNull.Value) { SqlDbType = SqlDbType.VarChar, Size = 100 });
-                        var errInfoOut = cmd.Parameters.Add(new SqlParameter { ParameterName = "ErrInfo", SqlDbType = SqlDbType.VarChar, Direction = ParameterDirection.Output, Size = -1 });
-                        var returnCodeOut = cmd.Parameters.Add(new SqlParameter { ParameterName = "ReturnCode", SqlDbType = SqlDbType.Int, Direction = ParameterDirection.Output });
+                        cmd.Parameters.Add(
+                            new SqlParameter("MachineName", DBNull.Value)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                                Size = 250,
+                            }
+                        );
+                        cmd.Parameters.Add(
+                            new SqlParameter("AppCorrelationID", DBNull.Value)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                                Size = 250,
+                            }
+                        );
+                        cmd.Parameters.Add(
+                            new SqlParameter("ApplicationName", DBNull.Value)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                                Size = 100,
+                            }
+                        );
+                        var errInfoOut = cmd.Parameters.Add(
+                            new SqlParameter
+                            {
+                                ParameterName = "ErrInfo",
+                                SqlDbType = SqlDbType.VarChar,
+                                Direction = ParameterDirection.Output,
+                                Size = -1,
+                            }
+                        );
+                        var returnCodeOut = cmd.Parameters.Add(
+                            new SqlParameter
+                            {
+                                ParameterName = "ReturnCode",
+                                SqlDbType = SqlDbType.Int,
+                                Direction = ParameterDirection.Output,
+                            }
+                        );
 
                         await sqlConnection.OpenAsync();
                         using (SqlDataReader sqlDataReader = await cmd.ExecuteReaderAsync())
@@ -1835,18 +1937,14 @@ namespace ServiceAvailabilityAPI.Repositories
                 }
 
                 return string.IsNullOrEmpty(apiResponse) ? null : apiResponse;
-
             }
-
             catch (Exception ex)
             {
                 _logger.LogError(
-                 $"{LoggingUtils.GetCallerName()} (1806c32e-5186-49b9-8be3-7748fc25897c) Exception: {ex.Message}"
-
-             );
+                    $"{LoggingUtils.GetCallerName()} (1806c32e-5186-49b9-8be3-7748fc25897c) Exception: {ex.Message}"
+                );
                 return null;
             }
-
         }
 
         /// <summary>

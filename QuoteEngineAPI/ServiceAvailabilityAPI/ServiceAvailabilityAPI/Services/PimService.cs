@@ -2428,7 +2428,8 @@ namespace ServiceAvailabilityAPI.Services
                                         ? item.GraniteProductAlias
                                     : "",
                                 gridLevelTier: isBroadbandGrid ? item.GridLevelTier : null,
-                                isBBGrid: isBroadbandGrid
+                                isBBGrid: isBroadbandGrid,
+                                isBroadbandQuote: true
                             )
                         );
 
@@ -3122,23 +3123,15 @@ namespace ServiceAvailabilityAPI.Services
                             ? Convert.ToDecimal(connectedResponse.CarrierMaxUploadSpeedInKbps)
                             : 9999999999;
                 }
-                //Rule: Pick the circuit speed from PIM response that is Greater than or equal to speed asked by A3
-                string strConvertSpeedDownload = !string.IsNullOrEmpty(
-                    connectedResponse.DownloadCircuitSpeedinMbps.ToString()
-                )
-                    ? ConvertToKBPS(connectedResponse.DownloadCircuitSpeedinMbps.ToString())
-                    : string.Empty;
 
-                string strConvertSpeedUpload = !string.IsNullOrEmpty(
-                    connectedResponse.UploadCircuitSpeedinMbps.ToString()
-                )
-                    ? ConvertToKBPS(connectedResponse.UploadCircuitSpeedinMbps.ToString())
-                    : string.Empty;
+                //Rule: Pick the circuit speed from PIM response that is Greater than or equal to speed asked by A3
+                var graniteDownloadSpeed = new GraniteSpeedAndUnit(connectedResponse.DownloadCircuitSpeedinMbps.ToString(), "M");
+                var graniteUploadSpeed = new GraniteSpeedAndUnit(connectedResponse.UploadCircuitSpeedinMbps.ToString(), "M");
 
                 if (quoteType != QuoteType.Epik)
                 {
-                    A3DownloadSpeedInKbps = Convert.ToDecimal(strConvertSpeedDownload); //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
-                    A3UploadSpeedInKbps = Convert.ToDecimal(strConvertSpeedUpload); // connectedResponse.UploadCircuitSpeedinMbps * 1024;
+                    A3DownloadSpeedInKbps = graniteDownloadSpeed.getSpeedInKbps(); //connectedResponse.DownloadCircuitSpeedinMbps * 1024;
+                    A3UploadSpeedInKbps = graniteUploadSpeed.getSpeedInKbps();
                 }
                 A3ipQuantity = connectedResponse.A3IpQuantity;
 
@@ -3700,7 +3693,7 @@ namespace ServiceAvailabilityAPI.Services
 
                             // Remove those that have speed more than Carrier offered
                             foreach (var item in MorethanCarrier)
-                                pimResponseData.Remove(item);
+                                _multipleRecords.Remove(item);
 
                             bool blnExistsCarrierSpeedMatch = _multipleRecords.Exists(c =>
                                 c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps
@@ -3717,13 +3710,14 @@ namespace ServiceAvailabilityAPI.Services
                                     .ToList();
                             }
 
+                            _multipleRecords = _multipleRecords.OrderByDescending(dw => dw.downloadSpeedInKbps)
+                                    .ThenByDescending(up => up.uploadSpeedInKbps).ToList();
+
                             _recordFilteredBySpeed = _multipleRecords
                                 .Where(r =>
                                     r.downloadSpeedInKbps >= A3DownloadSpeedInKbps
                                     && r.uploadSpeedInKbps >= A3UploadSpeedInKbps
                                 )
-                                .OrderBy(dw => dw.downloadSpeedInKbps)
-                                .ThenBy(up => up.uploadSpeedInKbps)
                                 .GroupBy(data => data.callerQueryId)
                                 .Select(x => x.FirstOrDefault())
                                 .ToList()
@@ -3731,9 +3725,7 @@ namespace ServiceAvailabilityAPI.Services
                             if (_recordFilteredBySpeed == null)
                             {
                                 _recordFilteredBySpeed = _multipleRecords
-                                    .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
-                                    .OrderBy(dw => dw.downloadSpeedInKbps)
-                                    .ThenBy(up => up.uploadSpeedInKbps)
+                                    .Where(r => r.downloadSpeedInKbps <= A3DownloadSpeedInKbps)
                                     .GroupBy(data => data.callerQueryId)
                                     .Select(x => x.FirstOrDefault())
                                     .ToList()
@@ -3744,8 +3736,6 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     _recordFilteredBySpeed = _multipleRecords
                                         .Where(r => r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
-                                        .OrderByDescending(dw => dw.downloadSpeedInKbps)
-                                        .ThenBy(up => up.uploadSpeedInKbps)
                                         .GroupBy(data => data.callerQueryId)
                                         .Select(x => x.FirstOrDefault())
                                         .ToList()
@@ -3783,7 +3773,7 @@ namespace ServiceAvailabilityAPI.Services
                                             !string.IsNullOrEmpty(s.productType)
                                             && s.productType.ToUpper() == "SERVICE"
                                             && !string.IsNullOrEmpty(s.productDetail2)
-                                            && s.productDetail2 == "MONTHLY SERVICE"
+                                            && (s.productDetail1 == "MONTHLY SERVICE" || s.productDetail2 == "MONTHLY SERVICE")
                                             && s.vendorName.ToUpper()
                                                 == grtVendorDecidedWhenMultipleVendorExist
                                             && s.hasErrors == false
@@ -5284,6 +5274,7 @@ namespace ServiceAvailabilityAPI.Services
         /// <param name="providerName">providerName for Provider specific logic</param>
         /// <param name="productAlias">productAlias for Grid</param>
         /// <param name="isBBGrid">Is request for BroadbandGrid</param>
+        /// <param name="isBroadbandQuote">Handles Broadband quotes MRC request little differently, no speed on the request</param>
         /// <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
         public PimSearch GetPIMSearchRecord_GridMonthlyService(
             string PartnerResponseLocationProductID,
@@ -5295,7 +5286,8 @@ namespace ServiceAvailabilityAPI.Services
             string gridLevelTier = "",
             string providerName = "",
             string productAlias = "",
-            bool isBBGrid = false
+            bool isBBGrid = false,
+            bool isBroadbandQuote = false
         )
         {
             string GraniteVendor = "Granite";
@@ -5365,6 +5357,11 @@ namespace ServiceAvailabilityAPI.Services
 
             if (isBBGrid)
             {
+                if (isBroadbandQuote)
+                {
+                    monthlyRecord.DownloadSpeedInKbps = null;
+                }
+                
                 monthlyRecord.UploadSpeedInKbps = null;
             }
 
