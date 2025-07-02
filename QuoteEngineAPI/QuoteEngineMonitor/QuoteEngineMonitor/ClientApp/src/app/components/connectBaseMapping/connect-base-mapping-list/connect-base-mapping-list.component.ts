@@ -86,9 +86,8 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
       ws['!cols'][colIndex].wpx = 0;
       ws['!cols'][colIndex].width = 0;
       ws['!cols'][colIndex].hidden = true;
-    }    
+    }
 
-    else console.log('not hiding');
     var wb = utils.book_new();
     utils.book_append_sheet(wb, ws, "ConnectBaseMapping");
     writeFileXLSX(wb, "ConnectBaseMapping.xlsx");
