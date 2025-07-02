@@ -371,6 +371,9 @@ namespace EbondedCarrier.Services
             _logger.LogInformation(
                 "EbondedCarrierService:QueryComcastPrequal - " + quoteRequestLocationProductId
             );
+
+            await _comcastPool.WaitAsync();
+
             try
             {
                 // Update status: PendingDirectCarrier
