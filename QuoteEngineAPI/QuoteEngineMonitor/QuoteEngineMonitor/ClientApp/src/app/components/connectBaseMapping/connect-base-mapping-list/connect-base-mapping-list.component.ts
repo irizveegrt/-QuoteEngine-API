@@ -11,6 +11,7 @@ import { ConnectBaseMappingEditModel, ConnectBaseVendorEditModel , ConnectBasePr
 import { PageEvent } from '@angular/material/paginator';
 import { ConnectBaseVendorEditComponent } from '../connect-base-vendor-edit/connect-base-vendor-edit.component';
 import { ConnectBaseProductEditDialogComponent } from '../connect-base-product-edit/connect-base-product-edit-dialog.component';
+import { utils, writeFileXLSX } from 'xlsx';
 
 @Component({
   selector: 'connect-base-mapping-list',
@@ -37,6 +38,7 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
   @ViewChild(MatSort) sort!: MatSort;
 
   allConnectBaseMappingList: IConnectBaseMappingList[] = [];
+  allConnectBaseVendorList: IConnectBaseVendors[] = [];
   dataSourceForConnectBaseMapping!: MatTableDataSource<IConnectBaseMappingList>;
   currentPage!: MatTableDataSource<IConnectBaseMappingList>;
   currentDisplay!: MatTableDataSource<IConnectBaseMappingList>;
@@ -72,6 +74,31 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
     }
 
     this.currentPage.filter = this.filterValue.trim().toLowerCase();
+  }
+
+  exportConnectBaseMappingToExcel() {
+    var ws = utils.json_to_sheet(this.allConnectBaseMappingList);
+    var colIndex = utils.decode_col("L");
+
+    if (!ws["!cols"]) ws["!cols"] = [];
+    if (!ws["!cols"][colIndex]) ws["!cols"][colIndex] = { wch: 8 };
+    if (ws['!cols'][colIndex]) {
+      ws['!cols'][colIndex].wpx = 0;
+      ws['!cols'][colIndex].width = 0;
+      ws['!cols'][colIndex].hidden = true;
+    }    
+
+    else console.log('not hiding');
+    var wb = utils.book_new();
+    utils.book_append_sheet(wb, ws, "ConnectBaseMapping");
+    writeFileXLSX(wb, "ConnectBaseMapping.xlsx");
+  }
+
+  exportConnectBaseVendorsToExcel() {
+    var ws = utils.json_to_sheet(this.allConnectBaseVendorList);
+    var wb = utils.book_new();
+    utils.book_append_sheet(wb, ws, "ConnectBaseVendors");
+    writeFileXLSX(wb, "ConnectBaseVendors.xlsx");
   }
 
   applyVendorFilter(event: Event) {
@@ -125,6 +152,7 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
 
     this.connectBaseMappingService.getAllConnectBaseVendorList().subscribe(
       data => {
+        this.allConnectBaseVendorList = data;
         this.connectBaseVendors = new MatTableDataSource<IConnectBaseVendors>(data);
         this.currentConnectBaseVendors = new MatTableDataSource<IConnectBaseVendors>(data);
         this.currentConnectBaseVendors.data = this.currentConnectBaseVendors.data.slice(0, this.vendorPageSize);
