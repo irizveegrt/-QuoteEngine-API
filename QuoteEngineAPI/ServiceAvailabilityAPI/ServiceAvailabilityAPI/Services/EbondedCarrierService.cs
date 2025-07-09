@@ -8010,24 +8010,6 @@ namespace EbondedCarrier.Services
                         findFastestSpeed(dslServices, ref dslFastestDownload, ref dslFastestUpload, ref dslServiceType);
 
                         #endregion
-
-                        #region Location Service Status
-                        var fttbData = firstAddressResponse.serviceQualificationItem.Where(item =>
-                                StringHelper.CompareString(item?.service?.name, "FTTBData", StringHelper.ComparisonType.Equals)
-                        ).FirstOrDefault();
-
-                        if (fttbData != null)
-                        {
-                            var foundFiberStatusColor = fttbData.service?.serviceCharacteristic?.Where(data =>
-                                    StringHelper.CompareString(data.name, "BuildingFiberStatus.color", StringHelper.ComparisonType.Equals)
-                            ).FirstOrDefault();
-
-                            if (foundFiberStatusColor != null)
-                            {
-                                locationServiceStatus = foundFiberStatusColor.value;
-                            }
-                        }
-                        #endregion
                     }
                 }
                 else
@@ -8060,6 +8042,32 @@ namespace EbondedCarrier.Services
                         }
                     }
                 }
+
+                #region Location Service Status
+                if (
+                    firstAddressResponse != null
+                    && firstAddressResponse?.serviceQualificationAdditionalProperties != null
+                    && firstAddressResponse?.serviceQualificationAdditionalProperties?.characteristic != null
+                )
+                {
+                    var qualStatus = firstAddressResponse?.serviceQualificationAdditionalProperties?.characteristic?.Where(item =>
+                        StringHelper.CompareString(item?.name, "ABFIntervalDetails.abfQualificationStatus", StringHelper.ComparisonType.Equals)
+                ).FirstOrDefault();
+
+                    if (qualStatus != null)
+                    {
+                        if (StringHelper.CompareString(qualStatus?.value, "G", StringHelper.ComparisonType.Equals))
+                        {
+                            locationServiceStatus = "Green";
+                        }
+                        else if (StringHelper.CompareString(qualStatus?.value, "LG", StringHelper.ComparisonType.Equals))
+                        {
+                            locationServiceStatus = "Light Green";
+                        }
+                    }
+                }
+
+                #endregion
                 #endregion
             }
             #endregion
