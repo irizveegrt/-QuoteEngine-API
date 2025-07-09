@@ -620,6 +620,7 @@ namespace NetworkIntelligence.Services
                         if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
                         {
                             isSuccessful = true;
+                            dto.Message = "Received a successful response from Building Silver for the provided location.";
                         }
                         else if (restResult.StatusCode != System.Net.HttpStatusCode.NotFound)
                         {
@@ -660,9 +661,32 @@ namespace NetworkIntelligence.Services
                                     oneIntake)
                                 {
                                     dto.Body.results = new BuildingSilverApiResponseResult[1];                                                                   
-                                    dto.Message = "BS returned, 404 for this location. So forced prequal.";
+                                    dto.Message = "Building Silver returned a 404 - Not Found response for the specified location. Being a OneIntake Quote, processing will continue as forced prequalification.";
                                     dto.Status = "Pass";
-                                    isSuccessful = true;                                    
+                                    isSuccessful = true;
+
+                                    var simulatedApiResponse = new BuildingSilverApiResponseBody();
+
+                                    var result = new BuildingSilverApiResponseResult
+                                    {
+                                        provider = "GRANITE TELECOMMUNICATIONS LLC",
+                                        customField = new Customfield
+                                        {
+                                            locationstype = ""
+                                        },
+                                        street = location.Street,
+                                        city = location.City,
+                                        state = location.State,
+                                        postal = location.Zip,
+                                        latitude = "0",
+                                        longitude = "0",
+                                        buildingCategory = new[] { "" }
+                                    };
+
+                                    simulatedApiResponse.results = new BuildingSilverApiResponseResult[1];
+                                    simulatedApiResponse.results[0] = result;
+
+                                    responseJson = JsonConvert.SerializeObject(simulatedApiResponse);
                                 }
                                 else
                                 {
@@ -698,29 +722,7 @@ namespace NetworkIntelligence.Services
                                     NullValueHandling = NullValueHandling.Ignore,
                                 }
                             );
-
-                        if (StringHelper.CompareString(productType, "GRID-true", StringHelper.ComparisonType.Equals) && 
-                            StringHelper.CompareString(accessType, "BB", StringHelper.ComparisonType.Equals) && 
-                            oneIntake)
-                        {
-                            var result = new BuildingSilverApiResponseResult
-                            {
-                                provider = "GRANITE TELECOMMUNICATIONS LLC",
-                                customField = new Customfield
-                                {
-                                    locationstype = ""
-                                },
-                                street = location.Street,
-                                city = location.City,
-                                state = location.State,
-                                postal = location.Zip,
-                                latitude = "0",
-                                longitude = "0",
-                                buildingCategory = new[] { "" }                                
-                            };
-
-                            responseDto.results = new[] { result };
-                        }
+                        
                         dto.RequestId = requestId;
                         dto.QuoteRequestId = quoteRequestId;
                         dto.QuoteRequestLocationId = quoteRequestLocationId;

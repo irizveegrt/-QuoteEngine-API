@@ -1700,7 +1700,7 @@ namespace ServiceAvailabilityAPI.Repositories
             bsDataTable.Columns.Add("GridLevelTier", typeof(string));
             bsDataTable.Columns.Add("MaxDownload", typeof(decimal));
             bsDataTable.Columns.Add("MaxUpload", typeof(decimal));
-            //bsDataTable.Columns.Add("Notes", typeof(string));
+            bsDataTable.Columns.Add("Notes", typeof(string));
 
             #endregion
 
@@ -1832,23 +1832,20 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["GraniteAccessType"] = providerMap?.GraniteAccessType;
                 row["GraniteVendor"] = providerMap?.GraniteProvider;
                 row["GraniteProductGroup"] = providerMap?.GraniteProductGroup;
+                row["Notes"] = bsResponse?.Message?.ToString();
 
                 if (bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC")
                 {
                     row["BuildingName"] = bsResult.buildingname;
                     row["ReadFlag"] = "t";
-
                     if (StringHelper.CompareString(productType,"Grid-True",StringHelper.ComparisonType.Equals) && 
                         StringHelper.CompareString(accessType, "BB", StringHelper.ComparisonType.Equals) && 
-                        oneIntake)
-                    {                        
-                        row["GridLevelTier"] = !string.IsNullOrEmpty(bsResult?.customPricingZone) ? bsResult.customPricingZone : "Tier 2";
-                        //row["Notes"] = bsResponse?.Message?.ToString();
-                    }
-                    else
+                        oneIntake &&
+                        string.IsNullOrEmpty(bsResult?.customPricingZone))
                     {
-                        row["GridLevelTier"] = bsResult.customPricingZone;
-                    }
+                        bsResult.customPricingZone = "Tier 2";                       
+                    }                    
+                    row["GridLevelTier"] = bsResult.customPricingZone;                    
                 }
 
                 if (IsProviderConsolidated(bsResult?.provider, providerMap?.GraniteProvider))
