@@ -6389,12 +6389,14 @@
             It also logs any NullReferenceException or other exceptions that may occur during the process.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.SaveBuildingApiQueryResponse(ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.SaveBuildingApiQueryResponse(ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.String,System.String,System.Boolean)">
             <summary>
             Asynchronously saves the building API query response to the database using a stored procedure.
             </summary>
             <param name="dto">A BuildingSilverResponseDto object containing the building API response data.</param>
             <param name="productType">A string representing the product type associated with the building API response.</param>
+            <param name="oneIntake">Optional oneIntake passed in Quote</param>
+            <param name="accessType">Optional accessType passed in Quote</param>
             <returns>
             An integer value representing the success status of the operation:
             1 - Initial value, indicating the operation has not yet been executed.
@@ -6532,7 +6534,7 @@
             Finally, it appends the created DataTable and other parameters to the SqlCommand object and returns the SqlParameter object containing the output error information.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetBuildingSilverDataTable(ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Models.ProviderMappingDto},System.String)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetBuildingSilverDataTable(ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Models.ProviderMappingDto},System.String,System.String,System.Boolean)">
             <summary>
             Constructs a DataTable containing building silver data based on the provided response and provider mapping.
             This method processes the BuildingSilverResponseDto and maps it to a DataTable structure, which includes
@@ -6541,6 +6543,8 @@
             <param name="bsResponse">The response object containing building silver data from the API.</param>
             <param name="providerMapping">A collection of provider mappings used to map provider-specific data.</param>
             <param name="productType">The type of product being processed, which may affect how data is handled.</param>
+            <param name="accessType">Optional accessType passed in Quote</param>
+            <param name="oneIntake">Optional oneIntake passed in Quote</param>
             <returns>A DataTable populated with building silver data, including address, provider, and product details.</returns>
             <remarks>
             The method processes each result in the BuildingSilverResponseDto, mapping it to a DataRow in the DataTable.
@@ -6574,7 +6578,7 @@
             <param name="providerMapping">Connect Base Cached Provider Mapping</param>
             <returns></returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.AppendParameters_BuildingSilver(System.Data.SqlClient.SqlCommand,ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Models.ProviderMappingDto},System.String)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.AppendParameters_BuildingSilver(System.Data.SqlClient.SqlCommand,ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Models.ProviderMappingDto},System.String,System.String,System.Boolean)">
             <summary>
             Appends parameters to the given SqlCommand object for the BuildingSilver stored procedure.
             </summary>
@@ -6582,6 +6586,8 @@
             <param name="buildingSilverResponseDto">The BuildingSilverResponseDto object containing the response data from the Building Silver API.</param>
             <param name="providerMapping">An IEnumerable of ProviderMappingDto objects containing the provider mapping data.</param>
             <param name="productType">A string representing the product type (e.g. "GRID").</param>
+            <param name="accessType">Optional accessType passed in Quote</param>
+            <param name="oneIntake">Optional oneIntake passed in Quote</param>
             <returns>A SqlParameter object representing the output error information parameter for the SqlCommand.</returns>
             <remarks>
             This function creates a DataTable with the necessary columns for the BuildingSilver stored procedure, populates it with the data from the BuildingSilverResponseDto and provider mapping,

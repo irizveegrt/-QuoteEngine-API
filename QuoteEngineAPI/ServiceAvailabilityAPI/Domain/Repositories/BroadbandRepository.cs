@@ -302,6 +302,8 @@ namespace ServiceAvailabilityAPI.Repositories
         /// </summary>
         /// <param name="dto">A BuildingSilverResponseDto object containing the building API response data.</param>
         /// <param name="productType">A string representing the product type associated with the building API response.</param>
+        /// <param name="oneIntake">Optional oneIntake passed in Quote</param>
+        /// <param name="accessType">Optional accessType passed in Quote</param>
         /// <returns>
         /// An integer value representing the success status of the operation:
         /// 1 - Initial value, indicating the operation has not yet been executed.
@@ -313,7 +315,9 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <exception cref="Exception">Thrown when an exception occurs during the operation.</exception>
         public async Task<bool> SaveBuildingApiQueryResponse(
             BuildingSilverResponseDto dto,
-            string productType
+            string productType,
+            string accessType = "",
+            bool oneIntake = false
         )
         {
             bool isSuccessful = false;
@@ -352,7 +356,9 @@ namespace ServiceAvailabilityAPI.Repositories
                             sqlCommand,
                             dto,
                             providerMapping,
-                            productType
+                            productType,
+                            accessType:accessType,
+                            oneIntake:oneIntake
                         );
 
                         await sqlCommand.ExecuteNonQueryAsync();
@@ -1635,6 +1641,8 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <param name="bsResponse">The response object containing building silver data from the API.</param>
         /// <param name="providerMapping">A collection of provider mappings used to map provider-specific data.</param>
         /// <param name="productType">The type of product being processed, which may affect how data is handled.</param>
+        /// <param name="accessType">Optional accessType passed in Quote</param>
+        /// <param name="oneIntake">Optional oneIntake passed in Quote</param>
         /// <returns>A DataTable populated with building silver data, including address, provider, and product details.</returns>
         /// <remarks>
         /// The method processes each result in the BuildingSilverResponseDto, mapping it to a DataRow in the DataTable.
@@ -1644,7 +1652,9 @@ namespace ServiceAvailabilityAPI.Repositories
         protected DataTable GetBuildingSilverDataTable(
             BuildingSilverResponseDto bsResponse,
             IEnumerable<ProviderMappingDto> providerMapping,
-            string productType
+            string productType,
+            string accessType = "",
+            bool oneIntake = false
         )
         {
             #region Building Silver
@@ -1690,6 +1700,7 @@ namespace ServiceAvailabilityAPI.Repositories
             bsDataTable.Columns.Add("GridLevelTier", typeof(string));
             bsDataTable.Columns.Add("MaxDownload", typeof(decimal));
             bsDataTable.Columns.Add("MaxUpload", typeof(decimal));
+            bsDataTable.Columns.Add("Notes", typeof(string));
 
             #endregion
 
@@ -1821,13 +1832,20 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["GraniteAccessType"] = providerMap?.GraniteAccessType;
                 row["GraniteVendor"] = providerMap?.GraniteProvider;
                 row["GraniteProductGroup"] = providerMap?.GraniteProductGroup;
+                row["Notes"] = bsResponse?.Message?.ToString();
 
                 if (bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC")
                 {
                     row["BuildingName"] = bsResult.buildingname;
                     row["ReadFlag"] = "t";
-
-                    row["GridLevelTier"] = bsResult.customPricingZone;
+                    if (StringHelper.CompareString(productType,"Grid-True",StringHelper.ComparisonType.Equals) && 
+                        StringHelper.CompareString(accessType, "BB", StringHelper.ComparisonType.Equals) && 
+                        oneIntake &&
+                        string.IsNullOrEmpty(bsResult?.customPricingZone))
+                    {
+                        bsResult.customPricingZone = "Tier 2";                       
+                    }                    
+                    row["GridLevelTier"] = bsResult.customPricingZone;                    
                 }
 
                 if (IsProviderConsolidated(bsResult?.provider, providerMap?.GraniteProvider))
@@ -2497,6 +2515,8 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <param name="buildingSilverResponseDto">The BuildingSilverResponseDto object containing the response data from the Building Silver API.</param>
         /// <param name="providerMapping">An IEnumerable of ProviderMappingDto objects containing the provider mapping data.</param>
         /// <param name="productType">A string representing the product type (e.g. "GRID").</param>
+        /// <param name="accessType">Optional accessType passed in Quote</param>
+        /// <param name="oneIntake">Optional oneIntake passed in Quote</param>
         /// <returns>A SqlParameter object representing the output error information parameter for the SqlCommand.</returns>
         /// <remarks>
         /// This function creates a DataTable with the necessary columns for the BuildingSilver stored procedure, populates it with the data from the BuildingSilverResponseDto and provider mapping,
@@ -2506,7 +2526,9 @@ namespace ServiceAvailabilityAPI.Repositories
             SqlCommand sqlCommand,
             BuildingSilverResponseDto buildingSilverResponseDto,
             IEnumerable<ProviderMappingDto> providerMapping,
-            string productType
+            string productType,
+            string accessType = "",
+            bool oneIntake = false
         )
         {
             sqlCommand.Parameters.Add(
@@ -2515,7 +2537,9 @@ namespace ServiceAvailabilityAPI.Repositories
                     GetBuildingSilverDataTable(
                         buildingSilverResponseDto,
                         providerMapping,
-                        productType
+                        productType,
+                        accessType:accessType,
+                        oneIntake: oneIntake
                     )
                 )
             );

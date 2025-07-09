@@ -1158,13 +1158,15 @@ namespace QuoteEngineAPI.EventBusConsumer
                                         IPQty = item_GRID.product.IpQuantity ?? "",
                                     },
                                     GridConsumer = item_GRID.location.GridConfirmed,
+                                    AccessType = item_GRID.product.AccessType,
+                                    OneIntake = item_GRID.OneIntake
                                 };
 
                                 foreach (var item in quoteServicableDbContext_GRID)
                                 {
                                     _objPublishGRID.QuoteRequestLocationProductIds.Add(
                                         item.product.QuoteRequestLocationProductId
-                                    );
+                                    );                                    
                                 }
                                 var provider = await _sendEndpointProvider.GetSendEndpoint(
                                     new Uri("queue:" + EventBusConstants.ServiceGridQueue)
