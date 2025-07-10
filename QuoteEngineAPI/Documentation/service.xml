@@ -35462,6 +35462,15 @@
             This constructor is used to inject dependencies into the <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/> class.
             </remarks>
         </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.GetCarrierAPIResponse(Domain.Model.RedisEnums.Databases,System.Int32,Domain.Model.StandardizedAddress)">
+            <summary>
+            Gets the specific Carrier API Response from the Redis Cache
+            </summary>
+            <param name="database">The API (Database cache) to get from Redis</param>
+            <param name="quoteRequestLocationProductId">The Quote Location Product ID</param>
+            <param name="standardizedAddress">The Melissa Data Standardized Address</param>
+            <returns>A string that is Empty if no Carrier Response, otherwise it will be the Carrier API Raw Response</returns>
+        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.IBBRequest,System.String)">
             <summary>
             Queries Comcast for prequalification information based on the given EbondedCarrierEvent.
