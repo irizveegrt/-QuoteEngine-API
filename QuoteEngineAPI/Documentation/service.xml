@@ -35217,7 +35217,7 @@
             The status is set to 'BuildingSilverTimeOut', indicating that the attempt to build a silver quote has timed out.
             </remarks>
         </member>
-        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryBuildingSilverApi(System.Int32,System.Int32,System.Collections.Generic.List{System.Int32},EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.String,System.Boolean)">
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryBuildingSilverApi(System.Int32,System.Int32,System.Collections.Generic.List{System.Int32},EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.String,System.Boolean,System.String,System.Boolean)">
             <summary>
             Queries the Building Silver API with the provided IBBRequest and product type, and returns a BuildingSilverResponseDto object containing the API response.
             </summary>
@@ -35227,6 +35227,8 @@
             <param name="location">The address/location info</param>
             <param name="productType">A string representing the product type for the query.</param>
             <param name="parallel">Optional flag if function is being called in Parallel with Network Intelligence or not</param>
+            <param name="accessType">Optional accessType passed in Quote</param>
+            <param name="oneIntake">Optional oneIntake passed in Quote</param>
             <returns>A Task that represents the asynchronous operation, containing a BuildingSilverResponseDto object with the API response data.</returns>
             <remarks>
             This method performs the following steps:

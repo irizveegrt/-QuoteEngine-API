@@ -1292,7 +1292,9 @@ namespace ServiceAvailabilityAPI.Repositories
                                 && errInfoOut.Value != DBNull.Value
                                 && !string.IsNullOrEmpty(errInfoOut.Value.ToString())
                         )
+                        {
                             throw new Exception(errInfoOut.Value.ToString());
+                        }
                     }
                 }
             }

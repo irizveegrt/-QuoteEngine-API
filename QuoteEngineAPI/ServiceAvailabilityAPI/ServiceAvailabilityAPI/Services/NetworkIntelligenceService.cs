@@ -528,6 +528,8 @@ namespace NetworkIntelligence.Services
         /// <param name="location">The address/location info</param>
         /// <param name="productType">A string representing the product type for the query.</param>
         /// <param name="parallel">Optional flag if function is being called in Parallel with Network Intelligence or not</param>
+        /// <param name="accessType">Optional accessType passed in Quote</param>
+        /// <param name="oneIntake">Optional oneIntake passed in Quote</param>
         /// <returns>A Task that represents the asynchronous operation, containing a BuildingSilverResponseDto object with the API response data.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -545,7 +547,9 @@ namespace NetworkIntelligence.Services
             List<int> quoteRequestLocationProductIds,
             NetworkIntelligenceApiV6Location location,
             string productType,
-            bool parallel = false
+            bool parallel = false,
+            string accessType = "",
+            bool oneIntake = false
         )
         {
             _logger.LogInformation(
@@ -616,6 +620,7 @@ namespace NetworkIntelligence.Services
                         if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
                         {
                             isSuccessful = true;
+                            dto.Message = "Received a successful response from Building Silver for the provided location.";
                         }
                         else if (restResult.StatusCode != System.Net.HttpStatusCode.NotFound)
                         {
@@ -651,7 +656,42 @@ namespace NetworkIntelligence.Services
                                 _logger.LogInformation(bldingSilverResponseMessage);
                                 dto.Message = bldingSilverResponseMessage;
                                 dto.Status = "Fail";
-                                return dto;
+                                if(StringHelper.CompareString(productType,"GRID-true",StringHelper.ComparisonType.Equals) && 
+                                    StringHelper.CompareString(accessType, "BB", StringHelper.ComparisonType.Equals) && 
+                                    oneIntake)
+                                {
+                                    dto.Body.results = new BuildingSilverApiResponseResult[1];                                                                   
+                                    dto.Message = "Building Silver returned a 404 - Not Found response for the specified location. Being a OneIntake Quote, processing will continue as forced prequalification.";
+                                    dto.Status = "Pass";
+                                    isSuccessful = true;
+
+                                    var simulatedApiResponse = new BuildingSilverApiResponseBody();
+
+                                    var result = new BuildingSilverApiResponseResult
+                                    {
+                                        provider = "GRANITE TELECOMMUNICATIONS LLC",
+                                        customField = new Customfield
+                                        {
+                                            locationstype = ""
+                                        },
+                                        street = location.Street,
+                                        city = location.City,
+                                        state = location.State,
+                                        postal = location.Zip,
+                                        latitude = "0",
+                                        longitude = "0",
+                                        buildingCategory = new[] { "" }
+                                    };
+
+                                    simulatedApiResponse.results = new BuildingSilverApiResponseResult[1];
+                                    simulatedApiResponse.results[0] = result;
+
+                                    responseJson = JsonConvert.SerializeObject(simulatedApiResponse);
+                                }
+                                else
+                                {
+                                    return dto;
+                                }
                             }
                             else
                             {
@@ -682,7 +722,7 @@ namespace NetworkIntelligence.Services
                                     NullValueHandling = NullValueHandling.Ignore,
                                 }
                             );
-
+                        
                         dto.RequestId = requestId;
                         dto.QuoteRequestId = quoteRequestId;
                         dto.QuoteRequestLocationId = quoteRequestLocationId;
@@ -694,7 +734,9 @@ namespace NetworkIntelligence.Services
                                 responseDto.results != null
                                     ? await _broadbandRepository.SaveBuildingApiQueryResponse(
                                         dto,
-                                        productType
+                                        productType,
+                                        accessType:accessType,
+                                        oneIntake:oneIntake
                                     )
                                     : false;
                             if (!success)

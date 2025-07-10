@@ -737,6 +737,16 @@
             Gets or sets the GridConsumer property. This property represents the GridConsumer information from the Quote Location. 
             </summary>
         </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberGridEvent.AccessType">
+            <summary>
+            Gets or sets the AccessType property. 
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberGridEvent.OneIntake">
+            <summary>
+            Gets or sets the OneIntake property. This is to know if quote is coming from OneIntake.
+            </summary>
+        </member>
         <member name="T:EventBus.Messages.Events.IEpikRequest">
             <summary>
             The IBBRequest interface defines the properties that a broadband request should have.

@@ -80,5 +80,15 @@ namespace EventBus.Messages.Events
         /// Gets or sets the GridConsumer property. This property represents the GridConsumer information from the Quote Location. 
         /// </summary>
         public bool GridConsumer { get; set; }
+
+        /// <summary>
+        /// Gets or sets the AccessType property. 
+        /// </summary>
+        public string AccessType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the OneIntake property. This is to know if quote is coming from OneIntake.
+        /// </summary>
+        public bool OneIntake { get; set; }
     }
 }
