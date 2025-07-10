@@ -175,11 +175,89 @@ namespace EbondedCarrier.Services
 
             redisConfig = new ConfigurationOptions
             {
+                AbortOnConnectFail = false,
+                ConnectRetry = 30,
+                ConnectTimeout = 1500,
+                SyncTimeout = 1500,
                 EndPoints = { _config.RedisConfig.Url },
                 User = _config.RedisConfig.User,
                 Password = _config.RedisConfig.Password,
-                Ssl = true
+                Ssl = true,
             };
+        }
+
+        /// <summary>
+        /// Gets the specific Carrier API Response from the Redis Cache
+        /// </summary>
+        /// <param name="database">The API (Database cache) to get from Redis</param>
+        /// <param name="quoteRequestLocationProductId">The Quote Location Product ID</param>
+        /// <param name="standardizedAddress">The Melissa Data Standardized Address</param>
+        /// <returns>A string that is Empty if no Carrier Response, otherwise it will be the Carrier API Raw Response</returns>
+        public string GetCarrierAPIResponse(
+            RedisEnums.Databases database,
+            int quoteRequestLocationProductId,
+            StandardizedAddress standardizedAddress
+        )
+        {
+            string cacheResponse = string.Empty;
+            RedisModel redisModel = new RedisModel();
+            var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
+
+            try
+            {
+                _logger.LogInformation(
+                    $"{database}: Connecting to Redis for {quoteRequestLocationProductId}"
+                );
+                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
+                redis.UseElasticApm();
+
+                if (redis.IsConnected)
+                {
+                    _logger.LogInformation(
+                        $"{database}: Connected to Redis for {quoteRequestLocationProductId}"
+                    );
+                    APM.endSpan(connectingSpan);
+                    var windstreamCache = redis.GetDatabase(((int)database));
+                    _logger.LogInformation(
+                        $"{database}: Attempting to find in Redis Cache for: {quoteRequestLocationProductId}"
+                    );
+                    var redisValue = windstreamCache.StringGet(
+                        redisModel.GetAddressHaskKey(standardizedAddress)
+                    );
+
+                    if (redisValue.HasValue)
+                    {
+                        _logger.LogInformation(
+                            $"{database}: Redis Found Value in Cache for: {quoteRequestLocationProductId}"
+                        );
+                        cacheResponse = redisValue.ToString();
+                    }
+                    else
+                    {
+                        _logger.LogInformation(
+                            $"{database}: Redis Failed to Find Value in Cache for: {quoteRequestLocationProductId}"
+                        );
+                    }
+
+                    redis.Close();
+                }
+                else
+                {
+                    _logger.LogInformation(
+                        $"{database}: Failed to Connect to Redis for {quoteRequestLocationProductId}"
+                    );
+                    APM.endSpan(connectingSpan);
+                }
+            }
+            catch (Exception ex)
+            {
+                APM.spanCaptureException(connectingSpan, ex);
+                cacheResponse = string.Empty;
+                _logger.LogError($"{database}: Error interacting with Redis: {ex.Message}");
+                APM.endSpan(connectingSpan);
+            }
+
+            return cacheResponse;
         }
 
         #region ComastPrequal
@@ -2631,29 +2709,11 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
-                string cachedLumenResponse = string.Empty;
-                RedisModel redisModel = new RedisModel();
-                var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
-                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
-                redis.UseElasticApm();
-
-                if (redis.IsConnected)
-                {
-                    APM.endSpan(connectingSpan);
-                    var lumenCache = redis.GetDatabase(((int)RedisEnums.Databases.LUMEN));
-                    var redisValue = lumenCache.StringGet(redisModel.GetAddressHaskKey(standardizedAddress));
-
-                    if (redisValue.HasValue)
-                    {
-                        cachedLumenResponse = redisValue.ToString();
-                    }
-
-                    redis.Close();
-                }
-                else
-                {
-                    APM.endSpan(connectingSpan);
-                }
+                string cachedLumenResponse = GetCarrierAPIResponse(
+                    RedisEnums.Databases.LUMEN,
+                    quoteRequestLocationProductId,
+                    standardizedAddress
+                );
 
                 bool isSuccess = false;
                 string result = string.Empty;
@@ -3400,29 +3460,11 @@ namespace EbondedCarrier.Services
                 WindstreamResponse.WindstreamPrequalResponse windstreamResponse =
                         new WindstreamResponse.WindstreamPrequalResponse();
 
-                string cachedWindstreamResponse = string.Empty;
-                RedisModel redisModel = new RedisModel();
-                var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
-                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
-                redis.UseElasticApm();
-
-                if (redis.IsConnected)
-                {
-                    APM.endSpan(connectingSpan);
-                    var windstreamCache = redis.GetDatabase(((int)RedisEnums.Databases.WINDSTREAM));
-                    var redisValue = windstreamCache.StringGet(redisModel.GetAddressHaskKey(standardizedAddress));
-
-                    if (redisValue.HasValue)
-                    {
-                        cachedWindstreamResponse = redisValue.ToString();
-                    }
-
-                    redis.Close();
-                }
-                else
-                {
-                    APM.endSpan(connectingSpan);
-                }
+                string cachedWindstreamResponse = GetCarrierAPIResponse(
+                    RedisEnums.Databases.WINDSTREAM, 
+                    quoteRequestLocationProductId, 
+                    standardizedAddress
+                );
 
                 if (!string.IsNullOrEmpty(cachedWindstreamResponse))
                 {
