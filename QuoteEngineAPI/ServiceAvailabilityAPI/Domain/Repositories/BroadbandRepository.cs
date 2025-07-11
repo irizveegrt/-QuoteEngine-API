@@ -1656,15 +1656,44 @@ namespace ServiceAvailabilityAPI.Repositories
             bool oneIntake = false
         )
         {
-            if (StringHelper.CompareString(productType, "Epik", StringHelper.ComparisonType.Contains) && bsResponse?.Body?.results?.Count() > 0)
+            if (
+                StringHelper.CompareString(
+                    productType,
+                    "Epik",
+                    StringHelper.ComparisonType.Contains
+                )
+                && bsResponse?.Body?.results?.Count() > 0
+            )
             {
-                bsResponse.Body.results = bsResponse.Body.results.Where(x =>
-                    StringHelper.CompareString(x.provider, "Altice", StringHelper.ComparisonType.Contains)
-                    || StringHelper.CompareString(x.provider, "Comcast", StringHelper.ComparisonType.Contains)
-                    || StringHelper.CompareString(x.provider, "Cox", StringHelper.ComparisonType.Contains)
-                    || StringHelper.CompareString(x.provider, "Spectrum", StringHelper.ComparisonType.Contains)
-                    || StringHelper.CompareString(x.provider, "Granite", StringHelper.ComparisonType.Contains)
-                ).ToArray();
+                bsResponse.Body.results = bsResponse
+                    .Body.results.Where(x =>
+                        StringHelper.CompareString(
+                            x.provider,
+                            "Altice",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.provider,
+                            "Comcast",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.provider,
+                            "Cox",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.provider,
+                            "Spectrum",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.provider,
+                            "Granite",
+                            StringHelper.ComparisonType.Contains
+                        )
+                    )
+                    .ToArray();
             }
 
             #region Building Silver
@@ -2153,18 +2182,44 @@ namespace ServiceAvailabilityAPI.Repositories
         )
         {
             if (
-                StringHelper.CompareString(niResponse.ProductCallType, "Epik", StringHelper.ComparisonType.Contains) 
+                StringHelper.CompareString(
+                    niResponse.ProductCallType,
+                    "Epik",
+                    StringHelper.ComparisonType.Contains
+                )
                 && niResponse.IsSuccessful
                 && niResponse?.Body?.Data?.Broadband?.Result?.Count() > 0
             )
             {
-                niResponse.Body.Data.Broadband.Result = niResponse.Body.Data.Broadband.Result.Where(x =>
-                    StringHelper.CompareString(x.ProviderName, "Altice", StringHelper.ComparisonType.Contains)
-                    || StringHelper.CompareString(x.ProviderName, "Comcast", StringHelper.ComparisonType.Contains)
-                    || StringHelper.CompareString(x.ProviderName, "Cox", StringHelper.ComparisonType.Contains)
-                    || StringHelper.CompareString(x.ProviderName, "Spectrum", StringHelper.ComparisonType.Contains)
-                    || StringHelper.CompareString(x.ProviderName, "Granite", StringHelper.ComparisonType.Contains)
-                ).ToArray();
+                niResponse.Body.Data.Broadband.Result = niResponse
+                    .Body.Data.Broadband.Result.Where(x =>
+                        StringHelper.CompareString(
+                            x.ProviderName,
+                            "Altice",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.ProviderName,
+                            "Comcast",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.ProviderName,
+                            "Cox",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.ProviderName,
+                            "Spectrum",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.ProviderName,
+                            "Granite",
+                            StringHelper.ComparisonType.Contains
+                        )
+                    )
+                    .ToArray();
             }
 
             #region Network Intelligence
@@ -2407,21 +2462,42 @@ namespace ServiceAvailabilityAPI.Repositories
 
             foreach (var providerName in providersReturnedByNI)
             {
-                if (
-                    string.IsNullOrWhiteSpace(providerName)
-                )
+                if (string.IsNullOrWhiteSpace(providerName))
                 {
                     continue;
                 }
                 else if (
-                    StringHelper.CompareString(niResponse.ProductCallType, "Epik", StringHelper.ComparisonType.Contains)
-                    &&
-                    (
-                        !StringHelper.CompareString(providerName, "Altice", StringHelper.ComparisonType.Contains)
-                        || !StringHelper.CompareString(providerName, "Comcast", StringHelper.ComparisonType.Contains)
-                        || !StringHelper.CompareString(providerName, "Cox", StringHelper.ComparisonType.Contains)
-                        || !StringHelper.CompareString(providerName, "Spectrum", StringHelper.ComparisonType.Contains)
-                        || !StringHelper.CompareString(providerName, "Granite", StringHelper.ComparisonType.Contains)
+                    StringHelper.CompareString(
+                        niResponse.ProductCallType,
+                        "Epik",
+                        StringHelper.ComparisonType.Contains
+                    )
+                    && (
+                        !StringHelper.CompareString(
+                            providerName,
+                            "Altice",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || !StringHelper.CompareString(
+                            providerName,
+                            "Comcast",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || !StringHelper.CompareString(
+                            providerName,
+                            "Cox",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || !StringHelper.CompareString(
+                            providerName,
+                            "Spectrum",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || !StringHelper.CompareString(
+                            providerName,
+                            "Granite",
+                            StringHelper.ComparisonType.Contains
+                        )
                     )
                 )
                 {
