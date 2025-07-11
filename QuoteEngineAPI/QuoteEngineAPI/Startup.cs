@@ -148,7 +148,7 @@ namespace QuoteEngineAPI
                     });
                 });
             });
-            services.AddMassTransitHostedService();
+
             // General Configuration
             services.AddScoped<AddressResponseEventConsumer>();
             services.AddScoped<ResumableQuoteEventConsumer>();
