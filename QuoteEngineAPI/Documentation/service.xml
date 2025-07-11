@@ -35423,7 +35423,7 @@
             Windstream Pool for Load Balancing
             </summary>
         </member>
-        <member name="F:EbondedCarrier.Services.EbondedCarrierService._lumenPool">
+        <member name="F:EbondedCarrier.Services.EbondedCarrierService._lumenBrightspeedPool">
             <summary>
             Lumen Pool for Load Balancing
             </summary>
