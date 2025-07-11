@@ -33,18 +33,6 @@
             <param name="config">An instance of the IOptionsMonitor interface to monitor changes in the ServerConfiguration.</param>
             <param name="logger">An instance of the ILogger interface for logging.</param>
         </member>
-        <member name="M:StandardAddressAPI.Controllers.StandardAddressController.CallViaProxy(StandardAddress.Model.RequestTestAddress)">
-            <summary>
-            This is an asynchronous method that makes a POST request to a specified proxy URL. It takes a RequestTestAddress object as input, converts it to a JSON object, and sends it to the proxy URL. The response from the proxy URL is then returned.
-            </summary>
-            <param name="requestAddress">This is an object of type RequestTestAddress. It contains the request reference and the addresses to be sent to the proxy URL.</param>
-            <returns>
-            This method returns an object that contains the response from the proxy URL.
-            </returns>
-            <remarks>
-            This method uses the RestClient library to make the POST request. The RestClientOptions are set to follow redirects, throw on any error, and have a timeout of 15000 milliseconds. The request body is added as a JSON object to the RestRequest. The response from the proxy URL is awaited and the result is returned.
-            </remarks>
-        </member>
         <member name="M:StandardAddressAPI.Controllers.StandardAddressController.CallDirect(StandardAddress.Model.RequestTestAddress)">
             <summary>
             This asynchronous method is used to make a direct call to a specified URL with a given request address.
@@ -54,7 +42,7 @@
             This method returns a Task that represents the asynchronous operation. The Task's result is an object that contains the response from the direct call.
             </returns>
             <remarks>
-            This method uses the POST HTTP method to send the request. The request body is serialized into JSON format before being sent. 
+            This method uses the POST HTTP method to send the request. The request body is serialized into JSON format before being sent.
             The method also uses the RestClient and RestRequest classes from the RestSharp library to create and send the request.
             The response from the direct call is returned as an object.
             </remarks>

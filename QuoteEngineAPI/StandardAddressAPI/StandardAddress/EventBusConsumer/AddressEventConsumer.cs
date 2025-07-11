@@ -216,7 +216,7 @@ namespace StandardAddressAPI.EventBusConsumer
                 var requestBodyJson = JsonConvert.SerializeObject(melissaDataRequest);
 
                 using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
-                JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
+                var requestBodyJsonElement = requestJsonDoc;
 
                 var client = new RestClient();
                 var request = new RestRequest(_config.MelissaDataClientBaseUrl, Method.Post);
