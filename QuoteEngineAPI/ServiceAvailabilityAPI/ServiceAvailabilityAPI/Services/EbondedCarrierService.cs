@@ -123,7 +123,7 @@ namespace EbondedCarrier.Services
         /// <summary>
         /// Lumen Pool for Load Balancing
         /// </summary>
-        private static SemaphoreSlim _lumenPool = new SemaphoreSlim(8);
+        private static SemaphoreSlim _lumenBrightspeedPool = new SemaphoreSlim(8);
 
         /// <summary>
         /// Frontier Pool for Load Balancing
@@ -2438,6 +2438,7 @@ namespace EbondedCarrier.Services
 
                 if (!string.IsNullOrEmpty(access_token.token))
                 {
+                    await _lumenBrightspeedPool.WaitAsync();
                     LSR_PO_REQ clRequest = new LSR_PO_REQ();
                     clRequest = await LumenRequestMapper(location, standardizedAddress, quoteRequestLocationProductId);
                     ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader _tmlHeader =
@@ -2577,6 +2578,7 @@ namespace EbondedCarrier.Services
             }
             finally
             {
+                _lumenBrightspeedPool.Release();
                 APM.endSpan(childSpan);
             }
 
@@ -2728,7 +2730,7 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedLumenResponse))
                 {
-                    await _lumenPool.WaitAsync();
+                    await _lumenBrightspeedPool.WaitAsync();
                     AccessToken access_token = await GetLumenToken();
 
                     if (!string.IsNullOrEmpty(access_token.token))
@@ -2933,12 +2935,8 @@ namespace EbondedCarrier.Services
             }
             finally
             {
-                APM.endSpan(childSpan);
-
-                if (_lumenPool.CurrentCount > 0) 
-                {
-                    _lumenPool.Release();
-                }                
+                _lumenBrightspeedPool.Release();
+                APM.endSpan(childSpan);           
             }
             return dto;
         }
@@ -3660,11 +3658,8 @@ namespace EbondedCarrier.Services
             }
             finally
             {
+                _windstreamPool.Release();
                 APM.endSpan(childSpan);
-                if (_windstreamPool.CurrentCount != 0)
-                {
-                    _windstreamPool.Release();
-                }                
             }
 
             return dto;

@@ -360,6 +360,36 @@ namespace ServiceAvailabilityAPI.Services
                                 })
                             );
                             break;
+                        case string carrier when carrier.Contains("BRIGHTSPEED"):
+                            carrierTasks.Add(
+                                Task.Run(async () =>
+                                {
+                                    EbondedCarrierResponse cc_result = null;
+
+                                    cc_result = await _ebondedCarrierService.QueryBrightspeedPrequal(
+                                        location,
+                                        standardizedAddress,
+                                        productId
+                                    );
+
+                                    if (cc_result != null)
+                                    {
+                                        _logger.LogInformation(
+                                            "BroadbandServiceConsumer.Consume Brightspeed call was  SUCCESS result: {0} ",
+                                            cc_result.Status
+                                        );
+                                    }
+                                    else
+                                    {
+                                        _logger.LogInformation(
+                                            "BroadbandServiceConsumer.Consume Calling Brightspeed Failed"
+                                        );
+                                    }
+
+                                    return cc_result;
+                                })
+                            );
+                            break;
                         case string carrier when carrier.Contains("FRONTIER"):
                             carrierTasks.Add(
                                 Task.Run(async () =>
@@ -448,28 +478,6 @@ namespace ServiceAvailabilityAPI.Services
                     //Ebonded Carrier Call
                     switch (vendor.GraniteVendor.ToUpper())
                     {
-                        case string carrier3 when carrier3.Contains("BRIGHTSPEED"):
-                            cc_result = await _ebondedCarrierService.QueryBrightspeedPrequal(
-                                location,
-                                standardizedAddress,
-                                productId
-                            );
-
-                            if (cc_result != null)
-                            {
-                                _logger.LogInformation(
-                                    "BroadbandServiceConsumer.Consume Brightspeed call was  SUCCESS result: {0} ",
-                                    cc_result.Status
-                                );
-                                cc_result.Carrier = EbondedCarriersEnum.BRIGHTSPEED.ToString();
-                            }
-                            else
-                            {
-                                _logger.LogInformation(
-                                    "BroadbandServiceConsumer.Consume Calling Brightspeed Failed"
-                                );
-                            }
-                            break;
                         case string carrier when carrier.Contains("TELUS"):
                             cc_result = await _ebondedCarrierService.QueryTelusPrequal(
                                 location,
