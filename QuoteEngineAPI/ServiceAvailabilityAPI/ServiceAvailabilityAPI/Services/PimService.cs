@@ -6984,6 +6984,7 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDesc = "EPIK EDGE",
                         ProductDetail1 = "DID - DATA BUNDLE",
                         ProductCode = "EPIK-4-FIRE-0001",
+                        ContractTerm = _term,
                     }
                 );
 
