@@ -369,7 +369,7 @@ namespace ServiceAvailabilityAPI
                     (ctx, cfg) =>
                     {
                         cfg.Host(Configuration["EventBusSettings:HostAddress"]);
-                        cfg.UseHealthCheck(ctx);
+                        //cfg.UseHealthCheck(ctx);
 
                         cfg.ReceiveEndpoint(
                             EventBusConstants.DIAResumableQueue,
@@ -584,7 +584,6 @@ namespace ServiceAvailabilityAPI
 
                 #endregion
             });
-            services.AddMassTransitHostedService();
 
             // General Configuration
             services.AddScoped<DIAResumableQuoteConsumer>();

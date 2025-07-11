@@ -133,44 +133,6 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
-        /// Sends a POST request to a specified proxy URL with a JSON payload.
-        /// </summary>
-        /// <param name="requestTestMSPOST">An object containing the proxy URL and JSON payload to be sent in the request.</param>
-        /// <returns>Returns the content of the response from the POST request as an object.</returns>
-        /// <remarks>
-        /// This function creates a RestClient with the specified proxy URL and options, including a 15-second timeout.
-        /// It then sends a POST request to the "v2/rfqeasyquote" endpoint with the JSON payload provided in the input object.
-        /// The function uses HttpBasicAuthenticator for authentication with token1 and tokenSecret1 from the configuration.
-        /// </remarks>
-        [HttpPost]
-        [Route("CallMSPOSTViaProxy")]
-        public async Task<object> CallMSPOSTViaProxy([FromBody] RequestTestMSPOST requestTestMSPOST)
-        {
-            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
-            var options = new RestClientOptions(requestTestMSPOST.proxyUrl + "/api/rest")
-            {
-                FollowRedirects = true,
-                ThrowOnAnyError = true,
-                Timeout = 15000,
-            };
-
-            using JsonDocument requestJsonDoc = JsonDocument.Parse(requestTestMSPOST.jsonPayload);
-            JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
-            var client = new RestClient(options)
-            {
-                Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1),
-            };
-
-            var request = new RestRequest("v2/rfqeasyquote", Method.Post).AddJsonBody(
-                requestBodyJsonElement
-            );
-
-            var responseMSPost = await client.ExecuteAsync(request);
-
-            return responseMSPost.Content;
-        }
-
-        /// <summary>
         /// Represents an HTTP GET method to retrieve the exchange rate from CAD to USD.
         /// </summary>
         /// <returns>
@@ -224,43 +186,6 @@ namespace ServiceAvailabilityAPI.Controllers
             }
 
             return result;
-        }
-
-        /// <summary>
-        /// This function makes an asynchronous GET request to an external API via a proxy using the provided RequestTestMSGET object.
-        /// </summary>
-        /// <param name="requestTestMSGET">An object containing the necessary information for the GET request, including the proxy URL and RFQ number.</param>
-        /// <returns>Returns an object containing the response from the external API.</returns>
-        /// <remarks>
-        /// The function constructs a RestClient with the specified options, including following redirects, throwing on any error, and a 15-second timeout.
-        /// It then sets the authenticator for the client using the provided token and token secret from the configuration.
-        /// The function creates a RestRequest with the specified endpoint and RFQ number, and sends the request using the RestClient.
-        /// </remarks>
-        [HttpPost]
-        [Route("CallMSGETViaProxy")]
-        public async Task<object> CallMSGETViaProxy([FromBody] RequestTestMSGET requestTestMSGET)
-        {
-            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
-            var options = new RestClientOptions(requestTestMSGET.proxyUrl + "/api/rest")
-            {
-                FollowRedirects = true,
-                ThrowOnAnyError = true,
-                Timeout = 15000,
-            };
-
-            var client = new RestClient(options)
-            {
-                Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2),
-            };
-
-            var request = new RestRequest(
-                "v2/allquotedetailsplus/" + requestTestMSGET.RFQNum,
-                Method.Get
-            );
-
-            var response = await client.GetAsync<object>(request);
-
-            return response;
         }
 
         #region PIM Query

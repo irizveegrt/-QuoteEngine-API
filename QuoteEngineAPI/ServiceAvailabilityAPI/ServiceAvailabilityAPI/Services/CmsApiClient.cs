@@ -84,9 +84,7 @@ namespace NetworkIntelligence.Services
                 if (string.IsNullOrEmpty(accessToken))
                     throw new Exception("Failed to obtain Access Token!");
 
-                var jsonElement = JsonDocument
-                    .Parse(JsonConvert.SerializeObject(cmsApiRequests))
-                    .RootElement;
+                var jsonElement = JsonDocument.Parse(JsonConvert.SerializeObject(cmsApiRequests));
 
                 var restClient = new RestClient();
 

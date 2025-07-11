@@ -85,7 +85,7 @@ namespace ServiceAvailabilityAPI.Controllers
             {
                 FollowRedirects = true,
                 ThrowOnAnyError = true,
-                Timeout = 15000,
+                //Timeout = 15000,
             };
 
             var requestUrl = _networkIntelligenceService.StreetAddressToUrl(
@@ -141,7 +141,7 @@ namespace ServiceAvailabilityAPI.Controllers
             RestRequest request = new RestRequest(requestUrl, Method.Get);
             request.AddHeader("Accept", "application/json;odata=verbose");
             request.AddHeader("Body", string.Empty);
-            request.Timeout = 120000;
+            //request.Timeout = 120000;
 
             var restResponse = await client.ExecuteAsync(request);
             string responseJson = restResponse.Content;
@@ -152,72 +152,6 @@ namespace ServiceAvailabilityAPI.Controllers
             );
             return response;
         }
-
-        /// <summary>
-        /// Calls the Connected Base API via a proxy and returns the response.
-        /// </summary>
-        /// <param name="requestTestC2FTest">An object containing the proxy URL and location information.</param>
-        /// <returns>An object containing the API response.</returns>
-        /// <remarks>
-        /// This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
-        /// The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
-        /// </remarks>
-        [HttpPost("CallNetworkIntelligenceViaProxy")]
-        public async Task<object> CallNetworkIntelligenceViaProxy(
-            [FromBody] RequestTestC2FTest requestTestC2FTest
-        )
-        {
-            var baseURL =
-                requestTestC2FTest.proxyUrl + "/network-intelligence/v6/all?validation=true";
-            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
-            var options = new RestClientOptions(baseURL)
-            {
-                FollowRedirects = true,
-                ThrowOnAnyError = true,
-                Timeout = 15000,
-            };
-            var requestUrl = _networkIntelligenceService.StreetAddressToUrl(
-                baseURL,
-                requestTestC2FTest.Locations[0]
-            );
-
-            var client = new RestClient(options);
-            client.AddDefaultHeader(
-                "Ocp-Apim-Subscription-Key",
-                _config.NetworkIntelligenceApiV6Config.PrimaryKey
-            );
-
-            RestRequest request = new RestRequest(requestUrl, Method.Get);
-            request.AddHeader("Accept", "application/json;odata=verbose");
-            request.AddHeader("Body", string.Empty);
-
-            var response = await client.ExecuteAsync(request);
-
-            return response;
-        }
-        ///////// <summary>
-        ///////// Handles a POST request for querying network intelligence data.
-        ///////// </summary>
-        ///////// <param name="networkIntelligenceRequest">The request object containing the necessary data for querying network intelligence.</param>
-        ///////// <param name="productType">The type of product for which the network intelligence data is being queried.</param>
-        ///////// <returns>A NetworkIntelligenceResponseDto object containing the results of the network intelligence query.</returns>
-        ///////// <remarks>
-        ///////// This method logs the incoming request and the resulting response. It also converts the networkIntelligenceRequest object to a ConnectedToFiberBroadbandEvent object
-        ///////// and calls the QueryNetworkIntelligenceApi method of the _networkIntelligenceService with the preloaded data and product type.
-        ///////// </remarks>
-        //////[HttpPost("NetworkIntelligenceQuoteProductQuery")]
-        //////public async Task<NetworkIntelligenceResponseDto> NetworkIntelligenceQuoteProductQuery(NetworkIntelligenceRequest networkIntelligenceRequest, string productType)
-        //////{
-        //////    _logger.LogInformation("NetworkIntelligenceController:NetworkIntelligenceQuery ", networkIntelligenceRequest);
-
-        //////    ConnectedToFiberBroadbandEvent connectedToFiberBroadbandEvent = networkIntelligenceRequest;
-
-        //////    var result = await _networkIntelligenceService.QueryNetworkIntelligenceApi(await PreLoadData(connectedToFiberBroadbandEvent), productType ,false);
-
-        //////    _logger.LogInformation("NetworkIntelligenceController:NetworkIntelligenceQuery ", result);
-
-        //////    return result;
-        //////}
     }
 
     #region Override Model

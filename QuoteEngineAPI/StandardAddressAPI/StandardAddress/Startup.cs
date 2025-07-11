@@ -62,7 +62,6 @@ namespace StandardAddressAPI
                 };
             });
 
-            services.AddAutoMapper(typeof(Startup));
             services.AddAllElasticApm();
 
             // MassTransit-RabbitMQ Configuration
