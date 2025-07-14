@@ -36,6 +36,11 @@ namespace ServiceAvailabilityAPI.Repositories
         private ILogger _logger;
 
         /// <summary>
+        /// The configuration to connect to Redis
+        /// </summary>
+        private ConfigurationOptions redisConfig;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="EbondedCarrierRepository"/> class.
         /// </summary>
         /// <param name="databaseOptions">The options to be used by the database context.</param>
@@ -49,6 +54,18 @@ namespace ServiceAvailabilityAPI.Repositories
             _databaseOptions = databaseOptions.Value;
             _config = config.CurrentValue;
             _logger = loggerFactory.CreateLogger<EbondedCarrierRepository>();
+
+            redisConfig = new ConfigurationOptions
+            {
+                AbortOnConnectFail = false,
+                ConnectRetry = 30,
+                ConnectTimeout = 1500,
+                SyncTimeout = 1500,
+                EndPoints = { _config.RedisConfig.Url },
+                User = _config.RedisConfig.User,
+                Password = _config.RedisConfig.Password,
+                Ssl = true,
+            };
         }
 
         #region SaveResponses
@@ -1744,30 +1761,33 @@ namespace ServiceAvailabilityAPI.Repositories
             StandardizedAddress standardizedAddress
         )
         {
-            var redis = ConnectionMultiplexer.Connect(_config.RedisConfig.Url);
-            RedisModel redisModel = new RedisModel();
-            redis.UseElasticApm();
-
-            if (redis.IsConnected)
+            if (_config.RedisConfig.Enabled)
             {
-                redisModel.setCurrentDatabase(vendorName);
+                var redis = ConnectionMultiplexer.Connect(redisConfig);
+                RedisModel redisModel = new RedisModel();
+                redis.UseElasticApm();
 
-                if (redisModel.currentDatabase != RedisEnums.Databases.NoCarrier)
+                if (redis.IsConnected)
                 {
-                    var currentDatabase = redis.GetDatabase(
-                        ((int)redisModel.currentDatabase)
-                    );
-                    DateTime currentDateTime = DateTime.Now;
-                    var expireTimeSpan = currentDateTime.AddDays(100) - currentDateTime;
+                    redisModel.setCurrentDatabase(vendorName);
 
-                    currentDatabase.StringSet(
-                        redisModel.GetAddressHaskKey(standardizedAddress),
-                        apiResponse,
-                        expireTimeSpan
-                    );
+                    if (redisModel.currentDatabase != RedisEnums.Databases.NoCarrier)
+                    {
+                        var currentDatabase = redis.GetDatabase(
+                            ((int)redisModel.currentDatabase)
+                        );
+                        DateTime currentDateTime = DateTime.Now;
+                        var expireTimeSpan = currentDateTime.AddDays(100) - currentDateTime;
+
+                        currentDatabase.StringSet(
+                            redisModel.GetAddressHaskKey(standardizedAddress),
+                            apiResponse,
+                            expireTimeSpan
+                        );
+                    }
+                    redis.Close();
                 }
-                redis.Close();
-            }
+            }            
 
             Task.Run(async () =>
             {

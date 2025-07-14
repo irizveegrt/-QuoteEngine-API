@@ -200,62 +200,66 @@ namespace EbondedCarrier.Services
         )
         {
             string cacheResponse = string.Empty;
-            RedisModel redisModel = new RedisModel();
-            var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
 
-            try
+            if (_config.RedisConfig.Enabled)
             {
-                _logger.LogInformation(
-                    $"{database}: Connecting to Redis for {quoteRequestLocationProductId}"
-                );
-                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
-                redis.UseElasticApm();
+                RedisModel redisModel = new RedisModel();
+                var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
 
-                if (redis.IsConnected)
+                try
                 {
                     _logger.LogInformation(
-                        $"{database}: Connected to Redis for {quoteRequestLocationProductId}"
+                        $"{database}: Connecting to Redis for {quoteRequestLocationProductId}"
                     );
-                    APM.endSpan(connectingSpan);
-                    var windstreamCache = redis.GetDatabase(((int)database));
-                    _logger.LogInformation(
-                        $"{database}: Attempting to find in Redis Cache for: {quoteRequestLocationProductId}"
-                    );
-                    var redisValue = windstreamCache.StringGet(
-                        redisModel.GetAddressHaskKey(standardizedAddress)
-                    );
+                    ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
+                    redis.UseElasticApm();
 
-                    if (redisValue.HasValue)
+                    if (redis.IsConnected)
                     {
                         _logger.LogInformation(
-                            $"{database}: Redis Found Value in Cache for: {quoteRequestLocationProductId}"
+                            $"{database}: Connected to Redis for {quoteRequestLocationProductId}"
                         );
-                        cacheResponse = redisValue.ToString();
+                        APM.endSpan(connectingSpan);
+                        var windstreamCache = redis.GetDatabase(((int)database));
+                        _logger.LogInformation(
+                            $"{database}: Attempting to find in Redis Cache for: {quoteRequestLocationProductId}"
+                        );
+                        var redisValue = windstreamCache.StringGet(
+                            redisModel.GetAddressHaskKey(standardizedAddress)
+                        );
+
+                        if (redisValue.HasValue)
+                        {
+                            _logger.LogInformation(
+                                $"{database}: Redis Found Value in Cache for: {quoteRequestLocationProductId}"
+                            );
+                            cacheResponse = redisValue.ToString();
+                        }
+                        else
+                        {
+                            _logger.LogInformation(
+                                $"{database}: Redis Failed to Find Value in Cache for: {quoteRequestLocationProductId}"
+                            );
+                        }
+
+                        redis.Close();
                     }
                     else
                     {
                         _logger.LogInformation(
-                            $"{database}: Redis Failed to Find Value in Cache for: {quoteRequestLocationProductId}"
+                            $"{database}: Failed to Connect to Redis for {quoteRequestLocationProductId}"
                         );
+                        APM.endSpan(connectingSpan);
                     }
-
-                    redis.Close();
                 }
-                else
+                catch (Exception ex)
                 {
-                    _logger.LogInformation(
-                        $"{database}: Failed to Connect to Redis for {quoteRequestLocationProductId}"
-                    );
+                    APM.spanCaptureException(connectingSpan, ex);
+                    cacheResponse = string.Empty;
+                    _logger.LogError($"{database}: Error interacting with Redis: {ex.Message}");
                     APM.endSpan(connectingSpan);
                 }
-            }
-            catch (Exception ex)
-            {
-                APM.spanCaptureException(connectingSpan, ex);
-                cacheResponse = string.Empty;
-                _logger.LogError($"{database}: Error interacting with Redis: {ex.Message}");
-                APM.endSpan(connectingSpan);
-            }
+            }            
 
             return cacheResponse;
         }
