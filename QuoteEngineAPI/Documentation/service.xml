@@ -6785,6 +6785,20 @@
             </summary>
             <returns>Message of connection status</returns>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.RedisProdTestConnection">
+            <summary>
+            Used for testing Prod connection Redis
+            </summary>
+            <returns>Message of connection status</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.RedisEnable(System.String,System.Boolean)">
+            <summary>
+            Endpoint to control the Redis Caching mechanism
+            </summary>
+            <param name="devKey">The key for dev to use</param>
+            <param name="enabled"></param>
+            <returns></returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallMSGETViaProxy(Domain.Model.RequestTestMSGET)">
             <summary>
             This function makes an asynchronous GET request to an external API via a proxy using the provided RequestTestMSGET object.
