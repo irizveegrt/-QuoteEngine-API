@@ -6791,10 +6791,11 @@
             </summary>
             <returns>Message of connection status</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.RedisEnable(System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.RedisEnable(System.String,System.Boolean)">
             <summary>
             Endpoint to control the Redis Caching mechanism
             </summary>
+            <param name="devKey">The key for dev to use</param>
             <param name="enabled"></param>
             <returns></returns>
         </member>
