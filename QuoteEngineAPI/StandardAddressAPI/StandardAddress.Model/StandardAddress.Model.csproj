@@ -6,4 +6,8 @@
     <DocumentationFile>..\..\Documentation\address-model.xml</DocumentationFile>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\EventBus.Messages\EventBus.Messages\EventBus.Messages.csproj" />
+  </ItemGroup>
+
 </Project>

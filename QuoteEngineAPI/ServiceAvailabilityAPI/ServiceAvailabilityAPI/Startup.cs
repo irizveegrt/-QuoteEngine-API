@@ -1,8 +1,4 @@
 #region Using
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Domain.Configuration;
 using Domain.Repositories;
 using Domain.SARepositories;
@@ -26,6 +22,11 @@ using ServiceAvailabilityAPI.Handlers;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
 using ServiceAvailabilityAPI.Services.HostedServices;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection.Metadata;
+using System.Threading.Tasks;
 
 #endregion
 
@@ -257,7 +258,7 @@ namespace ServiceAvailabilityAPI
             });
 
             services.AddAllElasticApm();
-
+            services.AddAutoMapper(typeof(AssemblyReference).Assembly);
             #region Add MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config =>
             {

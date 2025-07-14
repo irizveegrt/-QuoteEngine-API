@@ -1,8 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using AutoMapper;
 using EventBus.Messages.Core;
+using EventBus.Messages.Events;
 using HealthChecks.UI.Client;
 using MassTransit;
 using Microsoft.AspNetCore.Builder;
@@ -14,10 +12,16 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi.Models;
+using StandardAddress.Model;
 using StandardAddressAPI.EventBusConsumer;
 using StandardAddressAPI.Models;
 using StandardAddressDataAccess;
 using StandardAddressDataAccess.Configuration;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection.Metadata;
+using System.Threading.Tasks;
 
 namespace StandardAddressAPI
 {
@@ -63,7 +67,7 @@ namespace StandardAddressAPI
             });
 
             services.AddAllElasticApm();
-
+            services.AddAutoMapper(typeof(AssemblyReference).Assembly);
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config =>
             {

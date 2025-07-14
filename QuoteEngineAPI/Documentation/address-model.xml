@@ -84,6 +84,17 @@
             Represents an address.
             </summary>
         </member>
+        <member name="M:StandardAddress.Model.Address.#ctor">
+            <summary>
+            Default empty constructor
+            </summary>
+        </member>
+        <member name="M:StandardAddress.Model.Address.#ctor(EventBus.Messages.Events.AddressStandardizeEvent)">
+            <summary>
+            Constructor to take an Address Event to an Address class for Melissa Data
+            </summary>
+            <param name="addressEvent"></param>
+        </member>
         <member name="P:StandardAddress.Model.Address.RecordID">
             <summary>
             The ID of the record.
