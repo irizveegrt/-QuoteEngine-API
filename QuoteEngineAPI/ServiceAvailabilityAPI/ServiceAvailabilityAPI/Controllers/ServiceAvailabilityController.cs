@@ -279,15 +279,25 @@ namespace ServiceAvailabilityAPI.Controllers
         /// <summary>
         /// Endpoint to control the Redis Caching mechanism
         /// </summary>
+        /// <param name="devKey">The key for dev to use</param>
         /// <param name="enabled"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("RedisEnable")]
-        public string RedisEnable(bool enabled)
+        public string RedisEnable(string devKey, bool enabled)
         {
-            _config.RedisConfig.Enabled = enabled;
+            if (devKey == "cffa6d9b3ec76e054745debe5383e4406cbde9abbac776ce653aebf39c057104")
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Redis Caching Enabled called with correct dev key. Setting to: {enabled}");
+                _config.RedisConfig.Enabled = enabled;
 
-            return $"Set Redis Caching to: {_config.RedisConfig.Enabled}";
+                return $"Set Redis Caching to: {_config.RedisConfig.Enabled}";
+            }
+            else
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Redis Caching Enabled called with INVALID dev key. Skipping...");
+                return "Invalid Key.";
+            }
         }
 
         /// <summary>
