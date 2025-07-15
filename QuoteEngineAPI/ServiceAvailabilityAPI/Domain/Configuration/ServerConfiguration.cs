@@ -117,6 +117,8 @@ namespace Domain.Configuration
             /// Password for Auth
             /// </summary>
             public string Password { get; set; }
+
+            public bool Enabled { get; set; }
         }
 
         /// <summary>

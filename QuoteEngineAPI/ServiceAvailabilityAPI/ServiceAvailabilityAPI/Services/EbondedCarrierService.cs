@@ -20,6 +20,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using System.Xml;
+using System.Xml.Linq;
+using System.Xml.Serialization;
 using Automatonymous;
 using Domain.Configuration;
 using Domain.Model;
@@ -28,6 +30,7 @@ using Elastic.Apm.Api;
 using Elastic.Apm.StackExchange.Redis;
 using Elasticsearch.Net;
 using EventBus.Messages.Events;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -46,6 +49,7 @@ using static DomainQE.Models.Shared;
 using static ServiceAvailabilityAPI.Models.EbondedCarrierRequest;
 using static ServiceAvailabilityAPI.Models.MobilityGatewayResponse;
 using static ServiceAvailabilityAPI.Models.TelusResponse;
+using static ServiceAvailabilityAPI.Models.TelusResponse.AddressResponse;
 using HttpMethod = System.Net.Http.HttpMethod;
 using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
 #endregion
@@ -200,61 +204,65 @@ namespace EbondedCarrier.Services
         )
         {
             string cacheResponse = string.Empty;
-            RedisModel redisModel = new RedisModel();
-            var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
 
-            try
+            if (_config.RedisConfig.Enabled)
             {
-                _logger.LogInformation(
-                    $"{database}: Connecting to Redis for {quoteRequestLocationProductId}"
-                );
-                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
-                redis.UseElasticApm();
+                RedisModel redisModel = new RedisModel();
+                var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
 
-                if (redis.IsConnected)
+                try
                 {
                     _logger.LogInformation(
-                        $"{database}: Connected to Redis for {quoteRequestLocationProductId}"
+                        $"{database}: Connecting to Redis for {quoteRequestLocationProductId}"
                     );
-                    APM.endSpan(connectingSpan);
-                    var windstreamCache = redis.GetDatabase(((int)database));
-                    _logger.LogInformation(
-                        $"{database}: Attempting to find in Redis Cache for: {quoteRequestLocationProductId}"
-                    );
-                    var redisValue = windstreamCache.StringGet(
-                        redisModel.GetAddressHaskKey(standardizedAddress)
-                    );
+                    ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
+                    redis.UseElasticApm();
 
-                    if (redisValue.HasValue)
+                    if (redis.IsConnected)
                     {
                         _logger.LogInformation(
-                            $"{database}: Redis Found Value in Cache for: {quoteRequestLocationProductId}"
+                            $"{database}: Connected to Redis for {quoteRequestLocationProductId}"
                         );
-                        cacheResponse = redisValue.ToString();
+                        APM.endSpan(connectingSpan);
+                        var windstreamCache = redis.GetDatabase(((int)database));
+                        _logger.LogInformation(
+                            $"{database}: Attempting to find in Redis Cache for: {quoteRequestLocationProductId}"
+                        );
+                        var redisValue = windstreamCache.StringGet(
+                            redisModel.GetAddressHaskKey(standardizedAddress)
+                        );
+
+                        if (redisValue.HasValue)
+                        {
+                            _logger.LogInformation(
+                                $"{database}: Redis Found Value in Cache for: {quoteRequestLocationProductId}"
+                            );
+                            cacheResponse = redisValue.ToString();
+                        }
+                        else
+                        {
+                            _logger.LogInformation(
+                                $"{database}: Redis Failed to Find Value in Cache for: {quoteRequestLocationProductId}"
+                            );
+                        }
+
+                        redis.Close();
                     }
                     else
                     {
                         _logger.LogInformation(
-                            $"{database}: Redis Failed to Find Value in Cache for: {quoteRequestLocationProductId}"
+                            $"{database}: Failed to Connect to Redis for {quoteRequestLocationProductId}"
                         );
+                        APM.endSpan(connectingSpan);
                     }
-
-                    redis.Close();
                 }
-                else
+                catch (Exception ex)
                 {
-                    _logger.LogInformation(
-                        $"{database}: Failed to Connect to Redis for {quoteRequestLocationProductId}"
-                    );
+                    APM.spanCaptureException(connectingSpan, ex);
+                    cacheResponse = string.Empty;
+                    _logger.LogError($"{database}: Error interacting with Redis: {ex.Message}");
                     APM.endSpan(connectingSpan);
                 }
-            }
-            catch (Exception ex)
-            {
-                APM.spanCaptureException(connectingSpan, ex);
-                cacheResponse = string.Empty;
-                _logger.LogError($"{database}: Error interacting with Redis: {ex.Message}");
-                APM.endSpan(connectingSpan);
             }
 
             return cacheResponse;
@@ -307,12 +315,13 @@ namespace EbondedCarrier.Services
                     return dto;
                 }
 
-                quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[
-                    0
-                ];
-
+                StandardizedAddress standardizedAddress =
+                    await _quoteRepository.GetStandardizedAddress(
+                        ebondedCarrierEvent.QuoteRequestLocationProductIds.FirstOrDefault()
+                    );
                 dto = await QueryComcastPrequal(
                     ebondedCarrierEvent.Locations,
+                    standardizedAddress,
                     quoteRequestLocationProductId,
                     sourceType
                 );
@@ -356,6 +365,7 @@ namespace EbondedCarrier.Services
         /// <exception cref="Exception">Thrown when all retry attempts fail or an unexpected exception occurs.</exception>
         public async Task<EbondedCarrierResponse> QueryComcastPrequal(
             Location location,
+            StandardizedAddress standardizedAddress,
             int quoteRequestLocationProductId,
             string sourceType
         )
@@ -382,59 +392,87 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
-                PrequalifyOrderRequestType comcastRequest = new PrequalifyOrderRequestType();
-
-                // Add AuthToken and URL
-                comcastRequest.authToken = _config.ComastAPIConfig.AuthToken;
-
-                // Add Location to Request
-                comcastRequest.siteDetails = new SiteDetails();
-
-                comcastRequest.siteDetails.address1 = location.Street;
-                comcastRequest.siteDetails.address2 = location.Street2;
-                comcastRequest.siteDetails.city = location.City;
-                comcastRequest.siteDetails.state = location.State;
-                comcastRequest.siteDetails.zipCode = location.Zip;
-
-                var binding = new BasicHttpsBinding();
-                binding.ReceiveTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
-                binding.SendTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
-                var endpoint = new EndpointAddress(new Uri(_config.ComastAPIConfig.AuthUrl));
-                dynamic channelFactory = new ChannelFactory<NAPServicePort>(binding, endpoint);
-                var serviceClient = channelFactory.CreateChannel();
-
-                // Implement retry logic
-                int maxRetries = 5;
-                int retryCount = 0;
-                bool success = false;
+                string cachedComcastResponse = GetCarrierAPIResponse(
+                    RedisEnums.Databases.COMCAST,
+                    quoteRequestLocationProductId,
+                    standardizedAddress
+                );
                 PrequalifyOrderResponseType result = null;
+                var soapInspector = new SoapInspectorBehavior();
 
-                while (!success && retryCount < maxRetries)
+                if (!string.IsNullOrEmpty(cachedComcastResponse))
                 {
-                    try
-                    {
-                        result = await serviceClient.prequalifyOrderAsync(comcastRequest);
-                        success = true;
-                    }
-                    catch (Exception ex)
-                        when (ex is TimeoutException || ex is CommunicationException)
-                    {
-                        _logger.LogWarning(
-                            $"{LoggingUtils.GetCallerName()}: Retry attempt for quoteRequestLocationProductId {quoteRequestLocationProductId}, count: {retryCount + 1}: {ex.Message}"
-                        );
-                        retryCount++;
-                        if (retryCount >= maxRetries)
-                        {
-                            throw new Exception(
-                                $"All {maxRetries} retry attempts failed for quoteRequestLocationProductId {quoteRequestLocationProductId}. Last exception message: {ex.Message}"
-                            );
-                        }
-
-                        Thread.Sleep(1500);
-                    }
+                    result = DeserializePrequalifyOrderResponseType(cachedComcastResponse);
+                    _logger.LogInformation(
+                        $"Comcast Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}]."
+                    );
                 }
 
-                channelFactory.Close();
+                if (string.IsNullOrEmpty(cachedComcastResponse))
+                {
+                    PrequalifyOrderRequestType comcastRequest = new PrequalifyOrderRequestType();
+
+                    // Add AuthToken and URL
+                    comcastRequest.authToken = _config.ComastAPIConfig.AuthToken;
+
+                    // Add Location to Request
+                    comcastRequest.siteDetails = new SiteDetails();
+
+                    comcastRequest.siteDetails.address1 = location.Street;
+                    comcastRequest.siteDetails.address2 = location.Street2;
+                    comcastRequest.siteDetails.city = location.City;
+                    comcastRequest.siteDetails.state = location.State;
+                    comcastRequest.siteDetails.zipCode = location.Zip;
+
+                    var binding = new BasicHttpsBinding();
+                    binding.ReceiveTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
+                    binding.SendTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
+                    var endpoint = new EndpointAddress(new Uri(_config.ComastAPIConfig.AuthUrl));
+                    dynamic channelFactory = new ChannelFactory<NAPServicePort>(binding, endpoint);
+                    channelFactory.Endpoint.EndpointBehaviors.Add(soapInspector);
+                    var serviceClient = channelFactory.CreateChannel();
+
+                    // Implement retry logic
+                    int maxRetries = 5;
+                    int retryCount = 0;
+                    bool success = false;
+
+                    while (!success && retryCount < maxRetries)
+                    {
+                        try
+                        {
+                            result = await serviceClient.prequalifyOrderAsync(comcastRequest);
+                            success = true;
+                        }
+                        catch (Exception ex)
+                            when (ex is TimeoutException || ex is CommunicationException)
+                        {
+                            _logger.LogWarning(
+                                $"{LoggingUtils.GetCallerName()}: Retry attempt for quoteRequestLocationProductId {quoteRequestLocationProductId}, count: {retryCount + 1}: {ex.Message}"
+                            );
+                            retryCount++;
+                            if (retryCount >= maxRetries)
+                            {
+                                throw new Exception(
+                                    $"All {maxRetries} retry attempts failed for quoteRequestLocationProductId {quoteRequestLocationProductId}. Last exception message: {ex.Message}"
+                                );
+                            }
+
+                            Thread.Sleep(1500);
+                        }
+                    }
+
+                    channelFactory.Close();
+                }
+
+                _logger.LogInformation(
+                    "EbondedCarrierService:QueryComcastPrequal -  Response for QuoteRequestLocationProductId - "
+                        + quoteRequestLocationProductId
+                        + " recieved from "
+                        + (string.IsNullOrEmpty(cachedComcastResponse) ? "API" : "Cache(database)")
+                        + " - "
+                        + Serializer.SerializeToXmlString(result)
+                );
 
                 // Save Comcast Response
                 if (
@@ -460,6 +498,22 @@ namespace EbondedCarrier.Services
                     )
                     {
                         dto.Status = "success";
+                        if (string.IsNullOrEmpty(cachedComcastResponse))
+                        {
+                            _ebondedCarrierRepository.SaveApiResponseToCache(
+                                quoteRequestLocationProductId,
+                                soapInspector.soapRequestForCache.Replace(
+                                    _config.ComastAPIConfig.AuthToken,
+                                    "XXX"
+                                ),
+                                soapInspector.rawSoapResponseXml.Replace(
+                                    "<?xml version=\"1.0\" encoding=\"utf-16\"?>",
+                                    ""
+                                ),
+                                "Comcast",
+                                standardizedAddress
+                            );
+                        }
                     }
                     else
                     {
@@ -477,6 +531,33 @@ namespace EbondedCarrier.Services
                     dto.RequestId = requestId;
                     dto.PrequalResponse = false;
                     dto.Status = "failed";
+                }
+
+                PrequalifyOrderResponseType DeserializePrequalifyOrderResponseType(string xml)
+                {
+                    if (string.IsNullOrWhiteSpace(xml))
+                        throw new ArgumentNullException(nameof(xml));
+
+                    XNamespace ns1 = "http://xml.comcast.com/nationalaccountsportal/types";
+                    var elt = XDocument
+                        .Parse(xml)
+                        .Descendants(ns1 + "orderDetails")
+                        .FirstOrDefault();
+
+                    var res = new PrequalifyOrderResponseType();
+                    if (elt != null)
+                        using (var rdr = elt.CreateReader())
+                            res.orderDetails = (OrderDetails)
+                                new XmlSerializer(
+                                    typeof(OrderDetails),
+                                    new XmlRootAttribute("orderDetails")
+                                    {
+                                        Namespace = ns1.NamespaceName,
+                                        IsNullable = true,
+                                    }
+                                ).Deserialize(rdr);
+
+                    return res;
                 }
             }
             catch (NullReferenceException ex)
@@ -1028,338 +1109,399 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
-                Verizon.V2PrequalRequest verizonPrequalRequest = new Verizon.V2PrequalRequest();
-                Verizon.V2AddressInput initialAddressRequest;
-
-                //map verizon request
-                (verizonPrequalRequest, initialAddressRequest) = await VerizonV2RequestMapper(
-                    requestId,
+                string apiResult = string.Empty;
+                var requestForLogging = string.Empty;
+                bool isSuccess = false;
+                VerizonV2Response result = null;
+                string cachedVerizonV2Response = GetCarrierAPIResponse(
+                    RedisEnums.Databases.VERIZONV2,
                     quoteRequestLocationProductId,
                     standardizedAddress
                 );
 
-                X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
-                store.Open(OpenFlags.ReadOnly);
-                X509Certificate2 cert = null;
-                X509Certificate2Collection certCollection = store.Certificates.Find(
-                    X509FindType.FindBySubjectName,
-                    _config.VerizonV2APIConfig.CertName,
-                    true
-                );
-                store.Close();
-
-                if (certCollection.Count > 0)
+                if (isCallFromController == false && !string.IsNullOrEmpty(cachedVerizonV2Response))
                 {
-                    cert = certCollection[0];
-                }
-                else
-                {
-                    throw new Exception(
-                        $"The Verizon V2 POQ Certificate was not found: {_config.VerizonV2APIConfig.CertName}"
-                    );
-                }
-
-                var handler = new HttpClientHandler();
-                handler.ClientCertificates.Add(cert);
-                string apiResult = "";
-
-                //Call Verizon API
-                var client = new HttpClient(handler);
-
-                ServicePointManager.Expect100Continue = true;
-                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                _logger.LogInformation(
-                    $"Verizon V2 POQ Request: \n{JsonConvert.SerializeObject(verizonPrequalRequest)}"
-                );
-                var verizonRequest = new HttpRequestMessage
-                {
-                    Method = HttpMethod.Post,
-                    RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
-                    Headers =
-                    {
-                        { "authType", _config.VerizonV2APIConfig.authType },
-                        { "apiKey", _config.VerizonV2APIConfig.apiKey },
-                    },
-                    Content = new StringContent(
-                        JsonConvert.SerializeObject(verizonPrequalRequest),
-                        Encoding.UTF8,
-                        "application/json"
-                    ),
-                };
-
-                verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
-                    "application/json"
-                );
-
-                HttpResponseMessage apiResponse;
-
-                bool isSuccess = false;
-                int retryAttempt = 0;
-
-                while (!isSuccess && retryAttempt < 5)
-                {
-                    retryAttempt++;
-                    apiResponse = await client.SendAsync(verizonRequest);
-
+                    apiResult = cachedVerizonV2Response;
+                    isSuccess = true;
                     _logger.LogInformation(
-                        $"{LoggingUtils.GetCallerName()} V2 POQ API Response | Request ID: [{requestId}] | QLP ID: [{quoteRequestLocationProductId}]  | Status Code: [{apiResponse.StatusCode}]"
+                        $"VerizonV2 Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}]."
                     );
-
-                    if (
-                        apiResponse.StatusCode == HttpStatusCode.OK
-                        || apiResponse.StatusCode == HttpStatusCode.BadRequest
-                    )
-                    {
-                        _logger.LogInformation(
-                            $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Request was Successful"
-                        );
-                        isSuccess = true;
-                        apiResult = await apiResponse.Content.ReadAsStringAsync();
-                        break;
-                    }
-                    else
-                    {
-                        verizonRequest = new HttpRequestMessage
-                        {
-                            Method = HttpMethod.Post,
-                            RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
-                            Headers =
-                            {
-                                { "authType", _config.VerizonV2APIConfig.authType },
-                                { "apiKey", _config.VerizonV2APIConfig.apiKey },
-                            },
-                            Content = new StringContent(
-                                JsonConvert.SerializeObject(verizonPrequalRequest),
-                                Encoding.UTF8,
-                                "application/json"
-                            ),
-                        };
-
-                        verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
-                            "application/json"
-                        );
-
-                        _logger.LogInformation(
-                            $"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon V2 POQ Again"
-                        );
-
-                        Thread.Sleep(5000);
-
-                        _logger.LogInformation(
-                            $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Retry Attempt #: {retryAttempt}"
-                        );
-                    }
                 }
 
-                if (isSuccess && HelperClass.IsValidJson(apiResult))
+                if (string.IsNullOrEmpty(cachedVerizonV2Response))
                 {
-                    VerizonV2Response result = JsonConvert.DeserializeObject<VerizonV2Response>(
-                        apiResult
-                    );
-                    var firstProductQualItem =
-                        result.productOfferingQualificationItem.FirstOrDefault();
+                    Verizon.V2PrequalRequest verizonPrequalRequest = new Verizon.V2PrequalRequest();
+                    Verizon.V2AddressInput initialAddressRequest;
 
-                    if (
-                        StringHelper.CompareString(
-                            result.qualificationResult,
-                            "qualified",
-                            StringHelper.ComparisonType.Equals
-                        )
-                        && firstProductQualItem != null
-                        && StringHelper.CompareString(
-                            firstProductQualItem.qualificationItemResult,
-                            "qualified",
-                            StringHelper.ComparisonType.Equals
-                        )
-                        && firstProductQualItem.product.productCharacteristic?.Count > 0
-                    )
+                    //map verizon request
+                    (verizonPrequalRequest, initialAddressRequest) = await VerizonV2RequestMapper(
+                        requestId,
+                        quoteRequestLocationProductId,
+                        standardizedAddress
+                    );
+
+                    X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
+                    store.Open(OpenFlags.ReadOnly);
+                    X509Certificate2 cert = null;
+                    X509Certificate2Collection certCollection = store.Certificates.Find(
+                        X509FindType.FindBySubjectName,
+                        _config.VerizonV2APIConfig.CertName,
+                        true
+                    );
+                    store.Close();
+
+                    if (certCollection.Count > 0)
                     {
-                        // Qualified Address on First Request
+                        cert = certCollection[0];
                     }
                     else
                     {
+                        throw new Exception(
+                            $"The Verizon V2 POQ Certificate was not found: {_config.VerizonV2APIConfig.CertName}"
+                        );
+                    }
+
+                    var handler = new HttpClientHandler();
+                    handler.ClientCertificates.Add(cert);
+
+                    //Call Verizon API
+                    var client = new HttpClient(handler);
+
+                    ServicePointManager.Expect100Continue = true;
+                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                    _logger.LogInformation(
+                        $"Verizon V2 POQ Request: \n{JsonConvert.SerializeObject(verizonPrequalRequest)}"
+                    );
+                    var verizonRequest = new HttpRequestMessage
+                    {
+                        Method = HttpMethod.Post,
+                        RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
+                        Headers =
+                        {
+                            { "authType", _config.VerizonV2APIConfig.authType },
+                            { "apiKey", _config.VerizonV2APIConfig.apiKey },
+                        },
+                        Content = new StringContent(
+                            JsonConvert.SerializeObject(verizonPrequalRequest),
+                            Encoding.UTF8,
+                            "application/json"
+                        ),
+                    };
+
+                    requestForLogging = JsonConvert.SerializeObject(verizonPrequalRequest);
+
+                    verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                        "application/json"
+                    );
+
+                    HttpResponseMessage apiResponse;
+
+                    int retryAttempt = 0;
+
+                    while (!isSuccess && retryAttempt < 5)
+                    {
+                        retryAttempt++;
+                        apiResponse = await client.SendAsync(verizonRequest);
+
+                        _logger.LogInformation(
+                            $"{LoggingUtils.GetCallerName()} V2 POQ API Response | Request ID: [{requestId}] | QLP ID: [{quoteRequestLocationProductId}]  | Status Code: [{apiResponse.StatusCode}]"
+                        );
+
                         if (
-                            firstProductQualItem != null
-                            && firstProductQualItem?.eligibilityUnavailabilityReason != null
+                            apiResponse.StatusCode == HttpStatusCode.OK
+                            || apiResponse.StatusCode == HttpStatusCode.BadRequest
                         )
                         {
-                            var unavailabilityReason =
-                                firstProductQualItem.eligibilityUnavailabilityReason.FirstOrDefault();
+                            _logger.LogInformation(
+                                $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Request was Successful"
+                            );
+                            isSuccess = true;
+                            apiResult = await apiResponse.Content.ReadAsStringAsync();
+                            if (apiResponse.StatusCode == HttpStatusCode.OK)
+                            {
+                                requestForLogging = JsonConvert.SerializeObject(
+                                    verizonPrequalRequest
+                                );
+                            }
+                            break;
+                        }
+                        else
+                        {
+                            verizonRequest = new HttpRequestMessage
+                            {
+                                Method = HttpMethod.Post,
+                                RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
+                                Headers =
+                                {
+                                    { "authType", _config.VerizonV2APIConfig.authType },
+                                    { "apiKey", _config.VerizonV2APIConfig.apiKey },
+                                },
+                                Content = new StringContent(
+                                    JsonConvert.SerializeObject(verizonPrequalRequest),
+                                    Encoding.UTF8,
+                                    "application/json"
+                                ),
+                            };
 
+                            verizonRequest.Content.Headers.ContentType = new MediaTypeHeaderValue(
+                                "application/json"
+                            );
+
+                            requestForLogging = JsonConvert.SerializeObject(verizonPrequalRequest);
+
+                            _logger.LogInformation(
+                                $"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon V2 POQ Again"
+                            );
+
+                            Thread.Sleep(5000);
+
+                            _logger.LogInformation(
+                                $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Retry Attempt #: {retryAttempt}"
+                            );
+                        }
+                    }
+
+                    if (isSuccess && HelperClass.IsValidJson(apiResult))
+                    {
+                        result = JsonConvert.DeserializeObject<VerizonV2Response>(apiResult);
+
+                        var firstProductQualItem =
+                            result.productOfferingQualificationItem.FirstOrDefault();
+
+                        if (
+                            StringHelper.CompareString(
+                                result.qualificationResult,
+                                "qualified",
+                                StringHelper.ComparisonType.Equals
+                            )
+                            && firstProductQualItem != null
+                            && StringHelper.CompareString(
+                                firstProductQualItem.qualificationItemResult,
+                                "qualified",
+                                StringHelper.ComparisonType.Equals
+                            )
+                            && firstProductQualItem.product.productCharacteristic?.Count > 0
+                        )
+                        {
+                            // Qualified Address on First Request
+                        }
+                        else
+                        {
                             if (
-                                unavailabilityReason != null
-                                && (
-                                    StringHelper.CompareString(
-                                        unavailabilityReason.label,
-                                        "Close Match Address Found",
-                                        StringHelper.ComparisonType.Contains
-                                    )
-                                    || StringHelper.CompareString(
-                                        unavailabilityReason.label,
-                                        "Range Address Found",
-                                        StringHelper.ComparisonType.Contains
-                                    )
-                                )
-                                && firstProductQualItem.product.place?.Count > 0
+                                firstProductQualItem != null
+                                && firstProductQualItem?.eligibilityUnavailabilityReason != null
                             )
                             {
-                                // Verizon API Bug: Filter only on installationAddress for now, to remove lecAddress. Verizon to fix this bug in the future.
-                                firstProductQualItem.product.place = firstProductQualItem
-                                    .product.place.Where(place =>
-                                        StringHelper.CompareString(
-                                            place.role,
-                                            "installationAddress",
-                                            StringHelper.ComparisonType.Equals
-                                        )
-                                    )
-                                    .ToList();
+                                var unavailabilityReason =
+                                    firstProductQualItem.eligibilityUnavailabilityReason.FirstOrDefault();
 
                                 if (
-                                    firstProductQualItem.product.place.Count > 0
-                                    && firstProductQualItem.product.place[0].geographicAddress
-                                        != null
+                                    unavailabilityReason != null
+                                    && (
+                                        StringHelper.CompareString(
+                                            unavailabilityReason.label,
+                                            "Close Match Address Found",
+                                            StringHelper.ComparisonType.Contains
+                                        )
+                                        || StringHelper.CompareString(
+                                            unavailabilityReason.label,
+                                            "Range Address Found",
+                                            StringHelper.ComparisonType.Contains
+                                        )
+                                    )
+                                    && firstProductQualItem.product.place?.Count > 0
                                 )
                                 {
-                                    VerizonV2AltAddressMapper(
-                                        requestId,
-                                        quoteRequestLocationProductId,
-                                        firstProductQualItem.product.place[0].geographicAddress,
-                                        out alternateAddressIn
-                                    );
-                                }
-
-                                Verizon.V2PrequalRequest verizonRequestClosestMatch =
-                                    new Verizon.V2PrequalRequest();
-                                Verizon.V2AddressInput secondAddressRequest;
-                                (verizonRequestClosestMatch, secondAddressRequest) =
-                                    await VerizonV2RequestMapper(
-                                        requestId,
-                                        quoteRequestLocationProductId,
-                                        standardizedAddress,
-                                        true,
-                                        firstProductQualItem.product.place[0],
-                                        initialAddressRequest
-                                    );
-
-                                isSuccess = false;
-                                retryAttempt = 0;
-                                _logger.LogInformation(
-                                    $"Verizon V2 POQ Request Closest Match: \n{JsonConvert.SerializeObject(verizonRequestClosestMatch)}"
-                                );
-                                verizonRequest = new HttpRequestMessage
-                                {
-                                    Method = HttpMethod.Post,
-                                    RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
-                                    Headers =
-                                    {
-                                        { "authType", _config.VerizonV2APIConfig.authType },
-                                        { "apiKey", _config.VerizonV2APIConfig.apiKey },
-                                    },
-                                    Content = new StringContent(
-                                        JsonConvert.SerializeObject(verizonRequestClosestMatch),
-                                        Encoding.UTF8,
-                                        "application/json"
-                                    ),
-                                };
-
-                                verizonRequest.Content.Headers.ContentType =
-                                    new MediaTypeHeaderValue("application/json");
-
-                                while (!isSuccess && retryAttempt < 5)
-                                {
-                                    retryAttempt++;
-                                    apiResponse = await client.SendAsync(verizonRequest);
-
-                                    _logger.LogInformation(
-                                        $"{LoggingUtils.GetCallerName()} V2 POQ API Response | Request ID: [{requestId}] | QLP ID: [{quoteRequestLocationProductId}]  | Status Code: [{apiResponse.StatusCode}]"
-                                    );
+                                    // Verizon API Bug: Filter only on installationAddress for now, to remove lecAddress. Verizon to fix this bug in the future.
+                                    firstProductQualItem.product.place = firstProductQualItem
+                                        .product.place.Where(place =>
+                                            StringHelper.CompareString(
+                                                place.role,
+                                                "installationAddress",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                        )
+                                        .ToList();
 
                                     if (
-                                        apiResponse.StatusCode == HttpStatusCode.OK
-                                        || apiResponse.StatusCode == HttpStatusCode.BadRequest
+                                        firstProductQualItem.product.place.Count > 0
+                                        && firstProductQualItem.product.place[0].geographicAddress
+                                            != null
                                     )
                                     {
-                                        _logger.LogInformation(
-                                            $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Request was Successful"
-                                        );
-                                        isSuccess = true;
-                                        apiResult = await apiResponse.Content.ReadAsStringAsync();
-                                        break;
-                                    }
-                                    else
-                                    {
-                                        verizonRequest = new HttpRequestMessage
-                                        {
-                                            Method = HttpMethod.Post,
-                                            RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
-                                            Headers =
-                                            {
-                                                { "authType", _config.VerizonV2APIConfig.authType },
-                                                { "apiKey", _config.VerizonV2APIConfig.apiKey },
-                                            },
-                                            Content = new StringContent(
-                                                JsonConvert.SerializeObject(
-                                                    verizonRequestClosestMatch
-                                                ),
-                                                Encoding.UTF8,
-                                                "application/json"
-                                            ),
-                                        };
-
-                                        verizonRequest.Content.Headers.ContentType =
-                                            new MediaTypeHeaderValue("application/json");
-
-                                        _logger.LogInformation(
-                                            $"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon V2 POQ Again"
-                                        );
-
-                                        Thread.Sleep(5000);
-
-                                        _logger.LogInformation(
-                                            $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Retry Attempt #: {retryAttempt}"
+                                        VerizonV2AltAddressMapper(
+                                            requestId,
+                                            quoteRequestLocationProductId,
+                                            firstProductQualItem.product.place[0].geographicAddress,
+                                            out alternateAddressIn
                                         );
                                     }
-                                }
 
-                                if (isSuccess && HelperClass.IsValidJson(apiResult))
-                                {
-                                    result = JsonConvert.DeserializeObject<VerizonV2Response>(
-                                        apiResult
+                                    Verizon.V2PrequalRequest verizonRequestClosestMatch =
+                                        new Verizon.V2PrequalRequest();
+                                    Verizon.V2AddressInput secondAddressRequest;
+                                    (verizonRequestClosestMatch, secondAddressRequest) =
+                                        await VerizonV2RequestMapper(
+                                            requestId,
+                                            quoteRequestLocationProductId,
+                                            standardizedAddress,
+                                            true,
+                                            firstProductQualItem.product.place[0],
+                                            initialAddressRequest
+                                        );
+
+                                    isSuccess = false;
+                                    retryAttempt = 0;
+                                    _logger.LogInformation(
+                                        $"Verizon V2 POQ Request Closest Match: \n{JsonConvert.SerializeObject(verizonRequestClosestMatch)}"
                                     );
+                                    verizonRequest = new HttpRequestMessage
+                                    {
+                                        Method = HttpMethod.Post,
+                                        RequestUri = new Uri(_config.VerizonV2APIConfig.APIUrl),
+                                        Headers =
+                                        {
+                                            { "authType", _config.VerizonV2APIConfig.authType },
+                                            { "apiKey", _config.VerizonV2APIConfig.apiKey },
+                                        },
+                                        Content = new StringContent(
+                                            JsonConvert.SerializeObject(verizonRequestClosestMatch),
+                                            Encoding.UTF8,
+                                            "application/json"
+                                        ),
+                                    };
+
+                                    requestForLogging = JsonConvert.SerializeObject(
+                                        verizonRequestClosestMatch
+                                    );
+
+                                    verizonRequest.Content.Headers.ContentType =
+                                        new MediaTypeHeaderValue("application/json");
+
+                                    while (!isSuccess && retryAttempt < 5)
+                                    {
+                                        retryAttempt++;
+                                        apiResponse = await client.SendAsync(verizonRequest);
+
+                                        _logger.LogInformation(
+                                            $"{LoggingUtils.GetCallerName()} V2 POQ API Response | Request ID: [{requestId}] | QLP ID: [{quoteRequestLocationProductId}]  | Status Code: [{apiResponse.StatusCode}]"
+                                        );
+
+                                        if (
+                                            apiResponse.StatusCode == HttpStatusCode.OK
+                                            || apiResponse.StatusCode == HttpStatusCode.BadRequest
+                                        )
+                                        {
+                                            _logger.LogInformation(
+                                                $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Request was Successful"
+                                            );
+                                            isSuccess = true;
+                                            apiResult =
+                                                await apiResponse.Content.ReadAsStringAsync();
+                                            break;
+                                        }
+                                        else
+                                        {
+                                            verizonRequest = new HttpRequestMessage
+                                            {
+                                                Method = HttpMethod.Post,
+                                                RequestUri = new Uri(
+                                                    _config.VerizonV2APIConfig.APIUrl
+                                                ),
+                                                Headers =
+                                                {
+                                                    {
+                                                        "authType",
+                                                        _config.VerizonV2APIConfig.authType
+                                                    },
+                                                    { "apiKey", _config.VerizonV2APIConfig.apiKey },
+                                                },
+                                                Content = new StringContent(
+                                                    JsonConvert.SerializeObject(
+                                                        verizonRequestClosestMatch
+                                                    ),
+                                                    Encoding.UTF8,
+                                                    "application/json"
+                                                ),
+                                            };
+
+                                            verizonRequest.Content.Headers.ContentType =
+                                                new MediaTypeHeaderValue("application/json");
+
+                                            _logger.LogInformation(
+                                                $"{LoggingUtils.GetCallerName()}: Sleeping for {5000}ms to Query Verizon V2 POQ Again"
+                                            );
+
+                                            Thread.Sleep(5000);
+
+                                            _logger.LogInformation(
+                                                $"{LoggingUtils.GetCallerName()}: Verizon V2 POQ Retry Attempt #: {retryAttempt}"
+                                            );
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
+                }
 
-                    DataTable verizonMappedDataTable = VerizonV2ResponseMapper(
-                        result,
-                        requestId,
-                        quoteRequestLocationProductId,
-                        alternateAddressIn,
-                        out alternateAddressOut
-                    );
-
-                    dto = new();
-                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                    dto.RequestId = requestId;
-                    dto.PrequalResponse = result;
-
-                    //Save Verizon Response
-                    if (
-                        isCallFromController == false
-                        && await _ebondedCarrierRepository.SaveVerizonReponse(
-                            verizonMappedDataTable,
-                            alternateAddressOut,
-                            v2Api: true
+                _logger.LogInformation(
+                    "EbondedCarrierService:QueryVerizonV2Prequal -  Response for QuoteRequestLocationProductId - "
+                        + quoteRequestLocationProductId
+                        + " recieved from "
+                        + (
+                            string.IsNullOrEmpty(cachedVerizonV2Response)
+                                ? "API"
+                                : "Cache(database)"
                         )
+                        + " - "
+                        + apiResult
+                );
+
+                if (isSuccess && HelperClass.IsValidJson(apiResult))
+                {
+                    result = JsonConvert.DeserializeObject<VerizonV2Response>(apiResult);
+                }
+
+                DataTable verizonMappedDataTable = VerizonV2ResponseMapper(
+                    result,
+                    requestId,
+                    quoteRequestLocationProductId,
+                    alternateAddressIn,
+                    out alternateAddressOut,
+                    out bool saveResponseToCache
+                );
+
+                dto = new();
+                dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                dto.RequestId = requestId;
+                dto.PrequalResponse = result;
+
+                //Save Verizon Response
+                if (
+                    isCallFromController == false
+                    && await _ebondedCarrierRepository.SaveVerizonReponse(
+                        verizonMappedDataTable,
+                        alternateAddressOut,
+                        v2Api: true
                     )
+                )
+                {
+                    dto.Status = "success";
+                    if (string.IsNullOrEmpty(cachedVerizonV2Response) && saveResponseToCache)
                     {
-                        dto.Status = "success";
+                        _ebondedCarrierRepository.SaveApiResponseToCache(
+                            quoteRequestLocationProductId,
+                            requestForLogging,
+                            apiResult,
+                            "VerizonV2",
+                            standardizedAddress
+                        );
                     }
-                    else
-                    {
-                        dto.Status = "failed";
-                    }
+                }
+                else
+                {
+                    dto.Status = "failed";
                 }
             }
             catch (NullReferenceException ex)
@@ -2189,12 +2331,14 @@ namespace EbondedCarrier.Services
                     return dto;
                 }
 
-                quoteRequestLocationProductId = ebondedCarrierEvent.QuoteRequestLocationProductIds[
-                    0
-                ];
+                StandardizedAddress standardizedAddress =
+                    await _quoteRepository.GetStandardizedAddress(
+                        ebondedCarrierEvent.QuoteRequestLocationProductIds.FirstOrDefault()
+                    );
 
                 dto = await QuerySpectrumPrequal(
                     ebondedCarrierEvent.Locations,
+                    standardizedAddress,
                     quoteRequestLocationProductId
                 );
             }
@@ -2227,6 +2371,7 @@ namespace EbondedCarrier.Services
         /// Queries the Spectrum Prequal service for a given location and quote request location product ID and returns an EbondedCarrierResponse.
         /// </summary>
         /// <param name="location">The location for which the Spectrum Prequal service is to be queried.</param>
+        /// <param name="standardizedAddress">The Melissa Data Standardized Address</param>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID associated with the location.</param>
         /// <returns>
         /// A Task containing an EbondedCarrierResponse object with the QuoteRequestLocationProductId, RequestId, PrequalResponse, and Status.
@@ -2238,6 +2383,7 @@ namespace EbondedCarrier.Services
         /// <exception cref="Exception">Thrown when all retry attempts fail for the PartnerCoaxCheckAsync call due to timeout or communication issues.</exception>
         public async Task<EbondedCarrierResponse> QuerySpectrumPrequal(
             Location location,
+            StandardizedAddress standardizedAddress,
             int quoteRequestLocationProductId
         )
         {
@@ -2270,89 +2416,111 @@ namespace EbondedCarrier.Services
                     throw new ArgumentNullException(nameof(location));
                 }
 
-                SpectrumRequest = SpectrumRequestMapper(location);
-
-                var binding = new BasicHttpsBinding();
-                binding.ReceiveTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
-                binding.SendTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
-                var endpoint = new EndpointAddress(new Uri(_config.SpectrumAPIConfig.APIUrl));
-                dynamic channelFactory = new ChannelFactory<channelpartnerapiChannel>(
-                    binding,
-                    endpoint
+                string cachedSpectrumResponse = GetCarrierAPIResponse(
+                    RedisEnums.Databases.SPECTRUM,
+                    quoteRequestLocationProductId,
+                    standardizedAddress
                 );
-                var serviceClient = channelFactory.CreateChannel();
 
-                // Implement retry logic
-                int maxRetries = 5;
-                int retryCount = 0;
-                bool success = false;
                 channelPartnerCoaxCheckResponse result = null;
+                var soapInspector = new SoapInspectorBehavior();
 
-                while (!success && retryCount < maxRetries)
+                if (!string.IsNullOrEmpty(cachedSpectrumResponse))
                 {
-                    try
-                    {
-                        using (new OperationContextScope((IClientChannel)serviceClient))
-                        {
-                            var BearerToken = _EbondedCarrierHandlers.GenerateOAuth2TokenSpectrum(
-                                _config.SpectrumAPIConfig.TokenUrl,
-                                _config.SpectrumAPIConfig.TokenClientId,
-                                _config.SpectrumAPIConfig.TokenClientPwd,
-                                _config.SpectrumAPIConfig.Scope,
-                                _config.SpectrumAPIConfig.GrantType,
-                                _config.SpectrumAPIConfig.TokenValidityInSeconds,
-                                retryCount > 1
-                            );
+                    result = DeserializeChannelPartnerCoaxCheckResponse(cachedSpectrumResponse);
+                    _logger.LogInformation(
+                        $"Spectrum Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}]."
+                    );
+                }
 
-                            if (BearerToken != null && BearerToken != "")
+                if (string.IsNullOrEmpty(cachedSpectrumResponse))
+                {
+                    SpectrumRequest = SpectrumRequestMapper(location);
+
+                    var binding = new BasicHttpsBinding();
+                    binding.ReceiveTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
+                    binding.SendTimeout = TimeSpan.FromSeconds(60); // Increase timeout if needed
+                    var endpoint = new EndpointAddress(new Uri(_config.SpectrumAPIConfig.APIUrl));
+                    dynamic channelFactory = new ChannelFactory<channelpartnerapiChannel>(
+                        binding,
+                        endpoint
+                    );
+                    channelFactory.Endpoint.EndpointBehaviors.Add(soapInspector);
+                    var serviceClient = channelFactory.CreateChannel();
+
+                    // Implement retry logic
+                    int maxRetries = 5;
+                    int retryCount = 0;
+                    bool success = false;
+
+                    while (!success && retryCount < maxRetries)
+                    {
+                        try
+                        {
+                            using (new OperationContextScope((IClientChannel)serviceClient))
                             {
-                                var requestMessage = new HttpRequestMessageProperty();
-                                requestMessage.Headers["Authorization"] = string.Format(
-                                    "Bearer {0}",
-                                    BearerToken
-                                );
-                                requestMessage.Headers["Content-Type"] = "text/xml; charset=utf-8";
-                                OperationContext.Current.OutgoingMessageProperties[
-                                    HttpRequestMessageProperty.Name
-                                ] = requestMessage;
-                                result = await serviceClient.channelPartnerCoaxCheckAsync(
-                                    SpectrumRequest
-                                );
-                                if (
-                                    result == null
-                                    || result.channelPartnerCoaxCheckResponseElement.partnerresponseOut.coaxstatusmsg.Contains(
-                                        "Not authorized to use this service",
-                                        StringComparison.InvariantCultureIgnoreCase
+                                var BearerToken =
+                                    _EbondedCarrierHandlers.GenerateOAuth2TokenSpectrum(
+                                        _config.SpectrumAPIConfig.TokenUrl,
+                                        _config.SpectrumAPIConfig.TokenClientId,
+                                        _config.SpectrumAPIConfig.TokenClientPwd,
+                                        _config.SpectrumAPIConfig.Scope,
+                                        _config.SpectrumAPIConfig.GrantType,
+                                        _config.SpectrumAPIConfig.TokenValidityInSeconds,
+                                        retryCount > 1
+                                    );
+
+                                if (BearerToken != null && BearerToken != "")
+                                {
+                                    var requestMessage = new HttpRequestMessageProperty();
+                                    requestMessage.Headers["Authorization"] = string.Format(
+                                        "Bearer {0}",
+                                        BearerToken
+                                    );
+                                    requestMessage.Headers["Content-Type"] =
+                                        "text/xml; charset=utf-8";
+                                    OperationContext.Current.OutgoingMessageProperties[
+                                        HttpRequestMessageProperty.Name
+                                    ] = requestMessage;
+                                    result = await serviceClient.channelPartnerCoaxCheckAsync(
+                                        SpectrumRequest
+                                    );
+                                    if (
+                                        result == null
+                                        || result.channelPartnerCoaxCheckResponseElement.partnerresponseOut.coaxstatusmsg.Contains(
+                                            "Not authorized to use this service",
+                                            StringComparison.InvariantCultureIgnoreCase
+                                        )
                                     )
-                                )
+                                    {
+                                        success = false;
+                                        retryCount++;
+                                    }
+                                    else
+                                    {
+                                        success = true;
+                                    }
+                                }
+                                else
                                 {
                                     success = false;
                                     retryCount++;
                                 }
-                                else
-                                {
-                                    success = true;
-                                }
-                            }
-                            else
-                            {
-                                success = false;
-                                retryCount++;
                             }
                         }
-                    }
-                    catch (Exception ex)
-                        when (ex is TimeoutException || ex is CommunicationException)
-                    {
-                        _logger.LogWarning(
-                            $"{LoggingUtils.GetCallerName()}: Retry attempt for quoteRequestLocationProductId {quoteRequestLocationProductId}, count: {retryCount + 1}: {ex.Message}"
-                        );
-                        retryCount++;
-                        if (retryCount >= maxRetries)
+                        catch (Exception ex)
+                            when (ex is TimeoutException || ex is CommunicationException)
                         {
-                            throw new Exception(
-                                $"All {maxRetries} retry attempts failed for quoteRequestLocationProductId {quoteRequestLocationProductId}. Last exception message: {ex.Message}"
+                            _logger.LogWarning(
+                                $"{LoggingUtils.GetCallerName()}: Retry attempt for quoteRequestLocationProductId {quoteRequestLocationProductId}, count: {retryCount + 1}: {ex.Message}"
                             );
+                            retryCount++;
+                            if (retryCount >= maxRetries)
+                            {
+                                throw new Exception(
+                                    $"All {maxRetries} retry attempts failed for quoteRequestLocationProductId {quoteRequestLocationProductId}. Last exception message: {ex.Message}"
+                                );
+                            }
                         }
                     }
                 }
@@ -2362,10 +2530,29 @@ namespace EbondedCarrier.Services
                     throw new NullReferenceException(nameof(result));
                 }
 
+                _logger.LogInformation(
+                    "EbondedCarrierService:QuerySpectrumPrequal -  Response for QuoteRequestLocationProductId - "
+                        + quoteRequestLocationProductId
+                        + " recieved from "
+                        + (string.IsNullOrEmpty(cachedSpectrumResponse) ? "API" : "Cache(database)")
+                        + " - "
+                        + Serializer
+                            .SerializeToXmlString(result)
+                            ?.ToString()
+                            ?.Replace(_config.SpectrumAPIConfig.ClientId, "XXX")
+                            ?.Replace(_config.SpectrumAPIConfig.ClientPwd, "XXX")
+                            ?.Replace("<?xml version=\"1.0\" encoding=\"utf-16\"?>", "")
+                );
+
                 // Save Spectrum Response
                 if (
                     await _ebondedCarrierRepository.SaveSpetrumRepsonse(
-                        SpectrumResponseMapper(result, requestId, quoteRequestLocationProductId)
+                        SpectrumResponseMapper(
+                            result,
+                            requestId,
+                            quoteRequestLocationProductId,
+                            out bool saveResponseToCache
+                        )
                     )
                 )
                 {
@@ -2374,6 +2561,28 @@ namespace EbondedCarrier.Services
                     dto.RequestId = requestId;
                     dto.PrequalResponse = true;
                     dto.Status = "success";
+
+                    if (string.IsNullOrEmpty(cachedSpectrumResponse) && saveResponseToCache)
+                    {
+                        _ebondedCarrierRepository.SaveApiResponseToCache(
+                            quoteRequestLocationProductId,
+                            soapInspector
+                                .soapRequestForCache.Replace(
+                                    _config.SpectrumAPIConfig.ClientId,
+                                    "XXX"
+                                )
+                                .Replace(_config.SpectrumAPIConfig.ClientPwd, "XXX"),
+                            soapInspector
+                                .rawSoapResponseXml.Replace(
+                                    _config.SpectrumAPIConfig.ClientId,
+                                    "XXX"
+                                )
+                                .Replace(_config.SpectrumAPIConfig.ClientPwd, "XXX")
+                                .Replace("<?xml version=\"1.0\" encoding=\"utf-16\"?>", ""),
+                            "Spectrum",
+                            standardizedAddress
+                        );
+                    }
                 }
                 else
                 {
@@ -2383,6 +2592,38 @@ namespace EbondedCarrier.Services
                     dto.PrequalResponse = false;
                     dto.Status = "failed";
                     return dto;
+                }
+
+                channelPartnerCoaxCheckResponse DeserializeChannelPartnerCoaxCheckResponse(
+                    string xml
+                )
+                {
+                    if (string.IsNullOrWhiteSpace(xml))
+                        throw new ArgumentNullException(nameof(xml));
+
+                    XNamespace ns = "http://com/chartercom/gis/Channelpartnerapi.wsdl/types/";
+                    var elt = XDocument
+                        .Parse(xml)
+                        .Descendants(ns + "channelPartnerCoaxCheckResponseElement")
+                        .FirstOrDefault();
+
+                    var res = new channelPartnerCoaxCheckResponse();
+                    if (elt != null)
+                        using (var rdr = elt.CreateReader())
+                            res.channelPartnerCoaxCheckResponseElement =
+                                (ChannelpartnerapiUser_channelPartnerCoaxCheck_Out)
+                                    new XmlSerializer(
+                                        typeof(ChannelpartnerapiUser_channelPartnerCoaxCheck_Out),
+                                        new XmlRootAttribute(
+                                            "channelPartnerCoaxCheckResponseElement"
+                                        )
+                                        {
+                                            Namespace = ns.NamespaceName,
+                                            IsNullable = true,
+                                        }
+                                    ).Deserialize(rdr);
+
+                    return res;
                 }
             }
             catch (NullReferenceException ex)
@@ -2556,6 +2797,8 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId
         )
         {
+            await _lumenBrightspeedPool.WaitAsync();
+
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Brightspeed", "EbondedCarrier");
 
@@ -2577,110 +2820,153 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
-                //get Access Token
-                AccessToken access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(
-                    _config.LumenAPIConfig.TokenUrl,
-                    _config.LumenAPIConfig.ClientId,
-                    _config.LumenAPIConfig.ClientSecret,
-                    "",
-                    _config.LumenAPIConfig.GrantType
+                string cachedBrightspeedResponse = GetCarrierAPIResponse(
+                    RedisEnums.Databases.BRIGHTSPEED,
+                    quoteRequestLocationProductId,
+                    standardizedAddress
                 );
 
-                if (!string.IsNullOrEmpty(access_token.token))
+                string result = String.Empty;
+                var soapInspector = new SoapInspectorBehavior();
+                LSR_PO_RESP BrightspeedResponse = new LSR_PO_RESP();
+
+                if (!string.IsNullOrEmpty(cachedBrightspeedResponse))
                 {
-                    await _lumenBrightspeedPool.WaitAsync();
-                    LSR_PO_REQ clRequest = new LSR_PO_REQ();
-                    clRequest = await LumenRequestMapper(
-                        location,
-                        standardizedAddress,
-                        quoteRequestLocationProductId
+                    result = cachedBrightspeedResponse;
+                    _logger.LogInformation(
+                        $"Lumen Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}]."
                     );
-                    ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader _tmlHeader =
-                        LumenHeaderMapper();
+                }
 
-                    var binding = new BasicHttpsBinding();
-                    var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
-                    dynamic channelFactory = new ChannelFactory<CenturyLinkService.lsrport>(
-                        binding,
-                        endpoint
+                if (string.IsNullOrEmpty(cachedBrightspeedResponse))
+                {
+                    //get Access Token
+                    AccessToken access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(
+                        _config.LumenAPIConfig.TokenUrl,
+                        _config.LumenAPIConfig.ClientId,
+                        _config.LumenAPIConfig.ClientSecret,
+                        "",
+                        _config.LumenAPIConfig.GrantType
                     );
-                    var serviceClient = channelFactory.CreateChannel();
-                    LSR_PO_RESP BrightspeedResponse = new LSR_PO_RESP();
 
-                    using (new OperationContextScope((IClientChannel)serviceClient))
+                    if (!string.IsNullOrEmpty(access_token.token))
                     {
-                        HttpRequestMessageProperty request = new HttpRequestMessageProperty();
-
-                        MessageHeader tmlHeader = MessageHeader.CreateHeader(
-                            "tMLHeader",
-                            "http://tml.t1m1.org/tML.Transport.xsd",
-                            _tmlHeader
+                        LSR_PO_REQ clRequest = new LSR_PO_REQ();
+                        clRequest = await LumenRequestMapper(
+                            location,
+                            standardizedAddress,
+                            quoteRequestLocationProductId
                         );
-                        OperationContext.Current.OutgoingMessageHeaders.Add(tmlHeader);
-                        request.Headers["Authorization"] = string.Format(
-                            "Bearer {0}",
-                            access_token.token
+                        ServiceAvailabilityAPI.Handlers.Lumen.tMLHeader _tmlHeader =
+                            LumenHeaderMapper();
+
+                        var binding = new BasicHttpsBinding();
+                        var endpoint = new EndpointAddress(new Uri(_config.LumenAPIConfig.APIUrl));
+                        dynamic channelFactory = new ChannelFactory<CenturyLinkService.lsrport>(
+                            binding,
+                            endpoint
                         );
+                        channelFactory.Endpoint.EndpointBehaviors.Add(soapInspector);
+                        var serviceClient = channelFactory.CreateChannel();
 
-                        OperationContext.Current.OutgoingMessageProperties[
-                            HttpRequestMessageProperty.Name
-                        ] = request;
+                        using (new OperationContextScope((IClientChannel)serviceClient))
+                        {
+                            HttpRequestMessageProperty request = new HttpRequestMessageProperty();
 
-                        //var test = Serializer.SerializeToXmlString(clRequest);
+                            MessageHeader tmlHeader = MessageHeader.CreateHeader(
+                                "tMLHeader",
+                                "http://tml.t1m1.org/tML.Transport.xsd",
+                                _tmlHeader
+                            );
+                            OperationContext.Current.OutgoingMessageHeaders.Add(tmlHeader);
+                            request.Headers["Authorization"] = string.Format(
+                                "Bearer {0}",
+                                access_token.token
+                            );
 
-                        var result = await serviceClient.processSyncRequestAsync(
-                            Serializer.SerializeToXmlString(clRequest)
-                        );
-                        BrightspeedResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(
-                            result
-                        );
-                    }
+                            OperationContext.Current.OutgoingMessageProperties[
+                                HttpRequestMessageProperty.Name
+                            ] = request;
 
-                    if (
-                        BrightspeedResponse?.ADDR_VAL_RESP != null
-                        && BrightspeedResponse?.ADDR_VAL_RESP?.SVC_ADDR_INFO?.SVC_ADDR_RANGE?.Length
-                            > 0
-                    )
-                    {
-                        DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
-                        alternateAddress = LumenAltAddressMapper(
-                            BrightspeedResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE
-                        );
-                    }
+                            //var test = Serializer.SerializeToXmlString(clRequest);
 
-                    //Save Lumen Response
-                    if (
-                        await _ebondedCarrierRepository.SaveLumenRepsonse(
-                            BrightspeedResponseMapper(
-                                BrightspeedResponse,
-                                requestId,
-                                quoteRequestLocationProductId
-                            )
-                        )
-                    )
-                    {
-                        dto = new();
-                        //dto.QuoteRequestId = requestId;
-                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
-                        dto.PrequalResponse = Serializer.SerializeToXmlString(BrightspeedResponse);
-                        dto.Status = "success";
+                            result = await serviceClient.processSyncRequestAsync(
+                                Serializer.SerializeToXmlString(clRequest)
+                            );
+                        }
                     }
                     else
                     {
+                        _logger.LogInformation("EbondedCarrierService Brightspeed Token failed");
                         dto = new();
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
                         dto.PrequalResponse = false;
                         dto.Status = "failed";
                         return dto;
                     }
                 }
+
+                _logger.LogInformation(
+                    "EbondedCarrierService:QueryBrightspeedPrequal -  Response for QuoteRequestLocationProductId - "
+                        + quoteRequestLocationProductId
+                        + " recieved from "
+                        + (
+                            string.IsNullOrEmpty(cachedBrightspeedResponse)
+                                ? "API"
+                                : "Cache(database)"
+                        )
+                        + " - "
+                        + result
+                );
+
+                BrightspeedResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
+
+                if (
+                    BrightspeedResponse?.ADDR_VAL_RESP != null
+                    && BrightspeedResponse?.ADDR_VAL_RESP?.SVC_ADDR_INFO?.SVC_ADDR_RANGE?.Length > 0
+                )
+                {
+                    DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
+                    alternateAddress = LumenAltAddressMapper(
+                        BrightspeedResponse.ADDR_VAL_RESP.SVC_ADDR_INFO.SVC_ADDR_RANGE
+                    );
+                }
+
+                //Save Lumen Response
+                if (
+                    await _ebondedCarrierRepository.SaveLumenRepsonse(
+                        BrightspeedResponseMapper(
+                            BrightspeedResponse,
+                            requestId,
+                            quoteRequestLocationProductId,
+                            out bool saveResponseToCache
+                        )
+                    )
+                )
+                {
+                    dto = new();
+                    //dto.QuoteRequestId = requestId;
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = Serializer.SerializeToXmlString(BrightspeedResponse);
+                    dto.Status = "success";
+
+                    if (string.IsNullOrEmpty(cachedBrightspeedResponse) && saveResponseToCache)
+                    {
+                        _ebondedCarrierRepository.SaveApiResponseToCache(
+                            quoteRequestLocationProductId,
+                            soapInspector.soapRequestForCache.ToString(),
+                            result.ToString(),
+                            "Brightspeed",
+                            standardizedAddress
+                        );
+                    }
+                }
                 else
                 {
-                    _logger.LogInformation("EbondedCarrierService Brightspeed Token failed");
                     dto = new();
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
                     dto.PrequalResponse = false;
                     dto.Status = "failed";
                     return dto;
@@ -2859,6 +3145,8 @@ namespace EbondedCarrier.Services
 
             try
             {
+                await _lumenBrightspeedPool.WaitAsync();
+
                 //Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(
                     quoteRequestLocationProductId,
@@ -2887,11 +3175,11 @@ namespace EbondedCarrier.Services
                     _logger.LogInformation(
                         $"Lumen Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}]."
                     );
+                    isSuccess = true;
                 }
 
                 if (string.IsNullOrEmpty(cachedLumenResponse))
                 {
-                    await _lumenBrightspeedPool.WaitAsync();
                     AccessToken access_token = await GetLumenToken();
 
                     if (!string.IsNullOrEmpty(access_token.token))
@@ -3234,7 +3522,6 @@ namespace EbondedCarrier.Services
         )
         {
             await _frontierPool.WaitAsync();
-
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Frontier", "EbondedCarrier");
 
@@ -3255,188 +3542,243 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId
                 );
 
-                //Map request
-                localserviceporequestLoopqualificationdsl frontierRequest =
-                    new localserviceporequestLoopqualificationdsl();
-                frontierRequest = await frontierRequestMapper(
-                    standardizedAddress,
-                    quoteRequestLocationProductId
-                );
-                localserviceporequest lsr = new localserviceporequest() { Item = frontierRequest };
-                FrontierSoapHeader.SecurityHeader securityHeader = FrontierHeaderSecurity();
-                ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader tmlHeader = FrontierHeaderTml();
-
-                string formattedRequestXml = FormatXmlForLogging(
-                    Serializer.SerializeToXmlString(lsr)
-                );
-                string formattedResponseXml = "";
-
-                _logger.LogInformation(
-                    $"{LoggingUtils.GetCallerName()} - Request for QuoteRequestLocationProductId - {quoteRequestLocationProductId} - {formattedRequestXml}"
+                string cachedFrontierResponse = GetCarrierAPIResponse(
+                    RedisEnums.Databases.FRONTIER,
+                    quoteRequestLocationProductId,
+                    standardizedAddress
                 );
 
-                X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
-                store.Open(OpenFlags.ReadOnly);
+                var soapInspector = new SoapInspectorBehavior();
+                string result = string.Empty;
+                localserviceporesponse FrontierResponse = new localserviceporesponse();
+                FrontierSoapHeader.SecurityHeader securityHeader = securityHeader =
+                    FrontierHeaderSecurity();
 
-                var binding = new BasicHttpsBinding();
-                var endpoint = new EndpointAddress(new Uri(_config.FrontierAPIConfig.APIUrl));
-                var channelFactory = new ChannelFactory<FrontierRequest.lsrport>(binding, endpoint);
-
-                var cert = store.Certificates.Find(
-                    X509FindType.FindBySubjectName,
-                    _config.FrontierAPIConfig.CertName,
-                    true
-                );
-
-                if (cert.Count > 0)
+                if (!string.IsNullOrEmpty(cachedFrontierResponse))
                 {
-                    channelFactory.Credentials.ClientCertificate.Certificate = cert[0];
-
-                    var serviceClient = channelFactory.CreateChannel();
-                    binding.Security.Transport.ClientCredentialType =
-                        HttpClientCredentialType.Certificate;
-                    localserviceporesponse FrontierResponse = new localserviceporesponse();
-
-                    bool isSuccess = false;
-                    int retryCount = 0;
-                    string result = string.Empty;
-                    while (!isSuccess && retryCount < 5)
-                    {
-                        try
-                        {
-                            using (new OperationContextScope((IClientChannel)serviceClient))
-                            {
-                                MessageHeader SecurityHeader = MessageHeader.CreateHeader(
-                                    "Security",
-                                    "http://schemas.xmlsoap.org/ws/2002/07/secext",
-                                    securityHeader
-                                );
-                                OperationContext.Current.OutgoingMessageHeaders.Add(SecurityHeader);
-
-                                MessageHeader _tmlHeader = MessageHeader.CreateHeader(
-                                    "tMLHeader",
-                                    "http://tml.t1m1.org/tML.Transport.xsd",
-                                    tmlHeader
-                                );
-                                OperationContext.Current.OutgoingMessageHeaders.Add(_tmlHeader);
-                                result = await serviceClient.processSyncRequestAsync(
-                                    Serializer.SerializeToXmlString(lsr)
-                                );
-
-                                if (
-                                    OperationContext.Current.IncomingMessageProperties.TryGetValue(
-                                        "httpResponse",
-                                        out var responseObject
-                                    )
-                                )
-                                {
-                                    var getType = responseObject.GetType();
-                                    if (getType?.Name == "HttpResponseMessageProperty")
-                                    {
-                                        HttpResponseMessageProperty responseMessageProperty =
-                                            (HttpResponseMessageProperty)responseObject;
-
-                                        if (responseMessageProperty.StatusCode == HttpStatusCode.OK)
-                                        {
-                                            isSuccess = true;
-                                            break;
-                                        }
-                                    }
-                                }
-
-                                if (!string.IsNullOrEmpty(result))
-                                {
-                                    isSuccess = true;
-                                    break;
-                                }
-                                else
-                                {
-                                    retryCount++;
-
-                                    _logger.LogInformation(
-                                        $"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Got Empty Response from Frontier | Sleeping for 5s before Querying Frontier again"
-                                    );
-
-                                    Thread.Sleep(5000);
-                                    retryCount++;
-
-                                    _logger.LogInformation(
-                                        $"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Retry Attempt #: {retryCount}"
-                                    );
-                                }
-                            }
-                        }
-                        catch (Exception ex)
-                            when (ex is TimeoutException || ex is CommunicationException)
-                        {
-                            _logger.LogInformation(
-                                $"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Got Error from Frontier: {ex.Message} | Sleeping for 5s before Querying Frontier again"
-                            );
-
-                            Thread.Sleep(5000);
-                            retryCount++;
-
-                            _logger.LogInformation(
-                                $"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Retry Attempt #: {retryCount}"
-                            );
-                        }
-                    }
-
-                    FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(
-                        result
+                    result = SoapInspectorBehavior.ExtractResponseTagValue(cachedFrontierResponse);
+                    _logger.LogInformation(
+                        $"Frontier Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}]."
                     );
+                }
 
-                    formattedResponseXml = FormatXmlForLogging(result);
+                if (string.IsNullOrEmpty(cachedFrontierResponse))
+                {
+                    //Map request
+                    localserviceporequestLoopqualificationdsl frontierRequest =
+                        new localserviceporequestLoopqualificationdsl();
+                    frontierRequest = await frontierRequestMapper(
+                        standardizedAddress,
+                        quoteRequestLocationProductId
+                    );
+                    localserviceporequest lsr = new localserviceporequest()
+                    {
+                        Item = frontierRequest,
+                    };
+                    ServiceAvailabilityAPI.Handlers.Frontier.tMLHeader tmlHeader =
+                        FrontierHeaderTml();
+
+                    string formattedRequestXml = FormatXmlForLogging(
+                        Serializer.SerializeToXmlString(lsr)
+                    );
+                    string formattedResponseXml = "";
 
                     _logger.LogInformation(
-                        $"{LoggingUtils.GetCallerName()} Response for QuoteRequestLocationProductId - {quoteRequestLocationProductId} - {formattedResponseXml}"
+                        $"{LoggingUtils.GetCallerName()} - Request for QuoteRequestLocationProductId - {quoteRequestLocationProductId} - {formattedRequestXml}"
                     );
 
-                    localserviceporesponseLoopqualificationdslresponse objResponseItem =
-                        (localserviceporesponseLoopqualificationdslresponse)FrontierResponse.Item;
+                    X509Store store = new X509Store(StoreName.My, StoreLocation.LocalMachine);
+                    store.Open(OpenFlags.ReadOnly);
 
-                    //frontier alt address
-                    DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
-                    if (objResponseItem?.location?.Length > 1)
-                    {
-                        alternateAddress = MapFrontierAltAddress(objResponseItem.location);
-                    }
+                    var binding = new BasicHttpsBinding();
+                    var endpoint = new EndpointAddress(new Uri(_config.FrontierAPIConfig.APIUrl));
+                    var channelFactory = new ChannelFactory<FrontierRequest.lsrport>(
+                        binding,
+                        endpoint
+                    );
+                    channelFactory.Endpoint.EndpointBehaviors.Add(soapInspector);
 
-                    //Save frontier Response
-                    if (
-                        await _ebondedCarrierRepository.SaveFrontierResponse(
-                            FrontierResponseMapper(
-                                objResponseItem,
-                                requestId,
-                                quoteRequestLocationProductId
-                            )
-                        )
-                    )
+                    var cert = store.Certificates.Find(
+                        X509FindType.FindBySubjectName,
+                        _config.FrontierAPIConfig.CertName,
+                        true
+                    );
+
+                    if (cert.Count > 0)
                     {
-                        dto = new();
-                        //dto.QuoteRequestId = requestId;
-                        dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
-                        dto.PrequalResponse = Serializer.SerializeToXmlString(FrontierResponse);
-                        dto.Status = "success";
+                        channelFactory.Credentials.ClientCertificate.Certificate = cert[0];
+
+                        var serviceClient = channelFactory.CreateChannel();
+                        binding.Security.Transport.ClientCredentialType =
+                            HttpClientCredentialType.Certificate;
+
+                        bool isSuccess = false;
+                        int retryCount = 0;
+                        while (!isSuccess && retryCount < 5)
+                        {
+                            try
+                            {
+                                using (new OperationContextScope((IClientChannel)serviceClient))
+                                {
+                                    MessageHeader SecurityHeader = MessageHeader.CreateHeader(
+                                        "Security",
+                                        "http://schemas.xmlsoap.org/ws/2002/07/secext",
+                                        securityHeader
+                                    );
+                                    OperationContext.Current.OutgoingMessageHeaders.Add(
+                                        SecurityHeader
+                                    );
+
+                                    MessageHeader _tmlHeader = MessageHeader.CreateHeader(
+                                        "tMLHeader",
+                                        "http://tml.t1m1.org/tML.Transport.xsd",
+                                        tmlHeader
+                                    );
+                                    OperationContext.Current.OutgoingMessageHeaders.Add(_tmlHeader);
+                                    result = await serviceClient.processSyncRequestAsync(
+                                        Serializer.SerializeToXmlString(lsr)
+                                    );
+
+                                    if (
+                                        OperationContext.Current.IncomingMessageProperties.TryGetValue(
+                                            "httpResponse",
+                                            out var responseObject
+                                        )
+                                    )
+                                    {
+                                        var getType = responseObject.GetType();
+                                        if (getType?.Name == "HttpResponseMessageProperty")
+                                        {
+                                            HttpResponseMessageProperty responseMessageProperty =
+                                                (HttpResponseMessageProperty)responseObject;
+
+                                            if (
+                                                responseMessageProperty.StatusCode
+                                                == HttpStatusCode.OK
+                                            )
+                                            {
+                                                isSuccess = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+
+                                    if (!string.IsNullOrEmpty(result))
+                                    {
+                                        isSuccess = true;
+                                        break;
+                                    }
+                                    else
+                                    {
+                                        retryCount++;
+
+                                        _logger.LogInformation(
+                                            $"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Got Empty Response from Frontier | Sleeping for 5s before Querying Frontier again"
+                                        );
+
+                                        Thread.Sleep(5000);
+                                        retryCount++;
+
+                                        _logger.LogInformation(
+                                            $"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Retry Attempt #: {retryCount}"
+                                        );
+                                    }
+                                }
+                            }
+                            catch (Exception ex)
+                                when (ex is TimeoutException || ex is CommunicationException)
+                            {
+                                _logger.LogInformation(
+                                    $"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Got Error from Frontier: {ex.Message} | Sleeping for 5s before Querying Frontier again"
+                                );
+
+                                Thread.Sleep(5000);
+                                retryCount++;
+
+                                _logger.LogInformation(
+                                    $"{LoggingUtils.GetCallerName()}: ({quoteRequestLocationProductId}) Retry Attempt #: {retryCount}"
+                                );
+                            }
+                        }
                     }
                     else
                     {
+                        _logger.LogInformation(
+                            $"{LoggingUtils.GetCallerName()} ({quoteRequestLocationProductId}) Failed: No Certificate Found {_config.FrontierAPIConfig.CertName}"
+                        );
                         dto = new();
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
-                        dto.RequestId = requestId;
                         dto.PrequalResponse = false;
                         dto.Status = "failed";
                         return dto;
                     }
+
+                    formattedResponseXml = FormatXmlForLogging(result);
+                }
+
+                _logger.LogInformation(
+                    "EbondedCarrierService:QueryFrontierPrequal -  Response for QuoteRequestLocationProductId - "
+                        + quoteRequestLocationProductId
+                        + " recieved from "
+                        + (string.IsNullOrEmpty(cachedFrontierResponse) ? "API" : "Cache(database)")
+                        + " - "
+                        + result
+                );
+
+                FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(
+                    result
+                );
+
+                localserviceporesponseLoopqualificationdslresponse objResponseItem =
+                    (localserviceporesponseLoopqualificationdslresponse)FrontierResponse.Item;
+
+                //frontier alt address
+                DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
+                if (objResponseItem?.location?.Length > 1)
+                {
+                    alternateAddress = MapFrontierAltAddress(objResponseItem.location);
+                }
+
+                //Save frontier Response
+                if (
+                    await _ebondedCarrierRepository.SaveFrontierResponse(
+                        FrontierResponseMapper(
+                            objResponseItem,
+                            requestId,
+                            quoteRequestLocationProductId,
+                            out bool saveResponseToCache
+                        )
+                    )
+                )
+                {
+                    dto = new();
+                    //dto.QuoteRequestId = requestId;
+                    dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
+                    dto.PrequalResponse = Serializer.SerializeToXmlString(FrontierResponse);
+                    dto.Status = "success";
+
+                    if (string.IsNullOrEmpty(cachedFrontierResponse) && saveResponseToCache)
+                    {
+                        _ebondedCarrierRepository.SaveApiResponseToCache(
+                            quoteRequestLocationProductId,
+                            soapInspector
+                                .rawSoapRequestXml.Replace(
+                                    securityHeader.UsernameToken.Username,
+                                    "XXX"
+                                )
+                                .Replace(securityHeader.UsernameToken.Password, "XXX"),
+                            soapInspector.rawSoapResponseXml,
+                            "Frontier",
+                            standardizedAddress
+                        );
+                    }
                 }
                 else
                 {
-                    _logger.LogInformation(
-                        $"{LoggingUtils.GetCallerName()} ({quoteRequestLocationProductId}) Failed: No Certificate Found {_config.FrontierAPIConfig.CertName}"
-                    );
                     dto = new();
                     dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
+                    dto.RequestId = requestId;
                     dto.PrequalResponse = false;
                     dto.Status = "failed";
                     return dto;
@@ -3640,6 +3982,8 @@ namespace EbondedCarrier.Services
 
             try
             {
+                await _windstreamPool.WaitAsync();
+
                 //Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(
                     quoteRequestLocationProductId,
@@ -3672,8 +4016,6 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedWindstreamResponse))
                 {
-                    await _windstreamPool.WaitAsync();
-
                     bool isSuccess = false;
                     int retryCount = 0;
                     EbondedCarrierRequest.Windstream.WindstreamRequest WSRequest =
@@ -3693,8 +4035,8 @@ namespace EbondedCarrier.Services
                         windstreamRequestForLogging = jsonRequest;
 
                         windstreamRequestForLogging = windstreamRequestForLogging
-                            .Replace(WSRequest.UserInfo.Username, "")
-                            .Replace(WSRequest.UserInfo.Password, "");
+                            .Replace(WSRequest.UserInfo.Username, "XXX")
+                            .Replace(WSRequest.UserInfo.Password, "XXX");
 
                         //used for debugging
                         _logger.LogInformation(
@@ -6943,145 +7285,175 @@ namespace EbondedCarrier.Services
                     );
                 }
 
-                ATTV2.SuccessPrequalResponse attResponse = new ATTV2.SuccessPrequalResponse();
-                var client = new HttpClient();
-                client.DefaultRequestHeaders.Accept.Clear();
-
                 ATTV2WholesaleRequest.PrequalRequest prequalRequest =
                     new ATTV2WholesaleRequest.PrequalRequest();
-                prequalRequest.requestId = !isCallFromController
-                    ? requestId.ToString()
-                    : quoteLocationProductId.ToString();
-
-                var addressRequest = await ATTV2RequestMapper(
+                ATTV2.SuccessPrequalResponse attResponse = new ATTV2.SuccessPrequalResponse();
+                string cachedAttV2Response = GetCarrierAPIResponse(
+                    RedisEnums.Databases.ATTV2,
                     quoteLocationProductId,
                     standardizedAddress
                 );
-                prequalRequest.addresses.Add(addressRequest);
 
-                var requestContent = new StringContent(
-                    JsonConvert.SerializeObject(prequalRequest),
-                    Encoding.UTF8,
-                    "application/json"
-                );
-
-                string traceId = string.Empty;
-                string transactionId = string.Empty;
-
-                for (int i = 0; i < 3; i++)
+                if (!isCallFromController && !string.IsNullOrEmpty(cachedAttV2Response))
                 {
-                    try
+                    attResponse = JsonConvert.DeserializeObject<ATTV2.SuccessPrequalResponse>(
+                        cachedAttV2Response
+                    );
+                    dto.PrequalResponse = attResponse;
+                    dto.Status = "success";
+                    _logger.LogInformation(
+                        $"AttV2 Cached Response exists for QuoteRequestLocationProductId's location - [{quoteLocationProductId}]."
+                    );
+                }
+
+                if (string.IsNullOrEmpty(cachedAttV2Response) || isCallFromController)
+                {
+                    var client = new HttpClient();
+                    client.DefaultRequestHeaders.Accept.Clear();
+
+                    prequalRequest.requestId = !isCallFromController
+                        ? requestId.ToString()
+                        : quoteLocationProductId.ToString();
+
+                    var addressRequest = await ATTV2RequestMapper(
+                        quoteLocationProductId,
+                        standardizedAddress
+                    );
+                    prequalRequest.addresses.Add(addressRequest);
+
+                    var requestContent = new StringContent(
+                        JsonConvert.SerializeObject(prequalRequest),
+                        Encoding.UTF8,
+                        "application/json"
+                    );
+
+                    string traceId = string.Empty;
+                    string transactionId = string.Empty;
+
+                    for (int i = 0; i < 3; i++)
                     {
-                        traceId = new UUID().ToString();
-                        transactionId = new UUID().ToString();
-
-                        _logger.LogInformation(
-                            $"{LoggingUtils.GetCallerName()} Request - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId} | Request Body:\n{JsonConvert.SerializeObject(prequalRequest)}"
-                        );
-                        var httpRequestMessage = new HttpRequestMessage
+                        try
                         {
-                            Method = HttpMethod.Post,
-                            RequestUri = new Uri(_config.ATTV2APIConfig.APIUrl),
-                            Headers =
-                            {
-                                { "client_id", _config.ATTV2APIConfig.ClientId },
-                                { "client_secret", _config.ATTV2APIConfig.ClientSecret },
-                                { "x-trace-id", traceId },
-                                { "x-transaction-id", transactionId },
-                                { "source", _config.ATTV2APIConfig.Source },
-                            },
-                            Content = requestContent,
-                        };
+                            traceId = new UUID().ToString();
+                            transactionId = new UUID().ToString();
 
-                        httpRequestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(
-                            "application/json"
-                        );
-
-                        var responseObject = await client.SendAsync(
-                            httpRequestMessage,
-                            HttpCompletionOption.ResponseHeadersRead
-                        );
-                        var stringResponse = await responseObject.Content.ReadAsStringAsync();
-                        string logResponseString =
-                            $"{LoggingUtils.GetCallerName()} Response - Status Code: [{responseObject.StatusCode}] - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId}";
-
-                        if (
-                            responseObject.StatusCode == HttpStatusCode.RequestTimeout
-                            || responseObject.StatusCode == HttpStatusCode.InternalServerError
-                            || responseObject.StatusCode == HttpStatusCode.BadGateway
-                            || responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
-                            || responseObject.StatusCode == HttpStatusCode.GatewayTimeout
-                        )
-                        {
-                            logResponseString +=
-                                $" | Failure response:\n{JsonConvert.SerializeObject(stringResponse)}";
-                            _logger.LogInformation(logResponseString);
                             _logger.LogInformation(
-                                $"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}]  | Trace ID: {traceId} | Transaction ID: {transactionId} | Sleeping for 2500ms before Querying Again | Count: {i + 1}"
+                                $"{LoggingUtils.GetCallerName()} Request - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId} | Request Body:\n{JsonConvert.SerializeObject(prequalRequest)}"
                             );
-                            dto.PrequalResponse = stringResponse;
-                            dto.Status = "failed";
-                            Thread.Sleep(2500);
-
-                            continue;
-                        }
-                        else
-                        {
-                            if (responseObject.StatusCode == HttpStatusCode.OK)
+                            var httpRequestMessage = new HttpRequestMessage
                             {
-                                attResponse =
-                                    JsonConvert.DeserializeObject<ATTV2.SuccessPrequalResponse>(
-                                        stringResponse
-                                    );
-                                dto.PrequalResponse = attResponse;
-                                dto.Status = "success";
+                                Method = HttpMethod.Post,
+                                RequestUri = new Uri(_config.ATTV2APIConfig.APIUrl),
+                                Headers =
+                                {
+                                    { "client_id", _config.ATTV2APIConfig.ClientId },
+                                    { "client_secret", _config.ATTV2APIConfig.ClientSecret },
+                                    { "x-trace-id", traceId },
+                                    { "x-transaction-id", transactionId },
+                                    { "source", _config.ATTV2APIConfig.Source },
+                                },
+                                Content = requestContent,
+                            };
+
+                            httpRequestMessage.Content.Headers.ContentType =
+                                new MediaTypeHeaderValue("application/json");
+
+                            var responseObject = await client.SendAsync(
+                                httpRequestMessage,
+                                HttpCompletionOption.ResponseHeadersRead
+                            );
+                            var stringResponse = await responseObject.Content.ReadAsStringAsync();
+                            string logResponseString =
+                                $"{LoggingUtils.GetCallerName()} Response - Status Code: [{responseObject.StatusCode}] - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId}";
+
+                            if (
+                                responseObject.StatusCode == HttpStatusCode.RequestTimeout
+                                || responseObject.StatusCode == HttpStatusCode.InternalServerError
+                                || responseObject.StatusCode == HttpStatusCode.BadGateway
+                                || responseObject.StatusCode == HttpStatusCode.ServiceUnavailable
+                                || responseObject.StatusCode == HttpStatusCode.GatewayTimeout
+                            )
+                            {
+                                logResponseString +=
+                                    $" | Failure response:\n{JsonConvert.SerializeObject(stringResponse)}";
+                                _logger.LogInformation(logResponseString);
+                                _logger.LogInformation(
+                                    $"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}]  | Trace ID: {traceId} | Transaction ID: {transactionId} | Sleeping for 2500ms before Querying Again | Count: {i + 1}"
+                                );
+                                dto.PrequalResponse = stringResponse;
+                                dto.Status = "failed";
+                                Thread.Sleep(2500);
+
+                                continue;
                             }
                             else
                             {
-                                dto.PrequalResponse = stringResponse;
-                                dto.Status = "failed";
-                                logResponseString +=
-                                    $" | Failure response:\n{JsonConvert.SerializeObject(stringResponse)}";
+                                if (responseObject.StatusCode == HttpStatusCode.OK)
+                                {
+                                    attResponse =
+                                        JsonConvert.DeserializeObject<ATTV2.SuccessPrequalResponse>(
+                                            stringResponse
+                                        );
+                                    dto.PrequalResponse = attResponse;
+                                    dto.Status = "success";
+                                }
+                                else
+                                {
+                                    dto.PrequalResponse = stringResponse;
+                                    dto.Status = "failed";
+                                    logResponseString +=
+                                        $" | Failure response:\n{JsonConvert.SerializeObject(stringResponse)}";
+                                }
+
+                                _logger.LogInformation(logResponseString);
+                                break;
                             }
-
-                            _logger.LogInformation(logResponseString);
-                            break;
                         }
-                    }
-                    catch (Exception ex)
-                    {
-                        APM.spanCaptureException(childSpan, ex);
+                        catch (Exception ex)
+                        {
+                            APM.spanCaptureException(childSpan, ex);
 
-                        if (
-                            StringHelper.CompareString(
-                                ex.Message,
-                                "copying content to a stream",
-                                StringHelper.ComparisonType.Contains
+                            if (
+                                StringHelper.CompareString(
+                                    ex.Message,
+                                    "copying content to a stream",
+                                    StringHelper.ComparisonType.Contains
+                                )
                             )
-                        )
-                        {
-                            _logger.LogInformation(
-                                $"{LoggingUtils.GetCallerName()} Connection Closed Early - Error: {ex.Message} - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId}"
-                            );
-                            _logger.LogInformation(
-                                $"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}] | Sleeping for 2500ms before Querying Again | Count: {i + 1}"
-                            );
-                            dto.Status = "failed";
-                            Thread.Sleep(2500);
+                            {
+                                _logger.LogInformation(
+                                    $"{LoggingUtils.GetCallerName()} Connection Closed Early - Error: {ex.Message} - QLP ID: [{quoteLocationProductId}] | Trace ID: {traceId} | Transaction ID: {transactionId}"
+                                );
+                                _logger.LogInformation(
+                                    $"{LoggingUtils.GetCallerName()} - QLP ID: [{quoteLocationProductId}] | Sleeping for 2500ms before Querying Again | Count: {i + 1}"
+                                );
+                                dto.Status = "failed";
+                                Thread.Sleep(2500);
 
-                            continue;
-                        }
-                        else
-                        {
-                            throw;
+                                continue;
+                            }
+                            else
+                            {
+                                throw;
+                            }
                         }
                     }
                 }
 
+                _logger.LogInformation(
+                    "EbondedCarrierService:QueryATTV2Prequal -  Response for QuoteRequestLocationProductId - "
+                        + quoteLocationProductId
+                        + " recieved from "
+                        + (string.IsNullOrEmpty(cachedAttV2Response) ? "API" : "Cache(database)")
+                        + " - "
+                        + JsonConvert.SerializeObject(attResponse)
+                );
+
                 (DataTable mainResponse, DataTable alternateAddresses) = ATTV2ResponseMapper(
                     attResponse,
                     requestId,
-                    quoteLocationProductId
+                    quoteLocationProductId,
+                    out bool saveResponseToCache
                 );
 
                 if (
@@ -7098,6 +7470,17 @@ namespace EbondedCarrier.Services
                         alternateAddresses,
                         isATTV2: true
                     );
+
+                    if (string.IsNullOrEmpty(cachedAttV2Response) && saveResponseToCache)
+                    {
+                        _ebondedCarrierRepository.SaveApiResponseToCache(
+                            quoteLocationProductId,
+                            JsonConvert.SerializeObject(prequalRequest),
+                            JsonConvert.SerializeObject(attResponse),
+                            "ATTV2",
+                            standardizedAddress
+                        );
+                    }
                 }
                 else if (
                     !isCallFromController
@@ -7170,15 +7553,18 @@ namespace EbondedCarrier.Services
         /// <param name="QuoteLocationProductID">The Product Quote Location ID</param>
         /// <param name="altAddressIn">Alternate Addresses to add in</param>
         /// <param name="altAddressOut">Alternate addresses that returns the final alternate addresses to be saved to the database</param>
+        /// <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
         /// <returns>The VerizonV2Prequal DataTable</returns>
         public DataTable VerizonV2ResponseMapper(
             VerizonV2Response verizonResponse,
             int RequestID,
             int QuoteLocationProductID,
             DataTable altAddressIn,
-            out DataTable altAddressOut
+            out DataTable altAddressOut,
+            out bool saveResponseToCache
         )
         {
+            saveResponseToCache = true;
             altAddressOut = _ebondedCarrierRepository.AlternateAddress();
             DataTable verizonResponseTable = _ebondedCarrierRepository.VerizonV2Reponse();
             DataRow responseRow = verizonResponseTable.NewRow();
@@ -7501,6 +7887,21 @@ namespace EbondedCarrier.Services
                 verizonResponseTable.Rows.Add(responseRow);
             }
 
+            if (verizonResponseTable?.Rows?.Count > 0)
+            {
+                if (
+                    verizonResponseTable
+                        .AsEnumerable()
+                        .Any(row => row.Field<bool>("PrequalStatus") == false)
+                )
+                {
+                    saveResponseToCache = false;
+                }
+            }
+            else
+            {
+                saveResponseToCache = false;
+            }
             return verizonResponseTable;
         }
 
@@ -8386,14 +8787,17 @@ namespace EbondedCarrier.Services
         /// <param name="prequalResponse">ATT V2 Wholesale API Response</param>
         /// <param name="requestId">The Request ID</param>
         /// <param name="quoteLocationProductId">The id of the Quote Location Product</param>
+        /// <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
         /// <returns>2 DataTables for the Main Response and any Alternate Addresses</returns>
         public (DataTable, DataTable) ATTV2ResponseMapper(
             ATTV2.SuccessPrequalResponse prequalResponse,
             int requestId,
-            int quoteLocationProductId
+            int quoteLocationProductId,
+            out bool saveResponseToCache
         )
         {
             #region ATT Response Mapping
+            saveResponseToCache = true;
             // Main Address fields
             string submittedStreetaddress = string.Empty;
             string houseNumber = string.Empty;
@@ -9044,6 +9448,21 @@ namespace EbondedCarrier.Services
             }
             #endregion
 
+            if (responseTable?.Rows?.Count > 0)
+            {
+                if (
+                    responseTable
+                        .AsEnumerable()
+                        .Any(row => row.Field<bool>("PrequalStatus") == false)
+                )
+                {
+                    saveResponseToCache = false;
+                }
+            }
+            else
+            {
+                saveResponseToCache = false;
+            }
             return (responseTable, alternateAddressTable);
         }
         #endregion
@@ -9088,6 +9507,7 @@ namespace EbondedCarrier.Services
         /// <param name="spectrumPrequalReponse">The channelPartnerCoaxCheckResponse object containing the Spectrum prequalification response.</param>
         /// <param name="RequestID">The unique identifier for the request.</param>
         /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+        /// <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
         /// <returns>A DataTable object containing the mapped Spectrum prequalification response data.</returns>
         /// <remarks>
         /// This function takes a Spectrum prequalification response and maps its data to a new DataTable object.
@@ -9098,9 +9518,11 @@ namespace EbondedCarrier.Services
         private DataTable SpectrumResponseMapper(
             channelPartnerCoaxCheckResponse spectrumPrequalReponse,
             int RequestID,
-            int QuoteLocationProductID
+            int QuoteLocationProductID,
+            out bool saveResponseToCache
         )
         {
+            saveResponseToCache = true;
             DataTable dt = _ebondedCarrierRepository.SpectrumResponse();
             DataRow dr = dt.NewRow();
 
@@ -9187,6 +9609,27 @@ namespace EbondedCarrier.Services
 
             dt.Rows.Add(dr);
 
+            if (dt?.Rows?.Count > 0)
+            {
+                if (
+                    dt.AsEnumerable()
+                        .Any(row =>
+                            StringHelper.CompareString(
+                                row.Field<string>("PrequalMappedStatus")?.ToLower(),
+                                "Failed",
+                                StringHelper.ComparisonType.Equals
+                            )
+                        )
+                )
+                {
+                    saveResponseToCache = false;
+                }
+            }
+            else
+            {
+                saveResponseToCache = false;
+            }
+
             return dt;
         }
 
@@ -9225,6 +9668,7 @@ namespace EbondedCarrier.Services
         /// <param name="LumenPrequalReponse">The Lumen prequal response object containing the prequalification data.</param>
         /// <param name="RequestID">The unique identifier for the request.</param>
         /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+        /// <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
         /// <returns>A DataTable containing the mapped data from the Lumen prequal response for Brightspeed.</returns>
         /// <remarks>
         /// This function processes the Lumen prequal response and maps the relevant data to a DataTable with the necessary fields for Brightspeed.
@@ -9234,7 +9678,8 @@ namespace EbondedCarrier.Services
         public DataTable BrightspeedResponseMapper(
             LSR_PO_RESP LumenPrequalReponse,
             int RequestID,
-            int QuoteLocationProductID
+            int QuoteLocationProductID,
+            out bool saveResponseToCache
         )
         {
             DataTable dt = _ebondedCarrierRepository.LumenResponse();
@@ -9243,6 +9688,7 @@ namespace EbondedCarrier.Services
             string currProduct = "";
             string copperFastestDownload = "0";
             string currentDownload = "";
+            saveResponseToCache = false;
 
             if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP != null)
             {
@@ -9490,6 +9936,27 @@ namespace EbondedCarrier.Services
                 dr["GraniteSpeed"] = "";
                 dr["GraniteSpeedUnit"] = "";
                 dt.Rows.Add(dr);
+            }
+
+            if (dt?.Rows?.Count > 0)
+            {
+                if (
+                    dt.AsEnumerable()
+                        .Any(row =>
+                            StringHelper.CompareString(
+                                row.Field<string>("PrequalStatus")?.ToLower(),
+                                "Failed",
+                                StringHelper.ComparisonType.Equals
+                            )
+                        )
+                )
+                {
+                    saveResponseToCache = false;
+                }
+            }
+            else
+            {
+                saveResponseToCache = false;
             }
 
             return dt;
@@ -10271,6 +10738,7 @@ namespace EbondedCarrier.Services
         /// <param name="FrontierPrequalReponse">The Frontier prequalification response object.</param>
         /// <param name="RequestID">The unique identifier for the request.</param>
         /// <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+        /// <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
         /// <returns>A DataTable containing the mapped Frontier prequalification response data.</returns>
         /// <remarks>
         /// This function takes a Frontier prequalification response object, a request ID, and a quote location product ID as input parameters.
@@ -10280,11 +10748,13 @@ namespace EbondedCarrier.Services
         public DataTable FrontierResponseMapper(
             localserviceporesponseLoopqualificationdslresponse FrontierPrequalReponse,
             int RequestID,
-            int QuoteLocationProductID
+            int QuoteLocationProductID,
+            out bool saveResponseToCache
         )
         {
             DataTable dt = _ebondedCarrierRepository.FrontierResponse();
             DataRow dr = dt.NewRow();
+            saveResponseToCache = true;
 
             string Carrier = "FRONTIER/FRONTIER EAST/FRONTIER WEST";
 
@@ -10544,6 +11014,27 @@ namespace EbondedCarrier.Services
                 }
             }
 
+            if (dt?.Rows?.Count > 0)
+            {
+                if (
+                    dt.AsEnumerable()
+                        .Any(row =>
+                            StringHelper.CompareString(
+                                row.Field<string>("PrequalStatus")?.ToLower(),
+                                "Failed",
+                                StringHelper.ComparisonType.Equals
+                            )
+                        )
+                )
+                {
+                    saveResponseToCache = false;
+                }
+            }
+            else
+            {
+                saveResponseToCache = false;
+            }
+
             return dt;
         }
 
@@ -10795,6 +11286,7 @@ namespace EbondedCarrier.Services
         {
             DataTable dt = _ebondedCarrierRepository.WindstreamResponse();
             DataRow dr = dt.NewRow();
+            saveResponseToCache = false;
 
             if (Response.Status == "ERROR" || Response.Status.ToUpper() == "FAIL")
             {

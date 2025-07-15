@@ -218,6 +218,7 @@ namespace ServiceAvailabilityAPI.Services
                                     () =>
                                         _ebondedCarrierService.QueryComcastPrequal(
                                             location,
+                                            standardizedAddress,
                                             productId,
                                             SourceType
                                         )
@@ -235,6 +236,7 @@ namespace ServiceAvailabilityAPI.Services
 
                                     cc_result = await _ebondedCarrierService.QuerySpectrumPrequal(
                                         location,
+                                        standardizedAddress,
                                         productId
                                     );
 

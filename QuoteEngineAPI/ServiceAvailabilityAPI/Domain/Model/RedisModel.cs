@@ -45,6 +45,14 @@ namespace Domain.Model
                 case string API
                                 when StringHelper.CompareString(
                                     API,
+                                    RedisEnums.Databases.ATTV2.ToString(),
+                                    StringHelper.ComparisonType.Equals
+                                ):
+                    currentDatabase = RedisEnums.Databases.ATTV2;
+                    break;
+                case string API
+                                when StringHelper.CompareString(
+                                    API,
                                     RedisEnums.Databases.BRIGHTSPEED.ToString(),
                                     StringHelper.ComparisonType.Equals
                                 ):
@@ -207,7 +215,7 @@ namespace Domain.Model
         /// </summary>
         public enum Databases
         {
-            ATT,
+            ATT,            
             BRIGHTSPEED,
             COMCAST,
             FRONTIER,
@@ -216,6 +224,7 @@ namespace Domain.Model
             VERIZON,
             VERIZONV2,
             WINDSTREAM,
+            ATTV2,
             NoCarrier
         }
     }
