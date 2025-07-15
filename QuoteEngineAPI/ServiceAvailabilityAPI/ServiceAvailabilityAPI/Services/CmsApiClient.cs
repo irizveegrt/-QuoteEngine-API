@@ -106,7 +106,7 @@ namespace NetworkIntelligence.Services
                     .AddHeader("Content-Type", "application/json")
                     .AddJsonBody(jsonElement);
 
-                _logger.LogInformation("CMS Request JSON {0}", jsonElement.ToString());
+                _logger.LogInformation($"CMS Request JSON {jsonElement.RootElement}");
 
                 var responseJson = (await restClient.ExecuteAsync(restRequest)).Content;
 

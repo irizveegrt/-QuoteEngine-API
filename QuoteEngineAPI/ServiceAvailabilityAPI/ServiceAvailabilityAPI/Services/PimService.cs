@@ -180,7 +180,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 _logger.LogInformation(
                     "Pim Request JSON  {0}",
-                    _pimRequestBodyJsonElement.ToString()
+                    _pimRequestBodyJsonElement.RootElement.ToString()
                 );
 
                 var pimClient = new RestClient(_config.PIMAPIConfig.PimBaseUrl);
