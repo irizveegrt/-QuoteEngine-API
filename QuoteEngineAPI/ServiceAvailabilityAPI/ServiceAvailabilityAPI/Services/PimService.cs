@@ -188,7 +188,7 @@ namespace ServiceAvailabilityAPI.Services
                     .AddHeader("Authorization", "Bearer " + access_token)
                     .AddHeader("Content-Type", "application/json")
                     .AddJsonBody(_pimRequestBodyJsonElement);
-                //pimRequest.Timeout = 120000;
+                pimRequest.Timeout = TimeSpan.FromSeconds(120);
                 pimResponse = await pimClient.PostAsync<PimResponse>(pimRequest);
 
                 if (filterByAvailability && !string.IsNullOrEmpty(businessUnit))
