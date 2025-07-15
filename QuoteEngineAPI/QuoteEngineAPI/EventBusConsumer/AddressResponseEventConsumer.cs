@@ -1051,7 +1051,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                         foreach (var item in quoteServicableDbContext_Equp)
                         {
                             ServiceAvailabilityRequestEvent _objPublish =
-                                new()
+                                new ServiceAvailabilityRequestEvent()
                                 {
                                     QuoteRequestId = item.QuoteRequestID,
                                     CompanyID = item.CompanyID,

@@ -1616,7 +1616,7 @@
             The Currency for the Quote: USD or CAD
             </summary>
         </member>
-        <member name="F:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.Product">
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.Product">
             <summary>
             Represents the product associated with the quote request.
             </summary>
