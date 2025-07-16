@@ -3553,6 +3553,8 @@ namespace EbondedCarrier.Services
                 localserviceporesponse FrontierResponse = new localserviceporesponse();
                 FrontierSoapHeader.SecurityHeader securityHeader = securityHeader =
                     FrontierHeaderSecurity();
+                bool isSuccess = false;
+                string formattedResponseXml = "";
 
                 if (!string.IsNullOrEmpty(cachedFrontierResponse))
                 {
@@ -3560,6 +3562,7 @@ namespace EbondedCarrier.Services
                     _logger.LogInformation(
                         $"Frontier Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}]."
                     );
+                    isSuccess = true;
                 }
 
                 if (string.IsNullOrEmpty(cachedFrontierResponse))
@@ -3581,7 +3584,6 @@ namespace EbondedCarrier.Services
                     string formattedRequestXml = FormatXmlForLogging(
                         Serializer.SerializeToXmlString(lsr)
                     );
-                    string formattedResponseXml = "";
 
                     _logger.LogInformation(
                         $"{LoggingUtils.GetCallerName()} - Request for QuoteRequestLocationProductId - {quoteRequestLocationProductId} - {formattedRequestXml}"
@@ -3612,7 +3614,6 @@ namespace EbondedCarrier.Services
                         binding.Security.Transport.ClientCredentialType =
                             HttpClientCredentialType.Certificate;
 
-                        bool isSuccess = false;
                         int retryCount = 0;
                         while (!isSuccess && retryCount < 5)
                         {
@@ -3712,18 +3713,25 @@ namespace EbondedCarrier.Services
                         dto.Status = "failed";
                         return dto;
                     }
-
-                    formattedResponseXml = FormatXmlForLogging(result);
                 }
 
-                _logger.LogInformation(
-                    "EbondedCarrierService:QueryFrontierPrequal -  Response for QuoteRequestLocationProductId - "
-                        + quoteRequestLocationProductId
-                        + " recieved from "
-                        + (string.IsNullOrEmpty(cachedFrontierResponse) ? "API" : "Cache(database)")
-                        + " - "
-                        + result
-                );
+                if (isSuccess)
+                {
+                    formattedResponseXml = FormatXmlForLogging(result);
+
+                    _logger.LogInformation(
+                        "EbondedCarrierService:QueryFrontierPrequal -  Response for QuoteRequestLocationProductId - "
+                            + quoteRequestLocationProductId
+                            + " recieved from "
+                            + (
+                                string.IsNullOrEmpty(cachedFrontierResponse)
+                                    ? "API"
+                                    : "Cache(database)"
+                            )
+                            + " - "
+                            + result
+                    );
+                }
 
                 FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(
                     result
@@ -4128,14 +4136,9 @@ namespace EbondedCarrier.Services
 
                 if (HelperClass.IsValidJson(responseWS))
                 {
-                    if (
-                        responseWS.Contains("error")
-                        || responseWS.Contains("ERROR")
-                        || responseWS.ToUpper().Contains("FAIL")
-                    )
-                        responseWS = responseWS
-                            .Replace("[]", "{}")
-                            .Replace("\"addressInfo\":{}", "\"addressInfo\":[]");
+                    responseWS = responseWS
+                        .Replace("[]", "{}")
+                        .Replace("\"addressInfo\":{}", "\"addressInfo\":[]");
                     windstreamResponse =
                         JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(
                             responseWS
@@ -11353,26 +11356,29 @@ namespace EbondedCarrier.Services
                 dr["maximumUploadSpeed"] = Response.Qualification.MaxBandwidth;
                 dr["Chipset"] = Response.Qualification.Chipset;
 
-                dr["Address"] =
-                    Response.AddressInfo[0].Sano.ToString()
-                    + " "
-                    + Response.AddressInfo[0].Sasn.ToString()
-                    + " "
-                    + Response.AddressInfo[0].Sath?.ToString();
-                dr["streetPrefix"] =
-                    Response.AddressInfo[0].Sasd != null
-                        ? Response.AddressInfo[0].Sasd.ToString()
-                        : "";
-                dr["StreetNumber"] = Response.AddressInfo[0].Sano;
-                dr["streetName"] = Response.AddressInfo[0].Sasn;
-                dr["streeType"] = Response.AddressInfo[0].Sath;
-                dr["streetSuffix"] =
-                    Response.AddressInfo[0].Sass != null
-                        ? Response.AddressInfo[0].Sass.ToString()
-                        : "";
-                dr["City"] = Response.AddressInfo[0].City.ToString();
-                dr["State"] = Response.AddressInfo[0].State.ToString();
-                dr["ZipCode"] = Response.AddressInfo[0].Zip.ToString();
+                if (Response.AddressInfo.Length > 0)
+                {
+                    dr["Address"] =
+                        Response.AddressInfo[0]?.Sano?.ToString()
+                        + " "
+                        + Response.AddressInfo[0]?.Sasn?.ToString()
+                        + " "
+                        + Response.AddressInfo[0]?.Sath?.ToString();
+                    dr["streetPrefix"] =
+                        Response.AddressInfo[0].Sasd != null
+                            ? Response.AddressInfo[0].Sasd.ToString()
+                            : "";
+                    dr["StreetNumber"] = Response.AddressInfo[0]?.Sano;
+                    dr["streetName"] = Response.AddressInfo[0]?.Sasn;
+                    dr["streeType"] = Response.AddressInfo[0]?.Sath;
+                    dr["streetSuffix"] =
+                        Response.AddressInfo[0].Sass != null
+                            ? Response.AddressInfo[0].Sass.ToString()
+                            : "";
+                    dr["City"] = Response.AddressInfo[0]?.City?.ToString();
+                    dr["State"] = Response.AddressInfo[0]?.State?.ToString();
+                    dr["ZipCode"] = Response.AddressInfo[0]?.Zip?.ToString();
+                }
 
                 if (Response.Price != null)
                 {
