@@ -74,7 +74,7 @@ namespace ServiceAvailabilityAPI.Controllers
         /// <returns></returns>
         /// <remarks>
         /// This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
-        /// The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
+        /// The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 60 seconds.
         /// </remarks>
         [HttpPost("CallNetworkIntelligenceDirectAPIv6")]
         public async Task<object> CallNetworkIntelligenceDirectAPIv6(
@@ -85,7 +85,7 @@ namespace ServiceAvailabilityAPI.Controllers
             {
                 FollowRedirects = true,
                 ThrowOnAnyError = true,
-                //Timeout = 15000,
+                Timeout = TimeSpan.FromSeconds(60),
             };
 
             var requestUrl = _networkIntelligenceService.StreetAddressToUrl(
@@ -119,7 +119,7 @@ namespace ServiceAvailabilityAPI.Controllers
         /// <returns></returns>
         /// <remarks>
         /// This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
-        /// The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
+        /// The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 60 seconds.
         /// </remarks>
         [HttpPost("CallBuildingDirectAPIv5")]
         public async Task<object> CallBuildingDirectAPIv5(
@@ -141,7 +141,7 @@ namespace ServiceAvailabilityAPI.Controllers
             RestRequest request = new RestRequest(requestUrl, Method.Get);
             request.AddHeader("Accept", "application/json;odata=verbose");
             request.AddHeader("Body", string.Empty);
-            //request.Timeout = 120000;
+            request.Timeout = TimeSpan.FromSeconds(60);
 
             var restResponse = await client.ExecuteAsync(request);
             string responseJson = restResponse.Content;
