@@ -11356,7 +11356,7 @@ namespace EbondedCarrier.Services
                 dr["maximumUploadSpeed"] = Response.Qualification.MaxBandwidth;
                 dr["Chipset"] = Response.Qualification.Chipset;
 
-                if (Response.AddressInfo.Length > 0)
+                if (Response.AddressInfo.Length >  0)
                 {
                     dr["Address"] =
                         Response.AddressInfo[0]?.Sano?.ToString()
