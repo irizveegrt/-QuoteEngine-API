@@ -11305,25 +11305,25 @@ namespace EbondedCarrier.Services
                 if (Response.AddressInfo.Length > 0)
                 {
                     dr["Address"] =
-                        Response.AddressInfo[0].Sano.ToString()
+                        Response.AddressInfo[0]?.Sano?.ToString()
                         + " "
-                        + Response.AddressInfo[0].Sasn.ToString()
+                        + Response.AddressInfo[0]?.Sasn?.ToString()
                         + " "
-                        + Response.AddressInfo[0].Sath.ToString();
+                        + Response.AddressInfo[0]?.Sath?.ToString();
                     dr["streetPrefix"] =
-                        Response.AddressInfo[0].Sasd != null
+                        Response.AddressInfo[0]?.Sasd != null
                             ? Response.AddressInfo[0].Sasd.ToString()
                             : "";
-                    dr["StreetNumber"] = Response.AddressInfo[0].Sano;
-                    dr["streetName"] = Response.AddressInfo[0].Sasn;
-                    dr["streeType"] = Response.AddressInfo[0].Sath;
+                    dr["StreetNumber"] = Response.AddressInfo[0]?.Sano;
+                    dr["streetName"] = Response.AddressInfo[0]?.Sasn;
+                    dr["streeType"] = Response.AddressInfo[0]?.Sath;
                     dr["streetSuffix"] =
-                        Response.AddressInfo[0].Sass != null
+                        Response.AddressInfo[0]?.Sass != null
                             ? Response.AddressInfo[0].Sass.ToString()
                             : "";
-                    dr["City"] = Response.AddressInfo[0].City.ToString();
-                    dr["State"] = Response.AddressInfo[0].State.ToString();
-                    dr["ZipCode"] = Response.AddressInfo[0].Zip.ToString();
+                    dr["City"] = Response.AddressInfo[0]?.City?.ToString();
+                    dr["State"] = Response.AddressInfo[0]?.State?.ToString();
+                    dr["ZipCode"] = Response.AddressInfo[0]?.Zip?.ToString();
                 }
                 dr["PriceDescription"] = "";
                 dr["PriceTier"] = "";
@@ -11365,14 +11365,14 @@ namespace EbondedCarrier.Services
                         + " "
                         + Response.AddressInfo[0]?.Sath?.ToString();
                     dr["streetPrefix"] =
-                        Response.AddressInfo[0].Sasd != null
+                        Response.AddressInfo[0]?.Sasd != null
                             ? Response.AddressInfo[0].Sasd.ToString()
                             : "";
                     dr["StreetNumber"] = Response.AddressInfo[0]?.Sano;
                     dr["streetName"] = Response.AddressInfo[0]?.Sasn;
                     dr["streeType"] = Response.AddressInfo[0]?.Sath;
                     dr["streetSuffix"] =
-                        Response.AddressInfo[0].Sass != null
+                        Response.AddressInfo[0]?.Sass != null
                             ? Response.AddressInfo[0].Sass.ToString()
                             : "";
                     dr["City"] = Response.AddressInfo[0]?.City?.ToString();
