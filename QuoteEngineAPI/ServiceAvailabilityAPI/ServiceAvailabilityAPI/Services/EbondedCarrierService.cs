@@ -375,9 +375,7 @@ namespace EbondedCarrier.Services
 
             _logger.LogInformation(
                 "EbondedCarrierService:QueryComcastPrequal - " + quoteRequestLocationProductId
-            );
-
-            await _comcastPool.WaitAsync();
+            );            
 
             try
             {
@@ -410,6 +408,7 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedComcastResponse))
                 {
+                    await _comcastPool.WaitAsync();
                     PrequalifyOrderRequestType comcastRequest = new PrequalifyOrderRequestType();
 
                     // Add AuthToken and URL
@@ -1079,8 +1078,6 @@ namespace EbondedCarrier.Services
             bool isCallFromController = false
         )
         {
-            await _verizonV2Pool.WaitAsync();
-
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("VerizonV2", "EbondedCarrier");
 
@@ -1130,6 +1127,7 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedVerizonV2Response))
                 {
+                    await _verizonV2Pool.WaitAsync();
                     Verizon.V2PrequalRequest verizonPrequalRequest = new Verizon.V2PrequalRequest();
                     Verizon.V2AddressInput initialAddressRequest;
 
@@ -2397,7 +2395,6 @@ namespace EbondedCarrier.Services
 
             try
             {
-                await _spectrumPool.WaitAsync();
                 // Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(
                     quoteRequestLocationProductId,
@@ -2435,6 +2432,7 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedSpectrumResponse))
                 {
+                    await _spectrumPool.WaitAsync();
                     SpectrumRequest = SpectrumRequestMapper(location);
 
                     var binding = new BasicHttpsBinding();
@@ -2797,8 +2795,6 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId
         )
         {
-            await _lumenBrightspeedPool.WaitAsync();
-
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Brightspeed", "EbondedCarrier");
 
@@ -2840,6 +2836,7 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedBrightspeedResponse))
                 {
+                    await _lumenBrightspeedPool.WaitAsync();
                     //get Access Token
                     AccessToken access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(
                         _config.LumenAPIConfig.TokenUrl,
@@ -3145,8 +3142,6 @@ namespace EbondedCarrier.Services
 
             try
             {
-                await _lumenBrightspeedPool.WaitAsync();
-
                 //Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(
                     quoteRequestLocationProductId,
@@ -3180,6 +3175,7 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedLumenResponse))
                 {
+                    await _lumenBrightspeedPool.WaitAsync();
                     AccessToken access_token = await GetLumenToken();
 
                     if (!string.IsNullOrEmpty(access_token.token))
@@ -3521,7 +3517,6 @@ namespace EbondedCarrier.Services
             int quoteRequestLocationProductId
         )
         {
-            await _frontierPool.WaitAsync();
             EbondedCarrierResponse dto = null;
             ISpan childSpan = APM.getChildSpan("Frontier", "EbondedCarrier");
 
@@ -3564,6 +3559,7 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedFrontierResponse))
                 {
+                    await _frontierPool.WaitAsync();
                     //Map request
                     localserviceporequestLoopqualificationdsl frontierRequest =
                         new localserviceporequestLoopqualificationdsl();
@@ -3982,8 +3978,6 @@ namespace EbondedCarrier.Services
 
             try
             {
-                await _windstreamPool.WaitAsync();
-
                 //Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(
                     quoteRequestLocationProductId,
@@ -4016,6 +4010,7 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedWindstreamResponse))
                 {
+                    await _windstreamPool.WaitAsync();
                     bool isSuccess = false;
                     int retryCount = 0;
                     EbondedCarrierRequest.Windstream.WindstreamRequest WSRequest =
@@ -7274,8 +7269,6 @@ namespace EbondedCarrier.Services
                     );
                 }
 
-                await _attPool.WaitAsync();
-
                 int requestId = 0;
                 if (!isCallFromController)
                 {
@@ -7308,6 +7301,7 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedAttV2Response) || isCallFromController)
                 {
+                    await _attPool.WaitAsync();
                     var client = new HttpClient();
                     client.DefaultRequestHeaders.Accept.Clear();
 

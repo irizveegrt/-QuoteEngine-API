@@ -6665,7 +6665,7 @@
             <returns></returns>
             <remarks>
             This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
-            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
+            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 60 seconds.
             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.CallBuildingDirectAPIv5(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
@@ -6676,7 +6676,7 @@
             <returns></returns>
             <remarks>
             This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
-            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
+            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 60 seconds.
             </remarks>
         </member>
         <member name="T:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController">
