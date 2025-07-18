@@ -186,18 +186,6 @@ namespace ServiceAvailabilityAPI.Services
                 List<Task<EbondedCarrierResponse>> carrierTasks =
                     new List<Task<EbondedCarrierResponse>>();
 
-                if (StringHelper.CompareString(SourceType, "Epik", StringHelper.ComparisonType.Contains))
-                {
-                    VendorMapping = VendorMapping.Where(x =>  
-                        StringHelper.CompareString(x.ProductType, "Epik", StringHelper.ComparisonType.Equals)
-                        && 
-                        (
-                            StringHelper.CompareString(x.GraniteVendor, "Comcast", StringHelper.ComparisonType.Equals)
-                            || StringHelper.CompareString(x.GraniteVendor, "Spectrum", StringHelper.ComparisonType.Equals)
-                        )
-                    ).ToList();
-                }
-
                 #region Build Requests
                 // Parallelized calls first
                 foreach (
@@ -218,7 +206,6 @@ namespace ServiceAvailabilityAPI.Services
                                     () =>
                                         _ebondedCarrierService.QueryComcastPrequal(
                                             location,
-                                            standardizedAddress,
                                             productId,
                                             SourceType
                                         )
@@ -236,7 +223,6 @@ namespace ServiceAvailabilityAPI.Services
 
                                     cc_result = await _ebondedCarrierService.QuerySpectrumPrequal(
                                         location,
-                                        standardizedAddress,
                                         productId
                                     );
 
