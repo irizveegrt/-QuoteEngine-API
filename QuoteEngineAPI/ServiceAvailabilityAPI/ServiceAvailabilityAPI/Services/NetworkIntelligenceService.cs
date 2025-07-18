@@ -210,6 +210,7 @@ namespace NetworkIntelligence.Services
 
                 RestResponse restResponse;
                 string responseJson = string.Empty;
+                
 
                 while (!isSuccess && cntRetry < 5)
                 {
@@ -246,9 +247,7 @@ namespace NetworkIntelligence.Services
                                 request.AddHeader("Body", string.Empty);
                                 request.Timeout = 120000;
 
-                                _logger.LogInformation(
-                                    $"{LoggingUtils.GetCallerName()}: QRL: [{quoteRequestLocationId}] | Retry Count {cntRetry} | Sleeping for 10s"
-                                );
+                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: QRL: [{quoteRequestLocationId}] | Retry Count {cntRetry} | Sleeping for 10s");
 
                                 Thread.Sleep(10000);
 
@@ -295,12 +294,12 @@ namespace NetworkIntelligence.Services
                         isSuccess = true;
                         break;
                     }
-                }
+                }                
 
                 if (string.IsNullOrEmpty(responseJson) && !isSuccess)
                 {
                     throw new Exception("Failed API call [" + requestUrl + "]");
-                }
+                }                    
 
                 dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(
                     responseJson,
@@ -621,20 +620,17 @@ namespace NetworkIntelligence.Services
                         if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
                         {
                             isSuccessful = true;
-                            dto.Message =
-                                "Received a successful response from Building Silver for the provided location.";
+                            dto.Message = "Received a successful response from Building Silver for the provided location.";
                         }
                         else if (restResult.StatusCode != System.Net.HttpStatusCode.NotFound)
                         {
                             cntRetry++;
-                            _logger.LogInformation(
-                                $"{LoggingUtils.GetCallerName()}: [{quoteRequestLocationId}] - Retry Count {cntRetry}"
-                            );
+                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: [{quoteRequestLocationId}] - Retry Count {cntRetry}");
 
                             request = new RestRequest(requestUrl, Method.Get);
                             request.AddHeader("Accept", "application/json;odata=verbose");
                             request.AddHeader("Body", string.Empty);
-                            request.Timeout = 120000;
+                            request.Timeout = 120000;                            
                         }
                         else
                         {
@@ -660,23 +656,12 @@ namespace NetworkIntelligence.Services
                                 _logger.LogInformation(bldingSilverResponseMessage);
                                 dto.Message = bldingSilverResponseMessage;
                                 dto.Status = "Fail";
-                                if (
-                                    StringHelper.CompareString(
-                                        productType,
-                                        "GRID-true",
-                                        StringHelper.ComparisonType.Equals
-                                    )
-                                    && StringHelper.CompareString(
-                                        accessType,
-                                        "BB",
-                                        StringHelper.ComparisonType.Equals
-                                    )
-                                    && oneIntake
-                                )
+                                if(StringHelper.CompareString(productType,"GRID-true",StringHelper.ComparisonType.Equals) && 
+                                    StringHelper.CompareString(accessType, "BB", StringHelper.ComparisonType.Equals) && 
+                                    oneIntake)
                                 {
-                                    dto.Body.results = new BuildingSilverApiResponseResult[1];
-                                    dto.Message =
-                                        "Building Silver returned a 404 - Not Found response for the specified location. Being a OneIntake Quote, processing will continue as forced prequalification.";
+                                    dto.Body.results = new BuildingSilverApiResponseResult[1];                                                                   
+                                    dto.Message = "Building Silver returned a 404 - Not Found response for the specified location. Being a OneIntake Quote, processing will continue as forced prequalification.";
                                     dto.Status = "Pass";
                                     isSuccessful = true;
 
@@ -685,23 +670,23 @@ namespace NetworkIntelligence.Services
                                     var result = new BuildingSilverApiResponseResult
                                     {
                                         provider = "GRANITE TELECOMMUNICATIONS LLC",
-                                        customField = new Customfield { locationstype = "" },
+                                        customField = new Customfield
+                                        {
+                                            locationstype = ""
+                                        },
                                         street = location.Street,
                                         city = location.City,
                                         state = location.State,
                                         postal = location.Zip,
                                         latitude = "0",
                                         longitude = "0",
-                                        buildingCategory = new[] { "" },
+                                        buildingCategory = new[] { "" }
                                     };
 
-                                    simulatedApiResponse.results =
-                                        new BuildingSilverApiResponseResult[1];
+                                    simulatedApiResponse.results = new BuildingSilverApiResponseResult[1];
                                     simulatedApiResponse.results[0] = result;
 
-                                    responseJson = JsonConvert.SerializeObject(
-                                        simulatedApiResponse
-                                    );
+                                    responseJson = JsonConvert.SerializeObject(simulatedApiResponse);
                                 }
                                 else
                                 {
@@ -737,7 +722,7 @@ namespace NetworkIntelligence.Services
                                     NullValueHandling = NullValueHandling.Ignore,
                                 }
                             );
-
+                        
                         dto.RequestId = requestId;
                         dto.QuoteRequestId = quoteRequestId;
                         dto.QuoteRequestLocationId = quoteRequestLocationId;
@@ -750,8 +735,8 @@ namespace NetworkIntelligence.Services
                                     ? await _broadbandRepository.SaveBuildingApiQueryResponse(
                                         dto,
                                         productType,
-                                        accessType: accessType,
-                                        oneIntake: oneIntake
+                                        accessType:accessType,
+                                        oneIntake:oneIntake
                                     )
                                     : false;
                             if (!success)
@@ -1364,6 +1349,30 @@ namespace NetworkIntelligence.Services
             return true;
         }
 
+        public async Task<bool> QueryBSAndDirect(
+            int quoteRequestId,
+            int quoteRequestLocationId,
+            List<int> quoteRequestLocationProductIds,
+            NetworkIntelligenceApiV6Location location
+        )
+        {
+            await QueryBuildingSilverApi(
+                quoteRequestId,
+                quoteRequestLocationId,
+                quoteRequestLocationProductIds,
+                location,
+                "BROADBAND"
+            );
+
+            await _carriersService.QueryEbondedVendors(
+                quoteRequestLocationId,
+                location,
+                "Broadband"
+            );
+
+            return true;
+        }
+
         /// <summary>
         /// Queries the Connect Base APIs, NetworkIntelligence and BuildingSilver,
         /// </summary>
@@ -1475,14 +1484,10 @@ namespace NetworkIntelligence.Services
                                 out quoteLocationProductID
                             )
                             && downloadSpeed.getSpeedInMbps() != 0
-                            && (
-                                uploadSpeed.getSpeedInMbps() != 0
-                                || StringHelper.CompareString(
-                                    locationProduct.Vendor,
-                                    "Granite Rural",
-                                    StringHelper.ComparisonType.Contains
-                                )
-                            )
+                            && ( 
+                                    uploadSpeed.getSpeedInMbps() != 0
+                                    || StringHelper.CompareString(locationProduct.Vendor, "Granite Rural", StringHelper.ComparisonType.Contains) 
+                                  )
                         )
                         {
                             ISpan childSpan = APM.getSpan("Update-Location-Product", "custom");

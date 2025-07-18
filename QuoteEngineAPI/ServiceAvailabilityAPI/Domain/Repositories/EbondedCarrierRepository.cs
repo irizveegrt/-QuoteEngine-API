@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.Specialized;
-using System.Data;
-using System.Data.SqlClient;
-using System.Threading.Tasks;
-using Dapper;
+﻿using Dapper;
 using Domain.Configuration;
 using Domain.Model;
 using Elastic.Apm.StackExchange.Redis;
@@ -12,6 +6,12 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ServiceAvailabilityAPI.Models;
 using StackExchange.Redis;
+using System;
+using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.Data;
+using System.Data.SqlClient;
+using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.Repositories
 {
@@ -54,6 +54,7 @@ namespace ServiceAvailabilityAPI.Repositories
             _databaseOptions = databaseOptions.Value;
             _config = config.CurrentValue;
             _logger = loggerFactory.CreateLogger<EbondedCarrierRepository>();
+
             redisConfig = new ConfigurationOptions
             {
                 AbortOnConnectFail = false,
@@ -1760,54 +1761,33 @@ namespace ServiceAvailabilityAPI.Repositories
             StandardizedAddress standardizedAddress
         )
         {
-            try
+            if (_config.RedisConfig.Enabled)
             {
-                if (_config.RedisConfig.Enabled)
+                var redis = ConnectionMultiplexer.Connect(redisConfig);
+                RedisModel redisModel = new RedisModel();
+                redis.UseElasticApm();
+
+                if (redis.IsConnected)
                 {
-                    _logger.LogInformation(
-                    $"{LoggingUtils.GetCallerName()}: Connecting to Redis for {quoteRequestLocationProductId}"
-                );
-                    var redis = ConnectionMultiplexer.Connect(redisConfig);
-                    RedisModel redisModel = new RedisModel();
-                    redis.UseElasticApm();
+                    redisModel.setCurrentDatabase(vendorName);
 
-                    if (redis.IsConnected)
+                    if (redisModel.currentDatabase != RedisEnums.Databases.NoCarrier)
                     {
-                        _logger.LogInformation(
-                            $"{LoggingUtils.GetCallerName()}: Connected to Redis for Vendor: {vendorName} | QLP ID: {quoteRequestLocationProductId}"
+                        var currentDatabase = redis.GetDatabase(
+                            ((int)redisModel.currentDatabase)
                         );
-                        redisModel.setCurrentDatabase(vendorName);
+                        DateTime currentDateTime = DateTime.Now;
+                        var expireTimeSpan = currentDateTime.AddDays(100) - currentDateTime;
 
-                        if (redisModel.currentDatabase != RedisEnums.Databases.NoCarrier)
-                        {
-                            var currentDatabase = redis.GetDatabase(((int)redisModel.currentDatabase));
-                            DateTime currentDateTime = DateTime.Now;
-                            var expireTimeSpan = currentDateTime.AddDays(100) - currentDateTime;
-                            _logger.LogInformation(
-                                $"{LoggingUtils.GetCallerName()}: Redis Setting Cache value for: {vendorName} | QLP ID: {quoteRequestLocationProductId}"
-                            );
-                            currentDatabase.StringSet(
-                                redisModel.GetAddressHaskKey(standardizedAddress),
-                                apiResponse,
-                                expireTimeSpan
-                            );
-                        }
-                        else
-                        {
-                            _logger.LogInformation(
-                                $"{LoggingUtils.GetCallerName()}: Redis Could not find Database: {vendorName} | QLP ID: {quoteRequestLocationProductId}"
-                            );
-                        }
-                        redis.Close();
+                        currentDatabase.StringSet(
+                            redisModel.GetAddressHaskKey(standardizedAddress),
+                            apiResponse,
+                            expireTimeSpan
+                        );
                     }
+                    redis.Close();
                 }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()}: Error interacting with Redis: {ex.Message}"
-                );
-            }
+            }            
 
             Task.Run(async () =>
             {
