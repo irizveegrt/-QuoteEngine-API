@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace QuoteEngineMonitor.Controllers
 {
-    [Authorize, Route("api/controller")]
+    [Authorize, Route("api/cache-management")]
     [ApiController]
     public class CacheManagementController : ControllerBase
     {
@@ -30,6 +30,7 @@ namespace QuoteEngineMonitor.Controllers
         {
             bool result = false;
 
+            // TODO
             var dbCache = await _carrierCachingRepository.RetrieveDatabaseCache();
             List<List<CarrierDatabaseCacheRecord>> apiResponses =
                     new List<List<CarrierDatabaseCacheRecord>>();
