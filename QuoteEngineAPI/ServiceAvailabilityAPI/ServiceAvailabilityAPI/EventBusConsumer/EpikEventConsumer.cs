@@ -203,7 +203,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             context.Message.QuoteRequestLocationId,
                             new List<int>(context.Message.QuoteRequestLocationProductId),
                             context.Message.Locations,
-                            productType: "Broadband"
+                            productType: "Epik"
                         );
 
                     await _networkIntelligenceService.QueryBuildingSilverApi(
