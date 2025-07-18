@@ -2214,7 +2214,7 @@ namespace ServiceAvailabilityAPI.Services
                     bool IsNotPIMProcessed = false;
 
                     _connectFiberResponseList = _connectFiberResponseList
-                        .DistinctBy(r => new { r.GraniteVendor, r.GraniteAccessType, r.GraniteProductGroup, r.GraniteProductAlias })
+                        .DistinctBy(r => (r.GraniteVendor.ToUpper(), r.GraniteAccessType.ToUpper(), r.GraniteProductGroup.ToUpper(), r.GraniteProductAlias.ToUpper()))
                         .ToList();
 
                     foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
@@ -3595,6 +3595,9 @@ namespace ServiceAvailabilityAPI.Services
                             foreach (var item in MorethanCarrier)
                                 _multipleRecords.Remove(item);
 
+                            foreach (var item in MorethanCarrier)
+                                pimResponseData.Remove(item);
+
                             bool blnExistsCarrierSpeedMatch = _multipleRecords.Exists(c =>
                                 c.downloadSpeedInKbps <= _CarrierMaxDownloadSpeedInKbps
                                 && c.uploadSpeedInKbps <= _CarrierMaxUploadSpeedInKbps
@@ -3610,25 +3613,28 @@ namespace ServiceAvailabilityAPI.Services
                                     .ToList();
                             }
 
-                            _multipleRecords = _multipleRecords.OrderByDescending(dw => dw.downloadSpeedInKbps)
-                                    .ThenByDescending(up => up.uploadSpeedInKbps).ToList();
+                            if (_CarrierMaxDownloadSpeedInKbps < A3DownloadSpeedInKbps && _CarrierMaxDownloadSpeedInKbps < A3DownloadSpeedInKbps)
+                            {
+                                _multipleRecords = _multipleRecords.OrderByDescending(dw => dw.downloadSpeedInKbps)
+                                        .ThenByDescending(up => up.uploadSpeedInKbps).ToList();
+                            }
+                            else
+                            {
+                                _multipleRecords = _multipleRecords.OrderBy(dw => dw.downloadSpeedInKbps)
+                                        .ThenBy(up => up.uploadSpeedInKbps).ToList();
+                            }
+                                
 
                             _recordFilteredBySpeed = _multipleRecords
                                 .Where(r =>
                                     r.downloadSpeedInKbps >= A3DownloadSpeedInKbps
                                     && r.uploadSpeedInKbps >= A3UploadSpeedInKbps
                                 )
-                                .GroupBy(data => data.callerQueryId)
-                                .Select(x => x.FirstOrDefault())
-                                .ToList()
                                 .FirstOrDefault();
                             if (_recordFilteredBySpeed == null)
                             {
                                 _recordFilteredBySpeed = _multipleRecords
-                                    .Where(r => r.downloadSpeedInKbps <= A3DownloadSpeedInKbps)
-                                    .GroupBy(data => data.callerQueryId)
-                                    .Select(x => x.FirstOrDefault())
-                                    .ToList()
+                                    .Where(r => r.downloadSpeedInKbps >= A3DownloadSpeedInKbps)
                                     .FirstOrDefault();
 
                                 //if No greater than or Equal found pick lowest closet rule : Worst Case
@@ -3636,9 +3642,6 @@ namespace ServiceAvailabilityAPI.Services
                                 {
                                     _recordFilteredBySpeed = _multipleRecords
                                         .Where(r => r.downloadSpeedInKbps < A3DownloadSpeedInKbps)
-                                        .GroupBy(data => data.callerQueryId)
-                                        .Select(x => x.FirstOrDefault())
-                                        .ToList()
                                         .FirstOrDefault();
                                 }
                             }
