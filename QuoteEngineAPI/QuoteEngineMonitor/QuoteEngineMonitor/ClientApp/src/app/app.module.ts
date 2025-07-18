@@ -19,6 +19,7 @@ import { QuoteModule } from './components/quote/quote.module';
 
 import { RouteEventsService } from './shared/services/route-events.service';
 import { ConnectBaseMappingModule } from './components/connectBaseMapping/connect-base-mapping.module';
+import { CacheManagementModule } from './components/cache-management/cache-management.module'
 
 @NgModule({
   declarations: [
@@ -42,7 +43,8 @@ import { ConnectBaseMappingModule } from './components/connectBaseMapping/connec
     HealthcheckModule,
     QuoteModule,
     MaterialModule,
-    ConnectBaseMappingModule
+    ConnectBaseMappingModule,
+    CacheManagementModule
   ],
   providers: [
     { provide: "BASE_API_URL", useValue: environment.apiUrl },    
