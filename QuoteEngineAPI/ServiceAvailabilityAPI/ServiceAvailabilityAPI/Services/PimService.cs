@@ -3403,6 +3403,106 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         #region Return Download Speeds matched with the lowest available upload speed and discard other speeds - For COX Only.
 
+                        #region Spectrum Symmetrical
+
+                        if (StringHelper.CompareString(connectedResponse.GraniteVendor, "Spectrum", StringHelper.ComparisonType.Contains))
+                        {
+                            List<PimProduct> relevantSpectrumRecords;
+                            if (StringHelper.CompareString(connectedResponse.GraniteProductDetail3, "SYMMETRICAL", StringHelper.ComparisonType.Equals))
+                            {
+                                // Only Symmetrical
+                                relevantSpectrumRecords = pimResponseData
+                                .Where(item =>
+                                    StringHelper.CompareString(
+                                        item.vendorName,
+                                        "Spectrum",
+                                        StringHelper.ComparisonType.Contains
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.frequency,
+                                        "Monthly",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productType,
+                                        "Service",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productDetail2,
+                                        "MONTHLY SERVICE",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && item.downloadSpeedInKbps > 0
+                                    && item.uploadSpeedInKbps > 0
+                                    && item.downloadSpeedInKbps == item.uploadSpeedInKbps
+                                )
+                                .ToList();
+                            }
+                            else
+                            {
+                                // Asymmetrical
+                                relevantSpectrumRecords = pimResponseData
+                                .Where(item =>
+                                    StringHelper.CompareString(
+                                        item.vendorName,
+                                        "Spectrum",
+                                        StringHelper.ComparisonType.Contains
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.frequency,
+                                        "Monthly",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productType,
+                                        "Service",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productDetail2,
+                                        "MONTHLY SERVICE",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && item.downloadSpeedInKbps > 0
+                                    && item.uploadSpeedInKbps > 0
+                                    && item.downloadSpeedInKbps != item.uploadSpeedInKbps
+                                )
+                                .ToList();
+                            }
+
+                            if (relevantSpectrumRecords.Count > 0)
+                            {
+                                pimResponseData.RemoveAll(item =>
+                                    StringHelper.CompareString(
+                                        item.vendorName,
+                                        "Spectrum",
+                                        StringHelper.ComparisonType.Contains
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.frequency,
+                                        "Monthly",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productType,
+                                        "Service",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        item.productDetail2,
+                                        "MONTHLY SERVICE",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && item.downloadSpeedInKbps > 0
+                                    && item.uploadSpeedInKbps > 0
+                                    && !relevantSpectrumRecords.Contains(item)
+                                );
+                            }
+                        }
+
+                        #endregion
+
                         // Step 1: Identify relevant speeds for "COX"
                         var relevantCoxRecords = pimResponseData
                             .Where(item =>
@@ -6987,7 +7087,6 @@ namespace ServiceAvailabilityAPI.Services
                         ProductDesc = "EPIK EDGE",
                         ProductDetail1 = "DID - DATA BUNDLE",
                         ProductCode = "EPIK-4-FIRE-0001",
-                        ContractTerm = _term,
                     }
                 );
 
