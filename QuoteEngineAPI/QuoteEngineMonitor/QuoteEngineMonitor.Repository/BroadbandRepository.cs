@@ -1,15 +1,16 @@
 ﻿#region Using
+using Dapper;
+using Domain.Model;
+using Elastic.Apm.Api;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using QuoteEngineMonitor.Model;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
-using Dapper;
-using Domain.Model;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using QuoteEngineMonitor.Model;
 
 #endregion
 
@@ -29,6 +30,95 @@ namespace QuoteEngineMonitor.Repository
         {
             _logger = logger;
             _databaseOptions = databaseOptions.Value;            
+        }
+
+        public async Task<List<CarrierDatabaseCacheRecord>> RetrieveDatabaseCache()
+        {
+            var p = new DynamicParameters();
+            ISpan span = APM.getSpan("RedisDatabase", "mssql");
+            var result = new List<CarrierDatabaseCacheRecord>();
+
+            try
+            {
+                p.Add(
+                    "@AppCorrelationID",
+                    value: "",
+                    DbType.String,
+                    size: 100,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
+                    "@MachineName",
+                    value: "",
+                    DbType.String,
+                    size: 100,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
+                    "@ErrInfo",
+                    dbType: DbType.String,
+                    size: 4000,
+                    direction: ParameterDirection.Output
+                );
+                p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+                using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+                var results = await cnn.QueryAsync<CarrierDatabaseCacheRecord>(
+                    "Quoting.Cache.GetAllResponses",
+                    param: p,
+                    commandType: CommandType.StoredProcedure,
+                    commandTimeout: 600
+                );
+                ISpan childSpan = APM.getChildSpan("ReadingDatabase", "custom");
+
+                if (p.Get<dynamic>("@ReturnCode") != null)
+                {
+                    int errorCode = p.Get<int>("@ReturnCode");
+                    string errorInfo = p.Get<string>("@ErrInfo");
+                    if (errorCode != 0)
+                    {
+                        _logger.LogError(
+                            $"{LoggingUtils.GetCallerName()} (c2878817-8362-43d9-b261-6fd43599faa7): Error when getting Carrier Response from Database | Calling Cache.GetAllResponses: {errorInfo} Return Code: {errorCode}"
+                        );
+                    }
+                    APM.endSpan(childSpan);
+                    return null;
+                }
+                else
+                {
+                    // Remove older than 100 days
+                    result = results
+                        .Where(x =>
+                        {
+                            var difference = DateTime.Now - x.CreateDate;
+
+                            if ((int)difference.TotalDays < 100)
+                            {
+                                return true;
+                            }
+                            else
+                            {
+                                return false;
+                            }
+                        })
+                        .ToList();
+                    APM.endSpan(childSpan);
+                }
+            }
+            catch (Exception ex)
+            {
+                APM.spanCaptureException(span, ex);
+
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (b584ba4b-da43-4750-aa4a-6460f252ee52): Error when getting Carrier Response from Database | Exception: {ex.Message}"
+                );
+            }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
+            return result;
         }
 
         /// <summary>

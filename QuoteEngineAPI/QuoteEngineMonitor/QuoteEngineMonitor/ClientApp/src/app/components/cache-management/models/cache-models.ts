@@ -18,5 +18,4 @@ export interface IStandardizedAddress {
 export interface IDBCacheRecord extends IStandardizedAddress {
   API: string;
   CreatedDate: Date;
-  ApiResponse: string;
 }

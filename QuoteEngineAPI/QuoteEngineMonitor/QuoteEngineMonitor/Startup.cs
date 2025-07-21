@@ -1,5 +1,4 @@
 #region Using
-using Domain.Repositories;
 using MassTransit;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -97,7 +96,6 @@ namespace QuoteEngineMonitor
             services.AddScoped<EmployeeRepository>();
             services.AddScoped<QuoteRepository>();
             services.AddScoped<BroadbandRepository>();
-            services.AddScoped<CarrierCachingRepository>();
             services
                 .AddHealthChecksUI()
                 .AddSqlServerStorage(Configuration.GetConnectionString("QuotingConnectionString"));

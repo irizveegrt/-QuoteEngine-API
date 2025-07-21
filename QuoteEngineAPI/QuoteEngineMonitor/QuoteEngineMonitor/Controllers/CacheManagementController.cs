@@ -3,8 +3,10 @@ using Domain.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using QuoteEngineMonitor.Repository;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace QuoteEngineMonitor.Controllers
@@ -13,12 +15,12 @@ namespace QuoteEngineMonitor.Controllers
     [ApiController]
     public class CacheManagementController : ControllerBase
     {
-        private readonly CarrierCachingRepository _carrierCachingRepository;
+        private readonly BroadbandRepository _broadbandRepository;
 
         public CacheManagementController(
-            CarrierCachingRepository carrierCachingRepository
+            BroadbandRepository carrierCachingRepository
         ) { 
-            _carrierCachingRepository = carrierCachingRepository;
+            _broadbandRepository = carrierCachingRepository;
         }
 
         /// <summary>
@@ -26,17 +28,82 @@ namespace QuoteEngineMonitor.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("getCache")]
-        public async Task<bool> GetCache()
+        public async Task<string> GetCache()
         {
-            bool result = false;
-
             // TODO
-            var dbCache = await _carrierCachingRepository.RetrieveDatabaseCache();
-            List<List<CarrierDatabaseCacheRecord>> apiResponses =
-                    new List<List<CarrierDatabaseCacheRecord>>();
-            var distinctCarriers = dbCache.Select(x => x.API).Distinct().ToList();
+            var dbCache = await _broadbandRepository.RetrieveDatabaseCache();
+            var distinctAddress = dbCache.DistinctBy(x => 
+                (
+                    x.Address1,
+                    x.Address2,
+                    x.City,
+                    x.State,
+                    x.ZipCode,
+                    x.Country,
+                    x.CountryName,
+                    x.StreetName,
+                    x.StreetSuffix,
+                    x.SuiteName,
+                    x.SuiteNumber,
+                    x.PreDirection,
+                    x.PostDirection,
+                    x.AddressExtras
+                )
+            ).ToList();
 
-            return result;
+            distinctAddress.ForEach(address => {
+                var cacheRecords = dbCache.Where(z =>
+                    address.Address1 == z.Address1 &&
+                    address.Address2 == z.Address2 &&
+                    address.City == z.City &&
+                    address.State == z.State &&
+                    address.ZipCode == z.ZipCode &&
+                    address.Country == z.Country &&
+                    address.CountryName == z.CountryName &&
+                    address.StreetName == z.StreetName &&
+                    address.StreetSuffix == z.StreetSuffix &&
+                    address.SuiteName == z.SuiteName &&
+                    address.SuiteNumber == z.SuiteNumber &&
+                    address.PreDirection == z.PreDirection &&
+                    address.PostDirection == z.PostDirection &&
+                    address.AddressExtras == z.AddressExtras
+                ).DistinctBy(c => c.API).ToList();
+
+                /*
+                 * ATT -> ATT
+                 * 
+                 * ATT
+                 * Verizon
+                 * -> ATT, Verizon
+                 *
+                 * ATT
+                 * Verizon
+                 * Brightspeed
+                 * 
+                 * 
+                 */
+                if (cacheRecords.Count == 1)
+                {
+                    address.API = cacheRecords[0].API;
+                }
+                else if (cacheRecords.Count == 2)
+                {
+                    address.API = $"{cacheRecords[0].API}, {cacheRecords[1].API}";
+                }
+                else
+                {
+                    address.API = $"{cacheRecords[0].API}, ";
+
+                    for (var i = 1; i < cacheRecords.Count; i++)
+                    {
+                        address.API += $"{cacheRecords[i].API}, ";
+                    }
+
+                    address.API = address.API.Remove(address.API.Length - 2, 2);
+                }                    
+            });
+
+            return JsonSerializer.Serialize(distinctAddress);
         }
     }
 }
