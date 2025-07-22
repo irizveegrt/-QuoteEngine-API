@@ -4,6 +4,8 @@ import { MatTableDataSource } from '@angular/material/table';
 import { IDBCacheRecord } from '../models/cache-models';
 import { MatSort } from '@angular/material/sort';
 import { MatPaginator } from '@angular/material/paginator';
+import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
+import { CacheClearCarriersDialogComponent } from '../dialogs/cache-clear-carriers-dialog.component';
 
 @Component({
   selector: 'app-cache-management',
@@ -20,7 +22,10 @@ export class CacheManagementComponent implements OnInit {
   @ViewChild(MatSort) sort!: MatSort;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
-  constructor(private cacheManagementSerivce: CacheManagementService) {  }
+  constructor(
+    private cacheManagementSerivce: CacheManagementService,
+    private dialog: MatDialog,
+  ) { }
 
   ngOnInit(): void {
     this.fetchCacheDetails();
@@ -46,5 +51,17 @@ export class CacheManagementComponent implements OnInit {
     this.filterValue = (event.target as HTMLInputElement).value;
     
     this.cacheTableSource.filter = this.filterValue.trim().toLowerCase();
+  }
+
+  openClearCarriersDialog(dataRow: IDBCacheRecord) {
+    const dialogConfig = new MatDialogConfig();
+    dialogConfig.disableClose = false;
+    dialogConfig.data = { dataRow: dataRow };
+
+    const dialogRef = this.dialog.open(CacheClearCarriersDialogComponent, dialogConfig);
+
+    dialogRef.afterClosed().subscribe(() => {
+      console.log('Dialog Closed');
+    });
   }
 }

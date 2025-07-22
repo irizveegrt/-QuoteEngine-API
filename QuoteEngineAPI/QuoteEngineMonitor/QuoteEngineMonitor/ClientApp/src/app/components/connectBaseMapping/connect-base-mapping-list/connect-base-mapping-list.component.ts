@@ -197,7 +197,9 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
 
   openMappingDetailsDialog(dataRow: IConnectBaseMappingList, editMapping: boolean ) {
     const dialogConfig = new MatDialogConfig();
-    dialogConfig.disableClose = false; dialogConfig.autoFocus = false; dialogConfig.minWidth = dialogConfig.width = "1200px";
+    dialogConfig.disableClose = false;
+    dialogConfig.autoFocus = false;
+    dialogConfig.minWidth = dialogConfig.width = "1200px";
     dataRow.inactiveDate = dataRow.mappingInactiveDate;
     dialogConfig.data = {
       dataRow: dataRow,

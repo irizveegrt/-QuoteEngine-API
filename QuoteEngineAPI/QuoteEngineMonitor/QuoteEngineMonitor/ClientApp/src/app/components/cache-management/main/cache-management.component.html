@@ -50,9 +50,11 @@
             <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
             <mat-row *matRowDef="let row; columns: displayedColumns; let index=index; let even=even;"
                      [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
+                     (click)="openClearCarriersDialog(row)"
                      #tableRow></mat-row>
           </mat-table>
           <mat-paginator
+                         [disabled]="isLoading"
                          [pageSizeOptions]="[200, 500, 1000]"
                          [pageSize]="200"
                          aria-label="Select page"
