@@ -6,6 +6,7 @@ import { CacheClearCarriersDialogComponent } from './dialogs/cache-clear-carrier
 import { CacheManagementRoutingModule } from './cache-management-routing.module';
 import { CacheManagementService } from './cache-management-service.service';
 import { MaterialModule } from '../../material.module';
+import { FormsModule } from '@angular/forms';
 
 @NgModule({
   declarations: [
@@ -15,6 +16,7 @@ import { MaterialModule } from '../../material.module';
   imports: [
     CommonModule,
     BrowserModule,
+    FormsModule,
     CacheManagementRoutingModule,
     MaterialModule
   ],
