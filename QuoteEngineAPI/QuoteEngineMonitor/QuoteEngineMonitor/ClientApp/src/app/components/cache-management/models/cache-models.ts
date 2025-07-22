@@ -18,4 +18,10 @@ export interface IStandardizedAddress {
 export interface IDBCacheRecord extends IStandardizedAddress {
   API: string;
   CreatedDate: Date;
+  IsChecked: boolean;
+}
+
+export interface IClearCacheRecord {
+  Carrier: string;
+  IsChecked: boolean;
 }

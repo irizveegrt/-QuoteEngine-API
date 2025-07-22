@@ -2,7 +2,7 @@
 <div mat-dialog-content>
   <p>Choose the Carriers you would like to remove from the selected sites' caching.</p>
   <div class="check-container" *ngFor="let record of carriers">
-    <mat-checkbox>{{record}}</mat-checkbox>
+    <mat-checkbox [checked]="record.IsChecked">{{record.Carrier}}</mat-checkbox>
   </div>
   <button mat-button color="primary">Delete Caching</button>
   <button mat-button color="primary" (click)="close()">Cancel</button>

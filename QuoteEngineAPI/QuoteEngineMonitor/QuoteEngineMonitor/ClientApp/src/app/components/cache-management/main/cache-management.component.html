@@ -11,22 +11,33 @@
         <div class="mat-elevation-z10">
           <div class="filter-wrapper">
             <mat-form-field class="filter">
-            <mat-label>Filter</mat-label>
-              <input
-                matInput (keyup)="applyFilter($event)"
-                placeholder="Search Ebonded Carrier Cache"
-                autocomplete="off"
-                [value]="filterValue"
-                id="filterInput"
-                #filterInput
-                [disabled]="isLoading"
-                >
+              <mat-label>Filter</mat-label>
+              <input matInput
+                     (keyup)="applyFilter($event)"
+                     placeholder="Search Ebonded Carrier Cache"
+                     autocomplete="off"
+                     [value]="filterValue"
+                     id="filterInput"
+                     #filterInput
+                     [disabled]="isLoading">
             </mat-form-field>
+            <button
+                    mat-raised-button color="primary"
+                    style="float: right;"
+                    [disabled]="isLoading"
+                    (click)="openClearCarriersDialog()"
+             >
+              Clear Carriers
+            </button>
           </div>
           <ng-template [ngIf]="isLoading===true">
             <mat-progress-bar mode="indeterminate"></mat-progress-bar>
           </ng-template>
           <mat-table #table [dataSource]="cacheTableSource" matSort>
+            <ng-container matColumnDef="IsChecked">
+              <mat-header-cell *matHeaderCellDef mat-sort-header></mat-header-cell>
+              <mat-cell *matCellDef="let row"><mat-checkbox (click)="onCheckboxClick($event)" [checked]="(row.IsChecked)"></mat-checkbox></mat-cell>
+            </ng-container>
             <ng-container matColumnDef="Address1">
               <mat-header-cell *matHeaderCellDef mat-sort-header>Address 1</mat-header-cell>
               <mat-cell *matCellDef="let row">{{row.Address1}}</mat-cell>
@@ -50,7 +61,7 @@
             <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
             <mat-row *matRowDef="let row; columns: displayedColumns; let index=index; let even=even;"
                      [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
-                     (click)="openClearCarriersDialog(row)"
+                     (click)="onRowClick(row)"
                      #tableRow></mat-row>
           </mat-table>
           <mat-paginator

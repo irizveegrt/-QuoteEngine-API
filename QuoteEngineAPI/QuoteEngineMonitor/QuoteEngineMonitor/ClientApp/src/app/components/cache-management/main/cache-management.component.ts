@@ -5,6 +5,7 @@ import { IDBCacheRecord } from '../models/cache-models';
 import { MatSort } from '@angular/material/sort';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { CacheClearCarriersDialogComponent } from '../dialogs/cache-clear-carriers-dialog.component';
 
 @Component({
@@ -15,7 +16,8 @@ import { CacheClearCarriersDialogComponent } from '../dialogs/cache-clear-carrie
 export class CacheManagementComponent implements OnInit {
 
   cacheTableSource!: MatTableDataSource<IDBCacheRecord>;
-  displayedColumns: string[] = ['Address1', 'City', 'State', 'ZipCode', 'API'];
+  recordsToClear: IDBCacheRecord[] = [];
+  displayedColumns: string[] = ['IsChecked', 'Address1', 'City', 'State', 'ZipCode', 'API'];
   isLoading = false;
   filterValue = "";
 
@@ -25,6 +27,7 @@ export class CacheManagementComponent implements OnInit {
   constructor(
     private cacheManagementSerivce: CacheManagementService,
     private dialog: MatDialog,
+    private snackBar: MatSnackBar,
   ) { }
 
   ngOnInit(): void {
@@ -53,15 +56,42 @@ export class CacheManagementComponent implements OnInit {
     this.cacheTableSource.filter = this.filterValue.trim().toLowerCase();
   }
 
-  openClearCarriersDialog(dataRow: IDBCacheRecord) {
-    const dialogConfig = new MatDialogConfig();
-    dialogConfig.disableClose = false;
-    dialogConfig.data = { dataRow: dataRow };
+  onCheckboxClick(event: Event) {
+    event.preventDefault();
+  }
 
-    const dialogRef = this.dialog.open(CacheClearCarriersDialogComponent, dialogConfig);
+  onRowClick(dataRow: IDBCacheRecord) {
+    if (dataRow.IsChecked !== undefined) {
+      dataRow.IsChecked = !dataRow.IsChecked;
+    }
+    else {
+      dataRow.IsChecked = true;
+    }
 
-    dialogRef.afterClosed().subscribe(() => {
-      console.log('Dialog Closed');
-    });
+    if (dataRow.IsChecked === true) {
+      this.recordsToClear.push(dataRow);
+    }
+    else if (dataRow.IsChecked === false && this.recordsToClear.find(x => x === dataRow) !== undefined) {
+      this.recordsToClear = this.recordsToClear.filter(f => f !== dataRow);
+    }
+  }
+
+  openClearCarriersDialog() {
+    if (this.recordsToClear.length > 0) {
+      const dialogConfig = new MatDialogConfig();
+      dialogConfig.disableClose = false;
+      dialogConfig.data = { dataRows: this.recordsToClear };
+
+      const dialogRef = this.dialog.open(CacheClearCarriersDialogComponent, dialogConfig);
+
+      dialogRef.afterClosed().subscribe((response: any) => {
+        if (typeof response !== 'undefined') {
+          console.log('Dialog Closed with data');
+        }
+      });
+    }
+    else {
+      this.snackBar.open(`Please select a site(s) to clear.`, 'Dismiss');
+    }
   }
 }
