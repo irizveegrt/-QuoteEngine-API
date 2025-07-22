@@ -52,6 +52,12 @@
                      [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
                      #tableRow></mat-row>
           </mat-table>
+          <mat-paginator
+                         [pageSizeOptions]="[200, 500, 1000]"
+                         [pageSize]="200"
+                         aria-label="Select page"
+                         showFirstLastButtons>
+          </mat-paginator>
         </div>
       </div>
     </ng-template>

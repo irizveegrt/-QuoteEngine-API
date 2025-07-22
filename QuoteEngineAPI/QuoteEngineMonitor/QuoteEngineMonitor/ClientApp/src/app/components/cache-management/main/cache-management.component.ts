@@ -3,6 +3,7 @@ import { CacheManagementService } from '../cache-management-service.service';
 import { MatTableDataSource } from '@angular/material/table';
 import { IDBCacheRecord } from '../models/cache-models';
 import { MatSort } from '@angular/material/sort';
+import { MatPaginator } from '@angular/material/paginator';
 
 @Component({
   selector: 'app-cache-management',
@@ -17,8 +18,9 @@ export class CacheManagementComponent implements OnInit {
   filterValue = "";
 
   @ViewChild(MatSort) sort!: MatSort;
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
 
-  constructor(private cacheManagementSerivce: CacheManagementService) { }
+  constructor(private cacheManagementSerivce: CacheManagementService) {  }
 
   ngOnInit(): void {
     this.fetchCacheDetails();
@@ -30,6 +32,7 @@ export class CacheManagementComponent implements OnInit {
       next: (response) => {
         this.cacheTableSource = new MatTableDataSource<IDBCacheRecord>(response);
         this.cacheTableSource.sort = this.sort;
+        this.cacheTableSource.paginator = this.paginator;
         this.isLoading = false;
       },
       error: (error) => {
@@ -41,14 +44,7 @@ export class CacheManagementComponent implements OnInit {
 
   applyFilter(event: Event) {
     this.filterValue = (event.target as HTMLInputElement).value;
-    if (this.filterValue === "" || this.filterValue === null || this.filterValue === undefined) {
-      console.log("Empty filter value, reset...");
-      //this.calculateVendorMappingPage();
-    }
-    /*else {
-      this.currentPage.data = this.dataSourceForConnectBaseMapping.data;
-    }*/
-
+    
     this.cacheTableSource.filter = this.filterValue.trim().toLowerCase();
   }
 }
