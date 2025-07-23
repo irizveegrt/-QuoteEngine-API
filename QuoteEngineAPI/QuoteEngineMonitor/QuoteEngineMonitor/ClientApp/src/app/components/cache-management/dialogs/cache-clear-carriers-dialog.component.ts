@@ -1,6 +1,6 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { IClearCacheRecord, IDBCacheRecord } from '../models/cache-models';
+import { IDialogClearCache, IDBCacheRecord } from '../models/cache-models';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
@@ -9,7 +9,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   styleUrls: ['./cache-clear-carriers-dialog.component.css', '../../../app-granite.component.css'],
 })
 export class CacheClearCarriersDialogComponent implements OnInit {
-  carriers: IClearCacheRecord[] = [];
+  carriers: IDialogClearCache[] = [];
   dbRecords: IDBCacheRecord[] = [];
   constructor(
     private readonly dialogRef: MatDialogRef<IDBCacheRecord>,
@@ -23,7 +23,7 @@ export class CacheClearCarriersDialogComponent implements OnInit {
       const recordCarriers = record.API.split(",").map(item => item.trim());
       recordCarriers.forEach((carrier: string) => {
         if (this.carriers.find((v) => v.Carrier === carrier) === undefined) {
-          const recordToAdd: IClearCacheRecord = {
+          const recordToAdd: IDialogClearCache = {
             Carrier: carrier,
             IsChecked: false
           }

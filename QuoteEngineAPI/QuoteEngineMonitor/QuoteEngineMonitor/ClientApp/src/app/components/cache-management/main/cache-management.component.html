@@ -21,12 +21,22 @@
                      #filterInput
                      [disabled]="isLoading">
             </mat-form-field>
-            <button
-                    mat-raised-button color="primary"
+            <mat-form-field appearance="fill">
+              <mat-label>State(s)</mat-label>
+              <mat-select [disabled]="isLoading" multiple [(ngModel)]="selectedStates" (selectionChange)="onStateSelectionChange($event)">
+                <mat-option *ngFor="let state of availableStates" [value]="state">{{ state }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="fill">
+              <mat-label>Carriers(s)</mat-label>
+              <mat-select [disabled]="isLoading" multiple [(ngModel)]="selectedCarriers" (selectionChange)="onCarrierSelectionChange($event)">
+                <mat-option *ngFor="let carrier of availableCarriers" [value]="carrier">{{ carrier }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <button mat-raised-button color="primary"
                     style="float: right;"
                     [disabled]="isLoading"
-                    (click)="openClearCarriersDialog()"
-             >
+                    (click)="openClearCarriersDialog()">
               Clear Carriers
             </button>
           </div>

@@ -7,6 +7,7 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CacheClearCarriersDialogComponent } from '../dialogs/cache-clear-carriers-dialog.component';
+import { MatSelectChange } from '@angular/material/select';
 
 @Component({
   selector: 'app-cache-management',
@@ -15,7 +16,12 @@ import { CacheClearCarriersDialogComponent } from '../dialogs/cache-clear-carrie
 })
 export class CacheManagementComponent implements OnInit {
 
+  rawSource: IDBCacheRecord[] = [];
   cacheTableSource!: MatTableDataSource<IDBCacheRecord>;
+  availableStates: string[] = [];
+  selectedStates: string[] = [];
+  availableCarriers: string[] = [];
+  selectedCarriers: string[] = [];
   recordsToClear: IDBCacheRecord[] = [];
   displayedColumns: string[] = ['IsChecked', 'Address1', 'City', 'State', 'ZipCode', 'API'];
   isLoading = false;
@@ -38,6 +44,26 @@ export class CacheManagementComponent implements OnInit {
     this.isLoading = true;
     this.cacheManagementSerivce.getCarrierCache().subscribe({
       next: (response) => {
+        this.rawSource = response;
+        response.forEach((rec) => {
+          if (this.availableStates.find(v => v === rec.State) === undefined) {
+            this.availableStates.push(rec.State);
+            this.selectedStates.push(rec.State);
+          }
+          const splitAPI = rec.API.split(",").map(item => item.trim());
+
+          splitAPI.forEach((api) => {
+            if (this.availableCarriers.find(v => v === api) === undefined) {
+              this.availableCarriers.push(api);
+              this.selectedCarriers.push(api);
+            }
+          });
+        });
+
+        response.sort((a, b) => a.State.localeCompare(b.State, undefined, { sensitivity: "base" }));
+        this.availableStates.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+        this.selectedStates.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+
         this.cacheTableSource = new MatTableDataSource<IDBCacheRecord>(response);
         this.cacheTableSource.sort = this.sort;
         this.cacheTableSource.paginator = this.paginator;
@@ -54,6 +80,16 @@ export class CacheManagementComponent implements OnInit {
     this.filterValue = (event.target as HTMLInputElement).value;
     
     this.cacheTableSource.filter = this.filterValue.trim().toLowerCase();
+  }
+
+  onStateSelectionChange(event: MatSelectChange): void {
+    const filtered = this.rawSource.filter((v) => event.value.find((x: string) => v.State === x) !== undefined);
+    this.cacheTableSource.data = filtered;
+  }
+
+  onCarrierSelectionChange(event: MatSelectChange): void {
+    const filtered = this.rawSource.filter((v) => event.value.find((x: string) => v.API.includes(x)) !== undefined);
+    this.cacheTableSource.data = filtered;
   }
 
   onCheckboxClick(event: Event) {

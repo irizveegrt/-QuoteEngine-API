@@ -21,7 +21,10 @@ export interface IDBCacheRecord extends IStandardizedAddress {
   IsChecked: boolean;
 }
 
-export interface IClearCacheRecord {
-  Carrier: string;
+interface GraniteChecked {
   IsChecked: boolean;
+}
+
+export interface IDialogClearCache extends GraniteChecked {
+  Carrier: string;
 }
