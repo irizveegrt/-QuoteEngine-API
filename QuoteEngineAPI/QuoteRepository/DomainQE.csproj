@@ -1,18 +1,18 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <AssemblyName>DomainQE</AssemblyName>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <DocumentationFile>..\Documentation\domain-qe.xml</DocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Dapper" Version="2.0.123" />
-    <PackageReference Include="Elastic.Apm.NetCoreAll" Version="1.31.0" />
-	<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="6.0.3" />
-	<PackageReference Include="Microsoft.Extensions.Options" Version="7.0.0" />
-    <PackageReference Include="System.Data.SqlClient" Version="4.8.3" />
+    <PackageReference Include="Dapper" Version="2.1.66" />
+    <PackageReference Include="Elastic.Apm.NetCoreAll" Version="1.32.2" />
+	<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.7" />
+	<PackageReference Include="Microsoft.Extensions.Options" Version="9.0.7" />
+    <PackageReference Include="System.Data.SqlClient" Version="4.9.0" />
   </ItemGroup>
 
   <ItemGroup>

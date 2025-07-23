@@ -1,1 +1,0 @@
-docker run --rm -it -v D:\grantite-qe\QuoteEngine-API\QuoteEngineAPI\Tools\:/logs -v D:\grantite-qe\QuoteEngine-API\QuoteEngineAPI\Tools\envoy-forward.yaml:/envoy-forward.yaml -p 8080:8080 -p 8443:8443 -p 9901:9901 envoyproxy/envoy:v1.21.1 --config-path envoy-forward.yaml --log-path logs/custom.log

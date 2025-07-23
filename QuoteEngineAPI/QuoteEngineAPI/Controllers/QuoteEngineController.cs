@@ -670,62 +670,6 @@ namespace QuoteEngineAPI.Controllers
             return Ok(_a3RequestJson);
         }
 
-        /// <summary>
-        /// This is an asynchronous method that calls the A3 service via a proxy. It takes in a RequestTestA3 object as a parameter, which contains the details needed for the request.
-        /// </summary>
-        /// <param name="requestTestA3">An object of type RequestTestA3 that contains the details for the request to the A3 service.</param>
-        /// <returns>
-        /// This method returns an object which is the content of the response from the A3 service. If the access token is null or empty, the method will return null.
-        /// </returns>
-        /// <remarks>
-        /// This method first creates a RestClientOptions object with the proxy URL and other options. It then gets an access token using the GetA3TokenviaProxy method.
-        /// If the access token is not null or empty, it serializes the A3Output object to JSON, creates a RestClient and a RestRequest, and sends a POST request to the A3 service.
-        /// The response from the A3 service is logged and returned. If the access token is null or empty, the method returns null.
-        /// </remarks>
-        [HttpPost]
-        [Route("CallA3ViaProxy")]
-        public async Task<object> CallA3ViaProxy([FromBody] RequestTestA3 requestTestA3)
-        {
-            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
-            var options = new RestClientOptions(requestTestA3.proxyUrl + "/api/rest")
-            {
-                FollowRedirects = true,
-                ThrowOnAnyError = true,
-                Timeout = 15000,
-            };
-
-            var access_token = GetA3TokenviaProxy(requestTestA3.proxyUrl);
-            _logger.LogInformation("PROXY TEST token=" + access_token);
-
-            var result = await _quoteRepository.GetQuoteOutput(requestTestA3.QuoteID);
-
-            A3Output a3Request = BuildA3QuoteOutput(result);
-
-            if (!string.IsNullOrEmpty(access_token))
-            {
-                var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
-                using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(_a3RequestJson);
-                JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
-                _logger.LogInformation("PROXY TEST json =" + _a3RequestJson);
-                var client = new RestClient(requestTestA3.proxyUrl);
-                var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)
-                    .AddHeader("Authorization", "Bearer " + access_token)
-                    .AddHeader("Content-Type", "application/json")
-                    .AddJsonBody(_a3RequestBodyJsonElement);
-
-                _logger.LogInformation(
-                    "PROXY TEST QE- A3 Data Submission calling:{0} ",
-                    requestTestA3.proxyUrl + "/" + _config.ServiceRoute
-                );
-                var a3Response = await client.PostAsync(a3RestRequest);
-                _logger.LogInformation("PROXY TEST response =" + a3Response.Content.ToString());
-
-                return a3Response.Content;
-            }
-
-            return null;
-        }
-
         #endregion
 
         #region Company
@@ -1160,52 +1104,6 @@ namespace QuoteEngineAPI.Controllers
             try
             {
                 var client = new RestClient(_config.BaseUrl);
-                //"https://granitenet--partial21.my.salesforce.com/services/oauth2/token?grant_type=password&client_id=3MVG9S6qnsIUe5wCQNZbmIKOUPwWroo7989HWus7cKRRcZn.fJQeAY4i9t_iCqBVBWodJjkBbJt4K6nNyMgpG&client_secret=DBD44433924F6A949BA4DBECB869C6D68BBC36ADF0DF73F084B88FE825C6A048&username=qe_integration@granitenet.com.partial21&password=A3SFDC@2022LaUfzB8Q6atdZdNtBmmo1sbb");
-                var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
-                    .AddParameter("grant_type", _config.GrantType)
-                    .AddParameter("client_id", _config.ClientID)
-                    .AddParameter("client_secret", _config.ClientSecret)
-                    .AddParameter("username", _config.Username)
-                    .AddParameter("password", _config.Password);
-
-                var restResponse = client.ExecuteAsync(restRequest);
-                var restResult = restResponse.Result;
-
-                if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
-                {
-                    var tokenResponse = JsonConvert.DeserializeObject<JObject>(
-                        restResult.Content.ToString()
-                    );
-                    var token = tokenResponse["access_token"].ToString();
-                    return token; // tokenResponse["access_token"].toString();
-                }
-            }
-            catch (Exception e)
-            {
-                _logger.LogInformation(
-                    "Bad Connection A3 token access failed ",
-                    e.Message.ToString()
-                );
-            }
-            return string.Empty;
-        }
-
-        /// <summary>
-        /// This method is used to get an A3 token via a proxy. It sends a POST request to the specified proxy address with the necessary parameters to authenticate and receive an access token.
-        /// </summary>
-        /// <param name="proxyAddress">The address of the proxy server through which the request is to be sent.</param>
-        /// <returns>
-        /// Returns the access token as a string if the request is successful and the status code is OK. If the request fails or the status code is not OK, it returns an empty string.
-        /// </returns>
-        /// <remarks>
-        /// The method uses RestSharp to create and send the request, and Newtonsoft.Json to deserialize the response. It also logs any exceptions that occur during the process.
-        /// </remarks>
-        /// <exception cref="Exception">Thrown when there is a problem with the connection or the request fails.</exception>
-        string GetA3TokenviaProxy(string proxyAddress)
-        {
-            try
-            {
-                var client = new RestClient(proxyAddress);
                 //"https://granitenet--partial21.my.salesforce.com/services/oauth2/token?grant_type=password&client_id=3MVG9S6qnsIUe5wCQNZbmIKOUPwWroo7989HWus7cKRRcZn.fJQeAY4i9t_iCqBVBWodJjkBbJt4K6nNyMgpG&client_secret=DBD44433924F6A949BA4DBECB869C6D68BBC36ADF0DF73F084B88FE825C6A048&username=qe_integration@granitenet.com.partial21&password=A3SFDC@2022LaUfzB8Q6atdZdNtBmmo1sbb");
                 var restRequest = new RestRequest(_config.AuthRoute, Method.Post)
                     .AddParameter("grant_type", _config.GrantType)

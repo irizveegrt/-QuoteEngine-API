@@ -6665,7 +6665,7 @@
             <returns></returns>
             <remarks>
             This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
-            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
+            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 60 seconds.
             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.CallBuildingDirectAPIv5(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
@@ -6676,18 +6676,7 @@
             <returns></returns>
             <remarks>
             This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
-            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.CallNetworkIntelligenceViaProxy(ServiceAvailabilityAPI.Controllers.RequestTestC2FTest)">
-            <summary>
-            Calls the Connected Base API via a proxy and returns the response.
-            </summary>
-            <param name="requestTestC2FTest">An object containing the proxy URL and location information.</param>
-            <returns>An object containing the API response.</returns>
-            <remarks>
-            This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
-            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
+            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 60 seconds.
             </remarks>
         </member>
         <member name="T:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController">
@@ -6759,18 +6748,6 @@
             <param name="cmsApiClient">The cmsApiClient instance to use.</param>
             <param name="cmsService">The cmsService instance to use.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallMSPOSTViaProxy(Domain.Model.RequestTestMSPOST)">
-            <summary>
-            Sends a POST request to a specified proxy URL with a JSON payload.
-            </summary>
-            <param name="requestTestMSPOST">An object containing the proxy URL and JSON payload to be sent in the request.</param>
-            <returns>Returns the content of the response from the POST request as an object.</returns>
-            <remarks>
-            This function creates a RestClient with the specified proxy URL and options, including a 15-second timeout.
-            It then sends a POST request to the "v2/rfqeasyquote" endpoint with the JSON payload provided in the input object.
-            The function uses HttpBasicAuthenticator for authentication with token1 and tokenSecret1 from the configuration.
-            </remarks>
-        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallGetCADtoUSD">
             <summary>
             Represents an HTTP GET method to retrieve the exchange rate from CAD to USD.
@@ -6798,18 +6775,6 @@
             <param name="devKey">The key for dev to use</param>
             <param name="enabled"></param>
             <returns></returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallMSGETViaProxy(Domain.Model.RequestTestMSGET)">
-            <summary>
-            This function makes an asynchronous GET request to an external API via a proxy using the provided RequestTestMSGET object.
-            </summary>
-            <param name="requestTestMSGET">An object containing the necessary information for the GET request, including the proxy URL and RFQ number.</param>
-            <returns>Returns an object containing the response from the external API.</returns>
-            <remarks>
-            The function constructs a RestClient with the specified options, including following redirects, throwing on any error, and a 15-second timeout.
-            It then sets the authenticator for the client using the provided token and token secret from the configuration.
-            The function creates a RestRequest with the specified endpoint and RFQ number, and sends the request using the RestClient.
-            </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.PIMQueryForBroadband(System.Int32,System.String,System.String,System.String)">
             <summary>

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using System;
 using Microsoft.Extensions.Logging;
 using NLog.Web;
+using NLog;
 #endregion;
 
 namespace QuoteEngineMonitor
@@ -13,7 +14,8 @@ namespace QuoteEngineMonitor
     {
         public static void Main(string[] args)
         {
-            var logger = NLogBuilder.ConfigureNLog("nlog.config").GetCurrentClassLogger();
+            var nlogSetup = LogManager.Setup().LoadConfigurationFromFile("nlog.config");
+            var logger = nlogSetup.GetCurrentClassLogger();
             try
             {
                 logger.Debug("NLog: init main...");

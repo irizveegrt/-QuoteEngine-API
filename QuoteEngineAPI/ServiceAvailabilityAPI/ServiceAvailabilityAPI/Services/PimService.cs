@@ -23,7 +23,7 @@ using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using static DomainQE.Models.Shared;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+//using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -176,11 +176,11 @@ namespace ServiceAvailabilityAPI.Services
                 _logger.LogInformation("Received PIM Token And Do Batch");
                 var _pimRequestBodyJson = JsonConvert.SerializeObject(_pimSearchList.ToArray());
                 using JsonDocument _pimRequestJsonDoc = JsonDocument.Parse(_pimRequestBodyJson);
-                JsonElement _pimRequestBodyJsonElement = _pimRequestJsonDoc.RootElement;
+                var _pimRequestBodyJsonElement = _pimRequestJsonDoc;
 
                 _logger.LogInformation(
                     "Pim Request JSON  {0}",
-                    _pimRequestBodyJsonElement.ToString()
+                    _pimRequestBodyJsonElement.RootElement.ToString()
                 );
 
                 var pimClient = new RestClient(_config.PIMAPIConfig.PimBaseUrl);
@@ -188,7 +188,7 @@ namespace ServiceAvailabilityAPI.Services
                     .AddHeader("Authorization", "Bearer " + access_token)
                     .AddHeader("Content-Type", "application/json")
                     .AddJsonBody(_pimRequestBodyJsonElement);
-                pimRequest.Timeout = 120000;
+                pimRequest.Timeout = TimeSpan.FromSeconds(120);
                 pimResponse = await pimClient.PostAsync<PimResponse>(pimRequest);
 
                 if (filterByAvailability && !string.IsNullOrEmpty(businessUnit))
