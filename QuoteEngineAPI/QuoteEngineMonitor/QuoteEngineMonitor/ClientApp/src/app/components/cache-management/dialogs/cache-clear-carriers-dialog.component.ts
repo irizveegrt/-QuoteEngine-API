@@ -1,6 +1,7 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { IClearCacheRecord, IDBCacheRecord } from '../models/cache-models';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'cache-clear-carriers-dialog',
@@ -12,6 +13,7 @@ export class CacheClearCarriersDialogComponent implements OnInit {
   dbRecords: IDBCacheRecord[] = [];
   constructor(
     private readonly dialogRef: MatDialogRef<IDBCacheRecord>,
+    private snackBar: MatSnackBar,
     @Inject(MAT_DIALOG_DATA) public data: Record<string, unknown>
   )
   {
@@ -34,6 +36,12 @@ export class CacheClearCarriersDialogComponent implements OnInit {
   ngOnInit() { }
 
   onDeleteCaching(): void {
+    if (this.carriers.every(v => v.IsChecked === false)) {
+      this.snackBar.open(`Please select a carrier(s) to clear.`, 'Dismiss', { duration: 2500 });
+    }
+    else {
+      this.dialogRef.close();
+    }
     console.log(this.carriers);
   }
 

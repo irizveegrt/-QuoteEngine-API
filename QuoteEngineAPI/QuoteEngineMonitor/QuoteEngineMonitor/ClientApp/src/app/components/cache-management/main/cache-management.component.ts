@@ -91,7 +91,7 @@ export class CacheManagementComponent implements OnInit {
       });
     }
     else {
-      this.snackBar.open(`Please select a site(s) to clear.`, 'Dismiss');
+      this.snackBar.open(`Please select a site(s) to clear.`, 'Dismiss', { duration: 2500 });
     }
   }
 }
