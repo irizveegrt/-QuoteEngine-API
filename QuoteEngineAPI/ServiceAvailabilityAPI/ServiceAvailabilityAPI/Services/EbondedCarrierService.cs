@@ -1456,19 +1456,21 @@ namespace EbondedCarrier.Services
                         + apiResult
                 );
 
+                DataTable verizonMappedDataTable = null;
+                bool saveResponseToCache = false;
+
                 if (isSuccess && HelperClass.IsValidJson(apiResult))
                 {
                     result = JsonConvert.DeserializeObject<VerizonV2Response>(apiResult);
+                    verizonMappedDataTable = VerizonV2ResponseMapper(
+                        result,
+                        requestId,
+                        quoteRequestLocationProductId,
+                        alternateAddressIn,
+                        out alternateAddressOut,
+                        out saveResponseToCache
+                    );
                 }
-
-                DataTable verizonMappedDataTable = VerizonV2ResponseMapper(
-                    result,
-                    requestId,
-                    quoteRequestLocationProductId,
-                    alternateAddressIn,
-                    out alternateAddressOut,
-                    out bool saveResponseToCache
-                );
 
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
@@ -1478,6 +1480,7 @@ namespace EbondedCarrier.Services
                 //Save Verizon Response
                 if (
                     isCallFromController == false
+                    && isSuccess
                     && await _ebondedCarrierRepository.SaveVerizonReponse(
                         verizonMappedDataTable,
                         alternateAddressOut,
@@ -1500,6 +1503,7 @@ namespace EbondedCarrier.Services
                 else
                 {
                     dto.Status = "failed";
+                    throw new Exception(message: "VerizonV2 API call failed.");
                 }
             }
             catch (NullReferenceException ex)
@@ -2417,7 +2421,7 @@ namespace EbondedCarrier.Services
                     RedisEnums.Databases.SPECTRUM,
                     quoteRequestLocationProductId,
                     standardizedAddress
-                );
+                );                
 
                 channelPartnerCoaxCheckResponse result = null;
                 var soapInspector = new SoapInspectorBehavior();
@@ -2635,7 +2639,7 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId,
                     QuoteDetailStatus.EbondedCarrierFailed.ToString(),
                     ebondedCarrierFailed: true,
-                    ebondedCarrierFailedVendorName: "Spectrum"
+                    ebondedCarrierFailedVendorName: "Spectrum - Time Warner/Spectrum - Charter"
                 );
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
@@ -2657,7 +2661,7 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId,
                     QuoteDetailStatus.EbondedCarrierFailed.ToString(),
                     ebondedCarrierFailed: true,
-                    ebondedCarrierFailedVendorName: "Spectrum"
+                    ebondedCarrierFailedVendorName: "Spectrum - Time Warner/Spectrum - Charter"
                 );
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
@@ -3171,7 +3175,7 @@ namespace EbondedCarrier.Services
                         $"Lumen Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}]."
                     );
                     isSuccess = true;
-                }
+                }        
 
                 if (string.IsNullOrEmpty(cachedLumenResponse))
                 {
@@ -3289,7 +3293,10 @@ namespace EbondedCarrier.Services
                     }
                 }
 
-                LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
+                if (isSuccess)
+                {
+                    LumenResponse = Serializer.DeserializeFromXmlString<LSR_PO_RESP>(result);
+                }
 
                 _logger.LogInformation(
                     "EbondedCarrierService:QueryLumenPrequal -  Response for QuoteRequestLocationProductId - "
@@ -3314,7 +3321,8 @@ namespace EbondedCarrier.Services
 
                 //Save Lumen Response
                 if (
-                    await _ebondedCarrierRepository.SaveLumenRepsonse(
+                    isSuccess
+                    && await _ebondedCarrierRepository.SaveLumenRepsonse(
                         LumenResponseMapper(
                             LumenResponse,
                             requestId,
@@ -3349,7 +3357,7 @@ namespace EbondedCarrier.Services
                     dto.RequestId = requestId;
                     dto.PrequalResponse = false;
                     dto.Status = "failed";
-                    return dto;
+                    throw new Exception(message: "Lumen API call failed.");
                 }
             }
             catch (NullReferenceException ex)
@@ -3363,7 +3371,7 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId,
                     QuoteDetailStatus.FootprintFailed.ToString(),
                     ebondedCarrierFailed: true,
-                    ebondedCarrierFailedVendorName: "Lumen"
+                    ebondedCarrierFailedVendorName: "CenturyLink - Century Tel/CenturyLink - QWest/CenturyLink - Sprint"
                 );
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
@@ -3385,7 +3393,7 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId,
                     QuoteDetailStatus.FootprintFailed.ToString(),
                     ebondedCarrierFailed: true,
-                    ebondedCarrierFailedVendorName: "Lumen"
+                    ebondedCarrierFailedVendorName: "CenturyLink - Century Tel/CenturyLink - QWest/CenturyLink - Sprint"
                 );
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
@@ -3533,7 +3541,7 @@ namespace EbondedCarrier.Services
                 );
 
                 int requestId = await _quoteRepository.SaveQueryRequest(
-                    Convert.ToInt32(Domain.Model.ServiceRequestType.NationalAccountPrequal),
+                    Convert.ToInt32(Domain.Model.ServiceRequestType.FrontierPrequal),
                     quoteRequestLocationProductId
                 );
 
@@ -3558,7 +3566,7 @@ namespace EbondedCarrier.Services
                         $"Frontier Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}]."
                     );
                     isSuccess = true;
-                }
+                }            
 
                 if (string.IsNullOrEmpty(cachedFrontierResponse))
                 {
@@ -3707,7 +3715,7 @@ namespace EbondedCarrier.Services
                         dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
                         dto.PrequalResponse = false;
                         dto.Status = "failed";
-                        return dto;
+                        throw new Exception("Frontier API call failed.");
                     }
                 }
 
@@ -3729,12 +3737,16 @@ namespace EbondedCarrier.Services
                     );
                 }
 
-                FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(
-                    result
-                );
+                localserviceporesponseLoopqualificationdslresponse objResponseItem = null;
 
-                localserviceporesponseLoopqualificationdslresponse objResponseItem =
-                    (localserviceporesponseLoopqualificationdslresponse)FrontierResponse.Item;
+                if (isSuccess)
+                {
+                    FrontierResponse = Serializer.DeserializeFromXmlString<localserviceporesponse>(
+                        result
+                    );
+                    objResponseItem = (localserviceporesponseLoopqualificationdslresponse)
+                        FrontierResponse.Item;
+                }
 
                 //frontier alt address
                 DataTable alternateAddress = _ebondedCarrierRepository.AlternateAddress();
@@ -3745,7 +3757,8 @@ namespace EbondedCarrier.Services
 
                 //Save frontier Response
                 if (
-                    await _ebondedCarrierRepository.SaveFrontierResponse(
+                    isSuccess
+                    && await _ebondedCarrierRepository.SaveFrontierResponse(
                         FrontierResponseMapper(
                             objResponseItem,
                             requestId,
@@ -3785,7 +3798,7 @@ namespace EbondedCarrier.Services
                     dto.RequestId = requestId;
                     dto.PrequalResponse = false;
                     dto.Status = "failed";
-                    return dto;
+                    throw new Exception("Frontier API call failed");                    
                 }
             }
             catch (NullReferenceException ex)
@@ -3799,7 +3812,7 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId,
                     QuoteDetailStatus.EbondedCarrierFailed.ToString(),
                     ebondedCarrierFailed: true,
-                    ebondedCarrierFailedVendorName: "Frontier"
+                    ebondedCarrierFailedVendorName: "FRONTIER/FRONTIER EAST/FRONTIER WEST"
                 );
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
@@ -3821,7 +3834,7 @@ namespace EbondedCarrier.Services
                     quoteRequestLocationProductId,
                     QuoteDetailStatus.EbondedCarrierFailed.ToString(),
                     ebondedCarrierFailed: true,
-                    ebondedCarrierFailedVendorName: "Frontier"
+                    ebondedCarrierFailedVendorName: "FRONTIER/FRONTIER EAST/FRONTIER WEST"
                 );
                 dto = new();
                 dto.QuoteRequestLocationProductId = quoteRequestLocationProductId;
@@ -4001,6 +4014,7 @@ namespace EbondedCarrier.Services
                 string windstreamRequestForLogging = string.Empty;
                 WindstreamResponse.WindstreamPrequalResponse windstreamResponse =
                     new WindstreamResponse.WindstreamPrequalResponse();
+                bool isSuccess = false;
 
                 string cachedWindstreamResponse = GetCarrierAPIResponse(
                     RedisEnums.Databases.WINDSTREAM,
@@ -4014,7 +4028,8 @@ namespace EbondedCarrier.Services
                     _logger.LogInformation(
                         $"Windstream Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}]."
                     );
-                }
+                    isSuccess = true;
+                }            
 
                 if (string.IsNullOrEmpty(cachedWindstreamResponse))
                 {
@@ -4129,7 +4144,7 @@ namespace EbondedCarrier.Services
                         + responseWS
                 );
 
-                if (HelperClass.IsValidJson(responseWS))
+                if (isSuccess && HelperClass.IsValidJson(responseWS))
                 {
                     responseWS = responseWS
                         .Replace("[]", "{}")
@@ -4142,7 +4157,7 @@ namespace EbondedCarrier.Services
 
                 bool saveResponseToCache = false;
                 //Save windstream Response
-                if (
+                if (isSuccess &&
                     await _ebondedCarrierRepository.SaveWindstreamResponse(
                         WindstreamResponseMapper(
                             windstreamResponse,
@@ -4178,7 +4193,7 @@ namespace EbondedCarrier.Services
                     dto.RequestId = requestId;
                     dto.PrequalResponse = false;
                     dto.Status = "failed";
-                    return dto;
+                    throw new Exception("Windstream API called failed.");                    
                 }
             }
             catch (NullReferenceException ex)
@@ -7300,7 +7315,7 @@ namespace EbondedCarrier.Services
                     _logger.LogInformation(
                         $"AttV2 Cached Response exists for QuoteRequestLocationProductId's location - [{quoteLocationProductId}]."
                     );
-                }
+                }      
 
                 if (string.IsNullOrEmpty(cachedAttV2Response) || isCallFromController)
                 {
