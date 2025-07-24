@@ -86,3 +86,8 @@
 .mat-row:hover .mat-cell {
   background: #c3c3c3;
 }
+
+.select-filters {
+    bottom: 4px !important;
+    margin: 0 0.25rem !important;
+}
