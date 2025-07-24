@@ -3545,6 +3545,37 @@ namespace ServiceAvailabilityAPI.Services
 
                         #endregion
 
+                        #region Comcast Vendor Network Filter
+
+                        if (StringHelper.CompareString(connectedResponse.GraniteVendor, "Comcast", StringHelper.ComparisonType.Contains))
+                        {
+                            pimResponseData.RemoveAll(item =>
+                                StringHelper.CompareString(
+                                    item.vendorName,
+                                    "Comcast",
+                                    StringHelper.ComparisonType.Contains
+                                )
+                                && StringHelper.CompareString(
+                                    item.frequency,
+                                    "Monthly",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                && StringHelper.CompareString(
+                                    item.productType,
+                                    "Service",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                && StringHelper.CompareString(
+                                    item.productDetail2,
+                                    "MONTHLY SERVICE",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                && !StringHelper.CompareString(item.VendorNetwork, connectedResponse.GraniteProductDetail3, StringHelper.ComparisonType.Contains)
+                            );
+                        }
+
+                        #endregion
+
                         // Multiple Speeds for BB
                         _multipleRecords = pimResponseData
                             .Where(r =>

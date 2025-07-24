@@ -273,6 +273,11 @@ namespace QE.Business.Entities
         public string CostCode { get; set; }
 
         /// <summary>
+        /// Vendor Network: Primarily for Comast IE; Legacy, NextGen, PON
+        /// </summary>
+        public string VendorNetwork { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether the product is a secondary SIM indicator. This is used for MobilityWireless to distinct secondary DataPlan [Smartphone].
         /// </summary>
         public bool secondarySimiIndicator { get; set; }

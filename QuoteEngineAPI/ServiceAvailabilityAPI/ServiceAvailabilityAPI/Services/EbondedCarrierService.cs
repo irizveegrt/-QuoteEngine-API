@@ -5045,7 +5045,18 @@ namespace EbondedCarrier.Services
             dr["GraniteProductGroup"] = "COAX";
             dr["GraniteProductDetail1"] = "";
             dr["GraniteProductDetail2"] = "";
-            dr["GraniteProductDetail3"] = comcastResponse.orderDetails.siteDetails.networkType ?? "";
+            string networkType = string.Empty;
+
+            if (!string.IsNullOrEmpty(comcastResponse.orderDetails.siteDetails.networkType))
+            {
+                var splitNetworkType = comcastResponse.orderDetails.siteDetails.networkType.Split(":", StringSplitOptions.TrimEntries);
+
+                if (splitNetworkType.Length > 0)
+                {
+                    networkType = splitNetworkType[0];
+                }
+            }
+            dr["GraniteProductDetail3"] = networkType;
             dr["GraniteAccessType"] = "CABLE";
             dr["GraniteVendor"] = "Comcast";
             dr["GraniteSpeed"] = comcastResponse.orderDetails.productDetails.downloadSpeed;
