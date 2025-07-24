@@ -132,7 +132,9 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     context.Message.QuoteRequestLocationId,
                     context.Message.QuoteRequestLocationProductIds,
                     context.Message.Locations,
-                    "GRID-" + GridConsumeFlag
+                    "GRID-" + GridConsumeFlag,
+                    accessType:context.Message.AccessType,
+                    oneIntake: context.Message.OneIntake
                 );
 
                 var isGrid = false;
@@ -159,7 +161,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         }
                     }
                 }
-
+              
                 if (!isGrid && GridConsumeFlag == "false")
                 {
                     // SET footprint failed status

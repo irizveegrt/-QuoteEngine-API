@@ -206,11 +206,10 @@ namespace NetworkIntelligence.Services
                 RestRequest request = new RestRequest(requestUrl, Method.Get);
                 request.AddHeader("Accept", "application/json;odata=verbose");
                 request.AddHeader("Body", string.Empty);
-                request.Timeout = 120000;
+                request.Timeout = TimeSpan.FromSeconds(120);
 
                 RestResponse restResponse;
                 string responseJson = string.Empty;
-                
 
                 while (!isSuccess && cntRetry < 5)
                 {
@@ -245,9 +244,11 @@ namespace NetworkIntelligence.Services
                                 request = new RestRequest(requestUrl, Method.Get);
                                 request.AddHeader("Accept", "application/json;odata=verbose");
                                 request.AddHeader("Body", string.Empty);
-                                request.Timeout = 120000;
+                                request.Timeout = TimeSpan.FromSeconds(120);
 
-                                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: QRL: [{quoteRequestLocationId}] | Retry Count {cntRetry} | Sleeping for 10s");
+                                _logger.LogInformation(
+                                    $"{LoggingUtils.GetCallerName()}: QRL: [{quoteRequestLocationId}] | Retry Count {cntRetry} | Sleeping for 10s"
+                                );
 
                                 Thread.Sleep(10000);
 
@@ -294,12 +295,12 @@ namespace NetworkIntelligence.Services
                         isSuccess = true;
                         break;
                     }
-                }                
+                }
 
                 if (string.IsNullOrEmpty(responseJson) && !isSuccess)
                 {
                     throw new Exception("Failed API call [" + requestUrl + "]");
-                }                    
+                }
 
                 dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(
                     responseJson,
@@ -528,6 +529,8 @@ namespace NetworkIntelligence.Services
         /// <param name="location">The address/location info</param>
         /// <param name="productType">A string representing the product type for the query.</param>
         /// <param name="parallel">Optional flag if function is being called in Parallel with Network Intelligence or not</param>
+        /// <param name="accessType">Optional accessType passed in Quote</param>
+        /// <param name="oneIntake">Optional oneIntake passed in Quote</param>
         /// <returns>A Task that represents the asynchronous operation, containing a BuildingSilverResponseDto object with the API response data.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -545,7 +548,9 @@ namespace NetworkIntelligence.Services
             List<int> quoteRequestLocationProductIds,
             NetworkIntelligenceApiV6Location location,
             string productType,
-            bool parallel = false
+            bool parallel = false,
+            string accessType = "",
+            bool oneIntake = false
         )
         {
             _logger.LogInformation(
@@ -594,7 +599,7 @@ namespace NetworkIntelligence.Services
                     RestRequest request = new RestRequest(requestUrl, Method.Get);
                     request.AddHeader("Accept", "application/json;odata=verbose");
                     request.AddHeader("Body", string.Empty);
-                    request.Timeout = 120000;
+                    request.Timeout = TimeSpan.FromSeconds(120);
 
                     int cntRetry = 0;
                     bool isSuccessful = false;
@@ -616,16 +621,20 @@ namespace NetworkIntelligence.Services
                         if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
                         {
                             isSuccessful = true;
+                            dto.Message =
+                                "Received a successful response from Building Silver for the provided location.";
                         }
                         else if (restResult.StatusCode != System.Net.HttpStatusCode.NotFound)
                         {
                             cntRetry++;
-                            _logger.LogInformation($"{LoggingUtils.GetCallerName()}: [{quoteRequestLocationId}] - Retry Count {cntRetry}");
+                            _logger.LogInformation(
+                                $"{LoggingUtils.GetCallerName()}: [{quoteRequestLocationId}] - Retry Count {cntRetry}"
+                            );
 
                             request = new RestRequest(requestUrl, Method.Get);
                             request.AddHeader("Accept", "application/json;odata=verbose");
                             request.AddHeader("Body", string.Empty);
-                            request.Timeout = 120000;                            
+                            request.Timeout = TimeSpan.FromSeconds(120);
                         }
                         else
                         {
@@ -651,7 +660,53 @@ namespace NetworkIntelligence.Services
                                 _logger.LogInformation(bldingSilverResponseMessage);
                                 dto.Message = bldingSilverResponseMessage;
                                 dto.Status = "Fail";
-                                return dto;
+                                if (
+                                    StringHelper.CompareString(
+                                        productType,
+                                        "GRID-true",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && StringHelper.CompareString(
+                                        accessType,
+                                        "BB",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    && oneIntake
+                                )
+                                {
+                                    dto.Body.results = new BuildingSilverApiResponseResult[1];
+                                    dto.Message =
+                                        "Building Silver returned a 404 - Not Found response for the specified location. Being a OneIntake Quote, processing will continue as forced prequalification.";
+                                    dto.Status = "Pass";
+                                    isSuccessful = true;
+
+                                    var simulatedApiResponse = new BuildingSilverApiResponseBody();
+
+                                    var result = new BuildingSilverApiResponseResult
+                                    {
+                                        provider = "GRANITE TELECOMMUNICATIONS LLC",
+                                        customField = new Customfield { locationstype = "" },
+                                        street = location.Street,
+                                        city = location.City,
+                                        state = location.State,
+                                        postal = location.Zip,
+                                        latitude = "0",
+                                        longitude = "0",
+                                        buildingCategory = new[] { "" },
+                                    };
+
+                                    simulatedApiResponse.results =
+                                        new BuildingSilverApiResponseResult[1];
+                                    simulatedApiResponse.results[0] = result;
+
+                                    responseJson = JsonConvert.SerializeObject(
+                                        simulatedApiResponse
+                                    );
+                                }
+                                else
+                                {
+                                    return dto;
+                                }
                             }
                             else
                             {
@@ -694,7 +749,9 @@ namespace NetworkIntelligence.Services
                                 responseDto.results != null
                                     ? await _broadbandRepository.SaveBuildingApiQueryResponse(
                                         dto,
-                                        productType
+                                        productType,
+                                        accessType: accessType,
+                                        oneIntake: oneIntake
                                     )
                                     : false;
                             if (!success)
@@ -1307,30 +1364,6 @@ namespace NetworkIntelligence.Services
             return true;
         }
 
-        public async Task<bool> QueryBSAndDirect(
-            int quoteRequestId,
-            int quoteRequestLocationId,
-            List<int> quoteRequestLocationProductIds,
-            NetworkIntelligenceApiV6Location location
-        )
-        {
-            await QueryBuildingSilverApi(
-                quoteRequestId,
-                quoteRequestLocationId,
-                quoteRequestLocationProductIds,
-                location,
-                "BROADBAND"
-            );
-
-            await _carriersService.QueryEbondedVendors(
-                quoteRequestLocationId,
-                location,
-                "Broadband"
-            );
-
-            return true;
-        }
-
         /// <summary>
         /// Queries the Connect Base APIs, NetworkIntelligence and BuildingSilver,
         /// </summary>
@@ -1442,10 +1475,14 @@ namespace NetworkIntelligence.Services
                                 out quoteLocationProductID
                             )
                             && downloadSpeed.getSpeedInMbps() != 0
-                            && ( 
-                                    uploadSpeed.getSpeedInMbps() != 0
-                                    || StringHelper.CompareString(locationProduct.Vendor, "Granite Rural", StringHelper.ComparisonType.Contains) 
-                                  )
+                            && (
+                                uploadSpeed.getSpeedInMbps() != 0
+                                || StringHelper.CompareString(
+                                    locationProduct.Vendor,
+                                    "Granite Rural",
+                                    StringHelper.ComparisonType.Contains
+                                )
+                            )
                         )
                         {
                             ISpan childSpan = APM.getSpan("Update-Location-Product", "custom");
@@ -1651,7 +1688,7 @@ namespace NetworkIntelligence.Services
                 RestRequest request = new RestRequest(requestUrl, Method.Get);
                 request.AddHeader("Accept", "application/json;odata=verbose");
                 request.AddHeader("Body", string.Empty);
-                request.Timeout = 120000;
+                request.Timeout = TimeSpan.FromSeconds(120);
 
                 int cntRetry = 0;
                 bool isSuccessful = false;

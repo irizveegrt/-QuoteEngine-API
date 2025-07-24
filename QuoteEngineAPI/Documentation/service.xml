@@ -6569,7 +6569,7 @@
             <param name="networkIntelligenceService">The service for managing network intelligence.</param>
             <param name="broadbandRepository">The repository for broadband data.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ComcastPrequalQuery(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ComcastPrequalQuery(Domain.Model.StandardizedAddress,System.String)">
             <summary>
             Handles Comcast prequalification queries for connected to fiber broadband events.
             </summary>
@@ -6602,7 +6602,7 @@
             <param name="VerizonPrequal">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.VerizonV2PrequalQuery(System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.VerizonV2PrequalQuery(System.Int32,Domain.Model.StandardizedAddress)">
             <summary>
             Handles Verizon V2 prequalification queries for connected to fiber broadband events.
             </summary>
@@ -6616,7 +6616,7 @@
             <param name="AttPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ATTV2Wholesale(System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ATTV2Wholesale(System.Int32,Domain.Model.StandardizedAddress)">
             <summary>
             For Dev Testing a specific ID - doesn't update the Database
             </summary>
@@ -6704,7 +6704,7 @@
             <returns></returns>
             <remarks>
             This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
-            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
+            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 60 seconds.
             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.CallBuildingDirectAPIv5(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
@@ -6715,18 +6715,7 @@
             <returns></returns>
             <remarks>
             This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
-            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.CallNetworkIntelligenceViaProxy(ServiceAvailabilityAPI.Controllers.RequestTestC2FTest)">
-            <summary>
-            Calls the Connected Base API via a proxy and returns the response.
-            </summary>
-            <param name="requestTestC2FTest">An object containing the proxy URL and location information.</param>
-            <returns>An object containing the API response.</returns>
-            <remarks>
-            This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
-            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
+            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 60 seconds.
             </remarks>
         </member>
         <member name="T:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController">
@@ -6798,18 +6787,6 @@
             <param name="cmsApiClient">The cmsApiClient instance to use.</param>
             <param name="cmsService">The cmsService instance to use.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallMSPOSTViaProxy(Domain.Model.RequestTestMSPOST)">
-            <summary>
-            Sends a POST request to a specified proxy URL with a JSON payload.
-            </summary>
-            <param name="requestTestMSPOST">An object containing the proxy URL and JSON payload to be sent in the request.</param>
-            <returns>Returns the content of the response from the POST request as an object.</returns>
-            <remarks>
-            This function creates a RestClient with the specified proxy URL and options, including a 15-second timeout.
-            It then sends a POST request to the "v2/rfqeasyquote" endpoint with the JSON payload provided in the input object.
-            The function uses HttpBasicAuthenticator for authentication with token1 and tokenSecret1 from the configuration.
-            </remarks>
-        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallGetCADtoUSD">
             <summary>
             Represents an HTTP GET method to retrieve the exchange rate from CAD to USD.
@@ -6818,17 +6795,25 @@
             A <see cref="T:System.Threading.Tasks.Task"/> representing the asynchronous operation. The task result contains the exchange rate from CAD to USD.
             </returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallMSGETViaProxy(Domain.Model.RequestTestMSGET)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.RedisTestConnection">
             <summary>
-            This function makes an asynchronous GET request to an external API via a proxy using the provided RequestTestMSGET object.
+            Used for testing initial connection Redis
             </summary>
-            <param name="requestTestMSGET">An object containing the necessary information for the GET request, including the proxy URL and RFQ number.</param>
-            <returns>Returns an object containing the response from the external API.</returns>
-            <remarks>
-            The function constructs a RestClient with the specified options, including following redirects, throwing on any error, and a 15-second timeout.
-            It then sets the authenticator for the client using the provided token and token secret from the configuration.
-            The function creates a RestRequest with the specified endpoint and RFQ number, and sends the request using the RestClient.
-            </remarks>
+            <returns>Message of connection status</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.RedisProdTestConnection">
+            <summary>
+            Used for testing Prod connection Redis
+            </summary>
+            <returns>Message of connection status</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.RedisEnable(System.String,System.Boolean)">
+            <summary>
+            Endpoint to control the Redis Caching mechanism
+            </summary>
+            <param name="devKey">The key for dev to use</param>
+            <param name="enabled"></param>
+            <returns></returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.PIMQueryForBroadband(System.Int32,System.String,System.String,System.String)">
             <summary>
@@ -28516,6 +28501,36 @@
             <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> used to observe when the shutdown process has been aborted.</param>
             <returns>A <see cref="T:System.Threading.Tasks.Task"/> representing the completion of the shutdown process.</returns>
         </member>
+        <member name="T:ServiceAvailabilityAPI.Services.HostedServices.RedisHostedService">
+            <summary>
+            Hosted Service to load and check the Redis cache
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Services.HostedServices.RedisHostedService._serviceProvider">
+            <summary>
+            The service provider for dependency injection.
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.HostedServices.RedisHostedService.#ctor(System.IServiceProvider)">
+            <summary>
+            Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Services.HostedServices.RedisHostedService"/> class.
+            </summary>
+            <param name="serviceProvider">An instance of <see cref="T:System.IServiceProvider"/> used for dependency injection.</param>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.HostedServices.RedisHostedService.StartAsync(System.Threading.CancellationToken)">
+            <summary>
+            Starts the hosted service asynchronously. This method is called when the application starts.
+            </summary>
+            <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> used to observe when the start process has been aborted.</param>
+            <returns>A <see cref="T:System.Threading.Tasks.Task"/> representing the asynchronous operation.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.HostedServices.RedisHostedService.StopAsync(System.Threading.CancellationToken)">
+            <summary>
+            Triggered when the application host is performing a graceful shutdown. Any cleanup can be implemented here.
+            </summary>
+            <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> used to observe when the shutdown process has been aborted.</param>
+            <returns>A <see cref="T:System.Threading.Tasks.Task"/> representing the completion of the shutdown process.</returns>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Services.PimService">
             <summary>
             The PimService class provides methods to query the PIM (Product Information Management) API for various product types and process the responses.
@@ -28789,7 +28804,7 @@
             A3AccessType : FE TAIL or GE TAIL
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridMonthlyService(System.String,System.String,System.String,System.Nullable{System.Decimal},System.Nullable{System.Decimal},System.Int32,System.String,System.String,System.String,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridMonthlyService(System.String,System.String,System.String,System.Nullable{System.Decimal},System.Nullable{System.Decimal},System.Int32,System.String,System.String,System.String,System.Boolean,System.Boolean)">
             <summary>
             Generates a PimSearch object with the specified parameters for a monthly service.
             </summary>
@@ -28803,6 +28818,7 @@
             <param name="providerName">providerName for Provider specific logic</param>
             <param name="productAlias">productAlias for Grid</param>
             <param name="isBBGrid">Is request for BroadbandGrid</param>
+            <param name="isBroadbandQuote">Handles Broadband quotes MRC request little differently, no speed on the request</param>
             <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridIPBlock(System.String,System.String,System.String,System.String,System.Int32)">
@@ -35219,7 +35235,7 @@
             The status is set to 'BuildingSilverTimeOut', indicating that the attempt to build a silver quote has timed out.
             </remarks>
         </member>
-        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryBuildingSilverApi(System.Int32,System.Int32,System.Collections.Generic.List{System.Int32},EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.String,System.Boolean)">
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryBuildingSilverApi(System.Int32,System.Int32,System.Collections.Generic.List{System.Int32},EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.String,System.Boolean,System.String,System.Boolean)">
             <summary>
             Queries the Building Silver API with the provided IBBRequest and product type, and returns a BuildingSilverResponseDto object containing the API response.
             </summary>
@@ -35229,6 +35245,8 @@
             <param name="location">The address/location info</param>
             <param name="productType">A string representing the product type for the query.</param>
             <param name="parallel">Optional flag if function is being called in Parallel with Network Intelligence or not</param>
+            <param name="accessType">Optional accessType passed in Quote</param>
+            <param name="oneIntake">Optional oneIntake passed in Quote</param>
             <returns>A Task that represents the asynchronous operation, containing a BuildingSilverResponseDto object with the API response data.</returns>
             <remarks>
             This method performs the following steps:
@@ -35423,7 +35441,7 @@
             Windstream Pool for Load Balancing
             </summary>
         </member>
-        <member name="F:EbondedCarrier.Services.EbondedCarrierService._lumenPool">
+        <member name="F:EbondedCarrier.Services.EbondedCarrierService._lumenBrightspeedPool">
             <summary>
             Lumen Pool for Load Balancing
             </summary>
@@ -35443,6 +35461,11 @@
             Verizon V2 Pool for Load Balancing
             </summary>
         </member>
+        <member name="F:EbondedCarrier.Services.EbondedCarrierService.redisConfig">
+            <summary>
+            The configuration to connect to Redis
+            </summary>
+        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.#ctor(Microsoft.Extensions.Logging.ILogger{EbondedCarrier.Services.EbondedCarrierService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers,Microsoft.Extensions.Caching.Memory.IMemoryCache)">
             <summary>
             Initializes a new instance of the <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/> class.
@@ -35457,12 +35480,14 @@
             This constructor is used to inject dependencies into the <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/> class.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryNoMatchVendor(System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.GetCarrierAPIResponse(Domain.Model.RedisEnums.Databases,System.Int32,Domain.Model.StandardizedAddress)">
             <summary>
-            Asynchronously updates the status of a quote request location product to "NoEbondedCarrierFound" and logs the information.
+            Gets the specific Carrier API Response from the Redis Cache
             </summary>
-            <param name="quoteRequestLocationProductId">The unique identifier of the quote request location product.</param>
-            <returns>A boolean value indicating the success of the operation.</returns>
+            <param name="database">The API (Database cache) to get from Redis</param>
+            <param name="quoteRequestLocationProductId">The Quote Location Product ID</param>
+            <param name="standardizedAddress">The Melissa Data Standardized Address</param>
+            <returns>A string that is Empty if no Carrier Response, otherwise it will be the Carrier API Raw Response</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.IBBRequest,System.String)">
             <summary>
@@ -35477,7 +35502,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when a required field in the input object is null.</exception>
             <exception cref="T:System.Exception">Thrown when a general exception occurs during the process.</exception>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32,System.String,System.Boolean)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(Domain.Model.StandardizedAddress,System.Int32,System.String,System.Boolean)">
             <summary>
             Queries Comcast for prequalification status of a location for a given quote request location product ID.
             </summary>
@@ -35497,20 +35522,20 @@
             Queries Verizon Prequalification status for a given ConnectedToFiberBroadbandEvent object.
             </summary>
             <param name="ebondedCarrierEvent">The ConnectedToFiberBroadbandEvent object containing location and product information.</param>
+            <param name="standardizedAddress">The address to query</param>
             <returns>A Task that represents the asynchronous operation, with an EbondedCarrierResponse object containing the prequalification status and additional information.</returns>
             <exception cref="T:System.NullReferenceException">Thrown when required properties in the ConnectedToFiberBroadbandEvent object are null or missing.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified error occurs during the processing of the request.</exception>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonPrequal(Domain.Model.StandardizedAddress,System.Int32)">
             <summary>
             Queries Verizon Prequalification API for a given location and quote request location product ID.
             </summary>
-            <param name="location">The location object containing address information for the prequalification request.</param>
+            <param name="standardizedAddress">The location object containing address information for the prequalification request.</param>
             <param name="quoteRequestLocationProductId">The quote request location product ID associated with the prequalification request.</param>
-            <param name="graniteProductGroup">Product Group of the product requested in the Quote</param>
             <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonV2Prequal(System.Int32,System.Boolean)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryVerizonV2Prequal(System.Int32,Domain.Model.StandardizedAddress,System.Boolean)">
             <summary>
             Queries Verizon V2 POQ API for a given location and quote request location product ID.
             </summary>
@@ -35579,11 +35604,12 @@
             <exception cref="T:System.NullReferenceException">Thrown when the provided ConnectedToFiberBroadbandEvent object or its properties are null.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified exception occurs during the Spectrum Prequal query.</exception>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QuerySpectrumPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QuerySpectrumPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,Domain.Model.StandardizedAddress,System.Int32)">
             <summary>
             Queries the Spectrum Prequal service for a given location and quote request location product ID and returns an EbondedCarrierResponse.
             </summary>
             <param name="location">The location for which the Spectrum Prequal service is to be queried.</param>
+            <param name="standardizedAddress">The Melissa Data Standardized Address</param>
             <param name="quoteRequestLocationProductId">The quote request location product ID associated with the location.</param>
             <returns>
             A Task containing an EbondedCarrierResponse object with the QuoteRequestLocationProductId, RequestId, PrequalResponse, and Status.
@@ -35609,7 +35635,7 @@
             4. Returns the EbondedCarrierResponse with the results of the Brightspeed Prequal query.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryBrightspeedPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryBrightspeedPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,Domain.Model.StandardizedAddress,System.Int32)">
             <summary>
             Queries the Brightspeed Prequal service for a given location and quote request location product ID.
             </summary>
@@ -35647,11 +35673,12 @@
             3. Handles NullReferenceException and other exceptions, logging the errors and returning a failed EbondedCarrierResponse.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryLumenPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryLumenPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,Domain.Model.StandardizedAddress,System.Int32)">
             <summary>
             Queries Lumen Prequal for a given location and quote request location product ID.
             </summary>
             <param name="location">The location object containing address information.</param>
+            <param name="standardizedAddress">The Melissa Data Standardized Address</param>
             <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
             <returns>
             An EbondedCarrierResponse object containing the status of the query, the request ID, the quote request location product ID, and the prequal response.
@@ -35681,11 +35708,11 @@
             3. Handles NullReferenceException and other exceptions, logging the error and returning a failed EbondedCarrierResponse.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryFrontierPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryFrontierPrequal(Domain.Model.StandardizedAddress,System.Int32)">
             <summary>
             Queries the Frontier Prequal service for a given location and quote request location product ID.
             </summary>
-            <param name="location">The location object containing the address information to be queried.</param>
+            <param name="standardizedAddress">The location object containing the address information to be queried.</param>
             <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
             <returns>
             An EbondedCarrierResponse object containing the following properties:
@@ -35707,7 +35734,7 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during processing.</exception>
             <exception cref="T:System.Exception">Thrown when an unexpected exception occurs during processing.</exception>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryWindstreamPrequal(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryWindstreamPrequal(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent,Domain.Model.StandardizedAddress)">
             <summary>
             Queries the Windstream Prequal service for the given ConnectedToFiberBroadbandEvent and returns an EbondedCarrierResponse.
             </summary>
@@ -35720,11 +35747,12 @@
             3. Handles NullReferenceException and other exceptions, logging the error and returning a failed EbondedCarrierResponse.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryWindstreamPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryWindstreamPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,Domain.Model.StandardizedAddress,System.Int32)">
             <summary>
             Queries Windstream Prequal for a given location and quote request location product ID.
             </summary>
             <param name="location">The location object containing the address information to be queried.</param>
+            <param name="standardizedAddress">The Melissa Data Standardized Address</param>
             <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
             <returns>
             A task that represents the asynchronous operation.
@@ -35846,16 +35874,16 @@
              Any other requalResponse will also result in a "Failed" status.
              </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonRequestMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonRequestMapper(Domain.Model.StandardizedAddress,System.Int32)">
             <summary>
             Maps a given Location object and quote-related IDs to a Verizon PrequalRequest object.
             </summary>
-            <param name="location">A Location object containing address information.</param>
+            <param name="standardizedAddress">A Location object containing address information.</param>
             <param name="quoteID">An integer representing the quote ID.</param>
             <param name="quotelocationID">An integer representing the quote location ID.</param>
             <returns>A Verizon PrequalRequest object with the mapped information from the input parameters.</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonV2RequestMapper(System.Int32,System.Int32,System.Boolean,ServiceAvailabilityAPI.Models.VerizonV2Response.BBProductOfferingQualificationItem.BBProduct.BBPlace,ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonV2RequestMapper(System.Int32,System.Int32,Domain.Model.StandardizedAddress,System.Boolean,ServiceAvailabilityAPI.Models.VerizonV2Response.BBProductOfferingQualificationItem.BBProduct.BBPlace,ServiceAvailabilityAPI.Models.EbondedCarrierRequest.Verizon.V2AddressInput)">
             <summary>
             Request mapper for Verizon V2 POQ API. Creates base request and address for initial and subsequent requests using the auto address mapper
             </summary>
@@ -35873,18 +35901,19 @@
             <param name="quoteRequestLocationProductId"></param>
             <returns>The mapped version of the FWA Prequal Request</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.NewVerizonAddressMapper(System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.NewVerizonAddressMapper(Domain.Model.StandardizedAddress)">
             <summary>
             New Verizon Address Mapper that uses Melissa Data Standardized Address and Sub Location Unit Parsing.
             </summary>
-            <param name="quoteLocationProductID">The Quote Location Product ID</param>
+            <param name="standardizedAddress">The Address</param>
             <returns>Address formatted for Verizon Request</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonV2AddressMapper(System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonV2AddressMapper(System.Int32,Domain.Model.StandardizedAddress)">
             <summary>
             New Verizon Address Mapper that uses Melissa Data Standardized Address and Sub Location Unit Parsing.
             </summary>
             <param name="quoteLocationProductID">The Quote Location Product ID</param>
+            <param name="standardizedAddress">The Address for the request</param>
             <returns>Address formatted for Verizon Request</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonAddressMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
@@ -35909,12 +35938,12 @@
             <param name="initialRequest">Initial Address requested for comparison to the Response Addresses</param>
             <returns>The closest match Verizon V2 POQ Address if found</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonAutoAddressMapper(ServiceAvailabilityAPI.Models.VerizonResponse.ResponseObject,System.Int32,EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonAutoAddressMapper(ServiceAvailabilityAPI.Models.VerizonResponse.ResponseObject,System.Int32,Domain.Model.StandardizedAddress)">
             <summary>
             Maps a VerizonResponse.ResponseObject to an EbondedCarrierRequest.Verizon.PrequalRequest object.
             </summary>
             <param name="verizonMappedResponse">The VerizonResponse.ResponseObject containing the address information to be mapped.</param>
-            <param name="quoteID">The quote ID to be used for generating the messageId in the PrequalRequest object.</param>
+            <param name="quoteRequestLocationProductId">The Quote Request Location Product ID to be used for generating the messageId in the PrequalRequest object.</param>
             <param name="location">The Location object containing the state and zip code information to be used in the PrequalRequest object.</param>
             <returns>An EbondedCarrierRequest.Verizon.PrequalRequest object with the mapped address information from the VerizonResponse.ResponseObject.</returns>
             <remarks>
@@ -35961,14 +35990,14 @@
             <param name="thoroughfare">Generally used by Verizon, Road -> RD etc.</param>
             <returns></returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ATTV2RequestMapper(System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ATTV2RequestMapper(System.Int32,Domain.Model.StandardizedAddress)">
             <summary>
             Maps the Address to the ATT Prequal Address Request
             </summary>
             <param name="quoteLocationProductId">Used to get the Address from the Database</param>
             <returns>Mapped ATT V2 Prequal Address Request</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryATTV2Prequal(System.Int32,System.Boolean)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryATTV2Prequal(System.Int32,Domain.Model.StandardizedAddress,System.Boolean)">
             <summary>
             Queries the new ATT V2 Prequal API for the given Quote Location Product ID
             </summary>
@@ -35976,7 +36005,7 @@
             <param name="isCallFromController">Disables the SQL Update Calls etc if from Controller for Dev testing - Defaults to False</param>
             <returns></returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonV2ResponseMapper(ServiceAvailabilityAPI.Models.VerizonV2Response,System.Int32,System.Int32,System.Data.DataTable,System.Data.DataTable@)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonV2ResponseMapper(ServiceAvailabilityAPI.Models.VerizonV2Response,System.Int32,System.Int32,System.Data.DataTable,System.Data.DataTable@,System.Boolean@)">
             <summary>
             Maps the newer Verizon V2 POQ API to a DataTable for saving to the Database.
             </summary>
@@ -35985,6 +36014,7 @@
             <param name="QuoteLocationProductID">The Product Quote Location ID</param>
             <param name="altAddressIn">Alternate Addresses to add in</param>
             <param name="altAddressOut">Alternate addresses that returns the final alternate addresses to be saved to the database</param>
+            <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
             <returns>The VerizonV2Prequal DataTable</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonFWAResponseMapper(ServiceAvailabilityAPI.Models.VerizonFWAResponse,System.Int32,System.Int32)">
@@ -36034,13 +36064,14 @@
             <param name="altAddress">The output DataTable containing alternate address information.</param>
             <returns>A DataTable containing the mapped AT&amp;T response information.</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ATTV2ResponseMapper(ServiceAvailabilityAPI.Models.ATTV2.SuccessPrequalResponse,System.Int32,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ATTV2ResponseMapper(ServiceAvailabilityAPI.Models.ATTV2.SuccessPrequalResponse,System.Int32,System.Int32,System.Boolean@)">
             <summary>
             Maps the ATT V2 Response and Creates the appriopiate DataTables
             </summary>
             <param name="prequalResponse">ATT V2 Wholesale API Response</param>
             <param name="requestId">The Request ID</param>
             <param name="quoteLocationProductId">The id of the Quote Location Product</param>
+            <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
             <returns>2 DataTables for the Main Response and any Alternate Addresses</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.SpectrumRequestMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
@@ -36055,13 +36086,14 @@
             to make a request to the Spectrum API.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.SpectrumResponseMapper(SpectrumSVC.channelPartnerCoaxCheckResponse,System.Int32,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.SpectrumResponseMapper(SpectrumSVC.channelPartnerCoaxCheckResponse,System.Int32,System.Int32,System.Boolean@)">
             <summary>
             Maps the Spectrum prequalification response to a DataTable object.
             </summary>
             <param name="spectrumPrequalReponse">The channelPartnerCoaxCheckResponse object containing the Spectrum prequalification response.</param>
             <param name="RequestID">The unique identifier for the request.</param>
             <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+            <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
             <returns>A DataTable object containing the mapped Spectrum prequalification response data.</returns>
             <remarks>
             This function takes a Spectrum prequalification response and maps its data to a new DataTable object.
@@ -36078,13 +36110,14 @@
             <param name="status">A string representing the current status. This parameter is not used in the function, but it is included for potential future use.</param>
             <returns>Returns "Pass" if the color is "GREEN", "YELLOW", or "ORANGE" (case-insensitive). Returns "Failed" for any other color.</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.BrightspeedResponseMapper(ServiceAvailabilityAPI.Handlers.Lumen.LSR_PO_RESP,System.Int32,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.BrightspeedResponseMapper(ServiceAvailabilityAPI.Handlers.Lumen.LSR_PO_RESP,System.Int32,System.Int32,System.Boolean@)">
             <summary>
             Maps the Lumen prequal response to a DataTable with the necessary fields for Brightspeed.
             </summary>
             <param name="LumenPrequalReponse">The Lumen prequal response object containing the prequalification data.</param>
             <param name="RequestID">The unique identifier for the request.</param>
             <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+            <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
             <returns>A DataTable containing the mapped data from the Lumen prequal response for Brightspeed.</returns>
             <remarks>
             This function processes the Lumen prequal response and maps the relevant data to a DataTable with the necessary fields for Brightspeed.
@@ -36110,7 +36143,7 @@
             </remarks>
             <returns>A tMLHeader object with the specified properties.</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.LumenRequestMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.LumenRequestMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,Domain.Model.StandardizedAddress,System.Int32)">
             <summary>
             Maps a given Location object and quoteLocationProductID to a LSR_PO_REQ object.
             </summary>
@@ -36176,7 +36209,7 @@
             A FrontierSoapHeader.SecurityHeader object with the "grntuser" as the username and "grntpwd" as the password.
             </returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.frontierRequestMapper(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.frontierRequestMapper(Domain.Model.StandardizedAddress,System.Int32)">
             <summary>
             Maps a given location, request ID to a localserviceporequestLoopqualificationdsl object.
             </summary>
@@ -36188,13 +36221,14 @@
             The function also handles Frontier Fort Hill address exceptions and sets appropriate values for the mapped request object.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.FrontierResponseMapper(ServiceAvailabilityAPI.Handlers.Frontier.localserviceporesponseLoopqualificationdslresponse,System.Int32,System.Int32)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.FrontierResponseMapper(ServiceAvailabilityAPI.Handlers.Frontier.localserviceporesponseLoopqualificationdslresponse,System.Int32,System.Int32,System.Boolean@)">
             <summary>
             Maps the Frontier prequalification response to a DataTable.
             </summary>
             <param name="FrontierPrequalReponse">The Frontier prequalification response object.</param>
             <param name="RequestID">The unique identifier for the request.</param>
             <param name="QuoteLocationProductID">The unique identifier for the quote location product.</param>
+            <param name="saveResponseToCache">Variable to indicate whether to save the Request/Response for caching.</param>
             <returns>A DataTable containing the mapped Frontier prequalification response data.</returns>
             <remarks>
             This function takes a Frontier prequalification response object, a request ID, and a quote location product ID as input parameters.

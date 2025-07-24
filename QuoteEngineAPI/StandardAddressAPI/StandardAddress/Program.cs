@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using NLog;
 using NLog.Web;
 using System;
 using System.Collections.Generic;
@@ -13,7 +14,8 @@ namespace StandardAddressAPI
     {
         public static void Main(string[] args)
         {
-            var logger = NLogBuilder.ConfigureNLog("nlog.config").GetCurrentClassLogger();
+            var nlogSetup = LogManager.Setup().LoadConfigurationFromFile("nlog.config");
+            var logger = nlogSetup.GetCurrentClassLogger();
             try
             {
                 logger.Debug("NLog: init main...");

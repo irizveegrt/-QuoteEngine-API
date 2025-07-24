@@ -328,7 +328,7 @@ namespace QuoteEngineAPI.Service
                             using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(
                                 _a3RequestJson
                             );
-                            JsonElement _a3RequestBodyJsonElement = _a3RequestJsonDoc.RootElement;
+                            var _a3RequestBodyJsonElement = _a3RequestJsonDoc;
 
                             var client = new RestClient(baseUrl);
                             var a3RestRequest = new RestRequest(_config.ServiceRoute, Method.Post)

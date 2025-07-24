@@ -1,6 +1,8 @@
 ﻿#region Using
+using System.Linq;
 using System.Threading.Tasks;
 using Domain.Configuration;
+using Domain.Model;
 using EbondedCarrier.Services;
 using EventBus.Messages.Events;
 using Microsoft.AspNetCore.Mvc;
@@ -112,8 +114,8 @@ namespace ServiceAvailabilityAPI.Controllers
         /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         [HttpPost("Comcast")]
         public async Task<EbondedCarrierResponse> ComcastPrequalQuery(
-            NetworkIntelligenceApiV6Location location,
-            string sourceType = ""
+            StandardizedAddress standardizedAddress,
+            string sourceType = "Broadband"
         )
         {
             /*_logger.LogInformation(
@@ -122,7 +124,7 @@ namespace ServiceAvailabilityAPI.Controllers
             );
 */
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryComcastPrequal(
-                location,
+                standardizedAddress,
                 0,
                 sourceType,
                 isCallFromController: true
@@ -194,11 +196,13 @@ namespace ServiceAvailabilityAPI.Controllers
         /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         [HttpPost("VerizonV2")]
         public async Task<EbondedCarrierResponse> VerizonV2PrequalQuery(
-            int quoteLocationProductID
+            int quoteLocationProductID,
+            StandardizedAddress standardizedAddress
         )
         {
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryVerizonV2Prequal(
                 quoteLocationProductID,
+                standardizedAddress,
                 isCallFromController: true
             );
 
@@ -235,10 +239,11 @@ namespace ServiceAvailabilityAPI.Controllers
         /// <returns></returns>
         [HttpPost("ATTV2")]
         public async Task<EbondedCarrierResponse> ATTV2Wholesale(
-            int quoteLocationProductId
+            int quoteLocationProductId,
+            StandardizedAddress standardizedAddress
         )
         {
-            var response = await _ebondedCarrierService.QueryATTV2Prequal(quoteLocationProductId, isCallFromController: true);
+            var response = await _ebondedCarrierService.QueryATTV2Prequal(quoteLocationProductId, standardizedAddress, isCallFromController: true);
 
             return response;
         }
@@ -342,8 +347,10 @@ namespace ServiceAvailabilityAPI.Controllers
                 WindstreamPrequalRequest
             );
 
+            StandardizedAddress standardizedAddress = await _quoteRepository.GetStandardizedAddress(WindstreamPrequalRequest.QuoteRequestLocationProductIds.FirstOrDefault());
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryWindstreamPrequal(
-                WindstreamPrequalRequest
+                WindstreamPrequalRequest,
+                standardizedAddress
             );
 
             _logger.LogInformation("EbondedCarrierController:Windstream ", result);

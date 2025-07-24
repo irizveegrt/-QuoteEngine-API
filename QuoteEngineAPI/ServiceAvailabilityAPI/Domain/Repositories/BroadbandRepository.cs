@@ -302,6 +302,8 @@ namespace ServiceAvailabilityAPI.Repositories
         /// </summary>
         /// <param name="dto">A BuildingSilverResponseDto object containing the building API response data.</param>
         /// <param name="productType">A string representing the product type associated with the building API response.</param>
+        /// <param name="oneIntake">Optional oneIntake passed in Quote</param>
+        /// <param name="accessType">Optional accessType passed in Quote</param>
         /// <returns>
         /// An integer value representing the success status of the operation:
         /// 1 - Initial value, indicating the operation has not yet been executed.
@@ -313,7 +315,9 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <exception cref="Exception">Thrown when an exception occurs during the operation.</exception>
         public async Task<bool> SaveBuildingApiQueryResponse(
             BuildingSilverResponseDto dto,
-            string productType
+            string productType,
+            string accessType = "",
+            bool oneIntake = false
         )
         {
             bool isSuccessful = false;
@@ -352,7 +356,9 @@ namespace ServiceAvailabilityAPI.Repositories
                             sqlCommand,
                             dto,
                             providerMapping,
-                            productType
+                            productType,
+                            accessType: accessType,
+                            oneIntake: oneIntake
                         );
 
                         await sqlCommand.ExecuteNonQueryAsync();
@@ -1295,7 +1301,6 @@ namespace ServiceAvailabilityAPI.Repositories
                         {
                             success = true;
                         }
-                            
                     }
                 }
             }
@@ -1635,6 +1640,8 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <param name="bsResponse">The response object containing building silver data from the API.</param>
         /// <param name="providerMapping">A collection of provider mappings used to map provider-specific data.</param>
         /// <param name="productType">The type of product being processed, which may affect how data is handled.</param>
+        /// <param name="accessType">Optional accessType passed in Quote</param>
+        /// <param name="oneIntake">Optional oneIntake passed in Quote</param>
         /// <returns>A DataTable populated with building silver data, including address, provider, and product details.</returns>
         /// <remarks>
         /// The method processes each result in the BuildingSilverResponseDto, mapping it to a DataRow in the DataTable.
@@ -1644,9 +1651,51 @@ namespace ServiceAvailabilityAPI.Repositories
         protected DataTable GetBuildingSilverDataTable(
             BuildingSilverResponseDto bsResponse,
             IEnumerable<ProviderMappingDto> providerMapping,
-            string productType
+            string productType,
+            string accessType = "",
+            bool oneIntake = false
         )
         {
+            if (
+                StringHelper.CompareString(
+                    productType,
+                    "Epik",
+                    StringHelper.ComparisonType.Contains
+                )
+                && bsResponse?.Body?.results?.Count() > 0
+            )
+            {
+                bsResponse.Body.results = bsResponse
+                    .Body.results.Where(x =>
+                        StringHelper.CompareString(
+                            x.provider,
+                            "Altice",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.provider,
+                            "Comcast",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.provider,
+                            "Cox",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.provider,
+                            "Spectrum",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.provider,
+                            "Granite",
+                            StringHelper.ComparisonType.Contains
+                        )
+                    )
+                    .ToArray();
+            }
+
             #region Building Silver
             #region Create dataTable
             DataTable bsDataTable = new DataTable();
@@ -1690,6 +1739,7 @@ namespace ServiceAvailabilityAPI.Repositories
             bsDataTable.Columns.Add("GridLevelTier", typeof(string));
             bsDataTable.Columns.Add("MaxDownload", typeof(decimal));
             bsDataTable.Columns.Add("MaxUpload", typeof(decimal));
+            bsDataTable.Columns.Add("Notes", typeof(string));
 
             #endregion
 
@@ -1821,12 +1871,29 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["GraniteAccessType"] = providerMap?.GraniteAccessType;
                 row["GraniteVendor"] = providerMap?.GraniteProvider;
                 row["GraniteProductGroup"] = providerMap?.GraniteProductGroup;
+                row["Notes"] = bsResponse?.Message?.ToString();
 
                 if (bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC")
                 {
                     row["BuildingName"] = bsResult.buildingname;
                     row["ReadFlag"] = "t";
-
+                    if (
+                        StringHelper.CompareString(
+                            productType,
+                            "Grid-True",
+                            StringHelper.ComparisonType.Equals
+                        )
+                        && StringHelper.CompareString(
+                            accessType,
+                            "BB",
+                            StringHelper.ComparisonType.Equals
+                        )
+                        && oneIntake
+                        && string.IsNullOrEmpty(bsResult?.customPricingZone)
+                    )
+                    {
+                        bsResult.customPricingZone = "Tier 2";
+                    }
                     row["GridLevelTier"] = bsResult.customPricingZone;
                 }
 
@@ -2114,6 +2181,47 @@ namespace ServiceAvailabilityAPI.Repositories
             IEnumerable<ProviderMappingDto> providerMapping
         )
         {
+            if (
+                StringHelper.CompareString(
+                    niResponse.ProductCallType,
+                    "Epik",
+                    StringHelper.ComparisonType.Contains
+                )
+                && niResponse.IsSuccessful
+                && niResponse?.Body?.Data?.Broadband?.Result?.Count() > 0
+            )
+            {
+                niResponse.Body.Data.Broadband.Result = niResponse
+                    .Body.Data.Broadband.Result.Where(x =>
+                        StringHelper.CompareString(
+                            x.ProviderName,
+                            "Altice",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.ProviderName,
+                            "Comcast",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.ProviderName,
+                            "Cox",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.ProviderName,
+                            "Spectrum",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            x.ProviderName,
+                            "Granite",
+                            StringHelper.ComparisonType.Contains
+                        )
+                    )
+                    .ToArray();
+            }
+
             #region Network Intelligence
             NILocation location = niResponse.Body.Location;
             NITelco telco = niResponse.Body.Data.Telco;
@@ -2355,7 +2463,46 @@ namespace ServiceAvailabilityAPI.Repositories
             foreach (var providerName in providersReturnedByNI)
             {
                 if (string.IsNullOrWhiteSpace(providerName))
+                {
                     continue;
+                }
+                else if (
+                    StringHelper.CompareString(
+                        niResponse.ProductCallType,
+                        "Epik",
+                        StringHelper.ComparisonType.Contains
+                    )
+                    && (
+                        !StringHelper.CompareString(
+                            providerName,
+                            "Altice",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || !StringHelper.CompareString(
+                            providerName,
+                            "Comcast",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || !StringHelper.CompareString(
+                            providerName,
+                            "Cox",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || !StringHelper.CompareString(
+                            providerName,
+                            "Spectrum",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || !StringHelper.CompareString(
+                            providerName,
+                            "Granite",
+                            StringHelper.ComparisonType.Contains
+                        )
+                    )
+                )
+                {
+                    continue;
+                }
 
                 ProviderMappingDto foundInternetProvider = providerMapping
                     .Where(p => p.ProviderName?.ToLower() == providerName?.ToLower())
@@ -2497,6 +2644,8 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <param name="buildingSilverResponseDto">The BuildingSilverResponseDto object containing the response data from the Building Silver API.</param>
         /// <param name="providerMapping">An IEnumerable of ProviderMappingDto objects containing the provider mapping data.</param>
         /// <param name="productType">A string representing the product type (e.g. "GRID").</param>
+        /// <param name="accessType">Optional accessType passed in Quote</param>
+        /// <param name="oneIntake">Optional oneIntake passed in Quote</param>
         /// <returns>A SqlParameter object representing the output error information parameter for the SqlCommand.</returns>
         /// <remarks>
         /// This function creates a DataTable with the necessary columns for the BuildingSilver stored procedure, populates it with the data from the BuildingSilverResponseDto and provider mapping,
@@ -2506,7 +2655,9 @@ namespace ServiceAvailabilityAPI.Repositories
             SqlCommand sqlCommand,
             BuildingSilverResponseDto buildingSilverResponseDto,
             IEnumerable<ProviderMappingDto> providerMapping,
-            string productType
+            string productType,
+            string accessType = "",
+            bool oneIntake = false
         )
         {
             sqlCommand.Parameters.Add(
@@ -2515,7 +2666,9 @@ namespace ServiceAvailabilityAPI.Repositories
                     GetBuildingSilverDataTable(
                         buildingSilverResponseDto,
                         providerMapping,
-                        productType
+                        productType,
+                        accessType: accessType,
+                        oneIntake: oneIntake
                     )
                 )
             );

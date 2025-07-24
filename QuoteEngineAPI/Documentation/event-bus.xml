@@ -269,6 +269,36 @@
             This class is used to store the results of an address standardization operation.
             </remarks>
         </member>
+        <member name="M:EventBus.Messages.Events.AddressStandardizeResponseEvent.#ctor">
+            <summary>
+            Empty default constructor
+            </summary>
+        </member>
+        <member name="M:EventBus.Messages.Events.AddressStandardizeResponseEvent.#ctor(System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String)">
+            <summary>
+            Constructor for Melissa Data successful Response constructor
+            </summary>
+            <param name="RecordID"></param>
+            <param name="AddressLine1"></param>
+            <param name="AddressLine2"></param>
+            <param name="City"></param>
+            <param name="State"></param>
+            <param name="PostalCode"></param>
+            <param name="CountryCode"></param>
+            <param name="CountryName"></param>
+            <param name="Results"></param>
+        </member>
+        <member name="M:EventBus.Messages.Events.AddressStandardizeResponseEvent.#ctor(System.String,System.String,System.String,System.String,System.String,System.String)">
+            <summary>
+            Unsuccessful Melissa Data Response constructor
+            </summary>
+            <param name="RecordID"></param>
+            <param name="AddressLine1"></param>
+            <param name="AddressLine2"></param>
+            <param name="City"></param>
+            <param name="State"></param>
+            <param name="PostalCode"></param>
+        </member>
         <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.RecordID">
             <summary>
             Gets or sets the record ID.
@@ -735,6 +765,16 @@
         <member name="P:EventBus.Messages.Events.ConnectedToFiberGridEvent.GridConsumer">
             <summary>
             Gets or sets the GridConsumer property. This property represents the GridConsumer information from the Quote Location. 
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberGridEvent.AccessType">
+            <summary>
+            Gets or sets the AccessType property. 
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectedToFiberGridEvent.OneIntake">
+            <summary>
+            Gets or sets the OneIntake property. This is to know if quote is coming from OneIntake.
             </summary>
         </member>
         <member name="T:EventBus.Messages.Events.IEpikRequest">
@@ -1576,7 +1616,7 @@
             The Currency for the Quote: USD or CAD
             </summary>
         </member>
-        <member name="F:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.Product">
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.Product">
             <summary>
             Represents the product associated with the quote request.
             </summary>

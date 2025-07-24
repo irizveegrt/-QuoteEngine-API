@@ -467,6 +467,77 @@ namespace ServiceAvailabilityAPI.Repositories
         }
 
         /// <summary>
+        /// Asynchronously retrieves a standardized address for a given quote location ID.
+        /// This method calls a stored procedure in the database to fetch the standardized address details.
+        /// </summary>
+        /// <param name="quoteLocationId">The ID of the quote location product for which the standardized address is to be retrieved.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains the <see cref="StandardizedAddress"/> object if found; otherwise, null.
+        /// </returns>
+        /// <remarks>
+        /// This method uses Dapper to execute a stored procedure named "Quoting.Addresses.GetStandardizedAddressByLocation" in the database.
+        /// The stored procedure is expected to return a standardized address based on the provided quote location ID.
+        /// </remarks>
+        public async Task<StandardizedAddress> GetStandardizedAddressByLocationID(int quoteLocationId)
+        {
+            var p = new DynamicParameters();
+
+            p.Add(
+                "@QuoteLocationID",
+                value: quoteLocationId,
+                dbType: DbType.Int32,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@AppCorrelationID",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@MachineName",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@ErrInfo",
+                dbType: DbType.String,
+                size: 4000,
+                direction: ParameterDirection.Output
+            );
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            var results = await cnn.QueryAsync<StandardizedAddress>(
+                "Quoting.Addresses.GetStandardizedAddressByLocation",
+                param: p,
+                commandType: CommandType.StoredProcedure,
+                commandTimeout: 600
+            );
+            var result = results.FirstOrDefault();
+
+            if (p.Get<dynamic>("@ReturnCode") != null)
+            {
+                int errorCode = p.Get<int>("@ReturnCode");
+                string errorInfo = p.Get<string>("@ErrInfo");
+                if (errorCode != 0)
+                {
+                    _logger.LogError(
+                        $"Error in Getting Standardized Address for Quote Location Product ID: {quoteLocationId} | calling QuoteDB: {errorInfo} Return Code: {errorCode}"
+                    );
+                }
+                return null;
+            }
+            else
+            {
+                return result;
+            }
+        }
+
+        /// <summary>
         /// Gets the Building Name from Partner Response Location Product Detail for the given address
         /// </summary>
         /// <param name="address">Street address</param>
@@ -1221,7 +1292,9 @@ namespace ServiceAvailabilityAPI.Repositories
                                 && errInfoOut.Value != DBNull.Value
                                 && !string.IsNullOrEmpty(errInfoOut.Value.ToString())
                         )
+                        {
                             throw new Exception(errInfoOut.Value.ToString());
+                        }
                     }
                 }
             }

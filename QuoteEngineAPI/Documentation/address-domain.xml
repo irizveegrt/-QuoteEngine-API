@@ -115,6 +115,11 @@
             The configuration for the ExchangeAPI.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.RedisConfig">
+            <summary>
+            The configuration for the Redis connection
+            </summary>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.ElastAPMConfig">
             <summary>
             Config class for Elastic APM
@@ -143,6 +148,26 @@
         <member name="P:Domain.Configuration.ServerConfiguration.ElasticAPM.Environment">
             <summary>
             UAT, Prod etc.
+            </summary>
+        </member>
+        <member name="T:Domain.Configuration.ServerConfiguration.RedisAPIConfig">
+            <summary>
+            The specific config to connect to the Redis API
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.RedisAPIConfig.Url">
+            <summary>
+            URL to reach Redis
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.RedisAPIConfig.User">
+            <summary>
+            Username for Auth
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.RedisAPIConfig.Password">
+            <summary>
+            Password for Auth
             </summary>
         </member>
         <member name="T:Domain.Configuration.ServerConfiguration.ExchangeAPI">
@@ -2096,6 +2121,71 @@
             The cost of the product.
             </summary>
         </member>
+        <member name="T:Domain.Model.RedisModel">
+            <summary>
+            Redis Model class for interacting with the Redis Carrier Cache
+            </summary>
+        </member>
+        <member name="M:Domain.Model.RedisModel.#ctor">
+            <summary>
+            Constructor, namely to set the current database to no carrier.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.RedisModel.currentDatabase">
+            <summary>
+            The current Database represented as an Enum
+            </summary>
+        </member>
+        <member name="M:Domain.Model.RedisModel.setCurrentDatabase(System.String)">
+            <summary>
+            Set the current Redis Database based on the API
+            </summary>
+            <param name="inputAPI"></param>
+        </member>
+        <member name="M:Domain.Model.RedisModel.GetAddressHaskKey(Domain.Model.CarrierDatabaseCacheRecord)">
+            <summary>
+            Generates a Hash Key based on address fields
+            </summary>
+            <param name="carrierDatabaseCacheRecord">The Carrier Cache record with address fields</param>
+            <returns>String hash of the address</returns>
+        </member>
+        <member name="M:Domain.Model.RedisModel.GetAddressHaskKey(Domain.Model.StandardizedAddress)">
+            <summary>
+            Generates a Hash Key based on address fields
+            </summary>
+            <param name="standAddr">The Carrier Cache record with address fields</param>
+            <returns>String hash of the address</returns>
+        </member>
+        <member name="T:Domain.Model.RedisEnums">
+            <summary>
+            Enums to connect a Carrier to specific Redis Database
+            </summary>
+        </member>
+        <member name="T:Domain.Model.RedisEnums.Databases">
+            <summary>
+            Database Enums. Redis uses integers to index databases.
+            </summary>
+        </member>
+        <member name="T:Domain.Model.CarrierDatabaseCacheRecord">
+            <summary>
+            Record of Carrier Cache Response
+            </summary>
+        </member>
+        <member name="P:Domain.Model.CarrierDatabaseCacheRecord.API">
+            <summary>
+            The API for the record
+            </summary>
+        </member>
+        <member name="P:Domain.Model.CarrierDatabaseCacheRecord.CreateDate">
+            <summary>
+            When it was first cached in the Database
+            </summary>
+        </member>
+        <member name="P:Domain.Model.CarrierDatabaseCacheRecord.ApiResponse">
+            <summary>
+            The raw API response
+            </summary>
+        </member>
         <member name="T:Domain.Model.StandardizedAddress">
             <summary>
             Represents a standardized address as provided by Melissa Data address standardization.
@@ -2574,6 +2664,47 @@
             - "ErrInfo" as an output parameter for error information.
             - "ReturnCode" as an output parameter for the return code.
             </remarks>
+        </member>
+        <member name="F:Domain.Repositories.CarrierCachingRepository._logger">
+            <summary>
+            An instance of ILogger used for logging.
+            </summary>
+        </member>
+        <member name="F:Domain.Repositories.CarrierCachingRepository._config">
+            <summary>
+            The ServerConfiguration instance used for accessing the server configuration.
+            </summary>
+        </member>
+        <member name="F:Domain.Repositories.CarrierCachingRepository._databaseOptions">
+            <summary>
+            An instance of DatabaseOptions used for database connection settings.
+            </summary>
+        </member>
+        <member name="M:Domain.Repositories.CarrierCachingRepository.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{Domain.Repositories.BroadbandRepositoryExtCaching},Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions})">
+            <summary>
+            Repository in charge of loading and setting the Carrier API Responses
+            </summary>
+            <param name="config">For the App Settings etc</param>
+            <param name="logger"></param>
+            <param name="databaseOptions"></param>
+        </member>
+        <member name="M:Domain.Repositories.CarrierCachingRepository.LoadAndCheck">
+            <summary>
+            Loads the Carrier API Responses from the Database then sets the Redis cache based on this.
+            </summary>
+            <returns>A bool indicating if the Redis cache was set.</returns>
+        </member>
+        <member name="M:Domain.Repositories.CarrierCachingRepository.RetrieveDatabaseCache">
+            <summary>
+            Retrieves all Carrier API Responses from the SQL Database
+            </summary>
+            <returns>List of Cache Carrier API Response records</returns>
+        </member>
+        <member name="M:Domain.Repositories.CarrierCachingRepository.RedisLoad(System.Collections.Generic.List{Domain.Model.CarrierDatabaseCacheRecord})">
+            <summary>
+            Sets the Redis cache from the SQL Database
+            </summary>
+            <param name="dbCache">List of API Responses and corresponding Addresses</param>
         </member>
         <member name="T:Domain.Repositories.CurrencyRespository">
             <summary>
@@ -6258,12 +6389,14 @@
             It also logs any NullReferenceException or other exceptions that may occur during the process.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.SaveBuildingApiQueryResponse(ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.SaveBuildingApiQueryResponse(ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.String,System.String,System.Boolean)">
             <summary>
             Asynchronously saves the building API query response to the database using a stored procedure.
             </summary>
             <param name="dto">A BuildingSilverResponseDto object containing the building API response data.</param>
             <param name="productType">A string representing the product type associated with the building API response.</param>
+            <param name="oneIntake">Optional oneIntake passed in Quote</param>
+            <param name="accessType">Optional accessType passed in Quote</param>
             <returns>
             An integer value representing the success status of the operation:
             1 - Initial value, indicating the operation has not yet been executed.
@@ -6401,7 +6534,7 @@
             Finally, it appends the created DataTable and other parameters to the SqlCommand object and returns the SqlParameter object containing the output error information.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetBuildingSilverDataTable(ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Models.ProviderMappingDto},System.String)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetBuildingSilverDataTable(ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Models.ProviderMappingDto},System.String,System.String,System.Boolean)">
             <summary>
             Constructs a DataTable containing building silver data based on the provided response and provider mapping.
             This method processes the BuildingSilverResponseDto and maps it to a DataTable structure, which includes
@@ -6410,6 +6543,8 @@
             <param name="bsResponse">The response object containing building silver data from the API.</param>
             <param name="providerMapping">A collection of provider mappings used to map provider-specific data.</param>
             <param name="productType">The type of product being processed, which may affect how data is handled.</param>
+            <param name="accessType">Optional accessType passed in Quote</param>
+            <param name="oneIntake">Optional oneIntake passed in Quote</param>
             <returns>A DataTable populated with building silver data, including address, provider, and product details.</returns>
             <remarks>
             The method processes each result in the BuildingSilverResponseDto, mapping it to a DataRow in the DataTable.
@@ -6443,7 +6578,7 @@
             <param name="providerMapping">Connect Base Cached Provider Mapping</param>
             <returns></returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.AppendParameters_BuildingSilver(System.Data.SqlClient.SqlCommand,ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Models.ProviderMappingDto},System.String)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.AppendParameters_BuildingSilver(System.Data.SqlClient.SqlCommand,ServiceAvailabilityAPI.Models.BuildingSilverResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Models.ProviderMappingDto},System.String,System.String,System.Boolean)">
             <summary>
             Appends parameters to the given SqlCommand object for the BuildingSilver stored procedure.
             </summary>
@@ -6451,6 +6586,8 @@
             <param name="buildingSilverResponseDto">The BuildingSilverResponseDto object containing the response data from the Building Silver API.</param>
             <param name="providerMapping">An IEnumerable of ProviderMappingDto objects containing the provider mapping data.</param>
             <param name="productType">A string representing the product type (e.g. "GRID").</param>
+            <param name="accessType">Optional accessType passed in Quote</param>
+            <param name="oneIntake">Optional oneIntake passed in Quote</param>
             <returns>A SqlParameter object representing the output error information parameter for the SqlCommand.</returns>
             <remarks>
             This function creates a DataTable with the necessary columns for the BuildingSilver stored procedure, populates it with the data from the BuildingSilverResponseDto and provider mapping,
@@ -6690,12 +6827,22 @@
             Private field to hold the database options.
             </summary>
         </member>
+        <member name="F:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository._config">
+            <summary>
+            The ServerConfiguration instance used for accessing the server configuration.
+            </summary>
+        </member>
         <member name="F:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository._logger">
             <summary>
             Private field to hold the logger instance.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.#ctor(Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions},Microsoft.Extensions.Logging.ILoggerFactory)">
+        <member name="F:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.redisConfig">
+            <summary>
+            The configuration to connect to Redis
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.#ctor(Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILoggerFactory)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository"/> class.
             </summary>
@@ -7210,7 +7357,7 @@
             If any exceptions occur during the process, they are logged using the _logger instance.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveApiResponseToCache(System.Int32,System.String,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveApiResponseToCache(System.Int32,System.String,System.String,System.String,Domain.Model.StandardizedAddress)">
             <summary>
             This method calls a stored procedure in the database to save api response.
             </summary>
@@ -7218,6 +7365,7 @@
             <param name="apiRequest">API request is passed for saving to the DB.</param>
             <param name="apiResponse">API response is passed for saving to the DB.</param>
             <param name="vendorName">Vendor Name for which response needs to be saved.</param>
+            <param name="standardizedAddress">The Standardized Address for the Location</param>
             <returns>
             Returns APIResponse or null
             </returns>
@@ -7461,6 +7609,20 @@
             <remarks>
             This method uses Dapper to execute a stored procedure named "Quoting.Addresses.GetStandardizedAddress" in the database.
             The stored procedure is expected to return a standardized address based on the provided quote location product ID.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.GetStandardizedAddressByLocationID(System.Int32)">
+            <summary>
+            Asynchronously retrieves a standardized address for a given quote location ID.
+            This method calls a stored procedure in the database to fetch the standardized address details.
+            </summary>
+            <param name="quoteLocationId">The ID of the quote location product for which the standardized address is to be retrieved.</param>
+            <returns>
+            A task that represents the asynchronous operation. The task result contains the <see cref="T:Domain.Model.StandardizedAddress"/> object if found; otherwise, null.
+            </returns>
+            <remarks>
+            This method uses Dapper to execute a stored procedure named "Quoting.Addresses.GetStandardizedAddressByLocation" in the database.
+            The stored procedure is expected to return a standardized address based on the provided quote location ID.
             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.GetBuildingName(System.String,System.String,System.String,System.String)">

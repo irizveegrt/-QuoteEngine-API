@@ -23,6 +23,7 @@ using RestSharp.Authenticators;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using StackExchange.Redis;
 using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.Controllers
@@ -132,44 +133,6 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
-        /// Sends a POST request to a specified proxy URL with a JSON payload.
-        /// </summary>
-        /// <param name="requestTestMSPOST">An object containing the proxy URL and JSON payload to be sent in the request.</param>
-        /// <returns>Returns the content of the response from the POST request as an object.</returns>
-        /// <remarks>
-        /// This function creates a RestClient with the specified proxy URL and options, including a 15-second timeout.
-        /// It then sends a POST request to the "v2/rfqeasyquote" endpoint with the JSON payload provided in the input object.
-        /// The function uses HttpBasicAuthenticator for authentication with token1 and tokenSecret1 from the configuration.
-        /// </remarks>
-        [HttpPost]
-        [Route("CallMSPOSTViaProxy")]
-        public async Task<object> CallMSPOSTViaProxy([FromBody] RequestTestMSPOST requestTestMSPOST)
-        {
-            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
-            var options = new RestClientOptions(requestTestMSPOST.proxyUrl + "/api/rest")
-            {
-                FollowRedirects = true,
-                ThrowOnAnyError = true,
-                Timeout = 15000,
-            };
-
-            using JsonDocument requestJsonDoc = JsonDocument.Parse(requestTestMSPOST.jsonPayload);
-            JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
-            var client = new RestClient(options)
-            {
-                Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1),
-            };
-
-            var request = new RestRequest("v2/rfqeasyquote", Method.Post).AddJsonBody(
-                requestBodyJsonElement
-            );
-
-            var responseMSPost = await client.ExecuteAsync(request);
-
-            return responseMSPost.Content;
-        }
-
-        /// <summary>
         /// Represents an HTTP GET method to retrieve the exchange rate from CAD to USD.
         /// </summary>
         /// <returns>
@@ -184,40 +147,119 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
-        /// This function makes an asynchronous GET request to an external API via a proxy using the provided RequestTestMSGET object.
+        /// Used for testing initial connection Redis
         /// </summary>
-        /// <param name="requestTestMSGET">An object containing the necessary information for the GET request, including the proxy URL and RFQ number.</param>
-        /// <returns>Returns an object containing the response from the external API.</returns>
-        /// <remarks>
-        /// The function constructs a RestClient with the specified options, including following redirects, throwing on any error, and a 15-second timeout.
-        /// It then sets the authenticator for the client using the provided token and token secret from the configuration.
-        /// The function creates a RestRequest with the specified endpoint and RFQ number, and sends the request using the RestClient.
-        /// </remarks>
-        [HttpPost]
-        [Route("CallMSGETViaProxy")]
-        public async Task<object> CallMSGETViaProxy([FromBody] RequestTestMSGET requestTestMSGET)
+        /// <returns>Message of connection status</returns>
+        [HttpGet]
+        [Route("RedisTest")]
+        public string RedisTestConnection()
         {
-            //var requestGetCall = new RestRequest("v2/allquotedetailsplus/" + _rfqTrackNum, Method.Get);
-            var options = new RestClientOptions(requestTestMSGET.proxyUrl + "/api/rest")
+            string result = string.Empty;
+            var redisConfig = new ConfigurationOptions
             {
-                FollowRedirects = true,
-                ThrowOnAnyError = true,
-                Timeout = 15000,
+                EndPoints = { _config.RedisConfig.Url },
+                User = _config.RedisConfig.User,
+                Password = _config.RedisConfig.Password,
+                Ssl = true,
+                AbortOnConnectFail = false,
+                ConnectRetry = 5,
+                ConnectTimeout = 1500,
+                SyncTimeout = 1500,
             };
 
-            var client = new RestClient(options)
+            try
             {
-                Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2),
+                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
+
+                if (redis.IsConnected)
+                {
+                    result =
+                        $"Connection Succeeded to: {JsonConvert.SerializeObject(redisConfig.EndPoints)}";
+                    redis.Close();
+                }
+                else
+                {
+                    result =
+                        $"Connection Failed to: {JsonConvert.SerializeObject(redisConfig.EndPoints)}";
+                }
+            }
+            catch (Exception ex)
+            {
+                result =
+                    $"Connection Failed to: {JsonConvert.SerializeObject(redisConfig.EndPoints)}, with the error: {ex.Message}";
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Used for testing Prod connection Redis
+        /// </summary>
+        /// <returns>Message of connection status</returns>
+        [HttpGet]
+        [Route("RedisProdTest")]
+        public string RedisProdTestConnection()
+        {
+            string result = string.Empty;
+            var redisConfig = new ConfigurationOptions
+            {
+                EndPoints = { "qe-redis.granitenet.com:6379" },
+                User = _config.RedisConfig.User,
+                Password = _config.RedisConfig.Password,
+                Ssl = true,
+                AbortOnConnectFail = false,
+                ConnectRetry = 5,
+                ConnectTimeout = 1500,
+                SyncTimeout = 1500,
             };
 
-            var request = new RestRequest(
-                "v2/allquotedetailsplus/" + requestTestMSGET.RFQNum,
-                Method.Get
-            );
+            try
+            {
+                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
 
-            var response = await client.GetAsync<object>(request);
+                if (redis.IsConnected)
+                {
+                    result =
+                        $"Connection Succeeded to: {JsonConvert.SerializeObject(redisConfig.EndPoints)}";
+                    redis.Close();
+                }
+                else
+                {
+                    result =
+                        $"Connection Failed to: {JsonConvert.SerializeObject(redisConfig.EndPoints)}";
+                }
+            }
+            catch (Exception ex)
+            {
+                result =
+                    $"Connection Failed to: {JsonConvert.SerializeObject(redisConfig.EndPoints)}, with the error: {ex.Message}";
+            }
 
-            return response;
+            return result;
+        }
+
+        /// <summary>
+        /// Endpoint to control the Redis Caching mechanism
+        /// </summary>
+        /// <param name="devKey">The key for dev to use</param>
+        /// <param name="enabled"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("RedisEnable")]
+        public string RedisEnable(string devKey, bool enabled)
+        {
+            if (devKey == "cffa6d9b3ec76e054745debe5383e4406cbde9abbac776ce653aebf39c057104")
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Redis Caching Enabled called with correct dev key. Setting to: {enabled}");
+                _config.RedisConfig.Enabled = enabled;
+
+                return $"Set Redis Caching to: {_config.RedisConfig.Enabled}";
+            }
+            else
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Redis Caching Enabled called with INVALID dev key. Skipping...");
+                return "Invalid Key.";
+            }
         }
 
         #region PIM Query
@@ -311,9 +353,15 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         [HttpPost("VerizonV2Address")]
-        public async Task<EbondedCarrierRequest.Verizon.V2AddressInput> CheckVerizonV2Address(int quoteLocationProductID)
+        public async Task<EbondedCarrierRequest.Verizon.V2AddressInput> CheckVerizonV2Address(
+            int quoteLocationProductID,
+            StandardizedAddress standardizedAddress
+        )
         {
-            return await _ebondedCarrierService.VerizonV2AddressMapper(quoteLocationProductID);
+            return await _ebondedCarrierService.VerizonV2AddressMapper(
+                quoteLocationProductID,
+                standardizedAddress
+            );
         }
 
         /// <summary>

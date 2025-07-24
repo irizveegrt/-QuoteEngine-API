@@ -60,6 +60,6 @@ namespace EventBus.Messages.Events
         /// <value>
         /// The product associated with the quote request.
         /// </value>
-        public Product_DB Product = new Product_DB();
+        public Product_DB Product { get; set; }
     }
 }
