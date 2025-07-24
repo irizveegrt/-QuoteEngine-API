@@ -33,11 +33,17 @@
                 <mat-option *ngFor="let carrier of availableCarriers" [value]="carrier">{{ carrier }}</mat-option>
               </mat-select>
             </mat-form-field>
+            <button mat-raised-button color="warn"
+                    class="cache-button"
+                    [disabled]="isLoading"
+                    (click)="openClearAddressesDialog()">
+              Clear All
+            </button>
             <button mat-raised-button color="primary"
-                    style="float: right;"
+                    class="cache-button"
                     [disabled]="isLoading"
                     (click)="openClearCarriersDialog()">
-              Clear Carriers
+              Clear Selected Addresses
             </button>
           </div>
           <ng-template [ngIf]="isLoading===true">
@@ -45,7 +51,7 @@
           </ng-template>
           <mat-table #table [dataSource]="cacheTableSource" matSort>
             <ng-container matColumnDef="IsChecked">
-              <mat-header-cell *matHeaderCellDef mat-sort-header disabled><mat-checkbox (change)="onToggleAll($event)"></mat-checkbox></mat-header-cell>
+              <mat-header-cell *matHeaderCellDef mat-sort-header disabled><mat-checkbox [disabled]="isLoading" (change)="onToggleAll($event)"></mat-checkbox></mat-header-cell>
               <mat-cell *matCellDef="let row"><mat-checkbox (click)="onCheckboxClick($event)" [checked]="(row.IsChecked)"></mat-checkbox></mat-cell>
             </ng-container>
             <ng-container matColumnDef="Address1">

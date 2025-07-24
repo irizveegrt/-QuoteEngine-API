@@ -6,9 +6,10 @@ import { MatSort } from '@angular/material/sort';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { CacheClearCarriersDialogComponent } from '../dialogs/cache-clear-carriers-dialog.component';
+import { CacheClearSelectedAddressesDialogComponent } from '../dialogs/clear-selected-addresses/cache-clear-selected-addresses-dialog.component';
 import { MatSelectChange } from '@angular/material/select';
 import { MatCheckboxChange } from '@angular/material/checkbox';
+import { CacheClearAllDialogComponent } from '../dialogs/clear-all/cache-clear-all-dialog.component';
 
 @Component({
   selector: 'app-cache-management',
@@ -128,13 +129,27 @@ export class CacheManagementComponent implements OnInit {
     }
   }
 
+  openClearAddressesDialog() {
+    const dialogConfig = new MatDialogConfig();
+    dialogConfig.disableClose = false;
+    dialogConfig.minWidth = dialogConfig.width = "35rem";
+
+    const dialogRef = this.dialog.open(CacheClearAllDialogComponent, dialogConfig);
+
+    dialogRef.afterClosed().subscribe((response: string) => {
+      if (typeof response !== 'undefined' && response === 'Delete') {
+        this.snackBar.open(`Clearing all addresses...`, 'Dismiss', { duration: 1500 });
+      }
+    });
+  }
+
   openClearCarriersDialog() {
     if (this.recordsToClear.length > 0) {
       const dialogConfig = new MatDialogConfig();
       dialogConfig.disableClose = false;
       dialogConfig.data = { dataRows: this.recordsToClear };
 
-      const dialogRef = this.dialog.open(CacheClearCarriersDialogComponent, dialogConfig);
+      const dialogRef = this.dialog.open(CacheClearSelectedAddressesDialogComponent, dialogConfig);
 
       dialogRef.afterClosed().subscribe((response: any) => {
         if (typeof response !== 'undefined') {

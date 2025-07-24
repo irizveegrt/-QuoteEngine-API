@@ -1,14 +1,14 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { IDialogClearCache, IDBCacheRecord } from '../models/cache-models';
+import { IDialogClearCache, IDBCacheRecord } from '../../models/cache-models';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
-  selector: 'cache-clear-carriers-dialog',
-  templateUrl: './cache-clear-carriers-dialog.component.html',
-  styleUrls: ['./cache-clear-carriers-dialog.component.css', '../../../app-granite.component.css'],
+  selector: 'cache-clear-selected-addresses-dialog',
+  templateUrl: './cache-clear-selected-addresses-dialog.component.html',
+  styleUrls: ['./cache-clear-selected-addresses-dialog.component.css', '../../../../app-granite.component.css'],
 })
-export class CacheClearCarriersDialogComponent implements OnInit {
+export class CacheClearSelectedAddressesDialogComponent {
   carriers: IDialogClearCache[] = [];
   dbRecords: IDBCacheRecord[] = [];
   constructor(
@@ -34,8 +34,6 @@ export class CacheClearCarriersDialogComponent implements OnInit {
       this.carriers.sort((a, b) => a.Carrier.localeCompare(b.Carrier, undefined, { sensitivity: "base" }));
     });
   }
-
-  ngOnInit() { }
 
   onDeleteCaching(): void {
     if (this.carriers.every(v => v.IsChecked === false)) {

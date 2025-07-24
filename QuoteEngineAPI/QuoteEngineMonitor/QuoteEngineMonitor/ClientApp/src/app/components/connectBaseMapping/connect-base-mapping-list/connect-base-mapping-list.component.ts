@@ -19,7 +19,7 @@ import { utils, writeFileXLSX } from 'xlsx';
   styleUrls: ['./connect-base-mapping-list.component.css', '../../../app-granite.component.css']
 })
 export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
-  public isLoading = false;
+  public isLoading = true;
   vendorProductMappingPageLength = 0;
   vendorProductMappingPageSize = 250;
   vendorProductMappingCurrentPageNumber = 0;
