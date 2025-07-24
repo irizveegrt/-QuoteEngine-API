@@ -15,15 +15,17 @@
                  autocomplete="off"
                  [value]="filterValue"
                  id="filterInput"
+                 [disabled]="isLoading"
                  #filterInput>
         </mat-form-field>
-        <button class="btn btn-granite btn-granite-link ms-5" type="button" (click)="openMappingDetailsDialog($event, false)">
+        <button [disabled]="isLoading" class="btn btn-granite btn-granite-link ms-5" type="button" (click)="openMappingDetailsDialog($event, false)">
           Add Connect Base Mapping
         </button>
         <button
                 mat-raised-button color="primary"
                 class="green-button"
                 style="float: right"
+                [disabled]="isLoading"
                 (click)="exportConnectBaseMappingToExcel()"
           >
           Export Mapping to Excel
@@ -32,12 +34,6 @@
 
       <div class="table-wrapper">
         <div class="mat-elevation-z10">
-          <mat-paginator [length]="vendorProductMappingPageLength"
-                         [pageSize]="vendorProductMappingPageSize"
-                         [pageSizeOptions]="[50, 100, 250, 500]"
-                         aria-label="Select page"
-                         (page)="onVendorProductMappingPageEvent($event, true)">
-          </mat-paginator>
           <ng-template [ngIf]="isLoading===true">
             <mat-progress-bar mode="indeterminate"></mat-progress-bar>
           </ng-template>
@@ -83,12 +79,12 @@
               <mat-cell *matCellDef="let row">{{row.mappingInactiveDate | date: 'M/d/yyyy' }} </mat-cell>
             </ng-container>
 
-             <ng-container matColumnDef="providerInactiveDate">
+            <ng-container matColumnDef="providerInactiveDate">
               <mat-header-cell *matHeaderCellDef mat-sort-header>Provider InActive Date</mat-header-cell>
               <mat-cell *matCellDef="let row">{{row.providerInactiveDate | date: 'M/d/yyyy' }} </mat-cell>
             </ng-container>
 
-             <ng-container matColumnDef="productInactiveDate">
+            <ng-container matColumnDef="productInactiveDate">
               <mat-header-cell *matHeaderCellDef mat-sort-header>Product InActive Date</mat-header-cell>
               <mat-cell *matCellDef="let row">{{row.productInactiveDate | date: 'M/d/yyyy' }} </mat-cell>
             </ng-container>
@@ -98,6 +94,13 @@
                      (click)="openMappingDetailsDialog(row, true)" [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
                      #tableRow></mat-row>
           </mat-table>
+          <mat-paginator [length]="vendorProductMappingPageLength"
+                         [pageSize]="vendorProductMappingPageSize"
+                         [pageSizeOptions]="[50, 100, 250, 500]"
+                         aria-label="Select page"
+                         [disabled]="isLoading"
+                         (page)="onVendorProductMappingPageEvent($event, true)">
+          </mat-paginator>
         </div>
       </div>
     </ng-template>
