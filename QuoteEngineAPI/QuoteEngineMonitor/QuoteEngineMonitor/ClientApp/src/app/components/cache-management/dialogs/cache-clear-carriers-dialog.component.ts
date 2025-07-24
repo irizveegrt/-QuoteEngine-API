@@ -29,7 +29,9 @@ export class CacheClearCarriersDialogComponent implements OnInit {
           }
           this.carriers.push(recordToAdd);
         }
-      })
+      });
+
+      this.carriers.sort((a, b) => a.Carrier.localeCompare(b.Carrier, undefined, { sensitivity: "base" }));
     });
   }
 

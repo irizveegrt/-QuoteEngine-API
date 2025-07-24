@@ -45,7 +45,7 @@
           </ng-template>
           <mat-table #table [dataSource]="cacheTableSource" matSort>
             <ng-container matColumnDef="IsChecked">
-              <mat-header-cell *matHeaderCellDef mat-sort-header></mat-header-cell>
+              <mat-header-cell *matHeaderCellDef mat-sort-header disabled><mat-checkbox (change)="onToggleAll($event)"></mat-checkbox></mat-header-cell>
               <mat-cell *matCellDef="let row"><mat-checkbox (click)="onCheckboxClick($event)" [checked]="(row.IsChecked)"></mat-checkbox></mat-cell>
             </ng-container>
             <ng-container matColumnDef="Address1">

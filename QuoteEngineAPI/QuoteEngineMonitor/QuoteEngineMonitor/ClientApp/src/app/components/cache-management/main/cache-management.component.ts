@@ -8,6 +8,7 @@ import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CacheClearCarriersDialogComponent } from '../dialogs/cache-clear-carriers-dialog.component';
 import { MatSelectChange } from '@angular/material/select';
+import { MatCheckboxChange } from '@angular/material/checkbox';
 
 @Component({
   selector: 'app-cache-management',
@@ -83,17 +84,32 @@ export class CacheManagementComponent implements OnInit {
   }
 
   onStateSelectionChange(event: MatSelectChange): void {
-    const filtered = this.rawSource.filter((v) => event.value.find((x: string) => v.State === x) !== undefined);
+    const filtered = this.rawSource.filter((v) => event.value.find((x: string) => v.State === x) !== undefined && this.selectedCarriers.find((s: string) => v.API.includes(s)) !== undefined);
     this.cacheTableSource.data = filtered;
+    this.cacheTableSource.filteredData = filtered;
+    this.recordsToClear = [...this.cacheTableSource.data.filter((v) => v.IsChecked)];
   }
 
   onCarrierSelectionChange(event: MatSelectChange): void {
-    const filtered = this.rawSource.filter((v) => event.value.find((x: string) => v.API.includes(x)) !== undefined);
+    const filtered = this.rawSource.filter((v) => event.value.find((x: string) => v.API.includes(x)) !== undefined && this.selectedStates.find((s: string) => s === v.State) !== undefined);
     this.cacheTableSource.data = filtered;
+    this.cacheTableSource.filteredData = filtered;
+    this.recordsToClear = [...this.cacheTableSource.data.filter((v) => v.IsChecked)];
   }
 
   onCheckboxClick(event: Event) {
     event.preventDefault();
+  }
+
+  onToggleAll(event: MatCheckboxChange) {
+    this.recordsToClear = [];
+    if (event.checked === true) {
+      this.cacheTableSource.data.forEach((row) => row.IsChecked = true);
+      this.recordsToClear.push(...this.cacheTableSource.filteredData);
+    }
+    else {
+      this.cacheTableSource.data.forEach((row) => row.IsChecked = false);      
+    }
   }
 
   onRowClick(dataRow: IDBCacheRecord) {
