@@ -4,7 +4,7 @@ import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { isEmpty, trim } from 'lodash';
-import { IConnectBaseMappingList, IConnectBaseProducts, IConnectBaseVendors, ISaveDetails } from '../models/connect-base-mapping-list-model';
+import { IConnectBaseMappingImport, IConnectBaseMappingList, IConnectBaseProducts, IConnectBaseVendors, ISaveDetails } from '../models/connect-base-mapping-list-model';
 import { ConnectBaseMappingService } from '../connect-base-mapping.service';
 import { ConnectBaseMappingDetailsDialogComponent } from '../connect-base-mapping-edit/connect-base-mapping-edit-dialog.component';
 import { ConnectBaseMappingEditModel, ConnectBaseVendorEditModel , ConnectBaseProductEditModel} from '../models/connect-base-mapping-edit-model';
@@ -12,6 +12,7 @@ import { PageEvent } from '@angular/material/paginator';
 import { ConnectBaseVendorEditComponent } from '../connect-base-vendor-edit/connect-base-vendor-edit.component';
 import { ConnectBaseProductEditDialogComponent } from '../connect-base-product-edit/connect-base-product-edit-dialog.component';
 import { utils, writeFileXLSX } from 'xlsx';
+import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'connect-base-mapping-list',
@@ -50,7 +51,8 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
   displayedProductColumns: string[] = ['connectBaseProductName', 'graniteProductGroup', 'graniteAccessType', 'inactiveDate'];
   displayedVendorColumns: string[] = ['providerName', 'graniteProvider', 'inactiveDate'];
   filterValue = "";
-  vendorFilterValue = "";
+  fileName: string | null = null;
+  vendorFilterValue = "";  
 
   ngOnInit() {
     this.fetchMappingDetails();
@@ -74,10 +76,53 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
     }
 
     this.currentPage.filter = this.filterValue.trim().toLowerCase();
-  }
+  } 
 
-  exportConnectBaseMappingToExcel() {
-    var ws = utils.json_to_sheet(this.allConnectBaseMappingList);
+    exportConnectBaseMappingToExcel() {
+
+    var columnsToExport = this.allConnectBaseMappingList.map(
+      ({
+        providerMappingID,
+        providerName,
+        productName,
+        productTech,
+        graniteProvider,
+        graniteProductGroup,
+        graniteAccessType,
+        customProducts,
+        ebondedCarrier,
+        providerInactiveDate,
+        mappingInactiveDate,
+        productInactiveDate,
+        notes,
+        updatedBy,
+        updatedDate
+      }) => ({
+        ProviderMappingID: providerMappingID,
+        ProviderName: providerName,
+        ProductName: productName,
+        ProductTech: productTech,
+        GraniteProvider: graniteProvider,
+        GraniteProductGroup: graniteProductGroup,
+        GraniteAccessType: graniteAccessType,
+        CustomProducts: customProducts,        
+        ProviderInActiveDate: providerInactiveDate,
+        MappingInActiveDate: mappingInactiveDate,
+        ProductInActiveDate: productInactiveDate,
+        EbondedCarrier: ebondedCarrier,        
+        Notes: notes,
+        UpdatedBy: updatedBy,
+        UpdatedDate: updatedDate
+      })
+    );
+
+    this.exportFile(columnsToExport);
+  }  
+
+
+  exportFile(recordsToExport: any[], exportFileName = 'ConnectBaseMapping.xlsx') {
+
+    var ws = utils.json_to_sheet(recordsToExport);
     var colIndex = utils.decode_col("L");
 
     if (!ws["!cols"]) ws["!cols"] = [];
@@ -86,19 +131,122 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
       ws['!cols'][colIndex].wpx = 0;
       ws['!cols'][colIndex].width = 0;
       ws['!cols'][colIndex].hidden = true;
-    }    
-
+    }
+    
     else console.log('not hiding');
     var wb = utils.book_new();
-    utils.book_append_sheet(wb, ws, "ConnectBaseMapping");
-    writeFileXLSX(wb, "ConnectBaseMapping.xlsx");
+    utils.book_append_sheet(wb, ws, "ConnectBaseMapping");       
+    writeFileXLSX(wb, exportFileName);  
   }
 
-  exportConnectBaseVendorsToExcel() {
+    exportConnectBaseVendorsToExcel() {
     var ws = utils.json_to_sheet(this.allConnectBaseVendorList);
     var wb = utils.book_new();
     utils.book_append_sheet(wb, ws, "ConnectBaseVendors");
     writeFileXLSX(wb, "ConnectBaseVendors.xlsx");
+  }    
+
+  openFileDialog() {
+    const fileInput: HTMLElement = document.getElementById('excelFileInput') as HTMLElement;
+    fileInput.click();
+  }
+  
+  onFileChange(evt: any) {
+    const target: DataTransfer = <DataTransfer>(evt.target);
+
+    if (target.files.length !== 1) {
+       (evt.target as HTMLInputElement).value = '';
+      throw new Error('Cannot upload multiple files');
+    }
+    else if (target.files[0].name.indexOf('.xlsx', 0) <= 0) {
+      this.snackBar.open('ERROR: Only .xlsx files are allowed.', 'Dismiss');
+      (evt.target as HTMLInputElement).value = '';
+      return;
+    }
+
+    const reader: FileReader = new FileReader();
+    reader.onload = (e: any) => {
+      const bstr: string = e.target.result;
+      const wb: XLSX.WorkBook = XLSX.read(bstr, { type: 'binary', cellDates: true });
+      const wsname: string = wb.SheetNames[0];
+      const ws: XLSX.WorkSheet = wb.Sheets[wsname];
+      const data = <any[]>(XLSX.utils.sheet_to_json(ws));    
+      this.fileName = target.files[0].name;
+      var parsedData  = data.map(row => {
+        const convertedRow: any = {};
+        for (const key in row) {
+          if (row.hasOwnProperty(key)) {
+            const cellValue = row[key];
+            convertedRow[key] = cellValue;
+          }
+        }
+        return convertedRow;
+      });
+
+      (evt.target as HTMLInputElement).value = '';
+      this.importConnectBaseMapping(parsedData);     
+    };
+
+    reader.readAsArrayBuffer(target.files[0]);
+    
+  }
+  
+  importConnectBaseMapping(data: any[]) {
+
+    this.snackBar.open('Uploading Excel file... Please wait.', 'Dismiss');
+
+    this.connectBaseMappingService.importConnectBaseMapping(data).subscribe(
+      data => {
+        var resultSet: IConnectBaseMappingImport[] = [];
+        resultSet = data;
+
+        var columnsToExport = resultSet.map(
+          ({
+            providerMappingID,
+            providerName,
+            productName,
+            productTech,
+            graniteProvider,
+            graniteProductGroup,
+            graniteAccessType,
+            customProducts,
+            ebondedCarrier,
+            providerInactiveDate,
+            mappingInactiveDate,
+            productInactiveDate,
+            notes,
+            result
+          }) => ({
+            ProviderMappingID: providerMappingID,
+            ProviderName: providerName,
+            ProductName: productName,
+            ProductTech: productTech,
+            GraniteProvider: graniteProvider,
+            GraniteProductGroup: graniteProductGroup,
+            GraniteAccessType: graniteAccessType,
+            CustomProducts: customProducts,
+            ProviderInActiveDate: providerInactiveDate,
+            MappingInActiveDate: mappingInactiveDate,
+            ProductInActiveDate: productInactiveDate,
+            EbondedCarrier: ebondedCarrier,
+            Notes: notes,
+            Result: result
+          })
+        );
+
+        var hasErrors = resultSet.some(item => item.isSuccessful == false);
+
+        if(hasErrors) {
+           this.snackBar.open("Some mappings failed to update. Please check the 'Result' column in the exported excel for details.", 'Dismiss');
+        } else{
+          this.snackBar.open('Mappings updated successfully from Excel file.', 'Dismiss');
+        }
+        
+        this.exportFile(columnsToExport, this.fileName?.replace('.xlsx','') + '-ImportResult.xlsx');
+        this.fetchMappingDetails();
+      }
+    );
+
   }
 
   applyVendorFilter(event: Event) {

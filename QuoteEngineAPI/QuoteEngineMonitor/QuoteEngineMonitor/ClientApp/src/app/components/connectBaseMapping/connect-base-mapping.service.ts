@@ -71,4 +71,13 @@ export class ConnectBaseMappingService extends ComponentBaseService {
       .pipe(catchError(this.handleError));
 
   }
+
+    importConnectBaseMapping(data: IConnectBaseMappingList[]): Observable<any>{
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    
+    return this._http
+      .post('/api/connectBaseMapping/import/', data , { headers })
+      .pipe(catchError(this.handleError));
+
+  }
 }
