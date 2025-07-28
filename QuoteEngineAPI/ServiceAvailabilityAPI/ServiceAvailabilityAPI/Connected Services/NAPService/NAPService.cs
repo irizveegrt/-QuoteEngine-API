@@ -7,12 +7,12 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace NAPService
+namespace ServiceAvailabilityAPI.NAPService
 {
     
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class ExceptionType
@@ -21,7 +21,7 @@ namespace NAPService
         private MessageType[] messagesField;
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlArrayAttribute(IsNullable=true)]
+        [System.Xml.Serialization.XmlArrayAttribute(IsNullable=true, Order=0)]
         [System.Xml.Serialization.XmlArrayItemAttribute("item", Namespace="http://xml.comcast.com/nationalaccountsportal/services", IsNullable=false)]
         public MessageType[] messages
         {
@@ -37,7 +37,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class MessageType
@@ -77,7 +77,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class MonitoredInstallDate
@@ -165,7 +165,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class MonitoredConstructionCost
@@ -237,7 +237,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class Task
@@ -309,7 +309,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class Note
@@ -365,7 +365,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class StaticIpDetails
@@ -469,7 +469,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class EquipmentDetails
@@ -525,7 +525,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class ServiceDeliveryDetails
@@ -1253,7 +1253,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class HeavyInstallDetails
@@ -1309,7 +1309,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class ConstructionDetails
@@ -1509,7 +1509,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class SurveyDetails
@@ -1805,7 +1805,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class PhoneLineDetail
@@ -1973,7 +1973,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class VoiceDetails
@@ -2157,7 +2157,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class temporaryCircuitDetails
@@ -2245,7 +2245,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class OrderDetails
@@ -2275,6 +2275,10 @@ namespace NAPService
         
         private string serviceNrcField;
         
+        private string staticIpMrcField;
+        
+        private string staticIpNrcField;
+        
         private string customerTypeField;
         
         private string orderCategoryField;
@@ -2290,6 +2294,8 @@ namespace NAPService
         private System.DateTime lastModifiedDateField;
         
         private System.DateTime scheduledDeletionDateField;
+        
+        private bool scheduledDeletionDateFieldSpecified;
         
         private SiteDetails siteDetailsField;
         
@@ -2318,6 +2324,18 @@ namespace NAPService
         private MonitoredConstructionCost[] monitoredConstructionCostsField;
         
         private MonitoredInstallDate[] monitoredInstallDatesField;
+        
+        private string masergyQuoteIdField;
+        
+        private string lastMileProviderField;
+        
+        private string masergySiteIdField;
+        
+        private string resellerIdField;
+        
+        private string vendorCustomerIdField;
+        
+        private string[] vcqIdsField;
         
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=0)]
@@ -2489,6 +2507,34 @@ namespace NAPService
         
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=11)]
+        public string staticIpMrc
+        {
+            get
+            {
+                return this.staticIpMrcField;
+            }
+            set
+            {
+                this.staticIpMrcField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=12)]
+        public string staticIpNrc
+        {
+            get
+            {
+                return this.staticIpNrcField;
+            }
+            set
+            {
+                this.staticIpNrcField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=13)]
         public string customerType
         {
             get
@@ -2502,7 +2548,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=12)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=14)]
         public string orderCategory
         {
             get
@@ -2516,7 +2562,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=13)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=15)]
         public string wifi
         {
             get
@@ -2530,7 +2576,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=14)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=16)]
         public string bridgeMode
         {
             get
@@ -2544,7 +2590,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=15)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=17)]
         public string message
         {
             get
@@ -2558,7 +2604,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=16)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=18)]
         public System.DateTime createDate
         {
             get
@@ -2572,7 +2618,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=17)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=19)]
         public System.DateTime lastModifiedDate
         {
             get
@@ -2586,7 +2632,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=18)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=20)]
         public System.DateTime scheduledDeletionDate
         {
             get
@@ -2600,7 +2646,21 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=19)]
+        [System.Xml.Serialization.XmlIgnoreAttribute()]
+        public bool scheduledDeletionDateSpecified
+        {
+            get
+            {
+                return this.scheduledDeletionDateFieldSpecified;
+            }
+            set
+            {
+                this.scheduledDeletionDateFieldSpecified = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=21)]
         public SiteDetails siteDetails
         {
             get
@@ -2614,7 +2674,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=20)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=22)]
         public LocalSiteContact localSiteContact
         {
             get
@@ -2628,7 +2688,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=21)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=23)]
         public ProductDetails productDetails
         {
             get
@@ -2642,7 +2702,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=22)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=24)]
         public VoiceDetails voiceDetails
         {
             get
@@ -2656,7 +2716,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=23)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=25)]
         public SurveyDetails surveyDetails
         {
             get
@@ -2670,7 +2730,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=24)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=26)]
         public ConstructionDetails constructionDetails
         {
             get
@@ -2684,7 +2744,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=25)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=27)]
         public HeavyInstallDetails heavyInstallDetails
         {
             get
@@ -2698,7 +2758,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=26)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=28)]
         public ServiceDeliveryDetails serviceDeliveryDetails
         {
             get
@@ -2712,7 +2772,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=27)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=29)]
         public EquipmentDetails equipmentDetails
         {
             get
@@ -2726,7 +2786,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=28)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=30)]
         public StaticIpDetails staticIpDetails
         {
             get
@@ -2740,7 +2800,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("notes", Order=29)]
+        [System.Xml.Serialization.XmlElementAttribute("notes", Order=31)]
         public Note[] notes
         {
             get
@@ -2754,7 +2814,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("tasks", Order=30)]
+        [System.Xml.Serialization.XmlElementAttribute("tasks", Order=32)]
         public Task[] tasks
         {
             get
@@ -2768,7 +2828,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("monitoredConstructionCosts", Order=31)]
+        [System.Xml.Serialization.XmlElementAttribute("monitoredConstructionCosts", Order=33)]
         public MonitoredConstructionCost[] monitoredConstructionCosts
         {
             get
@@ -2782,7 +2842,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("monitoredInstallDates", Order=32)]
+        [System.Xml.Serialization.XmlElementAttribute("monitoredInstallDates", Order=34)]
         public MonitoredInstallDate[] monitoredInstallDates
         {
             get
@@ -2794,10 +2854,94 @@ namespace NAPService
                 this.monitoredInstallDatesField = value;
             }
         }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=35)]
+        public string masergyQuoteId
+        {
+            get
+            {
+                return this.masergyQuoteIdField;
+            }
+            set
+            {
+                this.masergyQuoteIdField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=36)]
+        public string lastMileProvider
+        {
+            get
+            {
+                return this.lastMileProviderField;
+            }
+            set
+            {
+                this.lastMileProviderField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=37)]
+        public string masergySiteId
+        {
+            get
+            {
+                return this.masergySiteIdField;
+            }
+            set
+            {
+                this.masergySiteIdField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=38)]
+        public string resellerId
+        {
+            get
+            {
+                return this.resellerIdField;
+            }
+            set
+            {
+                this.resellerIdField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=39)]
+        public string vendorCustomerId
+        {
+            get
+            {
+                return this.vendorCustomerIdField;
+            }
+            set
+            {
+                this.vendorCustomerIdField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute("vcqIds", Order=40)]
+        public string[] vcqIds
+        {
+            get
+            {
+                return this.vcqIdsField;
+            }
+            set
+            {
+                this.vcqIdsField = value;
+            }
+        }
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class SiteDetails
@@ -2828,6 +2972,12 @@ namespace NAPService
         private string comcastDivisionField;
         
         private string comcastRegionField;
+        
+        private string userDefinedField1Field;
+        
+        private string userDefinedField2Field;
+        
+        private string networkTypeField;
         
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=0)]
@@ -3010,10 +3160,52 @@ namespace NAPService
                 this.comcastRegionField = value;
             }
         }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=13)]
+        public string userDefinedField1
+        {
+            get
+            {
+                return this.userDefinedField1Field;
+            }
+            set
+            {
+                this.userDefinedField1Field = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=14)]
+        public string userDefinedField2
+        {
+            get
+            {
+                return this.userDefinedField2Field;
+            }
+            set
+            {
+                this.userDefinedField2Field = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=15)]
+        public string networkType
+        {
+            get
+            {
+                return this.networkTypeField;
+            }
+            set
+            {
+                this.networkTypeField = value;
+            }
+        }
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class LocalSiteContact
@@ -3085,7 +3277,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class ProductDetails
@@ -3189,7 +3381,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class PrequalifyOrderResponseType
@@ -3213,7 +3405,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class PrequalifyOrderRequestType
@@ -3300,90 +3492,90 @@ namespace NAPService
         }
     }
     
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
-    [System.ServiceModel.ServiceContractAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/services", ConfigurationName="NAPService.NAPServicePort")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
+    [System.ServiceModel.ServiceContractAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/services", ConfigurationName="ServiceAvailabilityAPI.NAPService.NAPServicePort")]
     public interface NAPServicePort
     {
         
         [System.ServiceModel.OperationContractAttribute(Action="prequalifyOrder", ReplyAction="*")]
-        [System.ServiceModel.FaultContractAttribute(typeof(NAPService.ExceptionType), Action="prequalifyOrder", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ServiceAvailabilityAPI.NAPService.ExceptionType), Action="prequalifyOrder", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [return: System.ServiceModel.MessageParameterAttribute(Name="prequalifyOrderReturn")]
-        System.Threading.Tasks.Task<NAPService.PrequalifyOrderResponseType> prequalifyOrderAsync(NAPService.PrequalifyOrderRequestType PrequalifyOrder);
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.PrequalifyOrderResponseType> prequalifyOrderAsync(ServiceAvailabilityAPI.NAPService.PrequalifyOrderRequestType PrequalifyOrder);
         
         [System.ServiceModel.OperationContractAttribute(Action="updateOrder", ReplyAction="*")]
-        [System.ServiceModel.FaultContractAttribute(typeof(NAPService.ExceptionType), Action="updateOrder", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ServiceAvailabilityAPI.NAPService.ExceptionType), Action="updateOrder", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [return: System.ServiceModel.MessageParameterAttribute(Name="updateOrderReturn")]
-        System.Threading.Tasks.Task<NAPService.UpdateOrderResponseType> updateOrderAsync(NAPService.UpdateOrderRequestType updateOrder);
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.UpdateOrderResponseType> updateOrderAsync(ServiceAvailabilityAPI.NAPService.UpdateOrderRequestType updateOrder);
         
         [System.ServiceModel.OperationContractAttribute(Action="queryAttachments", ReplyAction="*")]
-        [System.ServiceModel.FaultContractAttribute(typeof(NAPService.ExceptionType), Action="queryAttachments", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ServiceAvailabilityAPI.NAPService.ExceptionType), Action="queryAttachments", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
-        System.Threading.Tasks.Task<NAPService.queryAttachmentsResponse> queryAttachmentsAsync(NAPService.queryAttachmentsRequest request);
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.queryAttachmentsResponse> queryAttachmentsAsync(ServiceAvailabilityAPI.NAPService.queryAttachmentsRequest request);
         
         [System.ServiceModel.OperationContractAttribute(Action="getAttachment", ReplyAction="*")]
-        [System.ServiceModel.FaultContractAttribute(typeof(NAPService.ExceptionType), Action="getAttachment", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ServiceAvailabilityAPI.NAPService.ExceptionType), Action="getAttachment", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [return: System.ServiceModel.MessageParameterAttribute(Name="getAttachmentReturn")]
-        System.Threading.Tasks.Task<NAPService.GetAttachmentResponseType> getAttachmentAsync(NAPService.GetAttachmentRequestType getAttachment);
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.GetAttachmentResponseType> getAttachmentAsync(ServiceAvailabilityAPI.NAPService.GetAttachmentRequestType getAttachment);
         
         [System.ServiceModel.OperationContractAttribute(Action="addAttachment", ReplyAction="*")]
-        [System.ServiceModel.FaultContractAttribute(typeof(NAPService.ExceptionType), Action="addAttachment", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ServiceAvailabilityAPI.NAPService.ExceptionType), Action="addAttachment", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [return: System.ServiceModel.MessageParameterAttribute(Name="addAttachmentReturn")]
-        System.Threading.Tasks.Task<NAPService.AddAttachmentResponseType> addAttachmentAsync(NAPService.AddAttachmentRequestType addAttachment);
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.AddAttachmentResponseType> addAttachmentAsync(ServiceAvailabilityAPI.NAPService.AddAttachmentRequestType addAttachment);
         
         [System.ServiceModel.OperationContractAttribute(Action="pollModem", ReplyAction="*")]
-        [System.ServiceModel.FaultContractAttribute(typeof(NAPService.ExceptionType), Action="pollModem", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ServiceAvailabilityAPI.NAPService.ExceptionType), Action="pollModem", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [return: System.ServiceModel.MessageParameterAttribute(Name="pollModemReturn")]
-        System.Threading.Tasks.Task<NAPService.PollModemResponseType> pollModemAsync(NAPService.PollModemRequestType pollModem);
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.PollModemResponseType> pollModemAsync(ServiceAvailabilityAPI.NAPService.PollModemRequestType pollModem);
         
         [System.ServiceModel.OperationContractAttribute(Action="resetModem", ReplyAction="*")]
-        [System.ServiceModel.FaultContractAttribute(typeof(NAPService.ExceptionType), Action="resetModem", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ServiceAvailabilityAPI.NAPService.ExceptionType), Action="resetModem", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [return: System.ServiceModel.MessageParameterAttribute(Name="resetModemReturn")]
-        System.Threading.Tasks.Task<NAPService.ResetModemResponseType> resetModemAsync(NAPService.ResetModemRequestType resetModem);
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.ResetModemResponseType> resetModemAsync(ServiceAvailabilityAPI.NAPService.ResetModemRequestType resetModem);
         
         [System.ServiceModel.OperationContractAttribute(Action="updateVoiceConfiguration", ReplyAction="*")]
-        [System.ServiceModel.FaultContractAttribute(typeof(NAPService.ExceptionType), Action="updateVoiceConfiguration", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ServiceAvailabilityAPI.NAPService.ExceptionType), Action="updateVoiceConfiguration", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [return: System.ServiceModel.MessageParameterAttribute(Name="updateVoiceConfigurationReturn")]
-        System.Threading.Tasks.Task<NAPService.UpdateVoiceConfigurationResponseType> updateVoiceConfigurationAsync(NAPService.UpdateVoiceConfigurationRequestType updateVoiceConfiguration);
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.UpdateVoiceConfigurationResponseType> updateVoiceConfigurationAsync(ServiceAvailabilityAPI.NAPService.UpdateVoiceConfigurationRequestType updateVoiceConfiguration);
         
         [System.ServiceModel.OperationContractAttribute(Action="updatePhoneLine", ReplyAction="*")]
-        [System.ServiceModel.FaultContractAttribute(typeof(NAPService.ExceptionType), Action="updatePhoneLine", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ServiceAvailabilityAPI.NAPService.ExceptionType), Action="updatePhoneLine", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [return: System.ServiceModel.MessageParameterAttribute(Name="updatePhoneLineReturn")]
-        System.Threading.Tasks.Task<NAPService.UpdatePhoneLineResponseType> updatePhoneLineAsync(NAPService.UpdatePhoneLineRequestType updatePhoneLine);
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.UpdatePhoneLineResponseType> updatePhoneLineAsync(ServiceAvailabilityAPI.NAPService.UpdatePhoneLineRequestType updatePhoneLine);
         
         [System.ServiceModel.OperationContractAttribute(Action="requestSurvey", ReplyAction="*")]
-        [System.ServiceModel.FaultContractAttribute(typeof(NAPService.ExceptionType), Action="requestSurvey", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ServiceAvailabilityAPI.NAPService.ExceptionType), Action="requestSurvey", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [return: System.ServiceModel.MessageParameterAttribute(Name="requestSurveyReturn")]
-        System.Threading.Tasks.Task<NAPService.RequestSurveyResponseType> requestSurveyAsync(NAPService.RequestSurveyRequestType RequestSurvey);
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.RequestSurveyResponseType> requestSurveyAsync(ServiceAvailabilityAPI.NAPService.RequestSurveyRequestType RequestSurvey);
         
         [System.ServiceModel.OperationContractAttribute(Action="placeOrder", ReplyAction="*")]
-        [System.ServiceModel.FaultContractAttribute(typeof(NAPService.ExceptionType), Action="placeOrder", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ServiceAvailabilityAPI.NAPService.ExceptionType), Action="placeOrder", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [return: System.ServiceModel.MessageParameterAttribute(Name="placeOrderReturn")]
-        System.Threading.Tasks.Task<NAPService.PlaceOrderResponseType> placeOrderAsync(NAPService.PlaceOrderRequestType PlaceOrder);
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.PlaceOrderResponseType> placeOrderAsync(ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType PlaceOrder);
         
         [System.ServiceModel.OperationContractAttribute(Action="viewOrder", ReplyAction="*")]
-        [System.ServiceModel.FaultContractAttribute(typeof(NAPService.ExceptionType), Action="viewOrder", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ServiceAvailabilityAPI.NAPService.ExceptionType), Action="viewOrder", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [return: System.ServiceModel.MessageParameterAttribute(Name="viewOrderReturn")]
-        System.Threading.Tasks.Task<NAPService.ViewOrderResponseType> viewOrderAsync(NAPService.ViewOrderRequestType ViewOrder);
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.ViewOrderResponseType> viewOrderAsync(ServiceAvailabilityAPI.NAPService.ViewOrderRequestType ViewOrder);
         
         [System.ServiceModel.OperationContractAttribute(Action="searchOrder", ReplyAction="*")]
-        [System.ServiceModel.FaultContractAttribute(typeof(NAPService.ExceptionType), Action="searchOrder", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
+        [System.ServiceModel.FaultContractAttribute(typeof(ServiceAvailabilityAPI.NAPService.ExceptionType), Action="searchOrder", Name="serviceFault", Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
-        System.Threading.Tasks.Task<NAPService.searchOrderResponse> searchOrderAsync(NAPService.searchOrderRequest request);
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.searchOrderResponse> searchOrderAsync(ServiceAvailabilityAPI.NAPService.searchOrderRequest request);
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class UpdateOrderRequestType
@@ -3551,7 +3743,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class UpdateOrderResponseType
@@ -3575,7 +3767,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class QueryAttachmentsRequestType
@@ -3615,7 +3807,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class Attachment
@@ -3719,48 +3911,48 @@ namespace NAPService
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="queryAttachments", WrapperNamespace="http://xml.comcast.com/nationalaccountsportal/services", IsWrapped=true)]
     public partial class queryAttachmentsRequest
     {
         
-        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/services")]
-        public NAPService.QueryAttachmentsRequestType queryAttachments;
+        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/services", Order=0)]
+        public ServiceAvailabilityAPI.NAPService.QueryAttachmentsRequestType queryAttachments;
         
         public queryAttachmentsRequest()
         {
         }
         
-        public queryAttachmentsRequest(NAPService.QueryAttachmentsRequestType queryAttachments)
+        public queryAttachmentsRequest(ServiceAvailabilityAPI.NAPService.QueryAttachmentsRequestType queryAttachments)
         {
             this.queryAttachments = queryAttachments;
         }
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="queryAttachmentsResponse", WrapperNamespace="http://xml.comcast.com/nationalaccountsportal/services", IsWrapped=true)]
     public partial class queryAttachmentsResponse
     {
         
-        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/services")]
+        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/services", Order=0)]
         [System.Xml.Serialization.XmlArrayItemAttribute("attachments", Namespace="http://xml.comcast.com/nationalaccountsportal/types", IsNullable=false)]
-        public NAPService.Attachment[] queryAttachmentsReturn;
+        public ServiceAvailabilityAPI.NAPService.Attachment[] queryAttachmentsReturn;
         
         public queryAttachmentsResponse()
         {
         }
         
-        public queryAttachmentsResponse(NAPService.Attachment[] queryAttachmentsReturn)
+        public queryAttachmentsResponse(ServiceAvailabilityAPI.NAPService.Attachment[] queryAttachmentsReturn)
         {
             this.queryAttachmentsReturn = queryAttachmentsReturn;
         }
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class GetAttachmentRequestType
@@ -3800,7 +3992,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class GetAttachmentResponseType
@@ -3824,7 +4016,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class AddAttachmentRequestType
@@ -3912,7 +4104,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class AddAttachmentResponseType
@@ -3936,7 +4128,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class PollModemRequestType
@@ -3976,7 +4168,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class PollModemResponseType
@@ -3989,6 +4181,8 @@ namespace NAPService
         private string currentDeviceStatusField;
         
         private string deviceUptimeField;
+        
+        private string macAddressField;
         
         private string ipAddressOfModemField;
         
@@ -4062,6 +4256,20 @@ namespace NAPService
         
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=4)]
+        public string macAddress
+        {
+            get
+            {
+                return this.macAddressField;
+            }
+            set
+            {
+                this.macAddressField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=5)]
         public string ipAddressOfModem
         {
             get
@@ -4075,7 +4283,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=5)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=6)]
         public string docsisCapability
         {
             get
@@ -4089,7 +4297,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=6)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=7)]
         public string upstreamSignalStrength
         {
             get
@@ -4103,7 +4311,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=7)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=8)]
         public string transmitPowerLevel
         {
             get
@@ -4117,7 +4325,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=8)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=9)]
         public string downstreamSignalQuality
         {
             get
@@ -4131,7 +4339,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=9)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=10)]
         public string receivePowerLevel
         {
             get
@@ -4145,7 +4353,7 @@ namespace NAPService
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Order=10)]
+        [System.Xml.Serialization.XmlElementAttribute(Order=11)]
         public string serviceAddress
         {
             get
@@ -4160,7 +4368,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class ResetModemRequestType
@@ -4216,7 +4424,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class ResetModemResponseType
@@ -4240,7 +4448,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class UpdateVoiceConfigurationRequestType
@@ -4296,7 +4504,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class UpdateVoiceConfigurationResponseType
@@ -4320,7 +4528,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class UpdatePhoneLineRequestType
@@ -4376,7 +4584,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class UpdatePhoneLineResponseType
@@ -4400,7 +4608,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class RequestSurveyRequestType
@@ -4504,7 +4712,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class RequestSurveyResponseType
@@ -4528,7 +4736,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class PlaceOrderRequestType
@@ -4888,7 +5096,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class PlaceOrderResponseType
@@ -4912,7 +5120,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class ViewOrderRequestType
@@ -4952,7 +5160,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class ViewOrderResponseType
@@ -4976,7 +5184,7 @@ namespace NAPService
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/types")]
     public partial class SearchOrderRequestType
@@ -5192,54 +5400,54 @@ namespace NAPService
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="searchOrder", WrapperNamespace="http://xml.comcast.com/nationalaccountsportal/services", IsWrapped=true)]
     public partial class searchOrderRequest
     {
         
-        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/services")]
-        public NAPService.SearchOrderRequestType SearchOrder;
+        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/services", Order=0)]
+        public ServiceAvailabilityAPI.NAPService.SearchOrderRequestType SearchOrder;
         
         public searchOrderRequest()
         {
         }
         
-        public searchOrderRequest(NAPService.SearchOrderRequestType SearchOrder)
+        public searchOrderRequest(ServiceAvailabilityAPI.NAPService.SearchOrderRequestType SearchOrder)
         {
             this.SearchOrder = SearchOrder;
         }
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="searchOrderResponse", WrapperNamespace="http://xml.comcast.com/nationalaccountsportal/services", IsWrapped=true)]
     public partial class searchOrderResponse
     {
         
-        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/services")]
+        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://xml.comcast.com/nationalaccountsportal/services", Order=0)]
         [System.Xml.Serialization.XmlElementAttribute("searchOrderReturn")]
-        public NAPService.OrderDetails[] searchOrderReturn;
+        public ServiceAvailabilityAPI.NAPService.OrderDetails[] searchOrderReturn;
         
         public searchOrderResponse()
         {
         }
         
-        public searchOrderResponse(NAPService.OrderDetails[] searchOrderReturn)
+        public searchOrderResponse(ServiceAvailabilityAPI.NAPService.OrderDetails[] searchOrderReturn)
         {
             this.searchOrderReturn = searchOrderReturn;
         }
     }
     
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
-    public interface NAPServicePortChannel : NAPService.NAPServicePort, System.ServiceModel.IClientChannel
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
+    public interface NAPServicePortChannel : ServiceAvailabilityAPI.NAPService.NAPServicePort, System.ServiceModel.IClientChannel
     {
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.0.2")]
-    public partial class NAPServicePortClient : System.ServiceModel.ClientBase<NAPService.NAPServicePort>, NAPService.NAPServicePort
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.1.0")]
+    public partial class NAPServicePortClient : System.ServiceModel.ClientBase<ServiceAvailabilityAPI.NAPService.NAPServicePort>, ServiceAvailabilityAPI.NAPService.NAPServicePort
     {
         
         /// <summary>
@@ -5282,85 +5490,85 @@ namespace NAPService
         {
         }
         
-        public System.Threading.Tasks.Task<NAPService.PrequalifyOrderResponseType> prequalifyOrderAsync(NAPService.PrequalifyOrderRequestType PrequalifyOrder)
+        public System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.PrequalifyOrderResponseType> prequalifyOrderAsync(ServiceAvailabilityAPI.NAPService.PrequalifyOrderRequestType PrequalifyOrder)
         {
             return base.Channel.prequalifyOrderAsync(PrequalifyOrder);
         }
         
-        public System.Threading.Tasks.Task<NAPService.UpdateOrderResponseType> updateOrderAsync(NAPService.UpdateOrderRequestType updateOrder)
+        public System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.UpdateOrderResponseType> updateOrderAsync(ServiceAvailabilityAPI.NAPService.UpdateOrderRequestType updateOrder)
         {
             return base.Channel.updateOrderAsync(updateOrder);
         }
         
         [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-        System.Threading.Tasks.Task<NAPService.queryAttachmentsResponse> NAPService.NAPServicePort.queryAttachmentsAsync(NAPService.queryAttachmentsRequest request)
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.queryAttachmentsResponse> ServiceAvailabilityAPI.NAPService.NAPServicePort.queryAttachmentsAsync(ServiceAvailabilityAPI.NAPService.queryAttachmentsRequest request)
         {
             return base.Channel.queryAttachmentsAsync(request);
         }
         
-        public System.Threading.Tasks.Task<NAPService.queryAttachmentsResponse> queryAttachmentsAsync(NAPService.QueryAttachmentsRequestType queryAttachments)
+        public System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.queryAttachmentsResponse> queryAttachmentsAsync(ServiceAvailabilityAPI.NAPService.QueryAttachmentsRequestType queryAttachments)
         {
-            NAPService.queryAttachmentsRequest inValue = new NAPService.queryAttachmentsRequest();
+            ServiceAvailabilityAPI.NAPService.queryAttachmentsRequest inValue = new ServiceAvailabilityAPI.NAPService.queryAttachmentsRequest();
             inValue.queryAttachments = queryAttachments;
-            return ((NAPService.NAPServicePort)(this)).queryAttachmentsAsync(inValue);
+            return ((ServiceAvailabilityAPI.NAPService.NAPServicePort)(this)).queryAttachmentsAsync(inValue);
         }
         
-        public System.Threading.Tasks.Task<NAPService.GetAttachmentResponseType> getAttachmentAsync(NAPService.GetAttachmentRequestType getAttachment)
+        public System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.GetAttachmentResponseType> getAttachmentAsync(ServiceAvailabilityAPI.NAPService.GetAttachmentRequestType getAttachment)
         {
             return base.Channel.getAttachmentAsync(getAttachment);
         }
         
-        public System.Threading.Tasks.Task<NAPService.AddAttachmentResponseType> addAttachmentAsync(NAPService.AddAttachmentRequestType addAttachment)
+        public System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.AddAttachmentResponseType> addAttachmentAsync(ServiceAvailabilityAPI.NAPService.AddAttachmentRequestType addAttachment)
         {
             return base.Channel.addAttachmentAsync(addAttachment);
         }
         
-        public System.Threading.Tasks.Task<NAPService.PollModemResponseType> pollModemAsync(NAPService.PollModemRequestType pollModem)
+        public System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.PollModemResponseType> pollModemAsync(ServiceAvailabilityAPI.NAPService.PollModemRequestType pollModem)
         {
             return base.Channel.pollModemAsync(pollModem);
         }
         
-        public System.Threading.Tasks.Task<NAPService.ResetModemResponseType> resetModemAsync(NAPService.ResetModemRequestType resetModem)
+        public System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.ResetModemResponseType> resetModemAsync(ServiceAvailabilityAPI.NAPService.ResetModemRequestType resetModem)
         {
             return base.Channel.resetModemAsync(resetModem);
         }
         
-        public System.Threading.Tasks.Task<NAPService.UpdateVoiceConfigurationResponseType> updateVoiceConfigurationAsync(NAPService.UpdateVoiceConfigurationRequestType updateVoiceConfiguration)
+        public System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.UpdateVoiceConfigurationResponseType> updateVoiceConfigurationAsync(ServiceAvailabilityAPI.NAPService.UpdateVoiceConfigurationRequestType updateVoiceConfiguration)
         {
             return base.Channel.updateVoiceConfigurationAsync(updateVoiceConfiguration);
         }
         
-        public System.Threading.Tasks.Task<NAPService.UpdatePhoneLineResponseType> updatePhoneLineAsync(NAPService.UpdatePhoneLineRequestType updatePhoneLine)
+        public System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.UpdatePhoneLineResponseType> updatePhoneLineAsync(ServiceAvailabilityAPI.NAPService.UpdatePhoneLineRequestType updatePhoneLine)
         {
             return base.Channel.updatePhoneLineAsync(updatePhoneLine);
         }
         
-        public System.Threading.Tasks.Task<NAPService.RequestSurveyResponseType> requestSurveyAsync(NAPService.RequestSurveyRequestType RequestSurvey)
+        public System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.RequestSurveyResponseType> requestSurveyAsync(ServiceAvailabilityAPI.NAPService.RequestSurveyRequestType RequestSurvey)
         {
             return base.Channel.requestSurveyAsync(RequestSurvey);
         }
         
-        public System.Threading.Tasks.Task<NAPService.PlaceOrderResponseType> placeOrderAsync(NAPService.PlaceOrderRequestType PlaceOrder)
+        public System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.PlaceOrderResponseType> placeOrderAsync(ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType PlaceOrder)
         {
             return base.Channel.placeOrderAsync(PlaceOrder);
         }
         
-        public System.Threading.Tasks.Task<NAPService.ViewOrderResponseType> viewOrderAsync(NAPService.ViewOrderRequestType ViewOrder)
+        public System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.ViewOrderResponseType> viewOrderAsync(ServiceAvailabilityAPI.NAPService.ViewOrderRequestType ViewOrder)
         {
             return base.Channel.viewOrderAsync(ViewOrder);
         }
         
         [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-        System.Threading.Tasks.Task<NAPService.searchOrderResponse> NAPService.NAPServicePort.searchOrderAsync(NAPService.searchOrderRequest request)
+        System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.searchOrderResponse> ServiceAvailabilityAPI.NAPService.NAPServicePort.searchOrderAsync(ServiceAvailabilityAPI.NAPService.searchOrderRequest request)
         {
             return base.Channel.searchOrderAsync(request);
         }
         
-        public System.Threading.Tasks.Task<NAPService.searchOrderResponse> searchOrderAsync(NAPService.SearchOrderRequestType SearchOrder)
+        public System.Threading.Tasks.Task<ServiceAvailabilityAPI.NAPService.searchOrderResponse> searchOrderAsync(ServiceAvailabilityAPI.NAPService.SearchOrderRequestType SearchOrder)
         {
-            NAPService.searchOrderRequest inValue = new NAPService.searchOrderRequest();
+            ServiceAvailabilityAPI.NAPService.searchOrderRequest inValue = new ServiceAvailabilityAPI.NAPService.searchOrderRequest();
             inValue.SearchOrder = SearchOrder;
-            return ((NAPService.NAPServicePort)(this)).searchOrderAsync(inValue);
+            return ((ServiceAvailabilityAPI.NAPService.NAPServicePort)(this)).searchOrderAsync(inValue);
         }
         
         public virtual System.Threading.Tasks.Task OpenAsync()
@@ -5368,23 +5576,16 @@ namespace NAPService
             return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginOpen(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndOpen));
         }
         
-        public virtual System.Threading.Tasks.Task CloseAsync()
-        {
-            return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginClose(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndClose));
-        }
-        
         private static System.ServiceModel.Channels.Binding GetBindingForEndpoint(EndpointConfiguration endpointConfiguration)
         {
             if ((endpointConfiguration == EndpointConfiguration.NAPServicePort))
             {
-                System.ServiceModel.BasicHttpsBinding result = new System.ServiceModel.BasicHttpsBinding();
+                System.ServiceModel.BasicHttpBinding result = new System.ServiceModel.BasicHttpBinding();
                 result.MaxBufferSize = int.MaxValue;
                 result.ReaderQuotas = System.Xml.XmlDictionaryReaderQuotas.Max;
                 result.MaxReceivedMessageSize = int.MaxValue;
                 result.AllowCookies = true;
-                //result.Security.Mode = System.ServiceModel.BasicHttpsSecurityMode.;
-            
-                //result.Security.Transport.ClientCredentialType = System.ServiceModel.HttpClientCredentialType.InheritedFromHost;
+                result.Security.Mode = System.ServiceModel.BasicHttpSecurityMode.Transport;
                 return result;
             }
             throw new System.InvalidOperationException(string.Format("Could not find endpoint with name \'{0}\'.", endpointConfiguration));
