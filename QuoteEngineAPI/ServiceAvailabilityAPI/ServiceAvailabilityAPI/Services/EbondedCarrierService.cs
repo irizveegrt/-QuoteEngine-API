@@ -4034,7 +4034,6 @@ namespace EbondedCarrier.Services
                 if (string.IsNullOrEmpty(cachedWindstreamResponse))
                 {
                     await _windstreamPool.WaitAsync();
-                    bool isSuccess = false;
                     int retryCount = 0;
                     EbondedCarrierRequest.Windstream.WindstreamRequest WSRequest =
                         WindstreamRequestMapper(location);
