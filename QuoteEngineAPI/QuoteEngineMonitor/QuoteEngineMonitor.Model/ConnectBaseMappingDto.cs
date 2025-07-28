@@ -19,8 +19,17 @@ namespace QuoteEngineMonitor.Model
         public bool EditMapping { get; set; }
 
         public DateTime? ProviderInactiveDate { get; set; }
-        public DateTime? MappingInactiveDate { get; set; }
+        public virtual DateTime? MappingInactiveDate { get; set; }      
         public DateTime? ProductInactiveDate { get; set; }
+        public DateTime? UpdatedDate { get; set; }
+    }
+
+    public class ConnectBaseMappingImport : ConnectBaseMappingUI
+    {
+        public bool IsSuccessful { get; set; }
+        public string Result { get; set; }
+        public new string MappingInactiveDate { get; set; }
+
     }
 
     public class ConnectBaseVendors

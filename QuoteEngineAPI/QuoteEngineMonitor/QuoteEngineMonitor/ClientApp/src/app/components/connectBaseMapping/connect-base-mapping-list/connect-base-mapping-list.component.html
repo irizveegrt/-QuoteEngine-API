@@ -20,14 +20,22 @@
         <button class="btn btn-granite btn-granite-link ms-5" type="button" (click)="openMappingDetailsDialog($event, false)">
           Add Connect Base Mapping
         </button>
+
+        <input type="file" accept=".xlsx" (change)="onFileChange($event)" id="excelFileInput" hidden />
+        <button mat-raised-button color="primary" class="blue-button"
+                style="float: right; margin-left: 10px !important; "
+                (click)="openFileDialog()">
+            Import Mapping from Excel - Browse
+        </button>     
+
         <button
                 mat-raised-button color="primary"
-                class="green-button"
+                class="blue-button"
                 style="float: right"
                 (click)="exportConnectBaseMappingToExcel()"
           >
           Export Mapping to Excel
-        </button>
+        </button>        
       </div>
 
       <div class="table-wrapper">
