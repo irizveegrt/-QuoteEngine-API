@@ -3547,8 +3547,16 @@ namespace ServiceAvailabilityAPI.Services
 
                         #region Comcast Vendor Network Filter
 
-                        if (StringHelper.CompareString(connectedResponse.GraniteVendor, "Comcast", StringHelper.ComparisonType.Contains))
+                        if (StringHelper.CompareString(connectedResponse.GraniteVendor, "Comcast", StringHelper.ComparisonType.Contains) && !string.IsNullOrEmpty(connectedResponse.GraniteProductDetail3))
                         {
+                            var comcastNetworkType = connectedResponse.GraniteProductDetail3;
+                            var splitComcastNetworkType = connectedResponse.GraniteProductDetail3.Split(":", StringSplitOptions.TrimEntries);
+
+                            if (splitComcastNetworkType.Length > 1)
+                            {
+                                comcastNetworkType = splitComcastNetworkType[0];
+                            }
+
                             pimResponseData.RemoveAll(item =>
                                 StringHelper.CompareString(
                                     item.vendorName,
@@ -3570,7 +3578,7 @@ namespace ServiceAvailabilityAPI.Services
                                     "MONTHLY SERVICE",
                                     StringHelper.ComparisonType.Equals
                                 )
-                                && !StringHelper.CompareString(item.VendorNetwork, connectedResponse.GraniteProductDetail3, StringHelper.ComparisonType.Contains)
+                                && !StringHelper.CompareString(item.VendorNetwork, comcastNetworkType, StringHelper.ComparisonType.Contains)
                             );
                         }
 
