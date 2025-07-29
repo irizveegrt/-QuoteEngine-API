@@ -12,6 +12,7 @@ using Microsoft.OpenApi.Models;
 using QuoteEngineAPI.EventBusConsumer;
 using QuoteEngineAPI.Service;
 using System;
+using System.Reflection.Metadata;
 using System.Text.Json.Serialization;
 
 namespace QuoteEngineAPI
@@ -105,10 +106,8 @@ namespace QuoteEngineAPI
                 });
             });
 
-            services.AddAutoMapper(typeof(Startup));
-
             services.AddAllElasticApm();
-
+            services.AddAutoMapper(typeof(AssemblyReference).Assembly);
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config =>
             {
@@ -148,7 +147,7 @@ namespace QuoteEngineAPI
                     });
                 });
             });
-            services.AddMassTransitHostedService();
+
             // General Configuration
             services.AddScoped<AddressResponseEventConsumer>();
             services.AddScoped<ResumableQuoteEventConsumer>();

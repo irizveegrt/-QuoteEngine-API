@@ -160,7 +160,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 QE.Business.Entities.PimResponse _pimResponse = null;
 
-                if (context.Message.Product.ProductType.ToUpper() == "EQUIPMENT")
+                if (Shared.StringHelper.CompareString(context.Message.Product.ProductType, "EQUIPMENT", Shared.StringHelper.ComparisonType.Equals))
                 {
                     ISpan equipSpan = APM.getSpan("Equipment", "custom");
                     _pimResponse = await _pimService.QueryForEquipment(
@@ -179,7 +179,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     }
                     APM.endSpan(equipSpan);
                 }
-                else if (context.Message.Product.ProductType.ToUpper() == "GUARDIAN")
+                else if (Shared.StringHelper.CompareString(context.Message.Product.ProductType, "GUARDIAN", Shared.StringHelper.ComparisonType.Equals))
                 {
                     ISpan gdnSpan = APM.getSpan("Guardian", "custom");
                     _pimResponse = await _pimService.QueryForGuardian(

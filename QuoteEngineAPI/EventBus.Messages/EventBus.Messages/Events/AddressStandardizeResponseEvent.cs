@@ -36,6 +36,72 @@ namespace EventBus.Messages.Events
     public class AddressStandardizeResponseEvent
     {
         /// <summary>
+        /// Empty default constructor
+        /// </summary>
+        public AddressStandardizeResponseEvent() { }
+
+        /// <summary>
+        /// Constructor for Melissa Data successful Response constructor
+        /// </summary>
+        /// <param name="RecordID"></param>
+        /// <param name="AddressLine1"></param>
+        /// <param name="AddressLine2"></param>
+        /// <param name="City"></param>
+        /// <param name="State"></param>
+        /// <param name="PostalCode"></param>
+        /// <param name="CountryCode"></param>
+        /// <param name="CountryName"></param>
+        /// <param name="Results"></param>
+        public AddressStandardizeResponseEvent(
+            string RecordID,
+            string AddressLine1,
+            string AddressLine2,
+            string City,
+            string State,
+            string PostalCode,
+            string CountryCode,
+            string CountryName,
+            string Results
+        )
+        {
+            this.RecordID = RecordID;
+            this.AddressLine1 = AddressLine1;
+            this.AddressLine2 = AddressLine2;
+            this.City = City;
+            this.State = State;
+            this.PostalCode = PostalCode;
+            this.CountryCode = CountryCode;
+            this.CountryName = CountryName;
+            this.Results = Results;
+        }
+
+        /// <summary>
+        /// Unsuccessful Melissa Data Response constructor
+        /// </summary>
+        /// <param name="RecordID"></param>
+        /// <param name="AddressLine1"></param>
+        /// <param name="AddressLine2"></param>
+        /// <param name="City"></param>
+        /// <param name="State"></param>
+        /// <param name="PostalCode"></param>
+        public AddressStandardizeResponseEvent(
+            string RecordID,
+            string AddressLine1,
+            string AddressLine2,
+            string City,
+            string State,
+            string PostalCode
+        )
+        {
+            this.RecordID = RecordID;
+            this.AddressLine1 = AddressLine1;
+            this.AddressLine2 = AddressLine2;
+            this.City = City;
+            this.State = State;
+            this.PostalCode = PostalCode;
+        }
+
+        /// <summary>
         /// Gets or sets the record ID.
         /// </summary>
         public string RecordID { get; set; }

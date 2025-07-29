@@ -1,8 +1,4 @@
 #region Using
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Domain.Configuration;
 using Domain.Repositories;
 using Domain.SARepositories;
@@ -18,7 +14,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi.Models;
-using NAPService;
+using ServiceAvailabilityAPI.NAPService;
 using NetworkIntelligence.Services;
 using RabbitMQ.Client;
 using ServiceAvailabilityAPI.EventBusConsumer;
@@ -26,6 +22,11 @@ using ServiceAvailabilityAPI.Handlers;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
 using ServiceAvailabilityAPI.Services.HostedServices;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection.Metadata;
+using System.Threading.Tasks;
 
 #endregion
 
@@ -143,10 +144,10 @@ namespace ServiceAvailabilityAPI
                     ],
                 };
 
-                options.ComastAPIConfig = new ServerConfiguration.ComastAPI
+                options.ComcastAPIConfig = new ServerConfiguration.ComcastAPI
                 {
-                    AuthUrl = Configuration.GetSection("Server:ComastAPIConfig")["AuthUrl"],
-                    AuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],
+                    ApiUrl = Configuration.GetSection("Server:ComcastAPIConfig")["ApiUrl"],
+                    AuthToken = Configuration.GetSection("Server:ComcastAPIConfig")["AuthToken"],
                 };
 
                 options.TelusAPIConfig = new ServerConfiguration.TelusAPI
@@ -258,7 +259,7 @@ namespace ServiceAvailabilityAPI
             });
 
             services.AddAllElasticApm();
-
+            services.AddAutoMapper(typeof(AssemblyReference).Assembly);
             #region Add MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config =>
             {
@@ -370,7 +371,7 @@ namespace ServiceAvailabilityAPI
                     (ctx, cfg) =>
                     {
                         cfg.Host(Configuration["EventBusSettings:HostAddress"]);
-                        cfg.UseHealthCheck(ctx);
+                        //cfg.UseHealthCheck(ctx);
 
                         cfg.ReceiveEndpoint(
                             EventBusConstants.DIAResumableQueue,
@@ -585,7 +586,6 @@ namespace ServiceAvailabilityAPI
 
                 #endregion
             });
-            services.AddMassTransitHostedService();
 
             // General Configuration
             services.AddScoped<DIAResumableQuoteConsumer>();

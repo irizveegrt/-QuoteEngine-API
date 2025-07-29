@@ -1,20 +1,20 @@
 #region Using
 using System;
 using System.Text;
+using MassTransit;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.Extensions.Hosting;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.Server.IISIntegration;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using QuoteEngineMonitor.Model;
 using QuoteEngineMonitor.Repository;
-using MassTransit;
 #endregion
 
 namespace QuoteEngineMonitor
@@ -23,23 +23,22 @@ namespace QuoteEngineMonitor
     {
         public Startup(IConfiguration configuration)
         {
-             Configuration = configuration;
+            Configuration = configuration;
         }
 
         public void ConfigureServices(IServiceCollection services)
         {
-           
             services.Configure<DatabaseOptions>(options =>
             {
                 options.ApplicationName = "QuoteEngineUI";
                 options.ApplicationCode = "QEUI";
-                options.CornerstoneConnectionString = Configuration.GetConnectionString("CornerstoneSqlServer");
-                options.QuotingConnectionString = Configuration.GetConnectionString("QuotingConnectionString");
+                options.CornerstoneConnectionString = Configuration.GetConnectionString(
+                    "CornerstoneSqlServer"
+                );
+                options.QuotingConnectionString = Configuration.GetConnectionString(
+                    "QuotingConnectionString"
+                );
             });
-            //services.Configure<SecurityConfiguration>(options =>
-            //{
-            //    options.PermissionMappings = Configuration.GetSection("Security:PermissionMappings").GetChildren().ToDictionary(x => Guid.Parse(x.Key), x => x.Value);
-            //});
 
             services.AddDistributedMemoryCache();
 
@@ -47,35 +46,46 @@ namespace QuoteEngineMonitor
             {
                 option.AddDefaultPolicy(builder =>
                 {
-                    builder.WithOrigins("http://localhost:4400", "https://qemgrsit.granitenet.com", "https://qemgruat.granitenet.com", "https://qemgr.granitenet.com")
+                    builder
+                        .WithOrigins(
+                            "http://localhost:4400",
+                            "https://qemgrsit.granitenet.com",
+                            "https://qemgruat.granitenet.com",
+                            "https://qemgr.granitenet.com"
+                        )
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials();
                 });
                 //TODO: Added for Api development, will be commented before going to Prod
-                option.AddPolicy("AllowAll",
-                  builder => builder.AllowAnyOrigin()
-                                    .AllowAnyHeader()
-                                    .AllowAnyMethod());
+                option.AddPolicy(
+                    "AllowAll",
+                    builder => builder.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()
+                );
             });
             services.AddSession(options =>
             {
                 options.Cookie.HttpOnly = true;
-                options.IdleTimeout = TimeSpan.FromDays(1); //TimeSpan.FromMilliseconds(3600000);
+                options.IdleTimeout = TimeSpan.FromDays(1);
             });
 
             services.AddAuthentication(IISDefaults.AuthenticationScheme);
 
-            services.AddControllers(o =>
-            {
-                var policy = new AuthorizationPolicyBuilder()
-                    .RequireAuthenticatedUser()
-                    .Build();
-                o.Filters.Add(new AuthorizeFilter(policy));
-            }).AddNewtonsoftJson(options =>
-            {
-                options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
-            });
+            services
+                .AddControllers(o =>
+                {
+                    var policy = new AuthorizationPolicyBuilder()
+                        .RequireAuthenticatedUser()
+                        .Build();
+                    o.Filters.Add(new AuthorizeFilter(policy));
+                })
+                .AddNewtonsoftJson(options =>
+                {
+                    options.SerializerSettings.ReferenceLoopHandling = Newtonsoft
+                        .Json
+                        .ReferenceLoopHandling
+                        .Ignore;
+                });
 
             // In production, the Angular files will be served from this directory
             services.AddSpaStaticFiles(configuration =>
@@ -86,35 +96,38 @@ namespace QuoteEngineMonitor
             services.AddScoped<EmployeeRepository>();
             services.AddScoped<QuoteRepository>();
             services.AddScoped<BroadbandRepository>();
-            services.AddHealthChecksUI().AddSqlServerStorage(Configuration.GetConnectionString("QuotingConnectionString"));
+            services
+                .AddHealthChecksUI()
+                .AddSqlServerStorage(Configuration.GetConnectionString("QuotingConnectionString"));
 
             services.AddSwaggerGen();
 
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config =>
-            {                
-                config.UsingRabbitMq((ctx, cfg) =>
-                {
-                    cfg.Host(Configuration["EventBusSettings:HostAddress"]);                    
-                });
+            {
+                config.UsingRabbitMq(
+                    (ctx, cfg) =>
+                    {
+                        cfg.Host(Configuration["EventBusSettings:HostAddress"]);
+                    }
+                );
             });
 
             services.AddMemoryCache();
         }
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILogger<Startup> logger)
+        public void Configure(
+            IApplicationBuilder app,
+            IWebHostEnvironment env,
+            ILogger<Startup> logger
+        )
         {
-          
-            //if (env.IsDevelopment())
-            //{
-               // app.UseDeveloperExceptionPage();
-                app.UseSwagger();
-                app.UseSwaggerUI(c =>
-                {
-                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "QuoteEngineMonitor v1");
-                    c.RoutePrefix = "OpenAPI";
-                });
-            //}
+            app.UseSwagger();
+            app.UseSwaggerUI(c =>
+            {
+                c.SwaggerEndpoint("/swagger/v1/swagger.json", "QuoteEngineMonitor v1");
+                c.RoutePrefix = "OpenAPI";
+            });
 
             app.UseExceptionHandler(exceptionHandlerApp =>
             {
@@ -122,7 +135,7 @@ namespace QuoteEngineMonitor
                 {
                     var sb = new StringBuilder();
                     var exceptionHandlerPathFeature =
-                    context.Features.Get<IExceptionHandlerPathFeature>();
+                        context.Features.Get<IExceptionHandlerPathFeature>();
                     context.Response.StatusCode = 500; // or another Status accordingly to Exception Type
                     context.Response.ContentType = "application/json";
 
@@ -137,7 +150,8 @@ namespace QuoteEngineMonitor
                             }
                             else
                             {
-                                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                                context.Response.StatusCode =
+                                    StatusCodes.Status500InternalServerError;
                             }
                             while (ex != null)
                             {
@@ -156,15 +170,21 @@ namespace QuoteEngineMonitor
                         var cmsException = new AppException()
                         {
                             ErrorCode = context.Response.StatusCode,
-                            ErrorMessage = sb.ToString().Trim() 
+                            ErrorMessage = sb.ToString().Trim(),
                         };
-                        logger.LogError(ex,"QEMonitorException ID: " + cmsException.Id 
-                            + " ErrorCode: " + cmsException.ErrorCode 
-                            + " OccurenceDateTime: " + cmsException.OccurenceDateTime
-                            + " ErrorMessage: " + cmsException.ErrorMessage );
+                        logger.LogError(
+                            ex,
+                            "QEMonitorException ID: "
+                                + cmsException.Id
+                                + " ErrorCode: "
+                                + cmsException.ErrorCode
+                                + " OccurenceDateTime: "
+                                + cmsException.OccurenceDateTime
+                                + " ErrorMessage: "
+                                + cmsException.ErrorMessage
+                        );
                         await context.Response.WriteAsync(cmsException.ToString(), Encoding.UTF8);
                     }
-
                 });
             });
             app.UseHttpsRedirection();
@@ -180,7 +200,8 @@ namespace QuoteEngineMonitor
                 endpoints.MapHealthChecksUI();
                 endpoints.MapControllerRoute(
                     name: "default",
-                    pattern: "{controller=Home}/{action=Index}/{id?}");
+                    pattern: "{controller=Home}/{action=Index}/{id?}"
+                );
 
                 endpoints.MapControllers();
             });

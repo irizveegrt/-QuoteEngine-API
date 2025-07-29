@@ -5455,1018 +5455,1057 @@
         <member name="P:FrontierRequest.cosaclinformationlist.cosaclinformation">
             <remarks/>
         </member>
-        <member name="T:NAPService.ExceptionType">
+        <member name="T:ServiceAvailabilityAPI.NAPService.ExceptionType">
             <remarks/>
         </member>
-        <member name="P:NAPService.ExceptionType.messages">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ExceptionType.messages">
             <remarks/>
         </member>
-        <member name="T:NAPService.MessageType">
+        <member name="T:ServiceAvailabilityAPI.NAPService.MessageType">
             <remarks/>
         </member>
-        <member name="P:NAPService.MessageType.code">
+        <member name="P:ServiceAvailabilityAPI.NAPService.MessageType.code">
             <remarks/>
         </member>
-        <member name="P:NAPService.MessageType.text">
+        <member name="P:ServiceAvailabilityAPI.NAPService.MessageType.text">
             <remarks/>
         </member>
-        <member name="T:NAPService.MonitoredInstallDate">
+        <member name="T:ServiceAvailabilityAPI.NAPService.MonitoredInstallDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.MonitoredInstallDate.date">
+        <member name="P:ServiceAvailabilityAPI.NAPService.MonitoredInstallDate.date">
             <remarks/>
         </member>
-        <member name="P:NAPService.MonitoredInstallDate.scheduledInstallDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.MonitoredInstallDate.scheduledInstallDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.MonitoredInstallDate.scheduledInstallTime">
+        <member name="P:ServiceAvailabilityAPI.NAPService.MonitoredInstallDate.scheduledInstallTime">
             <remarks/>
         </member>
-        <member name="P:NAPService.MonitoredInstallDate.estConstructionCompletionDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.MonitoredInstallDate.estConstructionCompletionDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.MonitoredInstallDate.installDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.MonitoredInstallDate.installDate">
             <remarks/>
         </member>
-        <member name="T:NAPService.MonitoredConstructionCost">
+        <member name="T:ServiceAvailabilityAPI.NAPService.MonitoredConstructionCost">
             <remarks/>
         </member>
-        <member name="P:NAPService.MonitoredConstructionCost.date">
+        <member name="P:ServiceAvailabilityAPI.NAPService.MonitoredConstructionCost.date">
             <remarks/>
         </member>
-        <member name="P:NAPService.MonitoredConstructionCost.totalEstimatedCost">
+        <member name="P:ServiceAvailabilityAPI.NAPService.MonitoredConstructionCost.totalEstimatedCost">
             <remarks/>
         </member>
-        <member name="P:NAPService.MonitoredConstructionCost.comcastSubsidizedAmount">
+        <member name="P:ServiceAvailabilityAPI.NAPService.MonitoredConstructionCost.comcastSubsidizedAmount">
             <remarks/>
         </member>
-        <member name="P:NAPService.MonitoredConstructionCost.customerContributionNeeded">
+        <member name="P:ServiceAvailabilityAPI.NAPService.MonitoredConstructionCost.customerContributionNeeded">
             <remarks/>
         </member>
-        <member name="T:NAPService.Task">
+        <member name="T:ServiceAvailabilityAPI.NAPService.Task">
             <remarks/>
         </member>
-        <member name="P:NAPService.Task.created">
+        <member name="P:ServiceAvailabilityAPI.NAPService.Task.created">
             <remarks/>
         </member>
-        <member name="P:NAPService.Task.updated">
+        <member name="P:ServiceAvailabilityAPI.NAPService.Task.updated">
             <remarks/>
         </member>
-        <member name="P:NAPService.Task.taskName">
+        <member name="P:ServiceAvailabilityAPI.NAPService.Task.taskName">
             <remarks/>
         </member>
-        <member name="P:NAPService.Task.taskStatus">
+        <member name="P:ServiceAvailabilityAPI.NAPService.Task.taskStatus">
             <remarks/>
         </member>
-        <member name="T:NAPService.Note">
+        <member name="T:ServiceAvailabilityAPI.NAPService.Note">
             <remarks/>
         </member>
-        <member name="P:NAPService.Note.timestamp">
+        <member name="P:ServiceAvailabilityAPI.NAPService.Note.timestamp">
             <remarks/>
         </member>
-        <member name="P:NAPService.Note.addedBy">
+        <member name="P:ServiceAvailabilityAPI.NAPService.Note.addedBy">
             <remarks/>
         </member>
-        <member name="P:NAPService.Note.note">
+        <member name="P:ServiceAvailabilityAPI.NAPService.Note.note">
             <remarks/>
         </member>
-        <member name="T:NAPService.StaticIpDetails">
+        <member name="T:ServiceAvailabilityAPI.NAPService.StaticIpDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.StaticIpDetails.staticIpAddress">
+        <member name="P:ServiceAvailabilityAPI.NAPService.StaticIpDetails.staticIpAddress">
             <remarks/>
         </member>
-        <member name="P:NAPService.StaticIpDetails.staticIpBlock">
+        <member name="P:ServiceAvailabilityAPI.NAPService.StaticIpDetails.staticIpBlock">
             <remarks/>
         </member>
-        <member name="P:NAPService.StaticIpDetails.gatewayIp">
+        <member name="P:ServiceAvailabilityAPI.NAPService.StaticIpDetails.gatewayIp">
             <remarks/>
         </member>
-        <member name="P:NAPService.StaticIpDetails.subnetMask">
+        <member name="P:ServiceAvailabilityAPI.NAPService.StaticIpDetails.subnetMask">
             <remarks/>
         </member>
-        <member name="P:NAPService.StaticIpDetails.primaryDns">
+        <member name="P:ServiceAvailabilityAPI.NAPService.StaticIpDetails.primaryDns">
             <remarks/>
         </member>
-        <member name="P:NAPService.StaticIpDetails.secondaryDns">
+        <member name="P:ServiceAvailabilityAPI.NAPService.StaticIpDetails.secondaryDns">
             <remarks/>
         </member>
-        <member name="T:NAPService.EquipmentDetails">
+        <member name="T:ServiceAvailabilityAPI.NAPService.EquipmentDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.EquipmentDetails.modemManufacturer">
+        <member name="P:ServiceAvailabilityAPI.NAPService.EquipmentDetails.modemManufacturer">
             <remarks/>
         </member>
-        <member name="P:NAPService.EquipmentDetails.modemModel">
+        <member name="P:ServiceAvailabilityAPI.NAPService.EquipmentDetails.modemModel">
             <remarks/>
         </member>
-        <member name="P:NAPService.EquipmentDetails.modemMacAddress">
+        <member name="P:ServiceAvailabilityAPI.NAPService.EquipmentDetails.modemMacAddress">
             <remarks/>
         </member>
-        <member name="T:NAPService.ServiceDeliveryDetails">
+        <member name="T:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.cancellationReason">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.cancellationReason">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.cancellationNotes">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.cancellationNotes">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.orderRejectionReason">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.orderRejectionReason">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.orderRejectionNotes">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.orderRejectionNotes">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.reasonForDeletion">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.reasonForDeletion">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.equipmentLocationTaskNotes">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.equipmentLocationTaskNotes">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.placeOrderDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.placeOrderDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.placeOrderDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.placeOrderDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.estConstructionCompletionDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.estConstructionCompletionDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.estConstructionCompletionDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.estConstructionCompletionDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.scheduledPrewireDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.scheduledPrewireDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.scheduledPrewireDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.scheduledPrewireDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.scheduledPrewireTime">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.scheduledPrewireTime">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.scheduledInstallDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.scheduledInstallDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.scheduledInstallDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.scheduledInstallDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.scheduledInstallTime">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.scheduledInstallTime">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.installDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.installDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.installDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.installDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.disconnectDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.disconnectDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.disconnectDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.disconnectDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.contractTerm">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.contractTerm">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.contractStartDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.contractStartDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.contractStartDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.contractStartDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.contractEndDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.contractEndDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.contractEndDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.contractEndDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.localAccountNumber">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.localAccountNumber">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.childAccountNumber">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.childAccountNumber">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.preferredInstallChoice1">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.preferredInstallChoice1">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.preferredInstallChoice2">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.preferredInstallChoice2">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.preferredInstallChoice3">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.preferredInstallChoice3">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.appointmentConfirmed">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.appointmentConfirmed">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.customInstallationChargeCode">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.customInstallationChargeCode">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.orderStatusNotes">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.orderStatusNotes">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.serviceProvider">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.serviceProvider">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.vendorAccountNumber">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.vendorAccountNumber">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.providerType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.providerType">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.orderAcceptanceDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.orderAcceptanceDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.orderAcceptanceDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.orderAcceptanceDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.managedServicesScheduledInstallDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.managedServicesScheduledInstallDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.managedServicesScheduledInstallDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.managedServicesScheduledInstallDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.managedServicesScheduledInstallTime">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.managedServicesScheduledInstallTime">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.managedServicesInstallDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.managedServicesInstallDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.managedServicesInstallDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.managedServicesInstallDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.pppoeUsername">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.pppoeUsername">
             <remarks/>
         </member>
-        <member name="P:NAPService.ServiceDeliveryDetails.pppoePassword">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ServiceDeliveryDetails.pppoePassword">
             <remarks/>
         </member>
-        <member name="T:NAPService.HeavyInstallDetails">
+        <member name="T:ServiceAvailabilityAPI.NAPService.HeavyInstallDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.HeavyInstallDetails.estimatedHeavyInstallCompleteDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.HeavyInstallDetails.estimatedHeavyInstallCompleteDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.HeavyInstallDetails.estimatedHeavyInstallCompleteDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.HeavyInstallDetails.estimatedHeavyInstallCompleteDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.HeavyInstallDetails.heavyInstallStatus">
+        <member name="P:ServiceAvailabilityAPI.NAPService.HeavyInstallDetails.heavyInstallStatus">
             <remarks/>
         </member>
-        <member name="T:NAPService.ConstructionDetails">
+        <member name="T:ServiceAvailabilityAPI.NAPService.ConstructionDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.ConstructionDetails.estimatedConstructionComplete">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ConstructionDetails.estimatedConstructionComplete">
             <remarks/>
         </member>
-        <member name="P:NAPService.ConstructionDetails.estimatedConstructionCompleteSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ConstructionDetails.estimatedConstructionCompleteSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ConstructionDetails.constructionPaymentSentDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ConstructionDetails.constructionPaymentSentDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ConstructionDetails.constructionPaymentSentDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ConstructionDetails.constructionPaymentSentDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ConstructionDetails.constructionPaymentReceivedDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ConstructionDetails.constructionPaymentReceivedDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ConstructionDetails.constructionPaymentReceivedDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ConstructionDetails.constructionPaymentReceivedDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ConstructionDetails.roeBeginDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ConstructionDetails.roeBeginDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ConstructionDetails.roeBeginDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ConstructionDetails.roeBeginDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ConstructionDetails.roeEndDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ConstructionDetails.roeEndDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.ConstructionDetails.roeEndDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ConstructionDetails.roeEndDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ConstructionDetails.constructionStatus">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ConstructionDetails.constructionStatus">
             <remarks/>
         </member>
-        <member name="P:NAPService.ConstructionDetails.constructionJobId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ConstructionDetails.constructionJobId">
             <remarks/>
         </member>
-        <member name="T:NAPService.SurveyDetails">
+        <member name="T:ServiceAvailabilityAPI.NAPService.SurveyDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.surveyRequestDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.surveyRequestDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.surveyRequestDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.surveyRequestDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.surveyDueDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.surveyDueDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.surveyDueDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.surveyDueDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.surveyCompletionDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.surveyCompletionDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.surveyCompletionDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.surveyCompletionDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.surveyRequestNotes">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.surveyRequestNotes">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.roeRequired">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.roeRequired">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.surveyResults">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.surveyResults">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.totalEstimatedCost">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.totalEstimatedCost">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.comcastSubsidizedAmount">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.comcastSubsidizedAmount">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.customerContributionNeeded">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.customerContributionNeeded">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.surveyRejectionReason">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.surveyRejectionReason">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.surveyRejectionNotes">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.surveyRejectionNotes">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.nonServiceableNotes">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.nonServiceableNotes">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.surveyCompletionNotes">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.surveyCompletionNotes">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.numberOfPermits">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.numberOfPermits">
             <remarks/>
         </member>
-        <member name="P:NAPService.SurveyDetails.installationType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SurveyDetails.installationType">
             <remarks/>
         </member>
-        <member name="T:NAPService.PhoneLineDetail">
+        <member name="T:ServiceAvailabilityAPI.NAPService.PhoneLineDetail">
             <remarks/>
         </member>
-        <member name="P:NAPService.PhoneLineDetail.lineNum">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PhoneLineDetail.lineNum">
             <remarks/>
         </member>
-        <member name="P:NAPService.PhoneLineDetail.voiceLineType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PhoneLineDetail.voiceLineType">
             <remarks/>
         </member>
-        <member name="P:NAPService.PhoneLineDetail.usageIntent">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PhoneLineDetail.usageIntent">
             <remarks/>
         </member>
-        <member name="P:NAPService.PhoneLineDetail.portedNumber">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PhoneLineDetail.portedNumber">
             <remarks/>
         </member>
-        <member name="P:NAPService.PhoneLineDetail.phoneNumber">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PhoneLineDetail.phoneNumber">
             <remarks/>
         </member>
-        <member name="P:NAPService.PhoneLineDetail.currentProvider">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PhoneLineDetail.currentProvider">
             <remarks/>
         </member>
-        <member name="P:NAPService.PhoneLineDetail.voicemail">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PhoneLineDetail.voicemail">
             <remarks/>
         </member>
-        <member name="P:NAPService.PhoneLineDetail.numOfRings">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PhoneLineDetail.numOfRings">
             <remarks/>
         </member>
-        <member name="P:NAPService.PhoneLineDetail.inHuntGroup">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PhoneLineDetail.inHuntGroup">
             <remarks/>
         </member>
-        <member name="P:NAPService.PhoneLineDetail.huntgroupSequence">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PhoneLineDetail.huntgroupSequence">
             <remarks/>
         </member>
-        <member name="T:NAPService.VoiceDetails">
+        <member name="T:ServiceAvailabilityAPI.NAPService.VoiceDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.VoiceDetails.billingTelephoneNumber">
+        <member name="P:ServiceAvailabilityAPI.NAPService.VoiceDetails.billingTelephoneNumber">
             <remarks/>
         </member>
-        <member name="P:NAPService.VoiceDetails.directoryListingNumber">
+        <member name="P:ServiceAvailabilityAPI.NAPService.VoiceDetails.directoryListingNumber">
             <remarks/>
         </member>
-        <member name="P:NAPService.VoiceDetails.callerId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.VoiceDetails.callerId">
             <remarks/>
         </member>
-        <member name="P:NAPService.VoiceDetails.callerIdDisplay">
+        <member name="P:ServiceAvailabilityAPI.NAPService.VoiceDetails.callerIdDisplay">
             <remarks/>
         </member>
-        <member name="P:NAPService.VoiceDetails.directoryListingOption">
+        <member name="P:ServiceAvailabilityAPI.NAPService.VoiceDetails.directoryListingOption">
             <remarks/>
         </member>
-        <member name="P:NAPService.VoiceDetails.dlRemainAsIs">
+        <member name="P:ServiceAvailabilityAPI.NAPService.VoiceDetails.dlRemainAsIs">
             <remarks/>
         </member>
-        <member name="P:NAPService.VoiceDetails.displayAddressWithListing">
+        <member name="P:ServiceAvailabilityAPI.NAPService.VoiceDetails.displayAddressWithListing">
             <remarks/>
         </member>
-        <member name="P:NAPService.VoiceDetails.directoryListingDisplayName">
+        <member name="P:ServiceAvailabilityAPI.NAPService.VoiceDetails.directoryListingDisplayName">
             <remarks/>
         </member>
-        <member name="P:NAPService.VoiceDetails.yellowPagesHeaderText">
+        <member name="P:ServiceAvailabilityAPI.NAPService.VoiceDetails.yellowPagesHeaderText">
             <remarks/>
         </member>
-        <member name="P:NAPService.VoiceDetails.yellowPagesHeaderCode">
+        <member name="P:ServiceAvailabilityAPI.NAPService.VoiceDetails.yellowPagesHeaderCode">
             <remarks/>
         </member>
-        <member name="P:NAPService.VoiceDetails.phoneLineDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.VoiceDetails.phoneLineDetails">
             <remarks/>
         </member>
-        <member name="T:NAPService.temporaryCircuitDetails">
+        <member name="T:ServiceAvailabilityAPI.NAPService.temporaryCircuitDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.temporaryCircuitDetails.orderStatus">
+        <member name="P:ServiceAvailabilityAPI.NAPService.temporaryCircuitDetails.orderStatus">
             <remarks/>
         </member>
-        <member name="P:NAPService.temporaryCircuitDetails.scheduledInstallDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.temporaryCircuitDetails.scheduledInstallDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.temporaryCircuitDetails.scheduledInstallDateSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.temporaryCircuitDetails.scheduledInstallDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.temporaryCircuitDetails.scheduledInstallTime">
+        <member name="P:ServiceAvailabilityAPI.NAPService.temporaryCircuitDetails.scheduledInstallTime">
             <remarks/>
         </member>
-        <member name="P:NAPService.temporaryCircuitDetails.installDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.temporaryCircuitDetails.installDate">
             <remarks/>
         </member>
-        <member name="T:NAPService.OrderDetails">
+        <member name="T:ServiceAvailabilityAPI.NAPService.OrderDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.serviceabilityId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.serviceabilityId">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.leadNumber">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.leadNumber">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.orderStatus">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.orderStatus">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.subAccountNumber">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.subAccountNumber">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.circuitId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.circuitId">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.salesforceOpportunityId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.salesforceOpportunityId">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.hasManagedServices">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.hasManagedServices">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.hasManagedServicesSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.hasManagedServicesSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.managedServicesStatus">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.managedServicesStatus">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.temporaryCircuitDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.temporaryCircuitDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.serviceMrc">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.serviceMrc">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.serviceNrc">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.serviceNrc">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.customerType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.staticIpMrc">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.orderCategory">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.staticIpNrc">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.wifi">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.customerType">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.bridgeMode">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.orderCategory">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.message">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.wifi">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.createDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.bridgeMode">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.lastModifiedDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.message">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.scheduledDeletionDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.createDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.siteDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.lastModifiedDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.localSiteContact">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.scheduledDeletionDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.productDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.scheduledDeletionDateSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.voiceDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.siteDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.surveyDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.localSiteContact">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.constructionDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.productDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.heavyInstallDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.voiceDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.serviceDeliveryDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.surveyDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.equipmentDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.constructionDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.staticIpDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.heavyInstallDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.notes">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.serviceDeliveryDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.tasks">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.equipmentDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.monitoredConstructionCosts">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.staticIpDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.OrderDetails.monitoredInstallDates">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.notes">
             <remarks/>
         </member>
-        <member name="T:NAPService.SiteDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.tasks">
             <remarks/>
         </member>
-        <member name="P:NAPService.SiteDetails.subAccountName">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.monitoredConstructionCosts">
             <remarks/>
         </member>
-        <member name="P:NAPService.SiteDetails.projectName">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.monitoredInstallDates">
             <remarks/>
         </member>
-        <member name="P:NAPService.SiteDetails.siteName">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.masergyQuoteId">
             <remarks/>
         </member>
-        <member name="P:NAPService.SiteDetails.address1">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.lastMileProvider">
             <remarks/>
         </member>
-        <member name="P:NAPService.SiteDetails.address2">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.masergySiteId">
             <remarks/>
         </member>
-        <member name="P:NAPService.SiteDetails.city">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.resellerId">
             <remarks/>
         </member>
-        <member name="P:NAPService.SiteDetails.state">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.vendorCustomerId">
             <remarks/>
         </member>
-        <member name="P:NAPService.SiteDetails.zipCode">
+        <member name="P:ServiceAvailabilityAPI.NAPService.OrderDetails.vcqIds">
             <remarks/>
         </member>
-        <member name="P:NAPService.SiteDetails.countryCode">
+        <member name="T:ServiceAvailabilityAPI.NAPService.SiteDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.SiteDetails.prequalResults">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.subAccountName">
             <remarks/>
         </member>
-        <member name="P:NAPService.SiteDetails.typeOfLocation">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.projectName">
             <remarks/>
         </member>
-        <member name="P:NAPService.SiteDetails.comcastDivision">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.siteName">
             <remarks/>
         </member>
-        <member name="P:NAPService.SiteDetails.comcastRegion">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.address1">
             <remarks/>
         </member>
-        <member name="T:NAPService.LocalSiteContact">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.address2">
             <remarks/>
         </member>
-        <member name="P:NAPService.LocalSiteContact.firstName">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.city">
             <remarks/>
         </member>
-        <member name="P:NAPService.LocalSiteContact.lastName">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.state">
             <remarks/>
         </member>
-        <member name="P:NAPService.LocalSiteContact.phoneNumber">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.zipCode">
             <remarks/>
         </member>
-        <member name="P:NAPService.LocalSiteContact.emailAddress">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.countryCode">
             <remarks/>
         </member>
-        <member name="T:NAPService.ProductDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.prequalResults">
             <remarks/>
         </member>
-        <member name="P:NAPService.ProductDetails.serviceProduct">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.typeOfLocation">
             <remarks/>
         </member>
-        <member name="P:NAPService.ProductDetails.staticIPSelection">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.comcastDivision">
             <remarks/>
         </member>
-        <member name="P:NAPService.ProductDetails.voiceServiceProduct">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.comcastRegion">
             <remarks/>
         </member>
-        <member name="P:NAPService.ProductDetails.downloadSpeed">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.userDefinedField1">
             <remarks/>
         </member>
-        <member name="P:NAPService.ProductDetails.uploadSpeed">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.userDefinedField2">
             <remarks/>
         </member>
-        <member name="P:NAPService.ProductDetails.ipJustificationReasons">
+        <member name="P:ServiceAvailabilityAPI.NAPService.SiteDetails.networkType">
             <remarks/>
         </member>
-        <member name="T:NAPService.PrequalifyOrderResponseType">
+        <member name="T:ServiceAvailabilityAPI.NAPService.LocalSiteContact">
             <remarks/>
         </member>
-        <member name="P:NAPService.PrequalifyOrderResponseType.orderDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.LocalSiteContact.firstName">
             <remarks/>
         </member>
-        <member name="T:NAPService.PrequalifyOrderRequestType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.LocalSiteContact.lastName">
             <remarks/>
         </member>
-        <member name="P:NAPService.PrequalifyOrderRequestType.authToken">
+        <member name="P:ServiceAvailabilityAPI.NAPService.LocalSiteContact.phoneNumber">
             <remarks/>
         </member>
-        <member name="P:NAPService.PrequalifyOrderRequestType.siteDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.LocalSiteContact.emailAddress">
             <remarks/>
         </member>
-        <member name="P:NAPService.PrequalifyOrderRequestType.localSiteContact">
+        <member name="T:ServiceAvailabilityAPI.NAPService.ProductDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.PrequalifyOrderRequestType.productDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ProductDetails.serviceProduct">
             <remarks/>
         </member>
-        <member name="P:NAPService.PrequalifyOrderRequestType.surveyRequestNotes">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ProductDetails.staticIPSelection">
             <remarks/>
         </member>
-        <member name="T:NAPService.UpdateOrderRequestType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ProductDetails.voiceServiceProduct">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateOrderRequestType.authToken">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ProductDetails.downloadSpeed">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateOrderRequestType.orderId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ProductDetails.uploadSpeed">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateOrderRequestType.siteDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ProductDetails.ipJustificationReasons">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateOrderRequestType.localSiteContact">
+        <member name="T:ServiceAvailabilityAPI.NAPService.PrequalifyOrderResponseType">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateOrderRequestType.productDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PrequalifyOrderResponseType.orderDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateOrderRequestType.contractTerm">
+        <member name="T:ServiceAvailabilityAPI.NAPService.PrequalifyOrderRequestType">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateOrderRequestType.numOfMobilityLines">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PrequalifyOrderRequestType.authToken">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateOrderRequestType.numOfMobilityLinesSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PrequalifyOrderRequestType.siteDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateOrderRequestType.numOfBasicLines">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PrequalifyOrderRequestType.localSiteContact">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateOrderRequestType.numOfBasicLinesSpecified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PrequalifyOrderRequestType.productDetails">
             <remarks/>
         </member>
-        <member name="T:NAPService.UpdateOrderResponseType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PrequalifyOrderRequestType.surveyRequestNotes">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateOrderResponseType.orderDetails">
+        <member name="T:ServiceAvailabilityAPI.NAPService.UpdateOrderRequestType">
             <remarks/>
         </member>
-        <member name="T:NAPService.QueryAttachmentsRequestType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateOrderRequestType.authToken">
             <remarks/>
         </member>
-        <member name="P:NAPService.QueryAttachmentsRequestType.authToken">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateOrderRequestType.orderId">
             <remarks/>
         </member>
-        <member name="P:NAPService.QueryAttachmentsRequestType.orderId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateOrderRequestType.siteDetails">
             <remarks/>
         </member>
-        <member name="T:NAPService.Attachment">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateOrderRequestType.localSiteContact">
             <remarks/>
         </member>
-        <member name="P:NAPService.Attachment.scope">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateOrderRequestType.productDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.Attachment.attachmentId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateOrderRequestType.contractTerm">
             <remarks/>
         </member>
-        <member name="P:NAPService.Attachment.attachmentType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateOrderRequestType.numOfMobilityLines">
             <remarks/>
         </member>
-        <member name="P:NAPService.Attachment.attachmentName">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateOrderRequestType.numOfMobilityLinesSpecified">
             <remarks/>
         </member>
-        <member name="P:NAPService.Attachment.attachmentDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateOrderRequestType.numOfBasicLines">
             <remarks/>
         </member>
-        <member name="P:NAPService.Attachment.attachedBy">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateOrderRequestType.numOfBasicLinesSpecified">
             <remarks/>
         </member>
-        <member name="T:NAPService.GetAttachmentRequestType">
+        <member name="T:ServiceAvailabilityAPI.NAPService.UpdateOrderResponseType">
             <remarks/>
         </member>
-        <member name="P:NAPService.GetAttachmentRequestType.authToken">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateOrderResponseType.orderDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.GetAttachmentRequestType.attachmentId">
+        <member name="T:ServiceAvailabilityAPI.NAPService.QueryAttachmentsRequestType">
             <remarks/>
         </member>
-        <member name="T:NAPService.GetAttachmentResponseType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.QueryAttachmentsRequestType.authToken">
             <remarks/>
         </member>
-        <member name="P:NAPService.GetAttachmentResponseType.base64Encoded">
+        <member name="P:ServiceAvailabilityAPI.NAPService.QueryAttachmentsRequestType.orderId">
             <remarks/>
         </member>
-        <member name="T:NAPService.AddAttachmentRequestType">
+        <member name="T:ServiceAvailabilityAPI.NAPService.Attachment">
             <remarks/>
         </member>
-        <member name="P:NAPService.AddAttachmentRequestType.authToken">
+        <member name="P:ServiceAvailabilityAPI.NAPService.Attachment.scope">
             <remarks/>
         </member>
-        <member name="P:NAPService.AddAttachmentRequestType.orderId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.Attachment.attachmentId">
             <remarks/>
         </member>
-        <member name="P:NAPService.AddAttachmentRequestType.attachmentType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.Attachment.attachmentType">
             <remarks/>
         </member>
-        <member name="P:NAPService.AddAttachmentRequestType.attachmentName">
+        <member name="P:ServiceAvailabilityAPI.NAPService.Attachment.attachmentName">
             <remarks/>
         </member>
-        <member name="P:NAPService.AddAttachmentRequestType.base64Encoded">
+        <member name="P:ServiceAvailabilityAPI.NAPService.Attachment.attachmentDate">
             <remarks/>
         </member>
-        <member name="T:NAPService.AddAttachmentResponseType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.Attachment.attachedBy">
             <remarks/>
         </member>
-        <member name="P:NAPService.AddAttachmentResponseType.attachment">
+        <member name="T:ServiceAvailabilityAPI.NAPService.GetAttachmentRequestType">
             <remarks/>
         </member>
-        <member name="T:NAPService.PollModemRequestType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.GetAttachmentRequestType.authToken">
             <remarks/>
         </member>
-        <member name="P:NAPService.PollModemRequestType.authToken">
+        <member name="P:ServiceAvailabilityAPI.NAPService.GetAttachmentRequestType.attachmentId">
             <remarks/>
         </member>
-        <member name="P:NAPService.PollModemRequestType.orderId">
+        <member name="T:ServiceAvailabilityAPI.NAPService.GetAttachmentResponseType">
             <remarks/>
         </member>
-        <member name="T:NAPService.PollModemResponseType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.GetAttachmentResponseType.base64Encoded">
             <remarks/>
         </member>
-        <member name="P:NAPService.PollModemResponseType.overallModemStatus">
+        <member name="T:ServiceAvailabilityAPI.NAPService.AddAttachmentRequestType">
             <remarks/>
         </member>
-        <member name="P:NAPService.PollModemResponseType.deviceMakeModel">
+        <member name="P:ServiceAvailabilityAPI.NAPService.AddAttachmentRequestType.authToken">
             <remarks/>
         </member>
-        <member name="P:NAPService.PollModemResponseType.currentDeviceStatus">
+        <member name="P:ServiceAvailabilityAPI.NAPService.AddAttachmentRequestType.orderId">
             <remarks/>
         </member>
-        <member name="P:NAPService.PollModemResponseType.deviceUptime">
+        <member name="P:ServiceAvailabilityAPI.NAPService.AddAttachmentRequestType.attachmentType">
             <remarks/>
         </member>
-        <member name="P:NAPService.PollModemResponseType.ipAddressOfModem">
+        <member name="P:ServiceAvailabilityAPI.NAPService.AddAttachmentRequestType.attachmentName">
             <remarks/>
         </member>
-        <member name="P:NAPService.PollModemResponseType.docsisCapability">
+        <member name="P:ServiceAvailabilityAPI.NAPService.AddAttachmentRequestType.base64Encoded">
             <remarks/>
         </member>
-        <member name="P:NAPService.PollModemResponseType.upstreamSignalStrength">
+        <member name="T:ServiceAvailabilityAPI.NAPService.AddAttachmentResponseType">
             <remarks/>
         </member>
-        <member name="P:NAPService.PollModemResponseType.transmitPowerLevel">
+        <member name="P:ServiceAvailabilityAPI.NAPService.AddAttachmentResponseType.attachment">
             <remarks/>
         </member>
-        <member name="P:NAPService.PollModemResponseType.downstreamSignalQuality">
+        <member name="T:ServiceAvailabilityAPI.NAPService.PollModemRequestType">
             <remarks/>
         </member>
-        <member name="P:NAPService.PollModemResponseType.receivePowerLevel">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PollModemRequestType.authToken">
             <remarks/>
         </member>
-        <member name="P:NAPService.PollModemResponseType.serviceAddress">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PollModemRequestType.orderId">
             <remarks/>
         </member>
-        <member name="T:NAPService.ResetModemRequestType">
+        <member name="T:ServiceAvailabilityAPI.NAPService.PollModemResponseType">
             <remarks/>
         </member>
-        <member name="P:NAPService.ResetModemRequestType.authToken">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PollModemResponseType.overallModemStatus">
             <remarks/>
         </member>
-        <member name="P:NAPService.ResetModemRequestType.orderId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PollModemResponseType.deviceMakeModel">
             <remarks/>
         </member>
-        <member name="P:NAPService.ResetModemRequestType.resetReason">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PollModemResponseType.currentDeviceStatus">
             <remarks/>
         </member>
-        <member name="T:NAPService.ResetModemResponseType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PollModemResponseType.deviceUptime">
             <remarks/>
         </member>
-        <member name="P:NAPService.ResetModemResponseType.isSuccessful">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PollModemResponseType.macAddress">
             <remarks/>
         </member>
-        <member name="T:NAPService.UpdateVoiceConfigurationRequestType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PollModemResponseType.ipAddressOfModem">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateVoiceConfigurationRequestType.authToken">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PollModemResponseType.docsisCapability">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateVoiceConfigurationRequestType.orderId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PollModemResponseType.upstreamSignalStrength">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateVoiceConfigurationRequestType.voiceDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PollModemResponseType.transmitPowerLevel">
             <remarks/>
         </member>
-        <member name="T:NAPService.UpdateVoiceConfigurationResponseType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PollModemResponseType.downstreamSignalQuality">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdateVoiceConfigurationResponseType.isSuccessful">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PollModemResponseType.receivePowerLevel">
             <remarks/>
         </member>
-        <member name="T:NAPService.UpdatePhoneLineRequestType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PollModemResponseType.serviceAddress">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdatePhoneLineRequestType.authToken">
+        <member name="T:ServiceAvailabilityAPI.NAPService.ResetModemRequestType">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdatePhoneLineRequestType.orderId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ResetModemRequestType.authToken">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdatePhoneLineRequestType.phoneLineDetail">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ResetModemRequestType.orderId">
             <remarks/>
         </member>
-        <member name="T:NAPService.UpdatePhoneLineResponseType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ResetModemRequestType.resetReason">
             <remarks/>
         </member>
-        <member name="P:NAPService.UpdatePhoneLineResponseType.isSuccessful">
+        <member name="T:ServiceAvailabilityAPI.NAPService.ResetModemResponseType">
             <remarks/>
         </member>
-        <member name="T:NAPService.RequestSurveyRequestType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ResetModemResponseType.isSuccessful">
             <remarks/>
         </member>
-        <member name="P:NAPService.RequestSurveyRequestType.authToken">
+        <member name="T:ServiceAvailabilityAPI.NAPService.UpdateVoiceConfigurationRequestType">
             <remarks/>
         </member>
-        <member name="P:NAPService.RequestSurveyRequestType.orderId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateVoiceConfigurationRequestType.authToken">
             <remarks/>
         </member>
-        <member name="P:NAPService.RequestSurveyRequestType.siteDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateVoiceConfigurationRequestType.orderId">
             <remarks/>
         </member>
-        <member name="P:NAPService.RequestSurveyRequestType.localSiteContact">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateVoiceConfigurationRequestType.voiceDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.RequestSurveyRequestType.productDetails">
+        <member name="T:ServiceAvailabilityAPI.NAPService.UpdateVoiceConfigurationResponseType">
             <remarks/>
         </member>
-        <member name="P:NAPService.RequestSurveyRequestType.surveyRequestNotes">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdateVoiceConfigurationResponseType.isSuccessful">
             <remarks/>
         </member>
-        <member name="T:NAPService.RequestSurveyResponseType">
+        <member name="T:ServiceAvailabilityAPI.NAPService.UpdatePhoneLineRequestType">
             <remarks/>
         </member>
-        <member name="P:NAPService.RequestSurveyResponseType.orderDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdatePhoneLineRequestType.authToken">
             <remarks/>
         </member>
-        <member name="T:NAPService.PlaceOrderRequestType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdatePhoneLineRequestType.orderId">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.authToken">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdatePhoneLineRequestType.phoneLineDetail">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.orderId">
+        <member name="T:ServiceAvailabilityAPI.NAPService.UpdatePhoneLineResponseType">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.siteName">
+        <member name="P:ServiceAvailabilityAPI.NAPService.UpdatePhoneLineResponseType.isSuccessful">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.firstName">
+        <member name="T:ServiceAvailabilityAPI.NAPService.RequestSurveyRequestType">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.lastName">
+        <member name="P:ServiceAvailabilityAPI.NAPService.RequestSurveyRequestType.authToken">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.emailAddress">
+        <member name="P:ServiceAvailabilityAPI.NAPService.RequestSurveyRequestType.orderId">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.phoneNumber">
+        <member name="P:ServiceAvailabilityAPI.NAPService.RequestSurveyRequestType.siteDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.staticIPSelection">
+        <member name="P:ServiceAvailabilityAPI.NAPService.RequestSurveyRequestType.localSiteContact">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.equipmentLocationTaskNotes">
+        <member name="P:ServiceAvailabilityAPI.NAPService.RequestSurveyRequestType.productDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.constructionPaymentSentDate">
+        <member name="P:ServiceAvailabilityAPI.NAPService.RequestSurveyRequestType.surveyRequestNotes">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.constructionPaymentSentDateSpecified">
+        <member name="T:ServiceAvailabilityAPI.NAPService.RequestSurveyResponseType">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.preferredInstallDateChoice1">
+        <member name="P:ServiceAvailabilityAPI.NAPService.RequestSurveyResponseType.orderDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.preferredInstallDateChoice1Specified">
+        <member name="T:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.preferredInstallTimeChoice1">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.authToken">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.preferredInstallDateChoice2">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.orderId">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.preferredInstallDateChoice2Specified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.siteName">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.preferredInstallTimeChoice2">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.firstName">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.preferredInstallDateChoice3">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.lastName">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.preferredInstallDateChoice3Specified">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.emailAddress">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.preferredInstallTimeChoice3">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.phoneNumber">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.fullNameOfAuthorizingPerson">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.staticIPSelection">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderRequestType.constructionAmountAuthorizationAgreement">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.equipmentLocationTaskNotes">
             <remarks/>
         </member>
-        <member name="T:NAPService.PlaceOrderResponseType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.constructionPaymentSentDate">
             <remarks/>
         </member>
-        <member name="P:NAPService.PlaceOrderResponseType.orderDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.constructionPaymentSentDateSpecified">
             <remarks/>
         </member>
-        <member name="T:NAPService.ViewOrderRequestType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.preferredInstallDateChoice1">
             <remarks/>
         </member>
-        <member name="P:NAPService.ViewOrderRequestType.authToken">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.preferredInstallDateChoice1Specified">
             <remarks/>
         </member>
-        <member name="P:NAPService.ViewOrderRequestType.orderId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.preferredInstallTimeChoice1">
             <remarks/>
         </member>
-        <member name="T:NAPService.ViewOrderResponseType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.preferredInstallDateChoice2">
             <remarks/>
         </member>
-        <member name="P:NAPService.ViewOrderResponseType.orderDetails">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.preferredInstallDateChoice2Specified">
             <remarks/>
         </member>
-        <member name="T:NAPService.SearchOrderRequestType">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.preferredInstallTimeChoice2">
             <remarks/>
         </member>
-        <member name="P:NAPService.SearchOrderRequestType.authToken">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.preferredInstallDateChoice3">
             <remarks/>
         </member>
-        <member name="P:NAPService.SearchOrderRequestType.orderId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.preferredInstallDateChoice3Specified">
             <remarks/>
         </member>
-        <member name="P:NAPService.SearchOrderRequestType.leadId">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.preferredInstallTimeChoice3">
             <remarks/>
         </member>
-        <member name="P:NAPService.SearchOrderRequestType.siteName">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.fullNameOfAuthorizingPerson">
             <remarks/>
         </member>
-        <member name="P:NAPService.SearchOrderRequestType.address1">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderRequestType.constructionAmountAuthorizationAgreement">
             <remarks/>
         </member>
-        <member name="P:NAPService.SearchOrderRequestType.address2">
+        <member name="T:ServiceAvailabilityAPI.NAPService.PlaceOrderResponseType">
             <remarks/>
         </member>
-        <member name="P:NAPService.SearchOrderRequestType.city">
+        <member name="P:ServiceAvailabilityAPI.NAPService.PlaceOrderResponseType.orderDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.SearchOrderRequestType.state">
+        <member name="T:ServiceAvailabilityAPI.NAPService.ViewOrderRequestType">
             <remarks/>
         </member>
-        <member name="P:NAPService.SearchOrderRequestType.zipCode">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ViewOrderRequestType.authToken">
             <remarks/>
         </member>
-        <member name="P:NAPService.SearchOrderRequestType.firstName">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ViewOrderRequestType.orderId">
             <remarks/>
         </member>
-        <member name="P:NAPService.SearchOrderRequestType.lastName">
+        <member name="T:ServiceAvailabilityAPI.NAPService.ViewOrderResponseType">
             <remarks/>
         </member>
-        <member name="P:NAPService.SearchOrderRequestType.phoneNumber">
+        <member name="P:ServiceAvailabilityAPI.NAPService.ViewOrderResponseType.orderDetails">
             <remarks/>
         </member>
-        <member name="P:NAPService.SearchOrderRequestType.emailAddress">
+        <member name="T:ServiceAvailabilityAPI.NAPService.SearchOrderRequestType">
+            <remarks/>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.NAPService.SearchOrderRequestType.authToken">
+            <remarks/>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.NAPService.SearchOrderRequestType.orderId">
+            <remarks/>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.NAPService.SearchOrderRequestType.leadId">
+            <remarks/>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.NAPService.SearchOrderRequestType.siteName">
+            <remarks/>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.NAPService.SearchOrderRequestType.address1">
+            <remarks/>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.NAPService.SearchOrderRequestType.address2">
+            <remarks/>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.NAPService.SearchOrderRequestType.city">
+            <remarks/>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.NAPService.SearchOrderRequestType.state">
+            <remarks/>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.NAPService.SearchOrderRequestType.zipCode">
+            <remarks/>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.NAPService.SearchOrderRequestType.firstName">
+            <remarks/>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.NAPService.SearchOrderRequestType.lastName">
+            <remarks/>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.NAPService.SearchOrderRequestType.phoneNumber">
+            <remarks/>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.NAPService.SearchOrderRequestType.emailAddress">
             <remarks/>
         </member>
         <member name="T:ServiceAvailabilityAPI.Controllers.EbondedCarrierController">
@@ -6515,7 +6554,7 @@
             The service responsible for managing bonded carrier handlers.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.EbondedCarrierController},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},EbondedCarrier.Services.EbondedCarrierService,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Repositories.QuoteRepository,NAPService.NAPServicePort,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.EbondedCarrierController},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},EbondedCarrier.Services.EbondedCarrierService,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.NAPService.NAPServicePort,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
             <summary>
             Initializes a new instance of the EbondedCarrierController class.
             </summary>
@@ -6530,7 +6569,7 @@
             <param name="networkIntelligenceService">The service for managing network intelligence.</param>
             <param name="broadbandRepository">The repository for broadband data.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ComcastPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ComcastPrequalQuery(Domain.Model.StandardizedAddress,System.String)">
             <summary>
             Handles Comcast prequalification queries for connected to fiber broadband events.
             </summary>
@@ -6665,7 +6704,7 @@
             <returns></returns>
             <remarks>
             This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
-            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
+            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 60 seconds.
             </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.CallBuildingDirectAPIv5(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
@@ -6676,18 +6715,7 @@
             <returns></returns>
             <remarks>
             This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
-            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController.CallNetworkIntelligenceViaProxy(ServiceAvailabilityAPI.Controllers.RequestTestC2FTest)">
-            <summary>
-            Calls the Connected Base API via a proxy and returns the response.
-            </summary>
-            <param name="requestTestC2FTest">An object containing the proxy URL and location information.</param>
-            <returns>An object containing the API response.</returns>
-            <remarks>
-            This function sends an HTTP GET request to the Connected Base API using the provided proxy URL and location information.
-            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 15 seconds.
+            The request includes headers for the API key and content type. The function follows redirects, throws on any error, and has a timeout of 60 seconds.
             </remarks>
         </member>
         <member name="T:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController">
@@ -6759,18 +6787,6 @@
             <param name="cmsApiClient">The cmsApiClient instance to use.</param>
             <param name="cmsService">The cmsService instance to use.</param>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallMSPOSTViaProxy(Domain.Model.RequestTestMSPOST)">
-            <summary>
-            Sends a POST request to a specified proxy URL with a JSON payload.
-            </summary>
-            <param name="requestTestMSPOST">An object containing the proxy URL and JSON payload to be sent in the request.</param>
-            <returns>Returns the content of the response from the POST request as an object.</returns>
-            <remarks>
-            This function creates a RestClient with the specified proxy URL and options, including a 15-second timeout.
-            It then sends a POST request to the "v2/rfqeasyquote" endpoint with the JSON payload provided in the input object.
-            The function uses HttpBasicAuthenticator for authentication with token1 and tokenSecret1 from the configuration.
-            </remarks>
-        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallGetCADtoUSD">
             <summary>
             Represents an HTTP GET method to retrieve the exchange rate from CAD to USD.
@@ -6798,18 +6814,6 @@
             <param name="devKey">The key for dev to use</param>
             <param name="enabled"></param>
             <returns></returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.CallMSGETViaProxy(Domain.Model.RequestTestMSGET)">
-            <summary>
-            This function makes an asynchronous GET request to an external API via a proxy using the provided RequestTestMSGET object.
-            </summary>
-            <param name="requestTestMSGET">An object containing the necessary information for the GET request, including the proxy URL and RFQ number.</param>
-            <returns>Returns an object containing the response from the external API.</returns>
-            <remarks>
-            The function constructs a RestClient with the specified options, including following redirects, throwing on any error, and a 15-second timeout.
-            It then sets the authenticator for the client using the provided token and token secret from the configuration.
-            The function creates a RestRequest with the specified endpoint and RFQ number, and sends the request using the RestClient.
-            </remarks>
         </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.PIMQueryForBroadband(System.Int32,System.String,System.String,System.String)">
             <summary>
@@ -35498,13 +35502,14 @@
             <exception cref="T:System.NullReferenceException">Thrown when a required field in the input object is null.</exception>
             <exception cref="T:System.Exception">Thrown when a general exception occurs during the process.</exception>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,Domain.Model.StandardizedAddress,System.Int32,System.String)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryComcastPrequal(Domain.Model.StandardizedAddress,System.Int32,System.String,System.Boolean)">
             <summary>
             Queries Comcast for prequalification status of a location for a given quote request location product ID.
             </summary>
             <param name="location">The location object containing address information of the site.</param>
             <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
             <param name="sourceType">Source Type for determing product.</param>
+            <param name="isCallFromController">Flag to save or not to the DB</param>
             <returns>
             A task representing the asynchronous operation, with a result of type EbondedCarrierResponse.
             The EbondedCarrierResponse object contains information about the prequalification status, request ID and prequalification response.
@@ -35828,7 +35833,7 @@
              and vendor.
              </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ComcastResponseMapper(NAPService.PrequalifyOrderResponseType,System.Int32,System.Int32,System.String)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ComcastResponseMapper(ServiceAvailabilityAPI.NAPService.PrequalifyOrderResponseType,System.Int32,System.Int32,System.String)">
             <summary>
             Maps the Comcast response to a DataTable with the necessary columns and values.
             </summary>

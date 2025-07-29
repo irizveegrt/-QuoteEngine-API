@@ -206,7 +206,7 @@ namespace NetworkIntelligence.Services
                 RestRequest request = new RestRequest(requestUrl, Method.Get);
                 request.AddHeader("Accept", "application/json;odata=verbose");
                 request.AddHeader("Body", string.Empty);
-                request.Timeout = 120000;
+                request.Timeout = TimeSpan.FromSeconds(120);
 
                 RestResponse restResponse;
                 string responseJson = string.Empty;
@@ -244,7 +244,7 @@ namespace NetworkIntelligence.Services
                                 request = new RestRequest(requestUrl, Method.Get);
                                 request.AddHeader("Accept", "application/json;odata=verbose");
                                 request.AddHeader("Body", string.Empty);
-                                request.Timeout = 120000;
+                                request.Timeout = TimeSpan.FromSeconds(120);
 
                                 _logger.LogInformation(
                                     $"{LoggingUtils.GetCallerName()}: QRL: [{quoteRequestLocationId}] | Retry Count {cntRetry} | Sleeping for 10s"
@@ -599,7 +599,7 @@ namespace NetworkIntelligence.Services
                     RestRequest request = new RestRequest(requestUrl, Method.Get);
                     request.AddHeader("Accept", "application/json;odata=verbose");
                     request.AddHeader("Body", string.Empty);
-                    request.Timeout = 120000;
+                    request.Timeout = TimeSpan.FromSeconds(120);
 
                     int cntRetry = 0;
                     bool isSuccessful = false;
@@ -634,7 +634,7 @@ namespace NetworkIntelligence.Services
                             request = new RestRequest(requestUrl, Method.Get);
                             request.AddHeader("Accept", "application/json;odata=verbose");
                             request.AddHeader("Body", string.Empty);
-                            request.Timeout = 120000;
+                            request.Timeout = TimeSpan.FromSeconds(120);
                         }
                         else
                         {
@@ -1688,7 +1688,7 @@ namespace NetworkIntelligence.Services
                 RestRequest request = new RestRequest(requestUrl, Method.Get);
                 request.AddHeader("Accept", "application/json;odata=verbose");
                 request.AddHeader("Body", string.Empty);
-                request.Timeout = 120000;
+                request.Timeout = TimeSpan.FromSeconds(120);
 
                 int cntRetry = 0;
                 bool isSuccessful = false;

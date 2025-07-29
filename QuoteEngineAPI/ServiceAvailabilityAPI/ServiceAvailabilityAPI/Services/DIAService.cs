@@ -171,12 +171,13 @@ namespace ServiceAvailabilityAPI.Services
 
             var requestBodyJson = JsonConvert.SerializeObject(msRequest);
             using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
-            JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
-
-            var client = new RestClient(_config.MasterStreamAPIUrl)
+            var requestBodyJsonElement = requestJsonDoc;
+            var options = new RestClientOptions(_config.MasterStreamAPIUrl)
             {
-                Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1),
+                Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1)
             };
+            var client = new RestClient(options);
+            
             var request = new RestRequest("v2/rfqeasyquote", Method.Post).AddJsonBody(
                 requestBodyJsonElement
             );
@@ -230,7 +231,7 @@ namespace ServiceAvailabilityAPI.Services
             )
             {
                 _logger.LogInformation(
-                    "Re-Trying MasterStream Post Call : {0} " + responseMSPost.Content?.ToString()
+                    $"Re-Trying MasterStream Post Call : {responseMSPost.Content}"
                 );
 
                 ISpan childSpan = APM.getChildSpan("CallMSPostRfq-Polling", "Polling");
@@ -614,13 +615,14 @@ namespace ServiceAvailabilityAPI.Services
                 "",
                 _rfqTrackNum.ToString()
             );
-
+            var options = new RestClientOptions(_config.MasterStreamAPIUrl)
+            {
+                Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
+            };
+            var client = new RestClient(options);
             //TODO: implement retry logic - polling if needed.
             //Wait some seconds then retry
-            var clientGetCall = new RestClient(_config.MasterStreamAPIUrl)
-            {
-                Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2),
-            };
+            var clientGetCall = new RestClient(options);
 
             var requestGetCall = new RestRequest(
                 "v2/allquotedetailsplus/" + _rfqTrackNum,

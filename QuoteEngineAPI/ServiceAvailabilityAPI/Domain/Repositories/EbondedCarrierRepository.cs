@@ -54,6 +54,7 @@ namespace ServiceAvailabilityAPI.Repositories
             _databaseOptions = databaseOptions.Value;
             _config = config.CurrentValue;
             _logger = loggerFactory.CreateLogger<EbondedCarrierRepository>();
+
             redisConfig = new ConfigurationOptions
             {
                 AbortOnConnectFail = false,

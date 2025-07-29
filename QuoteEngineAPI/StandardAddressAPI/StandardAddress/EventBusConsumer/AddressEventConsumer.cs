@@ -152,26 +152,28 @@ namespace StandardAddressAPI.EventBusConsumer
                 {
                     companyID = "A3";
 
-                    transaction.SetLabel(
-                        "Company",
-                        companyID
-                    );
+                    transaction.SetLabel("Company", companyID);
                 }
                 else
                 {
-                    companyID = Shared.StringHelper.CompareString(context.Message.CompanyID, "g360", Shared.StringHelper.ComparisonType.Contains) ? "G360" : context.Message.CompanyID;
+                    companyID = Shared.StringHelper.CompareString(
+                        context.Message.CompanyID,
+                        "g360",
+                        Shared.StringHelper.ComparisonType.Contains
+                    )
+                        ? "G360"
+                        : context.Message.CompanyID;
 
-                    transaction.SetLabel(
-                        "Company",
-                        companyID
-                    );
+                    transaction.SetLabel("Company", companyID);
                 }
 
                 RequestAddress requestAddress = new RequestAddress();
+                requestAddress.Addresses = new List<Address>();
 
-                var _address = _mapper.Map<List<AddressStandardizeEvent>, List<Address>>(_list);
-
-                requestAddress.Addresses = _address;
+                _list.ForEach(addressEventItem =>
+                {
+                    requestAddress.Addresses.Add(new Address(addressEventItem));
+                });
 
                 var suitRegex = new Regex(@"\bsuit\b", RegexOptions.IgnoreCase);
                 foreach (Address address in requestAddress.Addresses)
@@ -192,7 +194,7 @@ namespace StandardAddressAPI.EventBusConsumer
                 int requestID;
                 try
                 {
-                    requestID = await _repository.SaveRequest(_address);
+                    requestID = await _repository.SaveRequest(requestAddress.Addresses);
                     requestAddress.requestRefernce = requestID.ToString();
                 }
                 catch (Exception)
@@ -216,7 +218,7 @@ namespace StandardAddressAPI.EventBusConsumer
                 var requestBodyJson = JsonConvert.SerializeObject(melissaDataRequest);
 
                 using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
-                JsonElement requestBodyJsonElement = requestJsonDoc.RootElement;
+                var requestBodyJsonElement = requestJsonDoc;
 
                 var client = new RestClient();
                 var request = new RestRequest(_config.MelissaDataClientBaseUrl, Method.Post);
@@ -289,7 +291,11 @@ namespace StandardAddressAPI.EventBusConsumer
                     }
 
                     //Write to database
-                    var returned = await _repository.SaveResponse(resultObj.Records, requestID, companyID);
+                    var returned = await _repository.SaveResponse(
+                        resultObj.Records,
+                        requestID,
+                        companyID
+                    );
                 #endregion
 
                     //send response back to Queue to QuoteEngineAPI
@@ -298,11 +304,19 @@ namespace StandardAddressAPI.EventBusConsumer
 
                     foreach (var add in resultObj.Records)
                     {
-                        var addressEvent = _mapper.Map<
-                            StandardAddressResponse,
-                            AddressStandardizeResponseEvent
-                        >(add);
-                        addressResponses.eventlist.Add(addressEvent);
+                        addressResponses.eventlist.Add(
+                            new AddressStandardizeResponseEvent(
+                                add.RecordID,
+                                add.AddressLine1,
+                                add.AddressLine2,
+                                add.City,
+                                add.State,
+                                add.PostalCode,
+                                add.CountryCode,
+                                add.CountryName,
+                                add.Results
+                            )
+                        );
                     }
 
                     _logger.LogInformation(
@@ -340,14 +354,17 @@ namespace StandardAddressAPI.EventBusConsumer
                 {
                     var _listRequestAdd = context.Message.eventlist;
                     RequestAddress requestAddress = new RequestAddress();
-                    //var _address = _mapper.Map<List<AddressStandardizeEvent>, List<AddressStandardizeResponseEvent>>(_listRequestAdd);
 
                     foreach (var add in _listRequestAdd)
                     {
-                        var addressEvent = _mapper.Map<
-                            AddressStandardizeEvent,
-                            AddressStandardizeResponseEvent
-                        >(add);
+                        var addressEvent = new AddressStandardizeResponseEvent(
+                            add.RecordID,
+                            add.AddressLine1,
+                            add.AddressLine2,
+                            add.City,
+                            add.State,
+                            add.PostalCode
+                        );
                         addressEvent.Results = "AddressAPIResponseError";
                         addressResponses.eventlist.Add(addressEvent);
                     }

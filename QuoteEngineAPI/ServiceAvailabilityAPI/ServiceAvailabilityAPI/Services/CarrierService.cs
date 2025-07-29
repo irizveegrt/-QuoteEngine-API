@@ -217,7 +217,6 @@ namespace ServiceAvailabilityAPI.Services
                                 Task.Run(
                                     () =>
                                         _ebondedCarrierService.QueryComcastPrequal(
-                                            location,
                                             standardizedAddress,
                                             productId,
                                             SourceType

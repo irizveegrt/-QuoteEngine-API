@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EventBus.Messages.Events;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -89,6 +90,25 @@ namespace StandardAddress.Model
     /// </summary>
     public partial class Address
     {
+        /// <summary>
+        /// Default empty constructor
+        /// </summary>
+        public Address() { }
+
+        /// <summary>
+        /// Constructor to take an Address Event to an Address class for Melissa Data
+        /// </summary>
+        /// <param name="addressEvent"></param>
+        public Address (AddressStandardizeEvent addressEvent)
+        {
+            this.RecordID = addressEvent.RecordID;
+            this.AddressLine1 = addressEvent.AddressLine1;
+            this.AddressLine2 = addressEvent.AddressLine2;
+            this.City = addressEvent.City;
+            this.State = addressEvent.State;
+            this.PostalCode = addressEvent.PostalCode;
+        }
+
         /// <summary>
         /// The ID of the record.
         /// </summary>

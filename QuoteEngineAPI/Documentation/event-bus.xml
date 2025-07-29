@@ -269,6 +269,36 @@
             This class is used to store the results of an address standardization operation.
             </remarks>
         </member>
+        <member name="M:EventBus.Messages.Events.AddressStandardizeResponseEvent.#ctor">
+            <summary>
+            Empty default constructor
+            </summary>
+        </member>
+        <member name="M:EventBus.Messages.Events.AddressStandardizeResponseEvent.#ctor(System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String)">
+            <summary>
+            Constructor for Melissa Data successful Response constructor
+            </summary>
+            <param name="RecordID"></param>
+            <param name="AddressLine1"></param>
+            <param name="AddressLine2"></param>
+            <param name="City"></param>
+            <param name="State"></param>
+            <param name="PostalCode"></param>
+            <param name="CountryCode"></param>
+            <param name="CountryName"></param>
+            <param name="Results"></param>
+        </member>
+        <member name="M:EventBus.Messages.Events.AddressStandardizeResponseEvent.#ctor(System.String,System.String,System.String,System.String,System.String,System.String)">
+            <summary>
+            Unsuccessful Melissa Data Response constructor
+            </summary>
+            <param name="RecordID"></param>
+            <param name="AddressLine1"></param>
+            <param name="AddressLine2"></param>
+            <param name="City"></param>
+            <param name="State"></param>
+            <param name="PostalCode"></param>
+        </member>
         <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.RecordID">
             <summary>
             Gets or sets the record ID.
@@ -1586,7 +1616,7 @@
             The Currency for the Quote: USD or CAD
             </summary>
         </member>
-        <member name="F:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.Product">
+        <member name="P:EventBus.Messages.Events.ServiceAvailabilityRequestEvent.Product">
             <summary>
             Represents the product associated with the quote request.
             </summary>
