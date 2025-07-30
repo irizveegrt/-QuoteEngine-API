@@ -46,6 +46,7 @@ export class CacheManagementComponent implements OnInit {
 
   fetchCacheDetails() {
     this.isLoading = true;
+    this.recordsToClear = [];
     this.cacheManagementSerivce.getCarrierCache().subscribe({
       next: (response) => {
         this.rawSource = response;

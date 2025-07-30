@@ -12,6 +12,7 @@ using Elastic.Apm.Api;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using QuoteEngineMonitor.Model;
+using StackExchange.Redis;
 
 #endregion
 
@@ -22,6 +23,16 @@ namespace QuoteEngineMonitor.Repository
     /// </summary>
     public class BroadbandRepository
     {
+        #region Fields
+        private ILogger _logger;
+        private readonly ConfigOptions _configOptions;
+
+        /// <summary>
+        /// The configuration to connect to Redis
+        /// </summary>
+        private ConfigurationOptions redisConfig;
+        #endregion
+
         /// <summary>
         /// Initializes a new instance of the <see cref="BroadbandRepository"/> class.
         /// </summary>
@@ -29,11 +40,22 @@ namespace QuoteEngineMonitor.Repository
         /// <param name="databaseOptions">The options for the database connection.</param>
         public BroadbandRepository(
             ILogger<BroadbandRepository> logger,
-            IOptions<ConfigOptions> databaseOptions
+            IOptions<ConfigOptions> configOptions
         )
         {
             _logger = logger;
-            _databaseOptions = databaseOptions.Value;
+            _configOptions = configOptions.Value;
+            redisConfig = new ConfigurationOptions
+            {
+                AbortOnConnectFail = false,
+                ConnectRetry = 30,
+                ConnectTimeout = 1500,
+                SyncTimeout = 1500,
+                EndPoints = { _configOptions.RedisConnection.Url },
+                User = _configOptions.RedisConnection.User,
+                Password = _configOptions.RedisConnection.Password,
+                Ssl = true,
+            };
         }
 
         public async Task<List<CarrierDatabaseCacheRecord>> RetrieveDatabaseCache()
@@ -66,7 +88,7 @@ namespace QuoteEngineMonitor.Repository
                 );
                 p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-                using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+                using var cnn = new SqlConnection(_configOptions.QuotingConnectionString);
                 var results = await cnn.QueryAsync<CarrierDatabaseCacheRecord>(
                     "Quoting.Cache.GetAllResponses",
                     param: p,
@@ -160,7 +182,7 @@ namespace QuoteEngineMonitor.Repository
                 );
                 param.Add(
                     "ApplicationName",
-                    value: _databaseOptions.ApplicationName,
+                    value: _configOptions.ApplicationName,
                     dbType: DbType.String,
                     direction: ParameterDirection.Input
                 );
@@ -180,7 +202,7 @@ namespace QuoteEngineMonitor.Repository
 
                 using (
                     SqlConnection sqlConnection = new SqlConnection(
-                        _databaseOptions.QuotingConnectionString
+                        _configOptions.QuotingConnectionString
                     )
                 )
                 {
@@ -245,7 +267,7 @@ namespace QuoteEngineMonitor.Repository
                 );
                 param.Add(
                     "ApplicationName",
-                    value: _databaseOptions.ApplicationName,
+                    value: _configOptions.ApplicationName,
                     dbType: DbType.String,
                     direction: ParameterDirection.Input
                 );
@@ -265,7 +287,7 @@ namespace QuoteEngineMonitor.Repository
 
                 using (
                     SqlConnection sqlConnection = new SqlConnection(
-                        _databaseOptions.QuotingConnectionString
+                        _configOptions.QuotingConnectionString
                     )
                 )
                 {
@@ -330,7 +352,7 @@ namespace QuoteEngineMonitor.Repository
                 );
                 param.Add(
                     "ApplicationName",
-                    value: _databaseOptions.ApplicationName,
+                    value: _configOptions.ApplicationName,
                     dbType: DbType.String,
                     direction: ParameterDirection.Input
                 );
@@ -350,7 +372,7 @@ namespace QuoteEngineMonitor.Repository
 
                 using (
                     SqlConnection sqlConnection = new SqlConnection(
-                        _databaseOptions.QuotingConnectionString
+                        _configOptions.QuotingConnectionString
                     )
                 )
                 {
@@ -464,7 +486,7 @@ namespace QuoteEngineMonitor.Repository
                     dbType: (DbType?)SqlDbType.Bit,
                     direction: ParameterDirection.Input
                 );
-                p.Add("@ApplicationName", value: _databaseOptions.ApplicationName);
+                p.Add("@ApplicationName", value: _configOptions.ApplicationName);
                 p.Add(
                     "@MachineName",
                     value: "",
@@ -481,7 +503,7 @@ namespace QuoteEngineMonitor.Repository
                 p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
                 // To be updated before checkin
-                using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+                using var cnn = new SqlConnection(_configOptions.QuotingConnectionString);
                 await cnn.ExecuteAsync(
                     "[Serviceability].[UpdateConnectBaseMapping]",
                     param: p,
@@ -595,7 +617,7 @@ namespace QuoteEngineMonitor.Repository
                     dbType: (DbType?)SqlDbType.Bit,
                     direction: ParameterDirection.Input
                 );
-                p.Add("@ApplicationName", value: _databaseOptions.ApplicationName);
+                p.Add("@ApplicationName", value: _configOptions.ApplicationName);
                 p.Add(
                     "@MachineName",
                     value: "",
@@ -612,7 +634,7 @@ namespace QuoteEngineMonitor.Repository
                 p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
                 // To be updated before checkin
-                using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+                using var cnn = new SqlConnection(_configOptions.QuotingConnectionString);
                 await cnn.ExecuteAsync(
                     "[Serviceability].[UpdateConnectBaseVendor]",
                     param: p,
@@ -732,7 +754,7 @@ namespace QuoteEngineMonitor.Repository
                     dbType: (DbType?)SqlDbType.Bit,
                     direction: ParameterDirection.Input
                 );
-                p.Add("@ApplicationName", value: _databaseOptions.ApplicationName);
+                p.Add("@ApplicationName", value: _configOptions.ApplicationName);
                 p.Add(
                     "@MachineName",
                     value: "",
@@ -748,7 +770,7 @@ namespace QuoteEngineMonitor.Repository
                 );
                 p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-                using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+                using var cnn = new SqlConnection(_configOptions.QuotingConnectionString);
                 await cnn.ExecuteAsync(
                     "[Serviceability].[UpdateConnectBaseProduct]",
                     param: p,
@@ -815,85 +837,154 @@ namespace QuoteEngineMonitor.Repository
             bool result = false;
             var redisModel = new RedisModel();
 
-            var attRecords = GetDatabaseCacheUpdateTable();
-            var brightspeedRecords = GetDatabaseCacheUpdateTable();
-            var comcastRecords = GetDatabaseCacheUpdateTable();
-            var frontierRecords = GetDatabaseCacheUpdateTable();
-            var lumenRecords = GetDatabaseCacheUpdateTable();
-            var spectrumRecords = GetDatabaseCacheUpdateTable();
-            var verizonRecords = GetDatabaseCacheUpdateTable();
-            var windstreamRecords = GetDatabaseCacheUpdateTable();
+            var dbAttRecords = GetDatabaseCacheUpdateTable();
+            List<RedisKey> redisAttUpdates = new List<RedisKey>();
+
+            var dbBrightspeedRecords = GetDatabaseCacheUpdateTable();
+            List<RedisKey> redisBrightspeedUpdates = new List<RedisKey>();
+
+            var dbComcastRecords = GetDatabaseCacheUpdateTable();
+            List<RedisKey> redisComcastUpdates = new List<RedisKey>();
+
+            var dbFrontierRecords = GetDatabaseCacheUpdateTable();
+            List<RedisKey> redisFrontierUpdates = new List<RedisKey>();
+
+            var dbLumenRecords = GetDatabaseCacheUpdateTable();
+            List<RedisKey> redisLumenUpdates = new List<RedisKey>();
+
+            var dbSpectrumRecords = GetDatabaseCacheUpdateTable();
+            List<RedisKey> redisSpectrumUpdates = new List<RedisKey>();
+
+            var dbVerizonRecords = GetDatabaseCacheUpdateTable();
+            List<RedisKey> redisVerizonUpdates = new List<RedisKey>();
+
+            var dbWindstreamRecords = GetDatabaseCacheUpdateTable();
+            List<RedisKey> redisWindstreamUpdates = new List<RedisKey>();
 
             foreach (var entry in updates)
             {
-                if (Shared.StringHelper.CompareString(entry.API, "ATT", Shared.StringHelper.ComparisonType.Contains))
+                if (
+                    Shared.StringHelper.CompareString(
+                        entry.API,
+                        "ATT",
+                        Shared.StringHelper.ComparisonType.Contains
+                    )
+                )
                 {
-                    var attRow = attRecords.NewRow();
+                    var attRow = dbAttRecords.NewRow();
                     CacheUpdateToDBRecord(entry, ref attRow);
-                    attRecords.Rows.Add(attRow);
+                    dbAttRecords.Rows.Add(attRow);
+                    redisAttUpdates.Add(new RedisKey(redisModel.GetAddressHaskKey(entry)));
                 }
-                else if (Shared.StringHelper.CompareString(entry.API, "BRIGHTSPEED", Shared.StringHelper.ComparisonType.Contains))
+                else if (
+                    Shared.StringHelper.CompareString(
+                        entry.API,
+                        "BRIGHTSPEED",
+                        Shared.StringHelper.ComparisonType.Contains
+                    )
+                )
                 {
-                    var dbRow = brightspeedRecords.NewRow();
+                    var dbRow = dbBrightspeedRecords.NewRow();
                     CacheUpdateToDBRecord(entry, ref dbRow);
-                    brightspeedRecords.Rows.Add(dbRow);
+                    dbBrightspeedRecords.Rows.Add(dbRow);
+                    redisBrightspeedUpdates.Add(new RedisKey(redisModel.GetAddressHaskKey(entry)));
                 }
-                else if (Shared.StringHelper.CompareString(entry.API, "COMCAST", Shared.StringHelper.ComparisonType.Contains))
+                else if (
+                    Shared.StringHelper.CompareString(
+                        entry.API,
+                        "COMCAST",
+                        Shared.StringHelper.ComparisonType.Contains
+                    )
+                )
                 {
-                    var dbRow = comcastRecords.NewRow();
+                    var dbRow = dbComcastRecords.NewRow();
                     CacheUpdateToDBRecord(entry, ref dbRow);
-                    comcastRecords.Rows.Add(dbRow);
+                    dbComcastRecords.Rows.Add(dbRow);
+                    redisComcastUpdates.Add(new RedisKey(redisModel.GetAddressHaskKey(entry)));
                 }
-                else if (Shared.StringHelper.CompareString(entry.API, "FRONTIER", Shared.StringHelper.ComparisonType.Contains))
+                else if (
+                    Shared.StringHelper.CompareString(
+                        entry.API,
+                        "FRONTIER",
+                        Shared.StringHelper.ComparisonType.Contains
+                    )
+                )
                 {
-                    var dbRow = frontierRecords.NewRow();
+                    var dbRow = dbFrontierRecords.NewRow();
                     CacheUpdateToDBRecord(entry, ref dbRow);
-                    frontierRecords.Rows.Add(dbRow);
+                    dbFrontierRecords.Rows.Add(dbRow);
+                    redisFrontierUpdates.Add(new RedisKey(redisModel.GetAddressHaskKey(entry)));
                 }
-                else if (Shared.StringHelper.CompareString(entry.API, "LUMEN", Shared.StringHelper.ComparisonType.Contains))
+                else if (
+                    Shared.StringHelper.CompareString(
+                        entry.API,
+                        "LUMEN",
+                        Shared.StringHelper.ComparisonType.Contains
+                    )
+                )
                 {
-                    var dbRow = lumenRecords.NewRow();
+                    var dbRow = dbLumenRecords.NewRow();
                     CacheUpdateToDBRecord(entry, ref dbRow);
-                    lumenRecords.Rows.Add(dbRow);
+                    dbLumenRecords.Rows.Add(dbRow);
+                    redisLumenUpdates.Add(new RedisKey(redisModel.GetAddressHaskKey(entry)));
                 }
-                else if (Shared.StringHelper.CompareString(entry.API, "SPECTRUM", Shared.StringHelper.ComparisonType.Contains))
+                else if (
+                    Shared.StringHelper.CompareString(
+                        entry.API,
+                        "SPECTRUM",
+                        Shared.StringHelper.ComparisonType.Contains
+                    )
+                )
                 {
-                    var dbRow = spectrumRecords.NewRow();
+                    var dbRow = dbSpectrumRecords.NewRow();
                     CacheUpdateToDBRecord(entry, ref dbRow);
-                    spectrumRecords.Rows.Add(dbRow);
+                    dbSpectrumRecords.Rows.Add(dbRow);
+                    redisSpectrumUpdates.Add(new RedisKey(redisModel.GetAddressHaskKey(entry)));
                 }
-                else if (Shared.StringHelper.CompareString(entry.API, "VERIZON", Shared.StringHelper.ComparisonType.Contains))
+                else if (
+                    Shared.StringHelper.CompareString(
+                        entry.API,
+                        "VERIZON",
+                        Shared.StringHelper.ComparisonType.Contains
+                    )
+                )
                 {
-                    var dbRow = verizonRecords.NewRow();
+                    var dbRow = dbVerizonRecords.NewRow();
                     CacheUpdateToDBRecord(entry, ref dbRow);
-                    verizonRecords.Rows.Add(dbRow);
+                    dbVerizonRecords.Rows.Add(dbRow);
+                    redisVerizonUpdates.Add(new RedisKey(redisModel.GetAddressHaskKey(entry)));
                 }
-                else if (Shared.StringHelper.CompareString(entry.API, "WINDSTREAM", Shared.StringHelper.ComparisonType.Contains))
+                else if (
+                    Shared.StringHelper.CompareString(
+                        entry.API,
+                        "WINDSTREAM",
+                        Shared.StringHelper.ComparisonType.Contains
+                    )
+                )
                 {
-                    var dbRow = windstreamRecords.NewRow();
+                    var dbRow = dbWindstreamRecords.NewRow();
                     CacheUpdateToDBRecord(entry, ref dbRow);
-                    windstreamRecords.Rows.Add(dbRow);
+                    dbWindstreamRecords.Rows.Add(dbRow);
+                    redisWindstreamUpdates.Add(new RedisKey(redisModel.GetAddressHaskKey(entry)));
                 }
-
-                var addressString = redisModel.GetAddressHaskKey(entry);
             }
 
             if (
-                attRecords.Rows.Count > 0
-                || brightspeedRecords.Rows.Count > 0
-                || comcastRecords.Rows.Count > 0
-                || frontierRecords.Rows.Count > 0
-                || lumenRecords.Rows.Count > 0
-                || spectrumRecords.Rows.Count > 0
-                || verizonRecords.Rows.Count > 0
-                || windstreamRecords.Rows.Count > 0
+                dbAttRecords.Rows.Count > 0
+                || dbBrightspeedRecords.Rows.Count > 0
+                || dbComcastRecords.Rows.Count > 0
+                || dbFrontierRecords.Rows.Count > 0
+                || dbLumenRecords.Rows.Count > 0
+                || dbSpectrumRecords.Rows.Count > 0
+                || dbVerizonRecords.Rows.Count > 0
+                || dbWindstreamRecords.Rows.Count > 0
             )
-            {                
+            {
                 try
                 {
                     using (
                         SqlConnection sqlConnection = new SqlConnection(
-                            _databaseOptions.QuotingConnectionString
+                            _configOptions.QuotingConnectionString
                         )
                     )
                     {
@@ -909,33 +1000,30 @@ namespace QuoteEngineMonitor.Repository
                             }
                         )
                         {
-                            sqlCommand.Parameters.Add(new SqlParameter("ATTRecords", attRecords));
+                            sqlCommand.Parameters.Add(new SqlParameter("ATTRecords", dbAttRecords));
                             sqlCommand.Parameters.Add(
-                                new SqlParameter("BrightspeedRecords", brightspeedRecords)
+                                new SqlParameter("BrightspeedRecords", dbBrightspeedRecords)
                             );
                             sqlCommand.Parameters.Add(
-                                new SqlParameter("ComcastRecords", comcastRecords)
+                                new SqlParameter("ComcastRecords", dbComcastRecords)
                             );
                             sqlCommand.Parameters.Add(
-                                new SqlParameter("FrontierRecords", frontierRecords)
+                                new SqlParameter("FrontierRecords", dbFrontierRecords)
                             );
                             sqlCommand.Parameters.Add(
-                                new SqlParameter("LumenRecords", lumenRecords)
+                                new SqlParameter("LumenRecords", dbLumenRecords)
                             );
                             sqlCommand.Parameters.Add(
-                                new SqlParameter("SpectrumRecords", spectrumRecords)
+                                new SqlParameter("SpectrumRecords", dbSpectrumRecords)
                             );
                             sqlCommand.Parameters.Add(
-                                new SqlParameter("VerizonRecords", verizonRecords)
+                                new SqlParameter("VerizonRecords", dbVerizonRecords)
                             );
                             sqlCommand.Parameters.Add(
-                                new SqlParameter("WindstreamRecords", windstreamRecords)
+                                new SqlParameter("WindstreamRecords", dbWindstreamRecords)
                             );
                             sqlCommand.Parameters.Add(
-                                new SqlParameter(
-                                    "ApplicationName",
-                                    _databaseOptions.ApplicationName
-                                )
+                                new SqlParameter("ApplicationName", _configOptions.ApplicationName)
                                 {
                                     SqlDbType = SqlDbType.VarChar,
                                     Size = 100,
@@ -966,7 +1054,81 @@ namespace QuoteEngineMonitor.Repository
                                 errInfoOut.Value != DBNull.Value
                                 && !string.IsNullOrEmpty(errInfoOut.Value.ToString())
                             )
+                            {
                                 throw new Exception(errInfoOut.Value.ToString());
+                            }
+                            else
+                            {
+                                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(
+                                    redisConfig
+                                );
+                                // Redis removal?
+                                if (redisAttUpdates.Count > 0)
+                                {
+                                    var apiCache = redis.GetDatabase(
+                                        (int)RedisEnums.Databases.ATTV2
+                                    );
+                                    apiCache.KeyDelete(redisAttUpdates.ToArray());
+                                }
+
+                                if (redisBrightspeedUpdates.Count > 0)
+                                {
+                                    var apiCache = redis.GetDatabase(
+                                        (int)RedisEnums.Databases.BRIGHTSPEED
+                                    );
+                                    apiCache.KeyDelete(redisBrightspeedUpdates.ToArray());
+                                }
+
+                                if (redisComcastUpdates.Count > 0)
+                                {
+                                    var apiCache = redis.GetDatabase(
+                                        (int)RedisEnums.Databases.COMCAST
+                                    );
+                                    apiCache.KeyDelete(redisComcastUpdates.ToArray());
+                                }
+
+                                if (redisFrontierUpdates.Count > 0)
+                                {
+                                    var apiCache = redis.GetDatabase(
+                                        (int)RedisEnums.Databases.FRONTIER
+                                    );
+                                    apiCache.KeyDelete(redisFrontierUpdates.ToArray());
+                                }
+
+                                if (redisLumenUpdates.Count > 0)
+                                {
+                                    var apiCache = redis.GetDatabase(
+                                        (int)RedisEnums.Databases.LUMEN
+                                    );
+                                    apiCache.KeyDelete(redisLumenUpdates.ToArray());
+                                }
+
+                                if (redisSpectrumUpdates.Count > 0)
+                                {
+                                    var apiCache = redis.GetDatabase(
+                                        (int)RedisEnums.Databases.SPECTRUM
+                                    );
+                                    apiCache.KeyDelete(redisSpectrumUpdates.ToArray());
+                                }
+
+                                if (redisVerizonUpdates.Count > 0)
+                                {
+                                    var apiCache = redis.GetDatabase(
+                                        (int)RedisEnums.Databases.VERIZONV2
+                                    );
+                                    apiCache.KeyDelete(redisVerizonUpdates.ToArray());
+                                }
+
+                                if (redisWindstreamUpdates.Count > 0)
+                                {
+                                    var apiCache = redis.GetDatabase(
+                                        (int)RedisEnums.Databases.WINDSTREAM
+                                    );
+                                    apiCache.KeyDelete(redisWindstreamUpdates.ToArray());
+                                }
+
+                                result = true;
+                            }
                         }
                     }
                 }
@@ -1025,10 +1187,5 @@ namespace QuoteEngineMonitor.Repository
 
             return dataTable;
         }
-
-        #region Fields
-        private ILogger _logger;
-        private readonly ConfigOptions _databaseOptions;
-        #endregion
     }
 }
