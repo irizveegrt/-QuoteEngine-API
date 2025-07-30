@@ -28,7 +28,7 @@ namespace QuoteEngineMonitor
 
         public void ConfigureServices(IServiceCollection services)
         {
-            services.Configure<DatabaseOptions>(options =>
+            services.Configure<ConfigOptions>(options =>
             {
                 options.ApplicationName = "QuoteEngineUI";
                 options.ApplicationCode = "QEUI";
@@ -38,6 +38,14 @@ namespace QuoteEngineMonitor
                 options.QuotingConnectionString = Configuration.GetConnectionString(
                     "QuotingConnectionString"
                 );
+
+                options.RedisConnection = new RedisConfig
+                {
+                    Url = Configuration.GetSection("Server:Redis")["Url"],
+                    User = Configuration.GetSection("Server:Redis")["User"],
+                    Password = Configuration.GetSection("Server:Redis")["Password"],
+                    Enabled = bool.Parse(Configuration.GetSection("Server:Redis")["Enabled"]),
+                };
             });
 
             services.AddDistributedMemoryCache();

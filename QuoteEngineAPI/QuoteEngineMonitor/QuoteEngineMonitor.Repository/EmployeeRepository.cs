@@ -14,7 +14,7 @@ namespace QuoteEngineMonitor.Repository
 {
     public class EmployeeRepository
 	{
-		public EmployeeRepository(ILogger<EmployeeRepository> logger, IOptions<DatabaseOptions> databaseOptions)
+		public EmployeeRepository(ILogger<EmployeeRepository> logger, IOptions<ConfigOptions> databaseOptions)
 		{
 			_logger = logger;  _databaseOptions = databaseOptions.Value;
 		}
@@ -109,7 +109,7 @@ namespace QuoteEngineMonitor.Repository
 
         #region Fields
         private ILogger _logger;
-		private DatabaseOptions _databaseOptions;
+		private ConfigOptions _databaseOptions;
 		#endregion
 	}
 }

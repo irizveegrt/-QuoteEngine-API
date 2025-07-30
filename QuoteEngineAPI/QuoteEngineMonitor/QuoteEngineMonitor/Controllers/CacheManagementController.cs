@@ -105,5 +105,15 @@ namespace QuoteEngineMonitor.Controllers
 
             return JsonSerializer.Serialize(distinctAddress);
         }
+
+        [HttpPost("clearSelectedAddresses")]
+        public async Task<bool> ClearSelectedAddresses(List<CarrierDatabaseCacheRecord> updates)
+        {
+            bool result = false;
+
+            result = await _broadbandRepository.UpdateDatabeCache(updates);
+
+            return result;
+        }
     }
 }

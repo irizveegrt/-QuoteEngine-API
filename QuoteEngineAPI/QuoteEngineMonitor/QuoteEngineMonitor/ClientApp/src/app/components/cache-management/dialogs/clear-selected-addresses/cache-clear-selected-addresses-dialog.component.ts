@@ -2,6 +2,7 @@ import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { IDialogClearCache, IDBCacheRecord } from '../../models/cache-models';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { CacheManagementService } from '../../cache-management-service.service';
 
 @Component({
   selector: 'cache-clear-selected-addresses-dialog',
@@ -14,6 +15,7 @@ export class CacheClearSelectedAddressesDialogComponent {
   constructor(
     private readonly dialogRef: MatDialogRef<IDBCacheRecord>,
     private snackBar: MatSnackBar,
+    private cacheManagementSerivce: CacheManagementService,
     @Inject(MAT_DIALOG_DATA) public data: Record<string, unknown>
   )
   {
@@ -40,9 +42,23 @@ export class CacheClearSelectedAddressesDialogComponent {
       this.snackBar.open(`Please select a carrier(s) to clear.`, 'Dismiss', { duration: 2500 });
     }
     else {
-      this.dialogRef.close();
+      //this.dialogRef.close();
+      var purgeRecords: IDBCacheRecord[] = [];
+      purgeRecords = this.dbRecords.filter((v) => this.carriers.find((x: IDialogClearCache) => x.IsChecked === true && x.Carrier === v.API));
+      console.log(purgeRecords);
+
+      this.cacheManagementSerivce
+        .clearSelectedAddresses(purgeRecords)
+        .subscribe((saveResponse: boolean) => {
+          if (saveResponse === null || saveResponse === false) {
+            this.snackBar.open('Update Cache failed with error', 'Dismiss');
+            console.log('Update Cache failed with error');
+          } else {
+            this.snackBar.open(`Cache Updated.`, 'Dismiss');
+            this.dialogRef.close(true);
+          }
+        });
     }
-    console.log(this.carriers);
   }
 
   close(): void {
