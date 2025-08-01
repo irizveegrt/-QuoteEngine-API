@@ -5651,78 +5651,104 @@ namespace ServiceAvailabilityAPI.Services
                             )
                                 ? "Grid Expansion"
                             : "";
-                    }
+                    }                    
 
-                    //Default to GE Tail : User Story 68390: Serviceability API: Grid Asymmetric speeds
-                    item.GraniteAccessType = "GE TAIL";
+                    //1 + 2. Installation + MRC
+                    if (StringHelper.CompareString(item.ProviderName, "Walmart", StringHelper.ComparisonType.Contains))
+                    {
+                        item.GraniteAccessType = StringHelper.CompareString(item.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals) ? "FE TAIL" : "GE TAIL";
 
-                    //1. Installation
-                    listPimSearch.Add(
-                        GetPIMSearchRecord_GridActivation(
+                        // TODO: Check if Walmart Access gets normal Grid Activation?
+                        if (!StringHelper.CompareString(item.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals))
+                        {
+                            listPimSearch.Add(
+                                GetPIMSearchRecord_GridActivation(
+                                    item.PartnerResponseLocationProductID.ToString(),
+                                    _A3Term: _term,
+                                    _A3AccessType: item.GraniteAccessType,
+                                    countPimCallId: ++countPimCall
+                                )
+                            );
+                        }
+
+                        listPimSearch.Add(GetPIMSearchRecord_WalmartMonthlyService(
                             item.PartnerResponseLocationProductID.ToString(),
-                            _A3Term: _term,
-                            _A3AccessType: item.GraniteAccessType,
-                            countPimCallId: ++countPimCall
+                            _term,
+                            ++countPimCall,
+                            item.ProviderName
+                        ));
+
+                        if (
+                            StringHelper.CompareString(item.ProviderName, "Walmart Access", StringHelper.ComparisonType.Equals)
+                            ||
+                            (
+                                StringHelper.CompareString(item.IpType, "Static", StringHelper.ComparisonType.Equals)
+                                && StringHelper.CompareString(item.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals)
+                            )
                         )
-                    );
-                    
-                    //2. MRC
-                    listPimSearch.Add(
-                        GetPIMSearchRecord_GridMonthlyService(
-                            item.PartnerResponseLocationProductID.ToString(),
-                            _A3Term: _term,
-                            _A3AccessType: item.GraniteAccessType,
-                            _A3DownSpeedInKbps: StringHelper.CompareString(
-                                product.ProductClass,
-                                "Expansion",
-                                StringHelper.ComparisonType.Contains
+                        {
+                            listPimSearch.Add(
+                                GetPIMSearchRecord_GridIPBlock(
+                                    item.PartnerResponseLocationProductID.ToString(),
+                                    _A3Term: _term,
+                                    _A3AccessType: item.GraniteAccessType,
+                                    _IPType: item.IpType.ToUpper(),
+                                    countPimCallId: ++countPimCall
+                                )
+                            );
+                        }
+
+                        // TODO: Add Walmart ISP Modem lookup
+                    }
+                    else
+                    {
+                        item.GraniteAccessType = "GE TAIL";
+                        //1. Installation
+                        listPimSearch.Add(
+                            GetPIMSearchRecord_GridActivation(
+                                item.PartnerResponseLocationProductID.ToString(),
+                                _A3Term: _term,
+                                _A3AccessType: item.GraniteAccessType,
+                                countPimCallId: ++countPimCall
                             )
-                            && !StringHelper.CompareString(
-                                item.AccessType,
-                                "BB",
-                                StringHelper.ComparisonType.Equals
-                            )
-                                ? null
-                                : Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed : 10M/10M , no syched speed now available e.g 10M/2M
-                            _A3UpSpeedInKbps: StringHelper.CompareString(
-                                product.ProductClass,
-                                "Expansion",
-                                StringHelper.ComparisonType.Contains
-                            )
-                            && !StringHelper.CompareString(
-                                item.AccessType,
-                                "BB",
-                                StringHelper.ComparisonType.Equals
-                            )
-                                ? null
-                                : Convert.ToDecimal(item.UploadCircuitSpeedinMbps) * 1024,
-                            countPimCallId: ++countPimCall,
-                            gridLevelTier: !string.IsNullOrEmpty(product?.GridLevelTier)
-                            && StringHelper.CompareString(
-                                item.AccessType,
-                                "BB",
-                                StringHelper.ComparisonType.Equals
-                            )
-                            && (
-                                StringHelper.CompareString(
-                                    product?.GridLevelTier,
-                                    "Tier 1",
+                        );
+                        //2. MRC
+                        listPimSearch.Add(
+                            GetPIMSearchRecord_GridMonthlyService(
+                                item.PartnerResponseLocationProductID.ToString(),
+                                _A3Term: _term,
+                                _A3AccessType: item.GraniteAccessType,
+                                _A3DownSpeedInKbps: StringHelper.CompareString(
+                                    product.ProductClass,
+                                    "Expansion",
+                                    StringHelper.ComparisonType.Contains
+                                )
+                                && !StringHelper.CompareString(
+                                    item.AccessType,
+                                    "BB",
                                     StringHelper.ComparisonType.Equals
                                 )
-                                || StringHelper.CompareString(
-                                    product?.GridLevelTier,
-                                    "Tier 2",
+                                    ? null
+                                    : Convert.ToDecimal(item.DownloadCircuitSpeedinMbps) * 1024, //GraniteSpeed : 10M/10M , no syched speed now available e.g 10M/2M
+                                _A3UpSpeedInKbps: StringHelper.CompareString(
+                                    product.ProductClass,
+                                    "Expansion",
+                                    StringHelper.ComparisonType.Contains
+                                )
+                                && !StringHelper.CompareString(
+                                    item.AccessType,
+                                    "BB",
                                     StringHelper.ComparisonType.Equals
                                 )
-                            )
-                                ? product.GridLevelTier
-                                : "",
-                            productAlias: GetProductAlias(item.AccessType, product.ProductClass),
-                            isBBGrid: StringHelper.CompareString(
-                                item.AccessType,
-                                "BB",
-                                StringHelper.ComparisonType.Equals
-                            )
+                                    ? null
+                                    : Convert.ToDecimal(item.UploadCircuitSpeedinMbps) * 1024,
+                                countPimCallId: ++countPimCall,
+                                gridLevelTier: !string.IsNullOrEmpty(product?.GridLevelTier)
+                                && StringHelper.CompareString(
+                                    item.AccessType,
+                                    "BB",
+                                    StringHelper.ComparisonType.Equals
+                                )
                                 && (
                                     StringHelper.CompareString(
                                         product?.GridLevelTier,
@@ -5735,19 +5761,39 @@ namespace ServiceAvailabilityAPI.Services
                                         StringHelper.ComparisonType.Equals
                                     )
                                 )
-                        )
-                    );
+                                    ? product.GridLevelTier
+                                    : "",
+                                productAlias: GetProductAlias(item.AccessType, product.ProductClass),
+                                isBBGrid: StringHelper.CompareString(
+                                    item.AccessType,
+                                    "BB",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                    && (
+                                        StringHelper.CompareString(
+                                            product?.GridLevelTier,
+                                            "Tier 1",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                        || StringHelper.CompareString(
+                                            product?.GridLevelTier,
+                                            "Tier 2",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                    )
+                            )
+                        );
 
-                    //3.IP Block - For Static and Dynamic
-                    listPimSearch.Add(
-                        GetPIMSearchRecord_GridIPBlock(
-                            item.PartnerResponseLocationProductID.ToString(),
-                            _A3Term: _term,
-                            _A3AccessType: item.GraniteAccessType,
-                            _IPType: item.IpType.ToUpper(),
-                            countPimCallId: ++countPimCall
-                        )
-                    );
+                        listPimSearch.Add(
+                            GetPIMSearchRecord_GridIPBlock(
+                                item.PartnerResponseLocationProductID.ToString(),
+                                _A3Term: _term,
+                                _A3AccessType: item.GraniteAccessType,
+                                _IPType: item.IpType.ToUpper(),
+                                countPimCallId: ++countPimCall
+                            )
+                        );
+                    }                    
 
                     //4. and 5:  More Look for A3 ProductDesc : e.g: "Grid Voice Package B - Netvanta 3140 - HT814"
                     List<string> _productCode = product
@@ -5989,10 +6035,18 @@ namespace ServiceAvailabilityAPI.Services
                                 "Monthly Service",
                                 StringHelper.ComparisonType.Equals
                             )
-                            && StringHelper.CompareString(
-                                x.ProductAlias,
-                                "Grid Expansion",
-                                StringHelper.ComparisonType.Equals
+                            && 
+                            (
+                                StringHelper.CompareString(
+                                    x.ProductAlias,
+                                    "Grid Expansion",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                || StringHelper.CompareString(
+                                    x.ProductAlias,
+                                    "Walmart DIA",
+                                    StringHelper.ComparisonType.Equals
+                                )
                             )
                         )
                         && pimResponseData.Any(x =>
@@ -6001,10 +6055,18 @@ namespace ServiceAvailabilityAPI.Services
                                 "Monthly Service",
                                 StringHelper.ComparisonType.Equals
                             )
-                            && StringHelper.CompareString(
-                                x.productAlias,
-                                "Grid Expansion",
-                                StringHelper.ComparisonType.Equals
+                            &&
+                            (
+                                StringHelper.CompareString(
+                                    x.productAlias,
+                                    "Grid Expansion",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                || StringHelper.CompareString(
+                                    x.productAlias,
+                                    "Walmart DIA",
+                                    StringHelper.ComparisonType.Equals
+                                )
                             )
                         )
                     )
@@ -6016,10 +6078,18 @@ namespace ServiceAvailabilityAPI.Services
                                     "Monthly Service",
                                     StringHelper.ComparisonType.Equals
                                 )
-                                && StringHelper.CompareString(
-                                    x.productAlias,
-                                    "Grid Expansion",
-                                    StringHelper.ComparisonType.Equals
+                                &&
+                                (
+                                    StringHelper.CompareString(
+                                        x.productAlias,
+                                        "Grid Expansion",
+                                        StringHelper.ComparisonType.Equals
+                                    )
+                                    || StringHelper.CompareString(
+                                        x.productAlias,
+                                        "Walmart DIA",
+                                        StringHelper.ComparisonType.Equals
+                                    )
                                 )
                             )
                             .ToList();
@@ -6047,10 +6117,18 @@ namespace ServiceAvailabilityAPI.Services
                                             "Monthly Service",
                                             StringHelper.ComparisonType.Equals
                                         )
-                                        && StringHelper.CompareString(
-                                            z.productAlias,
-                                            "Grid Expansion",
-                                            StringHelper.ComparisonType.Equals
+                                        &&
+                                        (
+                                            StringHelper.CompareString(
+                                                z.productAlias,
+                                                "Grid Expansion",
+                                                StringHelper.ComparisonType.Equals
+                                            )
+                                            || StringHelper.CompareString(
+                                                z.productAlias,
+                                                "Walmart DIA",
+                                                StringHelper.ComparisonType.Equals
+                                            )
                                         )
                                         && z.pricingId != recordBySpeed.pricingId
                                     );
@@ -6064,10 +6142,18 @@ namespace ServiceAvailabilityAPI.Services
                                         "Monthly Service",
                                         StringHelper.ComparisonType.Equals
                                     )
-                                    && StringHelper.CompareString(
-                                        z.productAlias,
-                                        "Grid Expansion",
-                                        StringHelper.ComparisonType.Equals
+                                    &&
+                                    (
+                                        StringHelper.CompareString(
+                                            z.productAlias,
+                                            "Grid Expansion",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                        || StringHelper.CompareString(
+                                            z.productAlias,
+                                            "Walmart DIA",
+                                            StringHelper.ComparisonType.Equals
+                                        )
                                     )
                                 );
                             }
@@ -6075,22 +6161,25 @@ namespace ServiceAvailabilityAPI.Services
                     }
 
                     //2. Find IP Block IPQuantity - lower than or equal
+                    if (StringHelper.CompareString(connectedResponse.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals))
+                    {
+                        pimResponseData
+                        .RemoveAll(r =>
+                            r.hasErrors == false
+                            && StringHelper.CompareString(r.productType, "FEATURE", StringHelper.ComparisonType.Equals)
+                            && StringHelper.CompareString(r.productDetail2, "IP BLOCK", StringHelper.ComparisonType.Equals)
+                            && r.ipQuantity > 5
+                        );
+                    }
                     #region Filter by IPQuantity - lower than or equal (1,5,16)
                     var _multipleRecordsIPqty = pimResponseData
-                        .Where(r =>
-                            r.hasErrors == false
-                            && !string.IsNullOrEmpty(r.productType)
-                            && !string.IsNullOrEmpty(r.productDetail2)
-                            && r.productType.Equals(
-                                "FEATURE",
-                                StringComparison.InvariantCultureIgnoreCase
-                            )
-                            && r.productDetail2.Equals(
-                                "IP BLOCK",
-                                StringComparison.InvariantCultureIgnoreCase
-                            )
-                        )
-                        .ToList();
+                    .Where(r =>
+                        r.hasErrors == false
+                        && StringHelper.CompareString(r.productType, "FEATURE", StringHelper.ComparisonType.Equals)
+                        && StringHelper.CompareString(r.productDetail2, "IP BLOCK", StringHelper.ComparisonType.Equals)
+                    )
+                    .ToList();
+
                     if (_multipleRecordsIPqty != null)
                     {
                         var _recordFilteredByIpQty = _multipleRecordsIPqty
