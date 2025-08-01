@@ -16,6 +16,7 @@ using EventBus.Messages.Events;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
+using MoreLinq;
 using Newtonsoft.Json;
 using QE.Business.Entities;
 using RestSharp;
@@ -3166,6 +3167,14 @@ namespace ServiceAvailabilityAPI.Services
                 if (pimResponse.status == "success")
                 {
                     List<PimProduct> pimResponseData = pimResponse.data.ToList();
+
+                    if (StringHelper.CompareString(connectedResponse.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals))
+                    {
+                        pimResponseData
+                        .Where(r =>r.hasErrors == false)
+                        .ForEach(x => x.vendorName = "Walmart ISP");
+                    }
+
                     grtVendorDecidedWhenMultipleVendorExist = pimResponseData
                         .FirstOrDefault()
                         .vendorName.ToUpper(); //By Default: When single vendor exists
