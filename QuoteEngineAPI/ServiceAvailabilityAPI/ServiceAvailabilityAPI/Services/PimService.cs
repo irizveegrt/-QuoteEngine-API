@@ -2447,10 +2447,20 @@ namespace ServiceAvailabilityAPI.Services
                             )
                         );
 
-                        /*if (isWalmartISP)
+                        if (isWalmartISP)
                         {
-                            // TODO: Add GFLEX lookup when ready.
-                        }*/
+                            listPimSearch.Add(new PimSearch
+                            {
+                                CallerQueryId = $"{item.PartnerResponseLocationProductID}-{++countPimCall}",
+                                ProductFamily = "Access",
+                                ProductType = "Equipment",
+                                ProductGroup = "Rental",
+                                AccessType = "N/A",
+                                ProductDesc = "UCPE",
+                                ProductDetail1 = "Device",
+                                ProductCode = "GFLEX-EPIK-4P-LTE"
+                            });
+                        }
 
                         continue; //That's it for Granite Grid
                     }
@@ -5670,6 +5680,21 @@ namespace ServiceAvailabilityAPI.Services
                                 )
                             );
                         }
+                        else
+                        {
+                            // Walmart ISP - Modem Lookup
+                            listPimSearch.Add(new PimSearch
+                            {
+                                CallerQueryId = $"{item.PartnerResponseLocationProductID}-{++countPimCall}",
+                                ProductFamily = "Access",
+                                ProductType = "Equipment",
+                                ProductGroup = "Rental",
+                                AccessType = "N/A",
+                                ProductDesc = "UCPE",
+                                ProductDetail1 = "Device",
+                                ProductCode = "GFLEX-EPIK-4P-LTE"
+                            });
+                        }
 
                         listPimSearch.Add(GetPIMSearchRecord_WalmartMonthlyService(
                             item.PartnerResponseLocationProductID.ToString(),
@@ -5697,8 +5722,6 @@ namespace ServiceAvailabilityAPI.Services
                                 )
                             );
                         }
-
-                        // TODO: Add Walmart ISP Modem lookup
                     }
                     else
                     {
