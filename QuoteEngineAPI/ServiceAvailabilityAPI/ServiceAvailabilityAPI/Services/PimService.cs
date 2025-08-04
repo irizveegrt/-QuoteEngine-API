@@ -2367,7 +2367,7 @@ namespace ServiceAvailabilityAPI.Services
                                     StringHelper.ComparisonType.Equals
                                 )
                             );
-                        var isWalmartISP = StringHelper.CompareString(item.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals);
+                        bool isWalmartISP = StringHelper.CompareString(item.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals);
 
 
                         //1. Installation
@@ -2441,7 +2441,7 @@ namespace ServiceAvailabilityAPI.Services
                             GetPIMSearchRecord_GridIPBlock(
                                 item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
-                                _A3AccessType: isWalmartISP ? "FE TAIL" : "GE TAIL", //translatedAccessType, // TODO: Check on this
+                                _A3AccessType: isWalmartISP ? "N/A" : "GE TAIL",
                                 _IPType: item.IpType,
                                 countPimCallId: ++countPimCall
                             )
@@ -5472,8 +5472,6 @@ namespace ServiceAvailabilityAPI.Services
             int countPimCallId = 0
         )
         {
-            string GraniteVendor = "Granite";
-
             //3 IP Block
             return new PimSearch()
             {
@@ -5487,10 +5485,10 @@ namespace ServiceAvailabilityAPI.Services
                 ProductGroup = "LAYER 3",
                 AccessType = _A3AccessType,
                 ProductDesc = "DIA",
-                ProductDetail1 = _IPType, //: "STATIC" or Dynamic
+                ProductDetail1 = _IPType, //STATIC or Dynamic
                 ProductDetail2 = "IP BLOCK",
 
-                VendorName = GraniteVendor,
+                VendorName = "Granite",
                 ContractTerm = _A3Term,
                 //IPQuantity : item.A3IpQuantity or lower than this
             };
@@ -5666,10 +5664,10 @@ namespace ServiceAvailabilityAPI.Services
                     //1 + 2. Installation + MRC
                     if (StringHelper.CompareString(item.ProviderName, "Walmart", StringHelper.ComparisonType.Contains))
                     {
-                        item.GraniteAccessType = StringHelper.CompareString(item.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals) ? "FE TAIL" : "GE TAIL";
+                        bool isWalmartISP = StringHelper.CompareString(item.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals);
+                        item.GraniteAccessType = isWalmartISP ? "FE" : "GE TAIL";
 
-                        // TODO: Check if Walmart Access gets normal Grid Activation?
-                        if (!StringHelper.CompareString(item.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals))
+                        if (!isWalmartISP)
                         {
                             listPimSearch.Add(
                                 GetPIMSearchRecord_GridActivation(
@@ -5708,7 +5706,7 @@ namespace ServiceAvailabilityAPI.Services
                             ||
                             (
                                 StringHelper.CompareString(item.IpType, "Static", StringHelper.ComparisonType.Equals)
-                                && StringHelper.CompareString(item.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals)
+                                && isWalmartISP
                             )
                         )
                         {
@@ -5716,7 +5714,7 @@ namespace ServiceAvailabilityAPI.Services
                                 GetPIMSearchRecord_GridIPBlock(
                                     item.PartnerResponseLocationProductID.ToString(),
                                     _A3Term: _term,
-                                    _A3AccessType: item.GraniteAccessType,
+                                    _A3AccessType: isWalmartISP ? "N/A" : item.GraniteAccessType,
                                     _IPType: item.IpType.ToUpper(),
                                     countPimCallId: ++countPimCall
                                 )
