@@ -28797,12 +28797,24 @@
             <param name="_A3Term">The term from A3/Salesforce.</param>
             <param name="_A3AccessType">The access type from A3/Salesforce.</param>
             <param name="countPimCallId">The count of PIM call ID. Default value is 0.</param>
+            <param name="productDesc">For DIA etc</param>
             <returns>
             Returns a new instance of PimSearch with the specified parameters.
             </returns>
             <remarks>
             A3AccessType : FE TAIL or GE TAIL
             </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_WalmartMonthlyService(System.String,System.String,System.Int32,System.String,System.String)">
+            <summary>
+            Generates a PimSearch object with the specified parameters for a monthly service.
+            </summary>
+            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
+            <param name="_A3Term">The contract term for the service.</param>
+            <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
+            <param name="providerName">providerName for Provider specific logic</param>
+            <param name="productType">For BB and DIA primarily</param>
+            <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridMonthlyService(System.String,System.String,System.String,System.Nullable{System.Decimal},System.Nullable{System.Decimal},System.Int32,System.String,System.String,System.String,System.Boolean,System.Boolean)">
             <summary>
