@@ -2055,20 +2055,16 @@ namespace ServiceAvailabilityAPI.Repositories
                     continue;
                 }
 
-                /*if (
-                    blnGraniteTelcomAdded 
-                    && 
-                    (
-                        StringHelper.CompareString(bsResult?.provider, "GRANITE TELECOMMUNICATIONS LLC", StringHelper.ComparisonType.Equals)
-                        || StringHelper.CompareString(bsResult?.provider, "Walmart", StringHelper.ComparisonType.Contains)
-                    )
+                if (
+                    blnGraniteTelcomAdded
+                    && StringHelper.CompareString(bsResult?.provider, "GRANITE TELECOMMUNICATIONS LLC", StringHelper.ComparisonType.Equals)
                 ) //Skip Adding again this Granite provider is already added in datatable, regardless of productClass : Grid - E
                 {
                     _logger.LogWarning(
                         $"{bsResult.provider} already Added for BS [\" {bsResult?.provider} \"] "
                     );
                     continue;
-                }*/
+                }
 
                 bool isProviderAdded = bsDataTable
                     .AsEnumerable()
