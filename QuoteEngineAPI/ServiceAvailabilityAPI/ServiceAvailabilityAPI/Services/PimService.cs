@@ -6241,6 +6241,11 @@ namespace ServiceAvailabilityAPI.Services
 
                     #endregion
 
+                    if (StringHelper.CompareString(connectedResponse.ProviderName, "Walmart", StringHelper.ComparisonType.Contains))
+                    {
+                        pimResponseData.Where(x => x.hasErrors == false).ForEach(v => v.vendorName = connectedResponse.ProviderName);
+                    }
+
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                         RequestDbId,
                         GetPIMDetailResponseParameter(
