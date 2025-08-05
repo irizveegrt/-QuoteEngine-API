@@ -17,18 +17,22 @@ export class CacheManagementService extends ComponentBaseService {
   }
 
   getCarrierCache(): Observable<IDBCacheRecord[]> {
-    const url = "/api/cache-management/getCache";
-
-    return this._http.get<IDBCacheRecord[]>(url, {}).pipe(map(data => data), catchError(this.handleError));
+    return this._http.get<IDBCacheRecord[]>("/api/cache-management/getCache", {}).pipe(map(data => data), catchError(this.handleError));
   }
 
   clearSelectedAddresses(updates: IDBCacheRecord[]): Observable<boolean> {
-    const url = "/api/cache-management/clearSelectedAddresses";
-
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
 
     return this._http
       .post<boolean>('/api/cache-management/clearSelectedAddresses', updates, { headers })
+      .pipe(catchError(this.handleError));
+  }
+
+  clearAllAddresses(): Observable<boolean> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+
+    return this._http
+      .get<boolean>('/api/cache-management/clearAllAddresses', { headers })
       .pipe(catchError(this.handleError));
   }
 }

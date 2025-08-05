@@ -832,6 +832,99 @@ namespace QuoteEngineMonitor.Repository
             return response;
         }
 
+        public async Task<bool> ClearDatabaseCache()
+        {
+            bool result = false;
+
+            try
+            {
+                using (
+                    SqlConnection sqlConnection = new SqlConnection(
+                        _configOptions.QuotingConnectionString
+                    )
+                )
+                {
+                    await sqlConnection.OpenAsync();
+
+                    using (
+                        SqlCommand sqlCommand = new SqlCommand(
+                            "[Cache].[ClearAll]",
+                            sqlConnection
+                        )
+                        {
+                            CommandType = CommandType.StoredProcedure,
+                        }
+                    )
+                    {
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter("ApplicationName", _configOptions.ApplicationName)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                                Size = 100,
+                            }
+                        );
+
+                        SqlParameter errInfoOut = sqlCommand.Parameters.Add(
+                            new SqlParameter
+                            {
+                                ParameterName = "ErrInfo",
+                                SqlDbType = SqlDbType.VarChar,
+                                Direction = ParameterDirection.Output,
+                                Size = -1,
+                            }
+                        );
+                        SqlParameter returnCode = sqlCommand.Parameters.Add(
+                            new SqlParameter
+                            {
+                                ParameterName = "ReturnCode",
+                                SqlDbType = SqlDbType.Int,
+                                Direction = ParameterDirection.Output,
+                            }
+                        );
+
+                        await sqlCommand.ExecuteNonQueryAsync();
+
+                        if (
+                            errInfoOut.Value != DBNull.Value
+                            && !string.IsNullOrEmpty(errInfoOut.Value.ToString())
+                        )
+                        {
+                            throw new Exception(errInfoOut.Value.ToString());
+                        }
+                        else
+                        {
+                            redisConfig.AllowAdmin = true;
+                            ConnectionMultiplexer redisConn = ConnectionMultiplexer.Connect(
+                                redisConfig
+                            );
+                            
+                            var redisEndpoints = redisConn.GetEndPoints();
+
+                            foreach (var redisEndpoint in redisEndpoints) 
+                            {
+                                var redisSever = redisConn.GetServer(redisEndpoint);
+                                if (redisSever != null) 
+                                {
+                                    redisSever.FlushAllDatabases();
+                                }
+                            }
+                            redisConfig.AllowAdmin = false;
+                            result = true;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                result = false;
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (a5feda6c-b6b9-4813-a03c-a83c0588ef77) Exception: ${ex.Message}"
+                );
+            }
+
+            return result;
+        }
+
         public async Task<bool> UpdateDatabeCache(List<CarrierDatabaseCacheRecord> updates)
         {
             bool result = false;

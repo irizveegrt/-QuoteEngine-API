@@ -109,11 +109,13 @@ namespace QuoteEngineMonitor.Controllers
         [HttpPost("clearSelectedAddresses")]
         public async Task<bool> ClearSelectedAddresses(List<CarrierDatabaseCacheRecord> updates)
         {
-            bool result = false;
+            return await _broadbandRepository.UpdateDatabeCache(updates);
+        }
 
-            result = await _broadbandRepository.UpdateDatabeCache(updates);
-
-            return result;
+        [HttpGet("clearAllAddresses")]
+        public async Task<bool> ClearAllAddresses()
+        {
+            return await _broadbandRepository.ClearDatabaseCache();
         }
     }
 }
