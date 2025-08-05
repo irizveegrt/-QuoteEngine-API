@@ -20,10 +20,8 @@ export class CacheManagementComponent implements OnInit {
 
   rawSource: IDBCacheRecord[] = [];
   cacheTableSource!: MatTableDataSource<IDBCacheRecord>;
-  checkUncheckAll = 'Check/Uncheck All';
-  selectAll = true;
-  availableStates: string[] = [this.checkUncheckAll];
-  selectedStates: string[] = [this.checkUncheckAll];
+  availableStates: string[] = [];
+  selectedStates: string[] = [];
   availableCarriers: string[] = [];
   selectedCarriers: string[] = [];
   recordsToClear: IDBCacheRecord[] = [];
@@ -66,14 +64,7 @@ export class CacheManagementComponent implements OnInit {
         });
 
         response.sort((a, b) => a.State.localeCompare(b.State, undefined, { sensitivity: "base" }));
-        this.availableStates.sort((a, b) => {
-          if (a === this.checkUncheckAll || b === this.checkUncheckAll) {
-            return 0;
-          }
-          else {
-            return a.localeCompare(b, undefined, { sensitivity: "base" });
-          }
-        });
+        this.availableStates.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
         this.selectedStates.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
 
         this.cacheTableSource = new MatTableDataSource<IDBCacheRecord>(response);
@@ -95,33 +86,8 @@ export class CacheManagementComponent implements OnInit {
   }
 
   onStateSelectionChange(event: MatSelectChange): void {
-    //console.log(event);
-    const priorSelectAll = this.selectAll;
-
-    if (this.selectAll === true) {
-      this.selectAll = false;
-    }
-
-    if (event.value.includes(this.checkUncheckAll)) {
-      this.selectAll = true;
-    }
-
-    /*console.log(`Select All: ${this.selectAll}`);
-    console.log(`Prior Select All: ${priorSelectAll}`);
-    console.log('-------------------------------------------------------------');*/
-
-    if (priorSelectAll === true && this.selectAll === false) {
-      this.selectedStates = [];
-    }
-
-    //var filtered: IDBCacheRecord[] = []; 
-    if (this.selectAll === true) {
-      this.selectedStates = [this.checkUncheckAll, ...this.availableStates];
       //filtered = this.rawSource.filter((v) => this.selectedStates.find((x: string) => v.State === x) !== undefined && this.selectedCarriers.find((s: string) => v.API.includes(s)) !== undefined);
-    }
-    else {
       //filtered = this.rawSource.filter((v) => event.value.find((x: string) => v.State === x) !== undefined && this.selectedCarriers.find((s: string) => v.API.includes(s)) !== undefined);
-    }
 
     const filtered = this.rawSource.filter((v) => this.selectedStates.find((x: string) => v.State === x) !== undefined && this.selectedCarriers.find((s: string) => v.API.includes(s)) !== undefined);
     this.cacheTableSource.data = filtered;
