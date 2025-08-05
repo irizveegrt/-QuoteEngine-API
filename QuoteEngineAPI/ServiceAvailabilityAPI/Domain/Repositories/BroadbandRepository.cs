@@ -1889,7 +1889,7 @@ namespace ServiceAvailabilityAPI.Repositories
                             StringHelper.ComparisonType.Equals
                         )
                         && oneIntake
-                        && string.IsNullOrEmpty(bsResult?.customPricingZone)
+                        && !StringHelper.CompareString(bsResult?.customPricingZone, "Tier", StringHelper.ComparisonType.Contains)
                     )
                     {
                         bsResult.customPricingZone = "Tier 2";
