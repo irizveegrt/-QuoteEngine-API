@@ -151,7 +151,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     {
                         if (
                             resultData != null
-                            && resultData.provider == "GRANITE TELECOMMUNICATIONS LLC"
+                            && 
+                            (
+                                StringHelper.CompareString(resultData.provider, "GRANITE TELECOMMUNICATIONS LLC", StringHelper.ComparisonType.Equals)
+                                || StringHelper.CompareString(resultData.provider, "Walmart", StringHelper.ComparisonType.Contains)
+                            )
                         )
                         {
                             //success

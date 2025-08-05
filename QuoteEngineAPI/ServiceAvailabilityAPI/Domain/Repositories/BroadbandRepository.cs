@@ -2042,10 +2042,11 @@ namespace ServiceAvailabilityAPI.Repositories
                         + "]"
                 );
 
-                //Skip Adding Provider other than Granite Tel for Grid
+                //Skip Adding Provider other than Granite Tel & Walmart for Grid
                 if (
                     productType.Contains("GRID")
-                    && bsResult?.provider != "GRANITE TELECOMMUNICATIONS LLC"
+                    && !StringHelper.CompareString(bsResult?.provider, "GRANITE TELECOMMUNICATIONS LLC", StringHelper.ComparisonType.Equals)
+                    && !StringHelper.CompareString(bsResult?.provider, "Walmart", StringHelper.ComparisonType.Contains)                   
                 )
                 {
                     _logger.LogWarning(
@@ -2054,10 +2055,13 @@ namespace ServiceAvailabilityAPI.Repositories
                     continue;
                 }
 
-                if (blnGraniteTelcomAdded && bsResult?.provider == "GRANITE TELECOMMUNICATIONS LLC") //Skip Adding again this Granite provider is already added in datatable, regardless of productClass : Grid - E
+                if (
+                    blnGraniteTelcomAdded
+                    && StringHelper.CompareString(bsResult?.provider, "GRANITE TELECOMMUNICATIONS LLC", StringHelper.ComparisonType.Equals)
+                ) //Skip Adding again this Granite provider is already added in datatable, regardless of productClass : Grid - E
                 {
                     _logger.LogWarning(
-                        $"GRANITE TELECOMMUNICATIONS LLC already Added for BS [\" {bsResult?.provider} \"] "
+                        $"{bsResult.provider} already Added for BS [\" {bsResult?.provider} \"] "
                     );
                     continue;
                 }
