@@ -1218,6 +1218,11 @@
             Gets or sets the cost code of the product.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.PimProduct.VendorNetwork">
+            <summary>
+            Vendor Network: Primarily for Comast IE; Legacy, NextGen, PON
+            </summary>
+        </member>
         <member name="P:QE.Business.Entities.PimProduct.secondarySimiIndicator">
             <summary>
             Gets or sets a value indicating whether the product is a secondary SIM indicator. This is used for MobilityWireless to distinct secondary DataPlan [Smartphone].

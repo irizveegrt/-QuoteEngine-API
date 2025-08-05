@@ -8,7 +8,7 @@ using EventBus.Messages.Events;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using NAPService;
+using ServiceAvailabilityAPI.NAPService;
 using ServiceAvailabilityAPI.Handlers;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
@@ -114,18 +114,20 @@ namespace ServiceAvailabilityAPI.Controllers
         /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         [HttpPost("Comcast")]
         public async Task<EbondedCarrierResponse> ComcastPrequalQuery(
-            ConnectedToFiberBroadbandEvent request,
-            string sourceType = ""
+            StandardizedAddress standardizedAddress,
+            string sourceType = "Broadband"
         )
         {
-            _logger.LogInformation(
+            /*_logger.LogInformation(
                 "EbondedCarrierController:Comcast ",
                 request.QuoteRequestLocationProductIds.ToString()
             );
-
+*/
             EbondedCarrierResponse result = await _ebondedCarrierService.QueryComcastPrequal(
-                request,
-                sourceType
+                standardizedAddress,
+                0,
+                sourceType,
+                isCallFromController: true
             );
 
             _logger.LogInformation("EbondedCarrierController:Comcast ", result);

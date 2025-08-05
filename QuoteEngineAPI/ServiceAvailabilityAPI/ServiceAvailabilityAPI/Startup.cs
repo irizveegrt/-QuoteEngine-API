@@ -14,7 +14,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi.Models;
-using NAPService;
+using ServiceAvailabilityAPI.NAPService;
 using NetworkIntelligence.Services;
 using RabbitMQ.Client;
 using ServiceAvailabilityAPI.EventBusConsumer;
@@ -144,10 +144,10 @@ namespace ServiceAvailabilityAPI
                     ],
                 };
 
-                options.ComastAPIConfig = new ServerConfiguration.ComastAPI
+                options.ComcastAPIConfig = new ServerConfiguration.ComcastAPI
                 {
-                    AuthUrl = Configuration.GetSection("Server:ComastAPIConfig")["AuthUrl"],
-                    AuthToken = Configuration.GetSection("Server:ComastAPIConfig")["AuthToken"],
+                    ApiUrl = Configuration.GetSection("Server:ComcastAPIConfig")["ApiUrl"],
+                    AuthToken = Configuration.GetSection("Server:ComcastAPIConfig")["AuthToken"],
                 };
 
                 options.TelusAPIConfig = new ServerConfiguration.TelusAPI

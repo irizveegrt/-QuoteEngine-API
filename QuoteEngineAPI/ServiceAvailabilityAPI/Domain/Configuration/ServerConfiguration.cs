@@ -286,12 +286,12 @@ namespace Domain.Configuration
         /// <value>
         /// An object of type ComastAPI representing the configuration for the Comcast API.
         /// </value>
-        public ComastAPI ComastAPIConfig { get; set; }
+        public ComcastAPI ComcastAPIConfig { get; set; }
 
         /// <summary>
         /// The ComastAPI class is used to set and get the configuration details for the Comcast API.
         /// </summary>
-        public class ComastAPI
+        public class ComcastAPI
         {
             /// <summary>
             /// Gets or sets the authentication URL for the Comcast API.
@@ -299,7 +299,7 @@ namespace Domain.Configuration
             /// <value>
             /// A string representing the authentication URL for the Comcast API.
             /// </value>
-            public string AuthUrl { get; set; }
+            public string ApiUrl { get; set; }
 
             /// <summary>
             /// Gets or sets the authentication token for the Comcast API.
