@@ -111,7 +111,7 @@
       "System.Configuration.ConfigurationManager, {System.Configuration.ConfigurationManager, 7.0.0}",
       "System.Data.SqlClient, {System.Data.SqlClient, 4.8.3}",
       "System.Diagnostics.DiagnosticSource, {System.Diagnostics.DiagnosticSource, 6.0.0}",
-      "System.Diagnostics.PerformanceCounter, {System.Diagnostics.PerformanceCounter, 4.5.0}",
+      "System.Diagnostics.PerformanceCounter, {System.Diagnostics.PerformanceCounter, 9.0.8}",
       "System.Drawing.Common, {System.Drawing.Common, 7.0.0}",
       "System.IdentityModel.Tokens.Jwt, {System.IdentityModel.Tokens.Jwt, 6.8.0}",
       "System.Reflection.DispatchProxy, {System.Reflection.DispatchProxy, 4.7.1}",
@@ -132,7 +132,7 @@
       "UUID, {UUID, 1.1.1}",
       "ZstdSharp, {ZstdSharp.Port, 0.7.3}"
     ],
-    "targetFramework": "net6.0",
+    "targetFramework": "net8.0",
     "typeReuseMode": "All"
   }
 }
