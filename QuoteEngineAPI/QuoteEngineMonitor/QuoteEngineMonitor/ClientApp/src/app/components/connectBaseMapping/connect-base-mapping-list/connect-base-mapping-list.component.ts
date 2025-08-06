@@ -19,7 +19,7 @@ import { utils, writeFileXLSX } from 'xlsx';
   styleUrls: ['./connect-base-mapping-list.component.css', '../../../app-granite.component.css']
 })
 export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
-  public isLoading = false;
+  public isLoading = true;
   vendorProductMappingPageLength = 0;
   vendorProductMappingPageSize = 250;
   vendorProductMappingCurrentPageNumber = 0;
@@ -197,7 +197,9 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
 
   openMappingDetailsDialog(dataRow: IConnectBaseMappingList, editMapping: boolean ) {
     const dialogConfig = new MatDialogConfig();
-    dialogConfig.disableClose = false; dialogConfig.autoFocus = false; dialogConfig.minWidth = dialogConfig.width = "1200px";
+    dialogConfig.disableClose = false;
+    dialogConfig.autoFocus = false;
+    dialogConfig.minWidth = dialogConfig.width = "1200px";
     dataRow.inactiveDate = dataRow.mappingInactiveDate;
     dialogConfig.data = {
       dataRow: dataRow,

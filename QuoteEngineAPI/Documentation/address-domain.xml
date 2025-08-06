@@ -2680,7 +2680,7 @@
             An instance of DatabaseOptions used for database connection settings.
             </summary>
         </member>
-        <member name="M:Domain.Repositories.CarrierCachingRepository.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{Domain.Repositories.BroadbandRepositoryExtCaching},Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions})">
+        <member name="M:Domain.Repositories.CarrierCachingRepository.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{Domain.Repositories.CarrierCachingRepository},Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions})">
             <summary>
             Repository in charge of loading and setting the Carrier API Responses
             </summary>

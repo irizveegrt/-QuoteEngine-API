@@ -35,6 +35,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="NLog.Web.AspNetCore" Version="6.0.1" />
+    <PackageReference Include="StackExchange.Redis" Version="2.8.58" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.3" />
   </ItemGroup>
 
@@ -386,6 +387,9 @@
     <None Remove="ClientApp\dist\runtime.6011395fc2b3d8da2dc9.js" />
     <None Remove="ClientApp\dist\scripts.98f9f7daac893340b30a.js" />
     <None Remove="ClientApp\dist\styles.d3148a4aac5fc2aae4ba.css" />
+    <None Remove="ClientApp\src\app\components\cache-management\dialogs\clear-all\cache-clear-all-dialog.component.ts" />
+    <None Remove="ClientApp\src\app\components\cache-management\dialogs\clear-selected-addresses\cache-clear-selected-addresses-dialog.component.ts" />
+    <None Remove="ClientApp\src\app\components\cache-management\models\cache-models.ts" />
     <None Remove="ClientApp\src\app\components\shared\history\history-list\history-list.component.css" />
     <None Remove="ClientApp\src\app\components\shared\history\history-list\history-list.component.html" />
     <None Remove="ClientApp\src\app\components\shared\history\history-list\history-list.component.ts" />

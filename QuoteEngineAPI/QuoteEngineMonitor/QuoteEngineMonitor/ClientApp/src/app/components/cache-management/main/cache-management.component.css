@@ -1,0 +1,106 @@
+.page-header {
+  margin-top: 100px;
+  text-align: left;
+  padding: 0 0 10px 20px;
+}
+
+  .page-header .title {
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+.filter {
+  margin-left: 5px;
+  width: 420px;
+}
+
+.filter-wrapper {
+  text-align: left;
+  min-height: 40px;
+  padding: 20px 20px 0 20px;
+  width: 100%;
+}
+
+.table {
+  width: 100%;
+  height: calc(100vh - 230px) !important;
+  overflow-y: auto;
+}
+
+.table-container {
+  width: 100%;
+  height: 470px !important;
+  overflow-y: auto;
+}
+
+.table-wrapper {
+  padding: 0 20px 30px 20px;
+  width: 100%;
+}
+
+@media only screen and (min-height: 140px) {
+  .mat-table {
+    width: 100%;
+    height: calc(85vh - 14rem) !important;
+    overflow-y: auto;
+  }
+}
+
+@media only screen and (min-height: 768px) {
+  .mat-table {
+    width: 100%;
+    height: calc(85vh - 12rem) !important;
+    overflow-y: auto;
+  }
+}
+
+
+@media only screen and (min-height: 1080px) {
+  .mat-table {
+    width: 100%;
+    height: calc(85vh - 10rem) !important;
+    overflow-y: auto;
+  }
+}
+
+@media only screen and (min-height: 1350px) {
+  .mat-table {
+    width: 100%;
+    height: calc(85vh - 6rem) !important;
+    overflow-y: auto;
+  }
+}
+
+.mat-header-cell {
+  font-size: 12px;
+  font-weight: 800;
+  color: #000;
+  text-align: left;
+}
+
+.mat-row .mat-cell {
+  text-align: left;
+  font-size: 12px;
+}
+
+.mat-row:hover .mat-cell {
+  background: #c3c3c3;
+}
+
+.select-filters {
+    bottom: 4px !important;
+    margin: 0 0.25rem !important;
+}
+
+.cache-button {
+  float: right !important;
+  margin: 0 0.25rem !important;
+}
+
+.cache-table-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.7rem;
+    background-color: white;
+}

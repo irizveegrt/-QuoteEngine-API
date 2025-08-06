@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using static DomainQE.Models.Shared;
 
@@ -247,6 +248,7 @@ namespace Domain.Model
         /// <summary>
         /// The raw API response
         /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.Always)]
         public string ApiResponse { get; set; }
     }
 }
