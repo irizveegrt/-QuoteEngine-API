@@ -143,12 +143,14 @@ export class CacheManagementComponent implements OnInit {
     dialogRef.afterClosed().subscribe((response: string) => {
       if (typeof response !== 'undefined' && response === 'Delete') {
         this.snackBar.open(`Clearing all addresses...`, 'Dismiss', { duration: 1500 });
+        this.isLoading = true;
         this.cacheManagementSerivce
           .clearAllAddresses()
           .subscribe((saveResponse: boolean) => {
             if (saveResponse === null || saveResponse === false) {
               this.snackBar.open('Update Cache failed with error', 'Dismiss');
               console.log('Update Cache failed with error');
+              this.isLoading = false;
             } else {
               this.snackBar.open(`Cache Cleared.`, 'Dismiss');
               this.fetchCacheDetails();

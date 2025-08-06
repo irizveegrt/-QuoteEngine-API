@@ -11,13 +11,13 @@
       <mat-form-field class="filter">
         <mat-label>Filter</mat-label>
         <input matInput
-                (keyup)="applyFilter($event)"
-                placeholder="Search Ebonded Carrier Cache"
-                autocomplete="off"
-                [value]="filterValue"
-                id="filterInput"
-                #filterInput
-                [disabled]="isLoading">
+               (keyup)="applyFilter($event)"
+               placeholder="Search Ebonded Carrier Cache"
+               autocomplete="off"
+               [value]="filterValue"
+               id="filterInput"
+               #filterInput
+               [disabled]="isLoading">
       </mat-form-field>
       <mat-form-field class="select-filters" appearance="fill">
         <mat-label>State(s)</mat-label>
@@ -31,9 +31,6 @@
           <mat-option *ngFor="let carrier of availableCarriers" [value]="carrier">{{ carrier }}</mat-option>
         </mat-select>
       </mat-form-field>
-      <span>
-        <strong>Selected Addresses:</strong> {{recordsToClear.length}}
-      </span>
       <button mat-raised-button color="warn"
               class="cache-button"
               [disabled]="isLoading"
@@ -57,36 +54,44 @@
       </ng-container>
       <ng-container matColumnDef="Address1">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Address 1</mat-header-cell>
-        <mat-cell *matCellDef="let row">{{row.Address1
-        }}</mat-cell>
-        </ng-container>
-        <ng-container matColumnDef="City">
-          <mat-header-cell *matHeaderCellDef mat-sort-header>City</mat-header-cell>
-          <mat-cell *matCellDef="let row">{{row.City}}</mat-cell>
-        </ng-container>
-        <ng-container matColumnDef="State">
-          <mat-header-cell *matHeaderCellDef mat-sort-header>State</mat-header-cell>
-          <mat-cell *matCellDef="let row">{{row.State}}</mat-cell>
-        </ng-container>
-        <ng-container matColumnDef="ZipCode">
-          <mat-header-cell *matHeaderCellDef mat-sort-header>ZipCode</mat-header-cell>
-          <mat-cell *matCellDef="let row">{{row.ZipCode}}</mat-cell>
-        </ng-container>
-        <ng-container matColumnDef="API">
-          <mat-header-cell *matHeaderCellDef mat-sort-header>API</mat-header-cell>
-          <mat-cell *matCellDef="let row">{{row.API}}</mat-cell>
-        </ng-container>
-        <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
-        <mat-row *matRowDef="let row; columns: displayedColumns; let index=index; let even=even;"
-                 [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
-                 (click)="onRowClick(row)"
-                 #tableRow></mat-row>
-        </mat-table>
-        <mat-paginator [disabled]="isLoading"
-                       [pageSizeOptions]="[200, 500, 1000]"
-                       [pageSize]="200"
-                       aria-label="Select page"
-                       showFirstLastButtons>
-        </mat-paginator>
-</div>
+        <mat-cell *matCellDef="let row">
+          {{
+row.Address1
+          }}
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="City">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>City</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.City}}</mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="State">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>State</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.State}}</mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="ZipCode">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>ZipCode</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.ZipCode}}</mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="API">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>API</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.API}}</mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns; let index=index; let even=even;"
+               [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
+               (click)="onRowClick(row)"
+               #tableRow></mat-row>
+    </mat-table>
+    <div class="cache-table-foot">
+      <span>
+        <strong>Selected Addresses:</strong> {{recordsToClear.length}}
+      </span>
+      <mat-paginator [disabled]="isLoading"
+                     [pageSizeOptions]="[200, 500, 1000]"
+                     [pageSize]="200"
+                     aria-label="Select page"
+                     showFirstLastButtons>
+      </mat-paginator>
+    </div>    
+  </div>
 </div>

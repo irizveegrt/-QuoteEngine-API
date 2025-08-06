@@ -62,7 +62,7 @@ namespace Domain.Repositories
         public async Task<bool> LoadAndCheck()
         {
             bool result = false;
-            /*ITransaction transaction = APM.getTransaction("CarrierCacheLoad", "Cache");
+            ITransaction transaction = APM.getTransaction("CarrierCacheLoad", "Cache");
 
             redisConfig = new ConfigurationOptions
             {
@@ -109,7 +109,7 @@ namespace Domain.Repositories
             finally
             {
                 APM.endTransaction(transaction);
-            }*/
+            }
 
             return result;
         }

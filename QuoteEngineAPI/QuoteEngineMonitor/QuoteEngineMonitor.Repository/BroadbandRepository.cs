@@ -910,6 +910,7 @@ namespace QuoteEngineMonitor.Repository
                             }
                             redisConfig.AllowAdmin = false;
                             result = true;
+                            redisConn.Close();
                         }
                     }
                 }
