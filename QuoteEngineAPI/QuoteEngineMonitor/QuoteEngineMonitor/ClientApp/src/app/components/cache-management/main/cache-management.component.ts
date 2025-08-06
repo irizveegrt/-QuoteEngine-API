@@ -86,9 +86,6 @@ export class CacheManagementComponent implements OnInit {
   }
 
   onStateSelectionChange(event: MatSelectChange): void {
-      //filtered = this.rawSource.filter((v) => this.selectedStates.find((x: string) => v.State === x) !== undefined && this.selectedCarriers.find((s: string) => v.API.includes(s)) !== undefined);
-      //filtered = this.rawSource.filter((v) => event.value.find((x: string) => v.State === x) !== undefined && this.selectedCarriers.find((s: string) => v.API.includes(s)) !== undefined);
-
     const filtered = this.rawSource.filter((v) => this.selectedStates.find((x: string) => v.State === x) !== undefined && this.selectedCarriers.find((s: string) => v.API.includes(s)) !== undefined);
     this.cacheTableSource.data = filtered;
     this.cacheTableSource.filteredData = filtered;
