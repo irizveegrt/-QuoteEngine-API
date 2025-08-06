@@ -1873,7 +1873,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["GraniteProductGroup"] = providerMap?.GraniteProductGroup;
                 row["Notes"] = bsResponse?.Message?.ToString();
 
-                if (bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC")
+                if (StringHelper.CompareString(bsResult.provider, "GRANITE TELECOMMUNICATIONS LLC", StringHelper.ComparisonType.Equals) || StringHelper.CompareString(bsResult.provider, "Walmart", StringHelper.ComparisonType.Contains))
                 {
                     row["BuildingName"] = bsResult.buildingname;
                     row["ReadFlag"] = "t";
