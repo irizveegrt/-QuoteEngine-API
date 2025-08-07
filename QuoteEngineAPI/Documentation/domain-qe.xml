@@ -1679,6 +1679,11 @@
             Grid Type - Proper or Expansion
             </summary>
         </member>
+        <member name="P:DomainQE.Models.Product_DB.GlobalZone">
+            <summary>
+            The Mobility Global Zone, mapped from Country for International Multi Sim
+            </summary>
+        </member>
         <member name="T:DomainQE.Models.Shared">
             <summary>
             Shared class between all QE API/Projects etc.

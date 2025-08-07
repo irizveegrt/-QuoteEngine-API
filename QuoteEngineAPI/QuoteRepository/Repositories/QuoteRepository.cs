@@ -1747,6 +1747,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                             SecondarySIM = item.SecondarySIM,
                             SecondarySIMCarrierName = item.SecondarySimCarrierName,
                             OptionalServices = item.OptionalServices,
+                            GlobalZone = item.zone ?? ""
                         },
                     };
 
