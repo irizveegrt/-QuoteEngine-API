@@ -46,21 +46,13 @@ namespace Domain.Repositories
         /// <param name="databaseOptions"></param>
         public CarrierCachingRepository(
             IOptionsMonitor<ServerConfiguration> config,
-            ILogger<BroadbandRepositoryExtCaching> logger,
+            ILogger<CarrierCachingRepository> logger,
             IOptions<DatabaseOptions> databaseOptions
         )
         {
             _config = config.CurrentValue;
             _logger = logger;
-            _databaseOptions = databaseOptions.Value;
-
-            redisConfig = new ConfigurationOptions
-            {
-                EndPoints = { _config.RedisConfig.Url },
-                User = _config.RedisConfig.User,
-                Password = _config.RedisConfig.Password,
-                Ssl = true
-            };
+            _databaseOptions = databaseOptions.Value;            
         }
 
         /// <summary>
@@ -71,6 +63,14 @@ namespace Domain.Repositories
         {
             bool result = false;
             ITransaction transaction = APM.getTransaction("CarrierCacheLoad", "Cache");
+
+            redisConfig = new ConfigurationOptions
+            {
+                EndPoints = { _config.RedisConfig.Url },
+                User = _config.RedisConfig.User,
+                Password = _config.RedisConfig.Password,
+                Ssl = true
+            };
 
             try
             {

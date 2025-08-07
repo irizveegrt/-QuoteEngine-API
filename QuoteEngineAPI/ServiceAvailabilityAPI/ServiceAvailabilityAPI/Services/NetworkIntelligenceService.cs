@@ -955,6 +955,13 @@ namespace NetworkIntelligence.Services
                 else //Exclude this Vendor from list
                     listProduct = listProduct.Where(v => v.VendorName != "GRANITE RURAL BROADBAND");
             }
+            else if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals)))
+            {
+                if (listProduct.Count() == 1)
+                    return listProduct.FirstOrDefault();
+                else //Exclude this Vendor from list
+                    listProduct = listProduct.Where(v => StringHelper.CompareString(v.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals));
+            }
 
             if (listProduct.Count() == 1)
             {

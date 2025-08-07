@@ -1,0 +1,95 @@
+<div class="page-header">
+  <div class="title">
+    Cache Management
+  </div>
+</div>
+
+
+<div class="table-wrapper">
+  <div class="mat-elevation-z10">
+    <div class="filter-wrapper">
+      <mat-form-field class="filter">
+        <mat-label>Filter</mat-label>
+        <input matInput
+               (keyup)="applyFilter($event)"
+               placeholder="Search Ebonded Carrier Cache"
+               autocomplete="off"
+               [value]="filterValue"
+               id="filterInput"
+               #filterInput
+               [disabled]="isLoading">
+      </mat-form-field>
+      <mat-form-field class="select-filters" appearance="fill">
+        <mat-label>State(s)</mat-label>
+        <mat-select [disabled]="isLoading" multiple [(ngModel)]="selectedStates" (selectionChange)="onStateSelectionChange($event)">
+          <mat-option *ngFor="let state of availableStates" [value]="state">{{ state }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field class="select-filters" appearance="fill">
+        <mat-label>Carriers(s)</mat-label>
+        <mat-select [disabled]="isLoading" multiple [(ngModel)]="selectedCarriers" (selectionChange)="onCarrierSelectionChange($event)">
+          <mat-option *ngFor="let carrier of availableCarriers" [value]="carrier">{{ carrier }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <button mat-raised-button color="warn"
+              class="cache-button"
+              [disabled]="isLoading"
+              (click)="openClearAddressesDialog()">
+        Clear All
+      </button>
+      <button mat-raised-button color="primary"
+              class="cache-button"
+              [disabled]="isLoading"
+              (click)="openClearCarriersDialog()">
+        Clear Selected Addresses
+      </button>
+    </div>
+    <ng-template [ngIf]="isLoading===true">
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </ng-template>
+    <mat-table #table [dataSource]="cacheTableSource" matSort>
+      <ng-container matColumnDef="IsChecked">
+        <mat-header-cell *matHeaderCellDef mat-sort-header disabled><mat-checkbox [disabled]="isLoading" (change)="onToggleAll($event)"></mat-checkbox></mat-header-cell>
+        <mat-cell *matCellDef="let row"><mat-checkbox (click)="onCheckboxClick($event)" [checked]="(row.IsChecked)"></mat-checkbox></mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="Address1">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Address 1</mat-header-cell>
+        <mat-cell *matCellDef="let row">
+          {{row.Address1}}
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="City">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>City</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.City}}</mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="State">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>State</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.State}}</mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="ZipCode">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>ZipCode</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.ZipCode}}</mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="API">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>API</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.API}}</mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns; let index=index; let even=even;"
+               [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
+               (click)="onRowClick(row)"
+               #tableRow></mat-row>
+    </mat-table>
+    <div class="cache-table-foot">
+      <span>
+        <strong>Selected Addresses:</strong> {{recordsToClear.length}}
+      </span>
+      <mat-paginator [disabled]="isLoading"
+                     [pageSizeOptions]="[200, 500, 1000]"
+                     [pageSize]="200"
+                     aria-label="Select page"
+                     showFirstLastButtons>
+      </mat-paginator>
+    </div>    
+  </div>
+</div>

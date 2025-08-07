@@ -5,7 +5,7 @@
   </PropertyGroup>
   <PropertyGroup>
     <ActiveDebugProfile>ServiceAvailabilityAPI</ActiveDebugProfile>
-    <NameOfLastUsedPublishProfile>C:\Users\ecraddock\Source\repos\QuoteEngine-API\QuoteEngineAPI\ServiceAvailabilityAPI\ServiceAvailabilityAPI\Properties\PublishProfiles\IISProfile.pubxml</NameOfLastUsedPublishProfile>
+    <NameOfLastUsedPublishProfile>IISProfile</NameOfLastUsedPublishProfile>
   </PropertyGroup>
   <ItemGroup>
     <None Update="Handlers\request.xsd">

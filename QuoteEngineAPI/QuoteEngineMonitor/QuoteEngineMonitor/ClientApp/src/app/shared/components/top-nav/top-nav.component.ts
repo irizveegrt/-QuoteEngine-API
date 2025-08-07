@@ -25,6 +25,7 @@ export class TopNavComponent implements OnInit {
         this.selectedTab = this.url.startsWith('/healthcheck') ? 1:
                            this.url.startsWith('/quotes')      ? 2:
                            this.url.startsWith('/connectbasemapping')     ? 4:
+                           this.url.startsWith('/cache-management') ? 5 :
                            this.url.startsWith('/setting')     ? 3: 1;                           
 
       }
@@ -50,7 +51,6 @@ export class TopNavComponent implements OnInit {
 
   showSnackbar(msg: string) { this.snackBar.open(msg, 'Dismiss', { verticalPosition: 'top', duration:(1000*4) }); }
 
-  // #region Event Handlers
   brandClick() { this.selectTab(1); }
   selectTab(tabIndex:number) {
     let url: string;
@@ -61,16 +61,11 @@ export class TopNavComponent implements OnInit {
        case 1: url = "healthcheck"; break;
        case 2: url = "quotes"; break;
        case 3: url = "setting"; break;
-       case 4: url = "connectbasemapping"; break;
+      case 4: url = "connectbasemapping"; break;
+      case 5: url = "cache-management"; break;
         default:
           url = "healthcheck";
     }
-    //if (url === "costcatalog") {
-    //  this.showSnackbar("This menu option is not implemented, yet.");
-    //  setTimeout(() => { this.selectTab(this.prevSelectedTab); }, 3000);
-    //}
-    //else
     this.router.navigate(["/"+ url]); 
   }
-  // #endregion
 }
