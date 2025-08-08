@@ -2149,6 +2149,13 @@
             <param name="carrierDatabaseCacheRecord">The Carrier Cache record with address fields</param>
             <returns>String hash of the address</returns>
         </member>
+        <member name="M:Domain.Model.RedisModel.GetAddressHaskKey(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
+            <summary>
+            Generates a Hash Key based on address fields
+            </summary>
+            <param name="niLocation">The address fields</param>
+            <returns>String hash of the address</returns>
+        </member>
         <member name="M:Domain.Model.RedisModel.GetAddressHaskKey(Domain.Model.StandardizedAddress)">
             <summary>
             Generates a Hash Key based on address fields
