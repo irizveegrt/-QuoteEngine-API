@@ -462,6 +462,7 @@ namespace NetworkIntelligence.Services
                 }
                 else
                 {
+                    isSuccess = true;
                     dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(
                         cachedNIResponse,
                         new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
@@ -740,6 +741,7 @@ namespace NetworkIntelligence.Services
             {
                 string cachedBSResponse = RedisGetConnectBaseResponse(location, 11);
                 string responseJson = string.Empty;
+                bool isSuccessful = false;
 
                 if (string.IsNullOrEmpty(cachedBSResponse))
                 {
@@ -762,8 +764,6 @@ namespace NetworkIntelligence.Services
                     request.Timeout = TimeSpan.FromSeconds(120);
 
                     int cntRetry = 0;
-                    bool isSuccessful = false;
-                    
                     string responseCode = string.Empty;
                     string responseDescription = string.Empty;
                     while (!isSuccessful && cntRetry < 5)
@@ -893,6 +893,7 @@ namespace NetworkIntelligence.Services
                 }
                 else
                 {
+                    isSuccessful = true;
                     responseJson = cachedBSResponse;
                 }
 
