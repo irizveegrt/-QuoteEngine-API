@@ -19,7 +19,11 @@ export class HttpRequestInterceptor implements HttpInterceptor {
     if (req.url.includes("/serviceapi")) {
       req = req.clone({
         withCredentials: true,
+<<<<<<< HEAD
         url: `${this.serviceUrl}${req.url.replace('/serviceapi','')}`
+=======
+        url: `${this.serviceUrl}${req.url}`
+>>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
       }); 
     }
     else {

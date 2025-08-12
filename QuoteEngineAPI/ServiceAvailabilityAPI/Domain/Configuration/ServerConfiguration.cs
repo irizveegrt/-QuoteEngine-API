@@ -315,11 +315,14 @@ namespace Domain.Configuration
             /// Determines if the API outbound requests are Enabled, defaults to true.
             /// </summary>
             public bool Enabled { get; set; }
+<<<<<<< HEAD
 
             /// <summary>
             /// Determines last update done on this.
             /// </summary>
             public DateTime? LastUpdate { get; set; }
+=======
+>>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
         }
 
         /// <summary>
@@ -384,11 +387,14 @@ namespace Domain.Configuration
             /// Determines if the API outbound requests are Enabled, defaults to true.
             /// </summary>
             public bool Enabled { get; set; }
+<<<<<<< HEAD
 
             /// <summary>
             /// Determines last update done on this.
             /// </summary>
             public DateTime? LastUpdate { get; set; }
+=======
+>>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
         }
 
         /// <summary>
@@ -518,11 +524,14 @@ namespace Domain.Configuration
             /// Determines if the API outbound requests are enabled
             /// </summary>
             public bool Enabled { get; set; }
+<<<<<<< HEAD
 
             /// <summary>
             /// Determines last update done on this.
             /// </summary>
             public DateTime? LastUpdate { get; set; }
+=======
+>>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
         }
 
         /// <summary>
@@ -678,11 +687,14 @@ namespace Domain.Configuration
             /// Determines if the outbound API requests are enabled
             /// </summary>
             public bool Enabled { get; set; }
+<<<<<<< HEAD
 
             /// <summary>
             /// Determines last update done on this.
             /// </summary>
             public DateTime? LastUpdate { get; set; }
+=======
+>>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
         }
 
         /// <summary>
@@ -726,11 +738,14 @@ namespace Domain.Configuration
             /// Determines if the API outbound requests are enabled
             /// </summary>
             public bool Enabled { get; set; }
+<<<<<<< HEAD
 
             /// <summary>
             /// Determines last update done on this.
             /// </summary>
             public DateTime? LastUpdate { get; set; }
+=======
+>>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
         }
         
 
@@ -775,11 +790,14 @@ namespace Domain.Configuration
             /// Determines if the API outbound requests are enabled
             /// </summary>
             public bool Enabled { get; set; }
+<<<<<<< HEAD
 
             /// <summary>
             /// Determines last update done on this.
             /// </summary>
             public DateTime? LastUpdate { get; set; }
+=======
+>>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
         }
 
         #region Mobility Gateway
