@@ -47,7 +47,8 @@ import { CacheManagementModule } from './components/cache-management/cache-manag
     CacheManagementModule
   ],
   providers: [
-    { provide: "BASE_API_URL", useValue: environment.apiUrl },    
+    { provide: "BASE_API_URL", useValue: environment.apiUrl },
+    { provide: "SERVICE_API_URL", useValue: environment.serviceApiUrl },
     { provide: HTTP_INTERCEPTORS, useClass: HttpRequestInterceptor, multi: true },
   ],
   bootstrap: [AppComponent]
