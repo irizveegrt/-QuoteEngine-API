@@ -79,7 +79,7 @@ namespace ServiceAvailabilityAPI
                     Url = Configuration.GetSection("Server:Redis")["Url"],
                     User = Configuration.GetSection("Server:Redis")["User"],
                     Password = Configuration.GetSection("Server:Redis")["Password"],
-                    Enabled = bool.Parse(Configuration.GetSection("Server:Redis")["Enabled"]),
+                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:Redis")["Enabled"]),
                 };
 
                 options.ExchangeAPIConfig = new ServerConfiguration.ExchangeAPI
@@ -148,6 +148,7 @@ namespace ServiceAvailabilityAPI
                 {
                     ApiUrl = Configuration.GetSection("Server:ComcastAPIConfig")["ApiUrl"],
                     AuthToken = Configuration.GetSection("Server:ComcastAPIConfig")["AuthToken"],
+                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:ComcastAPIConfig")["Enabled"])
                 };
 
                 options.TelusAPIConfig = new ServerConfiguration.TelusAPI
@@ -167,6 +168,7 @@ namespace ServiceAvailabilityAPI
                     CertName = Configuration.GetSection("Server:VerizonAPIConfig")["CertName"],
                     apiKey = Configuration.GetSection("Server:VerizonAPIConfig")["apiKey"],
                     authType = Configuration.GetSection("Server:VerizonAPIConfig")["authType"],
+                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:VerizonAPIConfig")["Enabled"])
                 };
                 options.VerizonV2APIConfig = new ServerConfiguration.VerizonAPI
                 {
@@ -174,6 +176,7 @@ namespace ServiceAvailabilityAPI
                     CertName = Configuration.GetSection("Server:VerizonV2APIConfig")["CertName"],
                     apiKey = Configuration.GetSection("Server:VerizonV2APIConfig")["apiKey"],
                     authType = Configuration.GetSection("Server:VerizonV2APIConfig")["authType"],
+                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:VerizonV2APIConfig")["Enabled"])
                 };
                 options.VerizonFWAAPIConfig = new ServerConfiguration.VerizonAPI
                 {
@@ -199,6 +202,7 @@ namespace ServiceAvailabilityAPI
                         "ClientSecret"
                     ],
                     Source = Configuration.GetSection("Server:ATTV2APIConfig")["Source"],
+                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:ATTV2APIConfig")["Enabled"])
                 };
                 options.SpectrumAPIConfig = new ServerConfiguration.SpectrumAPI
                 {
@@ -232,18 +236,21 @@ namespace ServiceAvailabilityAPI
                         "ClientSecret"
                     ],
                     GrantType = Configuration.GetSection("Server:LumenAPIConfig")["GrantType"],
+                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:LumenAPIConfig")["Enabled"])
                 };
                 options.FrontierAPIConfig = new ServerConfiguration.FrontierAPI
                 {
                     APIUrl = Configuration.GetSection("Server:FrontierAPIConfig")["APIUrl"],
                     TokenUrl = Configuration.GetSection("Server:FrontierAPIConfig")["TokenUrl"],
                     CertName = Configuration.GetSection("Server:FrontierAPIConfig")["CertName"],
+                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:FrontierAPIConfig")["Enabled"])
                 };
                 options.WindstreamAPIConfig = new ServerConfiguration.WindstreamAPI
                 {
                     APIUrl = Configuration.GetSection("Server:WindstreamAPIConfig")["APIUrl"],
                     ClientUN = Configuration.GetSection("Server:WindstreamAPIConfig")["ClientUN"],
                     ClientPwd = Configuration.GetSection("Server:WindstreamAPIConfig")["ClientPwd"],
+                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:WindstreamAPIConfig")["Enabled"])
                 };
                 options.MobilityGatewayConfig = new ServerConfiguration.MobilityGatewayAPI
                 {

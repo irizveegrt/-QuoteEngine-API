@@ -308,6 +308,11 @@ namespace Domain.Configuration
             /// A string representing the authentication token for the Comcast API.
             /// </value>
             public string AuthToken { get; set; }
+
+            /// <summary>
+            /// Determines if the API outbound requests are Enabled, defaults to true.
+            /// </summary>
+            public bool Enabled { get; set; }
         }
 
         /// <summary>
@@ -367,6 +372,11 @@ namespace Domain.Configuration
             /// A string representing the authType for the Verizon API.
             /// </value>
             public string authType { get; set; }
+
+            /// <summary>
+            /// Determines if the API outbound requests are Enabled, defaults to true.
+            /// </summary>
+            public bool Enabled { get; set; }
         }
 
         /// <summary>
@@ -491,6 +501,11 @@ namespace Domain.Configuration
             /// Source used in the request for Company/Application Tracking
             /// </summary>
             public string Source { get; set; }
+
+            /// <summary>
+            /// Determines if the API outbound requests are enabled
+            /// </summary>
+            public bool Enabled { get; set; }
         }
 
         /// <summary>
@@ -636,6 +651,11 @@ namespace Domain.Configuration
             /// A string representing the grant type for the Lumen API.
             /// </value>
             public string GrantType { get; set; }
+
+            /// <summary>
+            /// Determines if the outbound API requests are enabled
+            /// </summary>
+            public bool Enabled { get; set; }
         }
 
         /// <summary>
@@ -674,6 +694,11 @@ namespace Domain.Configuration
             /// A string representing the certificate name for the Frontier API.
             /// </value>
             public string CertName { get; set; }
+
+            /// <summary>
+            /// Determines if the API outbound requests are enabled
+            /// </summary>
+            public bool Enabled { get; set; }
         }
         
 
@@ -713,6 +738,11 @@ namespace Domain.Configuration
             /// A string representing the client password for the Windstream API.
             /// </value>
             public string ClientPwd { get; set; }
+
+            /// <summary>
+            /// Determines if the API outbound requests are enabled
+            /// </summary>
+            public bool Enabled { get; set; }
         }
 
         #region Mobility Gateway

@@ -355,6 +355,11 @@
             A string representing the authentication token for the Comcast API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ComcastAPI.Enabled">
+            <summary>
+            Determines if the API outbound requests are Enabled, defaults to true.
+            </summary>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.VerizonAPIConfig">
             <summary>
             Gets or sets the configuration for the Verizon API.
@@ -412,6 +417,11 @@
             <value>
             A string representing the authType for the Verizon API.
             </value>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.VerizonAPI.Enabled">
+            <summary>
+            Determines if the API outbound requests are Enabled, defaults to true.
+            </summary>
         </member>
         <member name="P:Domain.Configuration.ServerConfiguration.TelusAPIConfig">
             <summary>
@@ -532,6 +542,11 @@
         <member name="P:Domain.Configuration.ServerConfiguration.ATTV2API.Source">
             <summary>
             Source used in the request for Company/Application Tracking
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ATTV2API.Enabled">
+            <summary>
+            Determines if the API outbound requests are enabled
             </summary>
         </member>
         <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPIConfig">
@@ -677,6 +692,11 @@
             A string representing the grant type for the Lumen API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.LumenAPI.Enabled">
+            <summary>
+            Determines if the outbound API requests are enabled
+            </summary>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.FrontierAPIConfig">
             <summary>
             Gets or sets the configuration for the Frontier API.
@@ -714,6 +734,11 @@
             A string representing the certificate name for the Frontier API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.FrontierAPI.Enabled">
+            <summary>
+            Determines if the API outbound requests are enabled
+            </summary>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.WindstreamAPIConfig">
             <summary>
             Gets or sets the configuration for the Windstream API.
@@ -750,6 +775,11 @@
             <value>
             A string representing the client password for the Windstream API.
             </value>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.WindstreamAPI.Enabled">
+            <summary>
+            Determines if the API outbound requests are enabled
+            </summary>
         </member>
         <member name="P:Domain.Configuration.ServerConfiguration.MobilityGatewayConfig">
             <summary>
