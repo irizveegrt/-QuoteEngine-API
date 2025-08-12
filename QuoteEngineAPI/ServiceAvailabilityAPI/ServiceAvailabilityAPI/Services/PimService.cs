@@ -14847,9 +14847,7 @@ namespace ServiceAvailabilityAPI.Services
                                             ProductGroup = "N/A",
                                             AccessType = "M2M/Iot",
                                             ProductDesc = "Data",
-                                            ProductDetail1 = "Static IP",
-                                            ProductCodeDesc = "T-Mobile Static IP",
-                                            VendorName = "TMOBILE"
+                                            ProductDetail1 = "Static IP"
                                         }
                                     );
                                 } 
