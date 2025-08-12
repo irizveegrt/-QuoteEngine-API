@@ -9,19 +9,26 @@ import { Observable } from 'rxjs';
 @Injectable()
 export class HttpRequestInterceptor implements HttpInterceptor {
 
-constructor(
-    @Inject('BASE_API_URL') private baseUrl: string) {
-}
+  constructor(
+    @Inject('BASE_API_URL') private baseUrl: string,
+    @Inject('SERVICE_API_URL') private serviceUrl: string
+  )
+  { }
 
-  intercept(req: HttpRequest<any>, next: HttpHandler):
-    Observable<HttpEvent<any>> {
-    
-      // console.log("interceptor: " + req.url);
+  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    if (req.url.includes("/serviceapi")) {
+      req = req.clone({
+        withCredentials: true,
+        url: `${this.serviceUrl}${req.url}`
+      }); 
+    }
+    else {
       req = req.clone({
         withCredentials: true,
         url: `${this.baseUrl}${req.url}`
-      });
-      
-      return next.handle(req);
+      }); 
+    }
+
+    return next.handle(req);
   }
 }

@@ -353,7 +353,7 @@ namespace EbondedCarrier.Services
         /// <summary>
         /// Queries Comcast for prequalification status of a location for a given quote request location product ID.
         /// </summary>
-        /// <param name="location">The location object containing address information of the site.</param>
+        /// <param name="standardizedAddress">The location object containing address information of the site.</param>
         /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
         /// <param name="sourceType">Source Type for determing product.</param>
         /// <param name="isCallFromController">Flag to save or not to the DB</param>
@@ -412,6 +412,11 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedComcastResponse))
                 {
+                    if (_config.ComcastAPIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled.");
+                    }
+
                     await _comcastPool.WaitAsync();
                     PrequalifyOrderRequestType comcastRequest = new PrequalifyOrderRequestType();
 
@@ -739,6 +744,11 @@ namespace EbondedCarrier.Services
 
             try
             {
+                if (_config.VerizonAPIConfig.Enabled == false)
+                {
+                    throw new Exception("API is disabled.");
+                }
+
                 //Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(
                     quoteRequestLocationProductId,
@@ -1090,6 +1100,7 @@ namespace EbondedCarrier.Services
         /// Queries Verizon V2 POQ API for a given location and quote request location product ID.
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID associated with the prequalification request.</param>
+        /// <param name="standardizedAddress">The Melissa Data Standardized Address</param>
         /// <param name="isCallFromController">Optional Param for DEVs to Skip certin DB Saves</param>
         /// <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         public async Task<EbondedCarrierResponse> QueryVerizonV2Prequal(
@@ -1147,6 +1158,11 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedVerizonV2Response))
                 {
+                    if (_config.VerizonV2APIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled.");
+                    }
+
                     await _verizonV2Pool.WaitAsync();
                     Verizon.V2PrequalRequest verizonPrequalRequest = new Verizon.V2PrequalRequest();
                     Verizon.V2AddressInput initialAddressRequest;
@@ -2456,6 +2472,11 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedSpectrumResponse))
                 {
+                    if (_config.SpectrumAPIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled.");
+                    }
+
                     await _spectrumPool.WaitAsync();
                     SpectrumRequest = SpectrumRequestMapper(location);
 
@@ -2860,6 +2881,11 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedBrightspeedResponse))
                 {
+                    if (_config.LumenAPIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled.");
+                    }
+
                     await _lumenBrightspeedPool.WaitAsync();
                     //get Access Token
                     AccessToken access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(
@@ -3199,6 +3225,11 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedLumenResponse))
                 {
+                    if (_config.LumenAPIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled.");
+                    }
+
                     await _lumenBrightspeedPool.WaitAsync();
                     AccessToken access_token = await GetLumenToken();
 
@@ -3590,6 +3621,11 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedFrontierResponse))
                 {
+                    if (_config.FrontierAPIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled");
+                    }
+
                     await _frontierPool.WaitAsync();
                     //Map request
                     localserviceporequestLoopqualificationdsl frontierRequest =
@@ -4053,6 +4089,11 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedWindstreamResponse))
                 {
+                    if (_config.WindstreamAPIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled.");
+                    }
+
                     await _windstreamPool.WaitAsync();
                     int retryCount = 0;
                     EbondedCarrierRequest.Windstream.WindstreamRequest WSRequest =
@@ -7281,6 +7322,7 @@ namespace EbondedCarrier.Services
         /// Queries the new ATT V2 Prequal API for the given Quote Location Product ID
         /// </summary>
         /// <param name="quoteLocationProductId">Used to get the address and update the partner response table</param>
+        /// <param name="standardizedAddress">The Melissa Data Standardized Address</param>
         /// <param name="isCallFromController">Disables the SQL Update Calls etc if from Controller for Dev testing - Defaults to False</param>
         /// <returns></returns>
         public async Task<EbondedCarrierResponse> QueryATTV2Prequal(
@@ -7298,6 +7340,8 @@ namespace EbondedCarrier.Services
 
             try
             {
+
+
                 if (!isCallFromController)
                 {
                     await _quoteRepository.UpdateQuoteDetailStatus(
@@ -7334,10 +7378,15 @@ namespace EbondedCarrier.Services
                     _logger.LogInformation(
                         $"AttV2 Cached Response exists for QuoteRequestLocationProductId's location - [{quoteLocationProductId}]."
                     );
-                }      
+                }
 
                 if (string.IsNullOrEmpty(cachedAttV2Response) || isCallFromController)
                 {
+                    if (_config.ATTV2APIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled.");
+                    }
+
                     await _attPool.WaitAsync();
                     var client = new HttpClient();
                     client.DefaultRequestHeaders.Accept.Clear();
