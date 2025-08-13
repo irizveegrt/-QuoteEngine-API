@@ -832,6 +832,157 @@ namespace QuoteEngineMonitor.Repository
 
             return response;
         }
+        public async Task<List<ConnectBaseMappingImport>> BulkUpdateProviderMappings(List<ConnectBaseMappingImport> excelRecords, EmployeeDto QuotingEngineUser)
+        {
+            try
+            {
+                var dbConnectBaseMappingList = (List<ConnectBaseMappingUI>)await GetProviderMappingsFromStoredProc();
+
+                foreach (var excelRecord in excelRecords)
+                {
+                    var dbMappingRecord = dbConnectBaseMappingList.FirstOrDefault(dbRecord => dbRecord.ProviderMappingID == excelRecord.ProviderMappingID);
+                    var mappingToSave = new ConnectBaseMappingEdit();
+
+                    if (HasEmptyRequiredFields(excelRecord, out string errorMsg))
+                    {
+                        excelRecord.Result = errorMsg;
+                        excelRecord.IsSuccessful = false;
+                        continue;
+                    }
+
+                    if (dbMappingRecord == null)
+                    {
+                        mappingToSave.EditMapping = false;
+                    }
+                    else
+                    {                      
+                        if (IsAnythingUpdated(excelRecord, dbMappingRecord))
+                        {
+                            mappingToSave.EditMapping = true; 
+                        }
+                        else
+                        {
+                            excelRecord.Result = "-";
+                            excelRecord.IsSuccessful = true;
+                            continue;
+                        }
+                    }
+
+                    mappingToSave.ProviderMappingID = mappingToSave.EditMapping ? excelRecord.ProviderMappingID : 0;
+                    mappingToSave.ProviderName = excelRecord.ProviderName;
+                    mappingToSave.GraniteProvider = excelRecord.GraniteProvider;
+                    mappingToSave.ProductName = excelRecord.ProductName;
+                    mappingToSave.GraniteProductGroup = excelRecord.GraniteProductGroup;
+                    mappingToSave.GraniteAccessType = excelRecord.GraniteAccessType;
+                    mappingToSave.InactiveDate = DateTime.TryParse(excelRecord.MappingInactiveDate, out var dt) ? dt : null;
+
+                    mappingToSave.UpdatedBy = QuotingEngineUser.Id;
+                    mappingToSave.Notes = excelRecord.Notes;
+
+                    var result = await UpdateProviderMappings(mappingToSave, QuotingEngineUser);
+                    excelRecord.IsSuccessful = result.IsSuccessful;
+                    excelRecord.Result = (string.IsNullOrEmpty(result.ErrorMessage) ? (mappingToSave.EditMapping ? "Mapping Updated successfully." : "Mapping Added successfully.") : ("Error - " + result.ErrorMessage));
+
+                }
+
+                return excelRecords;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occured while importing excel : " +
+                    $"{LoggingUtils.GetCallerName()} (4e2a9c3f-8b7d-4f1e-a2c3-9f6d7e1b0a4f) Exception Info: {ex.Message}");
+                return excelRecords;
+            }
+
+            finally
+            {
+
+            }
+
+        }
+
+        public static bool HasEmptyRequiredFields(ConnectBaseMappingImport excelRecord, out string errorMessage)
+        {
+            var errorMessages = new List<string>();
+
+            try
+            {
+                var missingFields = new List<string>();               
+
+                if (StringHelper.CompareString(excelRecord.ProviderName ?? "", "", StringHelper.ComparisonType.Equals))
+                    missingFields.Add("ProviderName");
+
+                if (StringHelper.CompareString(excelRecord.GraniteProvider ?? "", "", StringHelper.ComparisonType.Equals))
+                    missingFields.Add("GraniteProvider");
+
+                if (StringHelper.CompareString(excelRecord.ProductName ?? "", "", StringHelper.ComparisonType.Equals))
+                    missingFields.Add("ProductName");
+
+                if (StringHelper.CompareString(excelRecord.GraniteProductGroup ?? "", "", StringHelper.ComparisonType.Equals))
+                    missingFields.Add("GraniteProductGroup");
+
+                if (StringHelper.CompareString(excelRecord.GraniteAccessType ?? "", "", StringHelper.ComparisonType.Equals))
+                    missingFields.Add("GraniteAccessType");
+
+                if (missingFields.Any())
+                    errorMessages.Add($"Error - {string.Join(", ", missingFields)} cannot be empty.");
+
+                DateTime parsedDate;
+
+                if (excelRecord.MappingInactiveDate != null)
+                {
+                    if (!DateTime.TryParse(excelRecord.MappingInactiveDate?.ToString(), out parsedDate))
+                        errorMessages.Add("Invalid MappingInActiveDate - please correct it.");
+                }
+
+                errorMessage = string.Join(" ", errorMessages);
+                return errorMessages.Any();
+            }
+
+            catch (Exception ex)
+            {
+                errorMessage = "Error occured during Import processing.";
+                return errorMessage.Any();
+            }
+          
+        }
+
+
+        public static bool IsAnythingUpdated(ConnectBaseMappingImport excelRecord, ConnectBaseMappingUI dbMappingRecord)
+        {
+            DateTime parsedDate;
+            DateTime.TryParse(excelRecord.MappingInactiveDate?.ToString(), out parsedDate);
+
+            bool IsDateEqual(string dateStr, DateTime? referenceDate)
+            {
+                // Both are null or empty — considered equal
+                if (string.IsNullOrWhiteSpace(dateStr) && !referenceDate.HasValue)
+                    return true;
+
+                // One is null/empty, the other is not — not equal
+                if (string.IsNullOrWhiteSpace(dateStr) || !referenceDate.HasValue)
+                    return false;
+
+                // Try parsing the string date
+                if (DateTime.TryParse(dateStr, out var parsedDate))
+                {
+                    // Compare only the date part
+                    return parsedDate.Date == referenceDate.Value.Date;
+                }
+
+                // If parsing fails, treat as not equal
+                return false;
+            }
+
+            return !(
+                StringHelper.CompareString(dbMappingRecord?.ProviderName ?? "", excelRecord.ProviderName ?? "", StringHelper.ComparisonType.Equals) &&
+                StringHelper.CompareString(dbMappingRecord?.GraniteProvider ?? "", excelRecord.GraniteProvider ?? "", StringHelper.ComparisonType.Equals) &&
+                StringHelper.CompareString(dbMappingRecord?.ProductName ?? "", excelRecord.ProductName ?? "", StringHelper.ComparisonType.Equals) &&
+                StringHelper.CompareString(dbMappingRecord?.GraniteProductGroup ?? "", excelRecord.GraniteProductGroup ?? "", StringHelper.ComparisonType.Equals) &&
+                StringHelper.CompareString(dbMappingRecord?.GraniteAccessType ?? "", excelRecord.GraniteAccessType ?? "", StringHelper.ComparisonType.Equals) &&
+                StringHelper.CompareString(dbMappingRecord?.Notes ?? "", excelRecord.Notes ?? "", StringHelper.ComparisonType.Equals) &&
+                IsDateEqual(excelRecord?.MappingInactiveDate, dbMappingRecord?.MappingInactiveDate));            
+        }
 
         public async Task<bool> ClearDatabaseCache()
         {
