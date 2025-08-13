@@ -12,6 +12,9 @@ export interface IConnectBaseMappingList {
   productInactiveDate: string;
   inactiveDate: string;
   ebondedCarrier: boolean;
+  customProducts: string;
+  updatedBy: string;
+  updatedDate: string;
 }
 
 export interface IConnectBaseVendors {
@@ -41,4 +44,9 @@ export interface IConnectBaseProducts {
 export interface ISaveDetails {
   isSuccessful : boolean;
   errorMessage : string;
+}
+
+export interface IConnectBaseMappingImport extends IConnectBaseMappingList {
+  isSuccessful: boolean;
+  result: string;
 }
