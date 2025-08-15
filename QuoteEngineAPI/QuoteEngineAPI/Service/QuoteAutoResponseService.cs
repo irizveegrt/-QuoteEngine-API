@@ -125,7 +125,10 @@ namespace QuoteEngineAPI.Service
         /// <exception cref="Exception">Thrown when an error occurs during the process of checking the quote status and sending a response.</exception>
         public async Task<string> CheckAndSendQuoteResponse(int quoteId, bool isUpdateQuote = false)
         {
-            ITransaction transaction = APM.getTransaction("ResponseService-CheckAndSend", ApiConstants.TypeRequest);
+            ITransaction transaction = APM.getTransaction(
+                "ResponseService-CheckAndSend",
+                ApiConstants.TypeRequest
+            );
             transaction.SetLabel("QE-ID", quoteId);
             transaction.SetLabel("UpdateQuote", isUpdateQuote);
 
@@ -225,10 +228,7 @@ namespace QuoteEngineAPI.Service
 
                         if (quoteDbContext.All(x => string.IsNullOrEmpty(x.CompanyID)))
                         {
-                            transaction.SetLabel(
-                                "Company",
-                                "A3"
-                            );
+                            transaction.SetLabel("Company", "A3");
 
                             var result = await GetQuoteA3Response(quoteId, isUpdateQuote);
                             if (result != null)
@@ -247,7 +247,7 @@ namespace QuoteEngineAPI.Service
                                 APM.endTransaction(transaction);
 
                                 return "SendingtoA3Error";
-                            }                                
+                            }
                         }
                         else
                         {
@@ -259,7 +259,7 @@ namespace QuoteEngineAPI.Service
                                     "Company",
                                     $"{(Shared.StringHelper.CompareString(firstItem.CompanyID, "g360", Shared.StringHelper.ComparisonType.Contains) ? "G360" : firstItem.CompanyID)}"
                                 );
-                            }                            
+                            }
                         }
 
                         #endregion
@@ -488,7 +488,9 @@ namespace QuoteEngineAPI.Service
                     catch (Exception ex)
                     {
                         APM.spanCaptureException(tokenSpan, ex);
-                        _logger.LogError($"A3 Token Failure (e11c2c19-f125-4f5d-9516-0436d511446b): {ex.Message}");
+                        _logger.LogError(
+                            $"A3 Token Failure (e11c2c19-f125-4f5d-9516-0436d511446b): {ex.Message}"
+                        );
                         retryCount++;
                         if (retryCount >= maxRetries)
                         {
@@ -540,8 +542,9 @@ namespace QuoteEngineAPI.Service
             List<A3Output> a3RequestBatch = new();
 
             List<A3Record> _request = new List<A3Record>();
-            foreach (dynamic o in _quoteList)
+            for (var i = 0; i < _quoteList.Count(); i++)
             {
+                var currentElement = _quoteList.ElementAt(i);
                 _request.Add(
                     new A3Record()
                     {
@@ -552,115 +555,189 @@ namespace QuoteEngineAPI.Service
                                 "/services/data/v53.0/sobjects/Quote_Request_Rates__c/a9D0m0000004jC8EAI",
                             referenceId = RandomString(5),
                         },
-                        QuoteLocationOption = o.graniteQuoteLocationProductID.ToString(),
-                        QuoteOptionItem = o.QuoteOptionItem,
-                        QuoteRequestID = o.QuoteRequestID.ToString(),
-                        QuoteRequestStatus = o.QuoteRequestStatus,
-                        ExternalQuoteID = o.ExternalQuoteID.ToString(),
-                        QuoteRequestLocationID = o.QuoteRequestLocationID.ToString(),
-                        StandardizedAddress = o.StandardizedAddress,
-                        StandardizedAddress2 = o.StandardizedAddress2,
-                        StandardizedCity = o.StandardizedCity,
-                        StandardizedState = o.StandardizedState,
-                        StandardizedZip = o.StandardizedZip,
-                        MelissaDataAddressKey = o.MelissaDataAddressKey,
-                        GraniteQuoteLocationProductID = o.graniteQuoteLocationProductID.ToString(),
-                        QuoteRequestLocationProductId = o.QuoteRequestLocationProductId.ToString(),
-                        QuoteRecordStatus = o.QuoteRecordStatus,
-                        RecordErrorInfo = o.RecordErrorInfo,
-                        ReadFlag = (o.ReadFlag == "t" ? true : false),
-                        CheapestProduct = (o.ReadFlag == "t" ? true : false),
-                        RFQNumber = o.RFQNumber,
+                        QuoteLocationOption =
+                            currentElement.graniteQuoteLocationProductID.ToString(),
+                        QuoteOptionItem = currentElement.QuoteOptionItem,
+                        QuoteRequestID = currentElement.QuoteRequestID.ToString(),
+                        QuoteRequestStatus = currentElement.QuoteRequestStatus,
+                        ExternalQuoteID = currentElement.ExternalQuoteID.ToString(),
+                        QuoteRequestLocationID = currentElement.QuoteRequestLocationID.ToString(),
+                        StandardizedAddress = currentElement.StandardizedAddress,
+                        StandardizedAddress2 = currentElement.StandardizedAddress2,
+                        StandardizedCity = currentElement.StandardizedCity,
+                        StandardizedState = currentElement.StandardizedState,
+                        StandardizedZip = currentElement.StandardizedZip,
+                        MelissaDataAddressKey = currentElement.MelissaDataAddressKey,
+                        GraniteQuoteLocationProductID =
+                            currentElement.graniteQuoteLocationProductID.ToString(),
+                        QuoteRequestLocationProductId =
+                            currentElement.QuoteRequestLocationProductId.ToString(),
+                        QuoteRecordStatus = currentElement.QuoteRecordStatus,
+                        RecordErrorInfo = currentElement.RecordErrorInfo,
+                        ReadFlag = (currentElement.ReadFlag == "t" ? true : false),
+                        CheapestProduct = (currentElement.ReadFlag == "t" ? true : false),
+                        RFQNumber = currentElement.RFQNumber,
                         PimProductPricingID =
-                            o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),
-                        CMSCostItemID = o.CMSCostItemID == null ? null : o.CMSCostItemID.ToString(),
-                        ProductFamily = o.ProductFamily,
-                        ProductType = o.ProductType,
-                        AccessType = o.AccessType,
-                        ProductDesc = o.ProductDesc,
-                        ProductGroup = o.ProductGroup,
-                        VendorName = o.VendorName,
-                        Frequency = o.Frequency,
+                            currentElement.PimProductPricingID == null
+                                ? null
+                                : currentElement.PimProductPricingID.ToString(),
+                        CMSCostItemID =
+                            currentElement.CMSCostItemID == null
+                                ? null
+                                : currentElement.CMSCostItemID.ToString(),
+                        ProductFamily = currentElement.ProductFamily,
+                        ProductType = currentElement.ProductType,
+                        AccessType = currentElement.AccessType,
+                        ProductDesc = currentElement.ProductDesc,
+                        ProductGroup = currentElement.ProductGroup,
+                        VendorName = currentElement.VendorName,
+                        Frequency = currentElement.Frequency,
 
-                        QECost = o.Cost == null ? null : o.Cost.ToString(),
-                        Rate = o.Rate == null ? null : o.Rate.ToString(),
+                        QECost =
+                            currentElement.Cost == null ? null : currentElement.Cost.ToString(),
+                        Rate = currentElement.Rate == null ? null : currentElement.Rate.ToString(),
 
-                        ProductDetail1 = o.ProductDetail1,
-                        ProductDetail2 = o.ProductDetail2,
-                        ProductDetail3 = o.ProductDetail3,
-                        ProductRateType = o.ProductRateType,
+                        ProductDetail1 = currentElement.ProductDetail1,
+                        ProductDetail2 = currentElement.ProductDetail2,
+                        ProductDetail3 = currentElement.ProductDetail3,
+                        ProductRateType = currentElement.ProductRateType,
                         ProductGrouping =
-                            o.ProductGrouping == null ? null : o.ProductGrouping.ToString(),
+                            currentElement.ProductGrouping == null
+                                ? null
+                                : currentElement.ProductGrouping.ToString(),
                         DownloadSpeedInKbps =
-                            o.DownloadSpeedInKbps == null || o.DownloadSpeedInKbps == "N/A"
+                            currentElement.DownloadSpeedInKbps == null
+                            || currentElement.DownloadSpeedInKbps == "N/A"
                                 ? null
-                                : o.DownloadSpeedInKbps.ToString(),
+                                : currentElement.DownloadSpeedInKbps.ToString(),
                         UploadSpeedInKbps =
-                            o.UploadSpeedInKbps == null || o.UploadSpeedInKbps == "N/A"
+                            currentElement.UploadSpeedInKbps == null
+                            || currentElement.UploadSpeedInKbps == "N/A"
                                 ? null
-                                : o.UploadSpeedInKbps.ToString(),
-                        IpQuantity = o.IpQuantity == null ? null : Convert.ToInt32(o.IpQuantity),
-                        ContractTerm = o.ContractTerm,
-                        Market = o.Market,
-                        MCU_Utilities_ID = o.MCU_Utilities_ID?.ToString(),
-                        CMSVendorTerm = o.CMSVendorTerm,
-                        CarrierAddress = o.CarrierAddress,
-                        CarrierCity = o.CarrierCity,
-                        CarrierState = o.CarrierState,
-                        CarrierZip = o.CarrierZip,
-                        BuildingStatus = o.BuildingStatus,
-                        PrequalResults = o.PrequalResults,
-                        PrequalStatus = o.PrequalStatus,
+                                : currentElement.UploadSpeedInKbps.ToString(),
+                        IpQuantity =
+                            currentElement.IpQuantity == null
+                                ? null
+                                : Convert.ToInt32(currentElement.IpQuantity),
+                        ContractTerm = currentElement.ContractTerm,
+                        Market = currentElement.Market,
+                        MCU_Utilities_ID = currentElement.MCU_Utilities_ID?.ToString(),
+                        CMSVendorTerm = currentElement.CMSVendorTerm,
+                        CarrierAddress = currentElement.CarrierAddress,
+                        CarrierCity = currentElement.CarrierCity,
+                        CarrierState = currentElement.CarrierState,
+                        CarrierZip = currentElement.CarrierZip,
+                        BuildingStatus = currentElement.BuildingStatus,
+                        PrequalResults = currentElement.PrequalResults,
+                        PrequalStatus = currentElement.PrequalStatus,
                         PrequalServiceAbilityID =
-                            o.PrequalServiceAbilityID == null
+                            currentElement.PrequalServiceAbilityID == null
                                 ? null
-                                : o.PrequalServiceAbilityID.ToString(),
+                                : currentElement.PrequalServiceAbilityID.ToString(),
 
-                        HouseNumber = o.houseNumber,
-                        HouseNumberSuffix = o.houseNumberSuffix,
-                        StreetPrefix = o.streetPrefix,
-                        StreetName = o.streetName__c,
-                        StreetSuffix = o.streetSuffix,
-                        ThoroughFare = o.Thoroughfare,
-                        UnitType = o.unitType,
-                        UnitValue = o.unitValue,
-                        ElevationType = o.elevationType,
-                        ElevationValue = o.elevationValue,
-                        StructureType = o.structureType,
-                        StructureValue = o.structureValue,
-                        RangeStartNumber = o.rangeStartNumber,
-                        RangeEndNumber = o.rangeEndNumber,
-                        RangeSideType = o.rangeSideType,
+                        HouseNumber = currentElement.houseNumber,
+                        HouseNumberSuffix = currentElement.houseNumberSuffix,
+                        StreetPrefix = currentElement.streetPrefix,
+                        StreetName = currentElement.streetName__c,
+                        StreetSuffix = currentElement.streetSuffix,
+                        ThoroughFare = currentElement.Thoroughfare,
+                        UnitType = currentElement.unitType,
+                        UnitValue = currentElement.unitValue,
+                        ElevationType = currentElement.elevationType,
+                        ElevationValue = currentElement.elevationValue,
+                        StructureType = currentElement.structureType,
+                        StructureValue = currentElement.structureValue,
+                        RangeStartNumber = currentElement.rangeStartNumber,
+                        RangeEndNumber = currentElement.rangeEndNumber,
+                        RangeSideType = currentElement.rangeSideType,
 
-                        AddressHouseNumber = o.AddressHouseNumber,
-                        AddressStreetName = o.AddressStreetName,
-                        AddressStreetSuffix = o.AddressStreetSuffix,
-                        AddressSuite = o.AddressSuite,
-                        AddressSuiteName = o.AddressSuiteName,
-                        AddressSuiteNumber = o.AddressSuiteNumber,
-                        AddressPreDirection = o.AddressPreDirection,
-                        AddressPostDirection = o.AddressPostDirection,
-                        AddressExtras = o.AddressExtras,
-                        AddressValidation = o.AddressValidation,
-                        ErrorCode = o.ErrorCode,
+                        AddressHouseNumber = currentElement.AddressHouseNumber,
+                        AddressStreetName = currentElement.AddressStreetName,
+                        AddressStreetSuffix = currentElement.AddressStreetSuffix,
+                        AddressSuite = currentElement.AddressSuite,
+                        AddressSuiteName = currentElement.AddressSuiteName,
+                        AddressSuiteNumber = currentElement.AddressSuiteNumber,
+                        AddressPreDirection = currentElement.AddressPreDirection,
+                        AddressPostDirection = currentElement.AddressPostDirection,
+                        AddressExtras = currentElement.AddressExtras,
+                        AddressValidation = currentElement.AddressValidation,
+                        ErrorCode = currentElement.ErrorCode,
 
-                        SurchargePercentage = o.SurchargePercentage,
-                        SurchargeValue = o.SurchargeValue,
-                        CarrierMaxDownloadSpeed = isUpdateQuote ? 0 : o.CarrierMaxDownloadSpeed,
-                        CarrierMaxUploadSpeed = isUpdateQuote ? 0 : o.CarrierMaxUploadSpeed,
-                        BuildingName = o.BuildingName,
+                        SurchargePercentage = currentElement.SurchargePercentage,
+                        SurchargeValue = currentElement.SurchargeValue,
+                        CarrierMaxDownloadSpeed = isUpdateQuote
+                            ? 0
+                            : currentElement.CarrierMaxDownloadSpeed,
+                        CarrierMaxUploadSpeed = isUpdateQuote
+                            ? 0
+                            : currentElement.CarrierMaxUploadSpeed,
+                        BuildingName = currentElement.BuildingName,
                     }
                 );
 
                 //Batch by 200
                 if (_request.Count == 200)
                 {
+                    /* Address Batching Together logic
+                    // Check if not at end of quoteList
+                    // If not at end, check next record AND if it is the same address as current.
+                    // Then remove all these from the current request, move them to a temp holding variable
+                    // IE: 200 -> 198. With 2 in holding
+                    // Add 198 to request batches
+                    // Clear request
+                    // Add 2 in holding to newly cleared request and proceed
+                     */
+
+                    List<A3Record> tempRecords = new List<A3Record>();
+                    if (i != _quoteList.Count())
+                    {
+                        try
+                        {
+                            var nextElement = _quoteList.ElementAt(i + 1);
+
+                            if (
+                                nextElement != null
+                                && currentElement.StandardizedAddress == nextElement.StandardizedAddress
+                                && currentElement.StandardizedAddress2 == nextElement.StandardizedAddress2
+                                && currentElement.StandardizedCity == nextElement.StandardizedCity
+                                && currentElement.StandardizedState == nextElement.StandardizedState
+                                && currentElement.StandardizedZip == nextElement.StandardizedZip
+                                && currentElement.MelissaDataAddressKey == nextElement.MelissaDataAddressKey
+                            )
+                            {
+                                tempRecords = _request
+                                    .Where(x =>
+                                        currentElement.StandardizedAddress == x.StandardizedAddress
+                                        && currentElement.StandardizedAddress2 == x.StandardizedAddress2
+                                        && currentElement.StandardizedCity == x.StandardizedCity
+                                        && currentElement.StandardizedState == x.StandardizedState
+                                        && currentElement.StandardizedZip == x.StandardizedZip
+                                        && currentElement.MelissaDataAddressKey == x.MelissaDataAddressKey
+                                    )
+                                    .ToList();
+
+                                _request.RemoveAll(x => tempRecords.Contains(x));
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogWarning(
+                                $"{LoggingUtils.GetCallerName()}: (a369fbae-d34e-4f4c-9aec-1b9979c8e045) No next element to process"
+                            );
+                        }
+                    }
+
                     A3Output a3Request = new A3Output();
                     a3Request.records = _request.ToList();
                     a3RequestBatch.Add(a3Request);
 
                     //clear for next batch
                     _request.Clear();
+
+                    if (tempRecords.Count != 0)
+                    {
+                        _request.AddRange(tempRecords);
+                    }
                 }
             }
 
