@@ -24,7 +24,6 @@ using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using static DomainQE.Models.Shared;
-//using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -14669,7 +14668,7 @@ namespace ServiceAvailabilityAPI.Services
             PimResponse _pimResponse = null;
             var _dataPlan = "";
             ISpan span = APM.getSpan("Edgeboot-PIM", "PIM");
-
+            
             try
             {
                 //Update status: ProductandPricingPending
@@ -14821,6 +14820,58 @@ namespace ServiceAvailabilityAPI.Services
                     );
                 }
 
+                // Optional Services
+                //IE: Noverage - Overage Protection Plan||a9Mbf000000cAxfEAE,Static IP||b9Mbf000000cAxfEAz
+                string[] splitOptionalServices = [];
+
+                if (!string.IsNullOrEmpty(product.OptionalServices))
+                {
+                    splitOptionalServices = product.OptionalServices.Split(",", StringSplitOptions.TrimEntries);
+
+                    if (splitOptionalServices.Length > 0)
+                    {
+                        foreach (string service in splitOptionalServices) 
+                        {
+                            var splitService = service.Split("||", StringSplitOptions.TrimEntries);
+
+                            if (splitService.Length == 2)
+                            {
+                                if (StringHelper.CompareString(splitService[0], "Static IP", StringHelper.ComparisonType.Contains))
+                                {
+                                    _pimSearchList.Add(
+                                        new PimSearch()
+                                        {
+                                            CallerQueryId = $"{product.QuoteRequestLocationProductId}-{splitService[1]}",
+                                            ProductFamily = "Wireless Mobility",
+                                            ProductType = "Feature",
+                                            ProductGroup = "N/A",
+                                            AccessType = "M2M/Iot",
+                                            ProductDesc = "Data",
+                                            ProductDetail1 = "Static IP"
+                                        }
+                                    );
+                                } 
+                                else if (StringHelper.CompareString(splitService[0], "Noverage", StringHelper.ComparisonType.Contains))
+                                {
+                                    _pimSearchList.Add(
+                                        new PimSearch()
+                                        {
+                                            CallerQueryId = $"{product.QuoteRequestLocationProductId}-{splitService[1]}",
+                                            ProductFamily = "Wireless Mobility",
+                                            ProductType = "Feature",
+                                            ProductGroup = "N/A",
+                                            AccessType = "M2M/Iot",
+                                            ProductDesc = "Data",
+                                            ProductDetail1 = "Data Overage",
+                                            ProductCodeDesc = "NOverage - Overage Protection Plan"
+                                        }
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+
                 #endregion
 
                 #region Get RequestID
@@ -14842,6 +14893,14 @@ namespace ServiceAvailabilityAPI.Services
                 if (_pimResponse.status == "success")
                 {
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    pimResponseData.Where(x => StringHelper.CompareString(x.productFamily, "Wireless Mobility", StringHelper.ComparisonType.Contains) && StringHelper.CompareString(x.productType, "Feature", StringHelper.ComparisonType.Contains)).ForEach(v => {
+                        var splitCallerQueryId = v.callerQueryId.Split("-", StringSplitOptions.TrimEntries);
+                        if (splitCallerQueryId.Length == 2)
+                        {
+                            v.externalQuoteLocationProductID = splitCallerQueryId[1];
+                        }
+                    });
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                         RequestDbId,
