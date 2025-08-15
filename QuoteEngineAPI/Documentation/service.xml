@@ -28805,7 +28805,7 @@
             A3AccessType : FE TAIL or GE TAIL
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_WalmartMonthlyService(System.String,System.String,System.Int32,System.String,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_WalmartMonthlyService(System.String,System.String,System.Int32,System.String,System.String,System.Decimal)">
             <summary>
             Generates a PimSearch object with the specified parameters for a monthly service.
             </summary>

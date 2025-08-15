@@ -1002,6 +1002,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 "Fairpoint PRI",
                 "Vexus",
                 "Windstream Fixed Wireless",
+                "Walmart ISP"
             };
 
             if (
