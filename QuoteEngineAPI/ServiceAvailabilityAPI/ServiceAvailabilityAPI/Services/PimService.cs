@@ -12669,41 +12669,43 @@ namespace ServiceAvailabilityAPI.Services
                     #region DataPlan StandBy
                     // ProductDetail1: Individual Connection,  term = MTM datPlan = STANDBY
                     #endregion
-
-                    _pimSearchList.Add(
-                        new PimSearch()
-                        {
-                            CallerQueryId = string.Format(
+                    var dataPlanSearch = new PimSearch()
+                    {
+                        CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 product.QuoteRequestLocationProductId.ToString(),
                                 (++countPimCall)
                             ),
-                            ProductFamily = "Wireless Mobility",
-                            ProductType = "Service",
-                            AccessType = _ProductAccessType,
-                            ProductDesc = "Data",
-                            ProductDetail1 =
+                        ProductFamily = "Wireless Mobility",
+                        ProductType = "Service",
+                        AccessType = _ProductAccessType,
+                        ProductDesc = "Data",
+                        ProductDetail1 =
                                 _MobilityPlan.Contains("Pooled") || _MobilityPlan.Contains("M2M")
                                     ? "Pooled Connection"
                                     : "Individual Connection",
-                            ProductDetail2 = "Monthly Service",
+                        ProductDetail2 = "Monthly Service",
 
-                            DataPlan = _dataPlan,
-                            ContractTerm = _MobilityPlan.Contains(
+                        DataPlan = _dataPlan,
+                        ContractTerm = _MobilityPlan.Contains(
                                 "STANDBY",
                                 StringComparison.InvariantCultureIgnoreCase
                             )
                                 ? "MTM"
-                                : _term,
-                            //sim_Carrier_Name = //Filter in Response
-                            VendorName = StringHelper.CompareString(
-                                product.SimCarrierName,
-                                "Granite Multi Carrier SIM",
-                                StringHelper.ComparisonType.Equals
-                            )
-                                ? product.SimCarrierName
-                                : null,
-                        }
+                                : _term
+                    };
+
+                    if (string.IsNullOrEmpty(product.ProductVendor) && StringHelper.CompareString(product.SimCarrierName, "Granite Multi Carrier SIM", StringHelper.ComparisonType.Equals))
+                    {
+                        dataPlanSearch.VendorName = product.SimCarrierName;
+                    }
+                    else if (!string.IsNullOrEmpty(product.ProductVendor) && !string.IsNullOrEmpty(product.GlobalZone))
+                    {
+                        dataPlanSearch.ProductAlias = product.GlobalZone;
+                    }
+
+                    _pimSearchList.Add(
+                        dataPlanSearch
                     );
                 }
 

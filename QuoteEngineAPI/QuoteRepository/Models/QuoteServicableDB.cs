@@ -313,5 +313,10 @@ namespace DomainQE.Models
         /// Grid Type - Proper or Expansion
         /// </summary>
         public string ProductClass { get; set; }
+
+        /// <summary>
+        /// The Mobility Global Zone, mapped from Country for International Multi Sim
+        /// </summary>
+        public string GlobalZone { get; set; }
     }
 }
