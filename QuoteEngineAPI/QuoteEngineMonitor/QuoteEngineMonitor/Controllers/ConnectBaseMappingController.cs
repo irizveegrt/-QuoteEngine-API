@@ -50,7 +50,7 @@ namespace QuoteEngineMonitor.Controllers
         {
             SaveDetails savedDetails = await _broadbandRepository.UpdateProviderMappings(mappingDetails, ApplicationUser);
 
-            if((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();           
+            if((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();
 
             return savedDetails;
         }
@@ -80,9 +80,19 @@ namespace QuoteEngineMonitor.Controllers
             var updateJob = new ConnectBaseMappingEvent{ RefreshCache = true };
             var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ConnectBaseMappingQueue));
             await provider.Send<ConnectBaseMappingEvent>(updateJob);
-        }   
+        }
 
-        #region Fields      
+        [HttpPost("import")]
+        public async Task<List<ConnectBaseMappingImport>> ImportExcel([FromBody] List<ConnectBaseMappingImport> mappingList)
+        {
+            List<ConnectBaseMappingImport> savedDetails = await _broadbandRepository.BulkUpdateProviderMappings(mappingList, ApplicationUser);
+
+            SendRefreshMessage();
+
+            return mappingList;
+        }
+
+        #region Fields
 
         private readonly BroadbandRepository _broadbandRepository;
         #endregion
