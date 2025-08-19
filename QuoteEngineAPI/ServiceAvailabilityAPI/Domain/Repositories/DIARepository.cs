@@ -1207,7 +1207,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// </remarks>
         public async Task<(
             int,
-            IEnumerable<dynamic> resultSet,
+            List<DIAPimDetails> resultSet,
             List<GraniteDefaultRateAndCost> resultGraniteRateSet
         )> GetServiceabilityResponse(int partnerResponseID)
         {
@@ -1249,14 +1249,14 @@ namespace ServiceAvailabilityAPI.Repositories
                 commandTimeout: 600
             );
 
-            var result1 = results.Read<dynamic>();
+            var result1 = results.Read<DIAPimDetails>();
             var result2 = results.Read<GraniteDefaultRateAndCost>();
-            return results == null ? (0, null, null) : (2, result1, result2.ToList());
+            return results == null ? (0, null, null) : (2, result1.ToList(), result2.ToList());
         }
 
         public async Task<(
             int,
-            IEnumerable<dynamic> resultSet,
+            List<DIAPimDetails> resultSet,
             List<GraniteDefaultRateAndCost> resultGraniteRateSet
         )> GetDIAUpdateDetails(int quoteLocationProductID, string vendor, decimal speedInMbps)
         {
@@ -1309,9 +1309,9 @@ namespace ServiceAvailabilityAPI.Repositories
                 commandTimeout: 600
             );
 
-            var result1 = results.Read<dynamic>();
+            var result1 = results.Read<DIAPimDetails>();
             var result2 = results.Read<GraniteDefaultRateAndCost>();
-            return results == null ? (0, null, null) : (2, result1, result2.ToList());
+            return results == null ? (0, null, null) : (2, result1.ToList(), result2.ToList());
         }
     }
 }

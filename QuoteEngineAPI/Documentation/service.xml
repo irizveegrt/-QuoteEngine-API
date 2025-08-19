@@ -28652,7 +28652,7 @@
             7. Returns the PimResponse object.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA_GetPIMSearchRecord_DIA(System.Collections.Generic.IEnumerable{System.Object},System.Collections.Generic.List{Domain.Model.GraniteDefaultRateAndCost})">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA_GetPIMSearchRecord_DIA(System.Collections.Generic.List{Domain.Model.DIAPimDetails},System.Collections.Generic.List{Domain.Model.GraniteDefaultRateAndCost})">
             <summary>
             Return Search request resultset with addition records and Also return GraniteDefaultRateAndCost to overwrite PartnerResponse cost
             //Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response

@@ -312,7 +312,7 @@ namespace ServiceAvailabilityAPI.Services
             try
             {
                 int count;
-                IEnumerable<dynamic> _searchList = null;
+                List<DIAPimDetails> _searchList = new List<DIAPimDetails>() { };
                 List<GraniteDefaultRateAndCost> graniteDefaultRateAndCostList =
                     new List<GraniteDefaultRateAndCost>();
                 List<PimSearch> _pimSearchList = null;
@@ -411,8 +411,8 @@ namespace ServiceAvailabilityAPI.Services
                                 StringHelper.ComparisonType.Equals
                             )
                             && StringHelper.CompareString(
-                                x.ProductCodeDesc,
-                                "Tenant Access",
+                                x.ProductAlias,
+                                "Tenant Ethernet Access",
                                 StringHelper.ComparisonType.Equals
                             )
                         )
@@ -420,8 +420,8 @@ namespace ServiceAvailabilityAPI.Services
                     {
                         pimResponseData.RemoveAll(x =>
                             StringHelper.CompareString(
-                                x.productCodeDesc,
-                                "TENANT ACCESS",
+                                x.productAlias,
+                                "Tenant Ethernet Access",
                                 StringHelper.ComparisonType.Equals
                             )
                         );
@@ -542,12 +542,13 @@ namespace ServiceAvailabilityAPI.Services
                                 else if (
                                     StringHelper.CompareString(
                                         ProviderName,
-                                        "Walmart Tenant Access",
+                                        "Walmart Access",
                                         StringHelper.ComparisonType.Equals
                                     )
                                 )
                                 {
                                     ipAccessType = "GE TAIL";
+                                    //GraniteAccessType = "GE TAIL";
                                 }
 
                                 var _ipBlockRecord = _multipleRecordsIPBlock
@@ -593,6 +594,16 @@ namespace ServiceAvailabilityAPI.Services
                                     {
                                         walmartISPModem.vendorName = ProviderName;
                                     }
+                                }
+                                else if (StringHelper.CompareString(ProviderName, "Walmart Access", StringHelper.ComparisonType.Equals))
+                                {
+                                    mrc = pimResponseData
+                                    .Where(i =>
+                                        StringHelper.CompareString(i.vendorName, "GRANITE", StringHelper.ComparisonType.Equals)
+                                        && StringHelper.CompareString(i.productDetail1, "MONTHLY SERVICE", StringHelper.ComparisonType.Equals)
+                                        && StringHelper.CompareString(i.accessType, "GE TAIL", StringHelper.ComparisonType.Equals)
+                                        && StringHelper.CompareString(i.productAlias, "Tenant Ethernet Access", StringHelper.ComparisonType.Equals)
+                                    ).FirstOrDefault();
                                 }
                                 else
                                 {
@@ -1008,7 +1019,7 @@ namespace ServiceAvailabilityAPI.Services
             GraniteDefaultRateAndCost,
             List<(string ProviderName, string GraniteAccessType)>
         )> QueryForDIA_GetPIMSearchRecord_DIA(
-            IEnumerable<dynamic> _searchList,
+            List<DIAPimDetails> _searchList,
             List<GraniteDefaultRateAndCost> graniteDefaultRateAndCost
         )
         {
@@ -1110,12 +1121,22 @@ namespace ServiceAvailabilityAPI.Services
                             "Walmart",
                             StringHelper.ComparisonType.Contains
                         )
+                        || StringHelper.CompareString(
+                            item.ProviderName,
+                            "Walmart",
+                            StringHelper.ComparisonType.Contains
+                        )
                     )
                 )
                 {
                     if (
                         StringHelper.CompareString(
                             item.GraniteVendor,
+                            "Walmart",
+                            StringHelper.ComparisonType.Contains
+                        )
+                        || StringHelper.CompareString(
+                            item.ProviderName,
                             "Walmart",
                             StringHelper.ComparisonType.Contains
                         )
@@ -1151,8 +1172,8 @@ namespace ServiceAvailabilityAPI.Services
                         if (
                             StringHelper.CompareString(
                                 item.GraniteVendor,
-                                "Walmart",
-                                StringHelper.ComparisonType.Contains
+                                "Walmart ISP",
+                                StringHelper.ComparisonType.Equals
                             )
                         )
                         {
@@ -5609,18 +5630,7 @@ namespace ServiceAvailabilityAPI.Services
             )
             {
                 monthlyRecord.AccessType = "FE";
-                monthlyRecord.ProductAlias = "Walmart DIA";
-                if (
-                    StringHelper.CompareString(
-                        productType,
-                        "DIA",
-                        StringHelper.ComparisonType.Equals
-                    )
-                )
-                {
-                    monthlyRecord.DownloadSpeedInKbps = speed;
-                    monthlyRecord.UploadSpeedInKbps = speed;
-                }
+                monthlyRecord.ProductAlias = "Walmart DIA";                
             }
             else if (
                 StringHelper.CompareString(
@@ -5652,6 +5662,18 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     monthlyRecord.ProductAlias = "Tenant Ethernet Access";
                 }
+            }
+
+            if (
+                    StringHelper.CompareString(
+                        productType,
+                        "DIA",
+                        StringHelper.ComparisonType.Equals
+                    )
+                )
+            {
+                monthlyRecord.DownloadSpeedInKbps = speed;
+                monthlyRecord.UploadSpeedInKbps = speed;
             }
 
             return monthlyRecord;

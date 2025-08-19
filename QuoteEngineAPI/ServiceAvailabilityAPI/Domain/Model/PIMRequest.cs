@@ -157,26 +157,5 @@ namespace Domain.Model
         /// The fixed property of the product.
         /// </summary>
         public string Fixed { get; set; }
-    }
-
-    /// <summary>
-    /// The GraniteDefaultRateAndCost class represents the default rate and cost for a product in the Granite system.
-    /// </summary>
-    public class GraniteDefaultRateAndCost
-    {
-        /// <summary>
-        /// The IP block of the product.
-        /// </summary>
-        public string IPBlock { get; set; }
-
-        /// <summary>
-        /// The rate of the product.
-        /// </summary>
-        public decimal? Rate { get; set; }
-
-        /// <summary>
-        /// The cost of the product.
-        /// </summary>
-        public decimal? Cost { get; set; }
-    }
+    }    
 }
