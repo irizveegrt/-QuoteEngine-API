@@ -24,7 +24,6 @@ using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using static DomainQE.Models.Shared;
-//using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -12670,41 +12669,43 @@ namespace ServiceAvailabilityAPI.Services
                     #region DataPlan StandBy
                     // ProductDetail1: Individual Connection,  term = MTM datPlan = STANDBY
                     #endregion
-
-                    _pimSearchList.Add(
-                        new PimSearch()
-                        {
-                            CallerQueryId = string.Format(
+                    var dataPlanSearch = new PimSearch()
+                    {
+                        CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 product.QuoteRequestLocationProductId.ToString(),
                                 (++countPimCall)
                             ),
-                            ProductFamily = "Wireless Mobility",
-                            ProductType = "Service",
-                            AccessType = _ProductAccessType,
-                            ProductDesc = "Data",
-                            ProductDetail1 =
+                        ProductFamily = "Wireless Mobility",
+                        ProductType = "Service",
+                        AccessType = _ProductAccessType,
+                        ProductDesc = "Data",
+                        ProductDetail1 =
                                 _MobilityPlan.Contains("Pooled") || _MobilityPlan.Contains("M2M")
                                     ? "Pooled Connection"
                                     : "Individual Connection",
-                            ProductDetail2 = "Monthly Service",
+                        ProductDetail2 = "Monthly Service",
 
-                            DataPlan = _dataPlan,
-                            ContractTerm = _MobilityPlan.Contains(
+                        DataPlan = _dataPlan,
+                        ContractTerm = _MobilityPlan.Contains(
                                 "STANDBY",
                                 StringComparison.InvariantCultureIgnoreCase
                             )
                                 ? "MTM"
-                                : _term,
-                            //sim_Carrier_Name = //Filter in Response
-                            VendorName = StringHelper.CompareString(
-                                product.SimCarrierName,
-                                "Granite Multi Carrier SIM",
-                                StringHelper.ComparisonType.Equals
-                            )
-                                ? product.SimCarrierName
-                                : null,
-                        }
+                                : _term
+                    };
+
+                    if (string.IsNullOrEmpty(product.ProductVendor) && StringHelper.CompareString(product.SimCarrierName, "Granite Multi Carrier SIM", StringHelper.ComparisonType.Equals))
+                    {
+                        dataPlanSearch.VendorName = product.SimCarrierName;
+                    }
+                    else if (!string.IsNullOrEmpty(product.ProductVendor) && !string.IsNullOrEmpty(product.GlobalZone))
+                    {
+                        dataPlanSearch.ProductAlias = product.GlobalZone;
+                    }
+
+                    _pimSearchList.Add(
+                        dataPlanSearch
                     );
                 }
 
@@ -14669,7 +14670,7 @@ namespace ServiceAvailabilityAPI.Services
             PimResponse _pimResponse = null;
             var _dataPlan = "";
             ISpan span = APM.getSpan("Edgeboot-PIM", "PIM");
-
+            
             try
             {
                 //Update status: ProductandPricingPending
@@ -14821,6 +14822,58 @@ namespace ServiceAvailabilityAPI.Services
                     );
                 }
 
+                // Optional Services
+                //IE: Noverage - Overage Protection Plan||a9Mbf000000cAxfEAE,Static IP||b9Mbf000000cAxfEAz
+                string[] splitOptionalServices = [];
+
+                if (!string.IsNullOrEmpty(product.OptionalServices))
+                {
+                    splitOptionalServices = product.OptionalServices.Split(",", StringSplitOptions.TrimEntries);
+
+                    if (splitOptionalServices.Length > 0)
+                    {
+                        foreach (string service in splitOptionalServices) 
+                        {
+                            var splitService = service.Split("||", StringSplitOptions.TrimEntries);
+
+                            if (splitService.Length == 2)
+                            {
+                                if (StringHelper.CompareString(splitService[0], "Static IP", StringHelper.ComparisonType.Contains))
+                                {
+                                    _pimSearchList.Add(
+                                        new PimSearch()
+                                        {
+                                            CallerQueryId = $"{product.QuoteRequestLocationProductId}-{splitService[1]}",
+                                            ProductFamily = "Wireless Mobility",
+                                            ProductType = "Feature",
+                                            ProductGroup = "N/A",
+                                            AccessType = "M2M/Iot",
+                                            ProductDesc = "Data",
+                                            ProductDetail1 = "Static IP"
+                                        }
+                                    );
+                                } 
+                                else if (StringHelper.CompareString(splitService[0], "Noverage", StringHelper.ComparisonType.Contains))
+                                {
+                                    _pimSearchList.Add(
+                                        new PimSearch()
+                                        {
+                                            CallerQueryId = $"{product.QuoteRequestLocationProductId}-{splitService[1]}",
+                                            ProductFamily = "Wireless Mobility",
+                                            ProductType = "Feature",
+                                            ProductGroup = "N/A",
+                                            AccessType = "M2M/Iot",
+                                            ProductDesc = "Data",
+                                            ProductDetail1 = "Data Overage",
+                                            ProductCodeDesc = "NOverage - Overage Protection Plan"
+                                        }
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+
                 #endregion
 
                 #region Get RequestID
@@ -14842,6 +14895,14 @@ namespace ServiceAvailabilityAPI.Services
                 if (_pimResponse.status == "success")
                 {
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    pimResponseData.Where(x => StringHelper.CompareString(x.productFamily, "Wireless Mobility", StringHelper.ComparisonType.Contains) && StringHelper.CompareString(x.productType, "Feature", StringHelper.ComparisonType.Contains)).ForEach(v => {
+                        var splitCallerQueryId = v.callerQueryId.Split("-", StringSplitOptions.TrimEntries);
+                        if (splitCallerQueryId.Length == 2)
+                        {
+                            v.externalQuoteLocationProductID = splitCallerQueryId[1];
+                        }
+                    });
 
                     int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
                         RequestDbId,

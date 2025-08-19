@@ -53,6 +53,6 @@
 .mat-column-productName { min-width:140px; text-align:left; padding-right: 10px;}
 .mat-column-notes { padding-right: 10px;}
 
-.green-button {
-  background-color: #207345;
+.blue-button {
+  background-color: #0056b3;
 }
