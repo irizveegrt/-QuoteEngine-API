@@ -189,7 +189,7 @@ namespace NetworkIntelligence.Services
 
                         var currentCache = redis.GetDatabase(db);
                         DateTime currentDateTime = DateTime.Now;
-                        var expireTimeSpan = currentDateTime.AddDays(7) - currentDateTime;
+                        var expireTimeSpan = currentDateTime.AddDays(90) - currentDateTime;
 
                         currentCache.StringSet(
                             redisModel.GetAddressHaskKey(location),
