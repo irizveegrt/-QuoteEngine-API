@@ -479,6 +479,8 @@ namespace ServiceAvailabilityAPI.Services
                     #region Response Filter - DIA
                     if (productType == "DIA")
                     {
+                        List<PimProduct> _multipleRecordsIPBlock = new List<PimProduct>() { };
+
                         if (isWalmartISP)
                         {
                             pimResponseData.RemoveAll(r =>
@@ -496,27 +498,49 @@ namespace ServiceAvailabilityAPI.Services
                                 && StringHelper.CompareString(r.callerQueryId, walmartCallerId, StringHelper.ComparisonType.Contains)
                                 && r.ipQuantity > 5
                             );
-                        }
-                        //1. Find IP Block  : ProductAlias should be N/A[null]
-                        var _multipleRecordsIPBlock = pimResponseData
+
+                            _multipleRecordsIPBlock = pimResponseData
                             .Where(r =>
-                                !string.IsNullOrEmpty(r.productType)
-                                && !string.IsNullOrEmpty(r.productAlias)
-                                && r.productType.ToUpper() == "FEATURE"
-                                && r.productDetail2 == "IP BLOCK"
-                                && r.productAlias == "N/A"
+                                StringHelper.CompareString(r.productType, "FEATURE", StringHelper.ComparisonType.Equals)
+                                && StringHelper.CompareString(r.productDetail2, "IP BLOCK", StringHelper.ComparisonType.Equals)
+                                && 
+                                (
+                                    StringHelper.CompareString(r.productAlias, "N/A", StringHelper.ComparisonType.Equals)
+                                    || StringHelper.CompareString(r.productAlias, "Walmart DIA", StringHelper.ComparisonType.Equals)
+                                )
                                 && r.hasErrors == false
                             )
                             .ToList();
-                        //First Remove irrelevant records
-                        pimResponseData.RemoveAll(s =>
-                            !string.IsNullOrEmpty(s.productType)
-                            && !string.IsNullOrEmpty(s.productAlias)
-                            && s.productType.ToUpper() == "FEATURE"
-                            && s.productDetail2 == "IP BLOCK"
-                            && s.hasErrors == false
-                            && s.productAlias != "N/A"
-                        );
+
+                            //First Remove irrelevant records
+                            pimResponseData.RemoveAll(s =>
+                                StringHelper.CompareString(s.productType, "FEATURE", StringHelper.ComparisonType.Equals)
+                                && StringHelper.CompareString(s.productDetail2, "IP BLOCK", StringHelper.ComparisonType.Equals)
+                                && !StringHelper.CompareString(s.productAlias, "N/A", StringHelper.ComparisonType.Equals)
+                                && !StringHelper.CompareString(s.productAlias, "Walmart DIA", StringHelper.ComparisonType.Equals)
+                                && s.hasErrors == false
+                            );
+                        }
+                        else
+                        {
+                            //1. Find IP Block  : ProductAlias should be N/A[null]
+                            _multipleRecordsIPBlock = pimResponseData
+                            .Where(r =>
+                                StringHelper.CompareString(r.productType, "FEATURE", StringHelper.ComparisonType.Equals)
+                                && StringHelper.CompareString(r.productDetail2, "IP BLOCK", StringHelper.ComparisonType.Equals)
+                                && StringHelper.CompareString(r.productAlias, "N/A", StringHelper.ComparisonType.Equals)
+                                && r.hasErrors == false
+                            )
+                            .ToList();
+
+                            //First Remove irrelevant records
+                            pimResponseData.RemoveAll(s =>
+                                StringHelper.CompareString(s.productType, "FEATURE", StringHelper.ComparisonType.Equals)
+                                && StringHelper.CompareString(s.productDetail2, "IP BLOCK", StringHelper.ComparisonType.Equals)
+                                && !StringHelper.CompareString(s.productAlias, "N/A", StringHelper.ComparisonType.Equals)
+                                && s.hasErrors == false
+                            );
+                        }
 
                         //Granite Grid: Find IP Block IPQuantity - lower than or equal
                         int? A3ipQuantity = _searchList.FirstOrDefault().A3IpQuantity;
@@ -546,21 +570,33 @@ namespace ServiceAvailabilityAPI.Services
                             )
                             {
                                 ipAccessType = "GE TAIL";
-                                //GraniteAccessType = "GE TAIL";
                             }
+                            PimProduct _ipBlockRecord = null;
 
-                            var _ipBlockRecord = _multipleRecordsIPBlock
+                            if (StringHelper.CompareString(ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals))
+                            {
+                                _ipBlockRecord = _multipleRecordsIPBlock
                                 .Where(i =>
-                                    i.vendorName.ToUpper() == "GRANITE"
+                                    StringHelper.CompareString(i.callerQueryId, walmartCallerId, StringHelper.ComparisonType.Contains)
+                                    && StringHelper.CompareString(i.vendorName, "GRANITE", StringHelper.ComparisonType.Equals)
+                                    && StringHelper.CompareString(i.accessType, ipAccessType, StringHelper.ComparisonType.Equals)
+                                    && StringHelper.CompareString(i.productAlias, "Walmart DIA", StringHelper.ComparisonType.Equals)
                                     && i.ipQuantity <= A3ipQuantity
-                                    && !string.IsNullOrEmpty(i.accessType)
-                                    && i.accessType.Equals(
-                                        ipAccessType,
-                                        StringComparison.InvariantCultureIgnoreCase
-                                    )
                                 )
                                 .OrderByDescending(or => or.ipQuantity)
                                 .FirstOrDefault();
+                            }
+                            else
+                            {
+                                _ipBlockRecord = _multipleRecordsIPBlock
+                                .Where(i =>
+                                    StringHelper.CompareString(i.vendorName, "GRANITE", StringHelper.ComparisonType.Equals)
+                                    && StringHelper.CompareString(i.accessType, ipAccessType, StringHelper.ComparisonType.Equals)
+                                    && i.ipQuantity <= A3ipQuantity
+                                )
+                                .OrderByDescending(or => or.ipQuantity)
+                                .FirstOrDefault();
+                            }
 
                             if (_ipBlockRecord != null)
                             {
@@ -1064,8 +1100,9 @@ namespace ServiceAvailabilityAPI.Services
                     && !StringHelper.CompareString(item.GraniteVendor, "Granite", StringHelper.ComparisonType.Equals)
                     && !StringHelper.CompareString(item.GraniteVendor, "Walmart ISP", StringHelper.ComparisonType.Equals)
                     && !StringHelper.CompareString(item.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals)
-                ) //NRC Installation
+                ) 
                 {
+                    // Default DIA NRC Installation
                     listPimSearch.Add(
                         new PimSearch()
                         {
@@ -1089,8 +1126,9 @@ namespace ServiceAvailabilityAPI.Services
                     && StringHelper.CompareString(item.GraniteVendor, "Granite", StringHelper.ComparisonType.Equals)
                     && !StringHelper.CompareString(item.GraniteVendor, "Walmart ISP", StringHelper.ComparisonType.Equals)
                     && !StringHelper.CompareString(item.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals)                    
-                ) //NRC Installation
+                ) 
                 {
+                    // Granite Grid NRC Installation
                     listPimSearch.Add(
                         GetPIMSearchRecord_GridActivation(
                             item.PartnerResponseLocationProductID.ToString(),
@@ -1139,6 +1177,7 @@ namespace ServiceAvailabilityAPI.Services
                         )
                     )
                     {
+                        // Walmart ISP || Access Flow
                         listPimSearch.Add(
                             GetPIMSearchRecord_WalmartMonthlyService(
                                 item.PartnerResponseLocationProductID.ToString(),
@@ -1149,23 +1188,24 @@ namespace ServiceAvailabilityAPI.Services
                                 speed: Convert.ToDecimal(item.GraniteSpeed)
                             )
                         );
-
+                        PimSearch ipSearch = null;
                         if (StringHelper.CompareString(item.IpType, "Static", StringHelper.ComparisonType.Equals))
                         {
-                            listPimSearch.Add(
-                                GetPIMSearchRecord_GridIPBlock(
-                                    item.PartnerResponseLocationProductID.ToString(),
-                                    string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                    StringHelper.CompareString(
-                                        item.GraniteVendor,
-                                        "Walmart ISP",
-                                        StringHelper.ComparisonType.Equals
-                                    )
-                                        ? "N/A"
-                                        : "GE TAIL",
-                                    "STATIC",
-                                    countPimCallId: ++countMrc
+                            ipSearch = GetPIMSearchRecord_GridIPBlock(
+                                item.PartnerResponseLocationProductID.ToString(),
+                                string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
+                                StringHelper.CompareString(
+                                    item.GraniteVendor,
+                                    "Walmart ISP",
+                                    StringHelper.ComparisonType.Equals
                                 )
+                                    ? "N/A"
+                                    : "GE TAIL",
+                                "STATIC",
+                                countPimCallId: ++countMrc
+                            );
+                            listPimSearch.Add(
+                                ipSearch
                             );
                         }                        
 
@@ -1191,102 +1231,27 @@ namespace ServiceAvailabilityAPI.Services
                                     ProductCode = "GFLEX-EPIK-4P-LTE",
                                 }
                             );
+
+                            if (ipSearch != null)
+                            {
+                                ipSearch.ProductAlias = "Walmart DIA";
+                            }
                         }
                     }
                     else
                     {
+                        // Granite Grid
                         //1.Circuit
                         listPimSearch.Add(
                             GetPIMSearchRecord_GridMonthlyService(
                                 item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                _A3AccessType: (
-                                    (
-                                        !string.IsNullOrEmpty(item.ProviderName)
-                                        && item.ProviderName.Equals(
-                                            "Walmart Tenant Access",
-                                            StringComparison.InvariantCultureIgnoreCase
-                                        )
-                                    )
-                                    || (
-                                        !string.IsNullOrEmpty(item.GraniteVendor)
-                                        && item.GraniteVendor.Equals(
-                                            "Walmart Tenant Access",
-                                            StringComparison.InvariantCultureIgnoreCase
-                                        )
-                                    )
-                                )
-                                    ? "GE TAIL"
-                                    : item.GraniteAccessType.ToString(),
+                                _A3AccessType: item.GraniteAccessType.ToString(),
                                 _A3DownSpeedInKbps: Convert.ToDecimal(item.GraniteSpeed), // : is in Kbps
                                 _A3UpSpeedInKbps: null,
-                                countPimCallId: ++countMrc,
-                                providerName: (
-                                    (
-                                        !string.IsNullOrEmpty(item.ProviderName)
-                                        && item.ProviderName.Equals(
-                                            "Walmart Tenant Access",
-                                            StringComparison.InvariantCultureIgnoreCase
-                                        )
-                                    )
-                                    || (
-                                        !string.IsNullOrEmpty(item.GraniteVendor)
-                                        && item.GraniteVendor.Equals(
-                                            "Walmart Tenant Access",
-                                            StringComparison.InvariantCultureIgnoreCase
-                                        )
-                                    )
-                                )
-                                    ? "Walmart Tenant Access"
-                                    : "",
-                                productAlias: (
-                                    (
-                                        !string.IsNullOrEmpty(item.ProviderName)
-                                        && item.ProviderName.Equals(
-                                            "Walmart Tenant Access",
-                                            StringComparison.InvariantCultureIgnoreCase
-                                        )
-                                    )
-                                    || (
-                                        !string.IsNullOrEmpty(item.GraniteVendor)
-                                        && item.GraniteVendor.Equals(
-                                            "Walmart Tenant Access",
-                                            StringComparison.InvariantCultureIgnoreCase
-                                        )
-                                    )
-                                )
-                                    ? "Tenant Ethernet Access"
-                                    : ""
+                                countPimCallId: ++countMrc
                             )
-                        );
-
-                        string ipAccessType = string.Empty;
-
-                        if (
-                            StringHelper.CompareString(
-                                item.ProviderName,
-                                "Granite Grid",
-                                StringHelper.ComparisonType.Equals
-                            )
-                        )
-                        {
-                            ipAccessType = item.GraniteAccessType;
-                        }
-                        else if (
-                            StringHelper.CompareString(
-                                item.ProviderName,
-                                "Walmart Tenant Access",
-                                StringHelper.ComparisonType.Equals
-                            )
-                            || StringHelper.CompareString(
-                                item.GraniteVendor,
-                                "Walmart Tenant Access",
-                                StringHelper.ComparisonType.Equals
-                            )
-                        )
-                        {
-                            ipAccessType = "GE TAIL";
-                        }
+                        );                      
 
                         //2.IP Block
                         if (StringHelper.CompareString(item.IpType, "Static", StringHelper.ComparisonType.Equals))
@@ -1295,7 +1260,7 @@ namespace ServiceAvailabilityAPI.Services
                                 GetPIMSearchRecord_GridIPBlock(
                                     item.PartnerResponseLocationProductID.ToString(),
                                     _A3Term: string.Concat(Convert.ToInt32(item.TermMonth) / 12, " YR"),
-                                    _A3AccessType: ipAccessType,
+                                    _A3AccessType: item.GraniteAccessType,
                                     _IPType: "STATIC",
                                     countPimCallId: ++countMrc
                                 )
@@ -1305,6 +1270,7 @@ namespace ServiceAvailabilityAPI.Services
                 }
                 else if (item.AmountType == "MRC")
                 {
+                    // Default DIA Flow
                     //1.Circuit
                     listPimSearch.Add(
                         new PimSearch()
