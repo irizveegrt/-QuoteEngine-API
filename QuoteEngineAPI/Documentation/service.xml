@@ -35157,6 +35157,11 @@
             5. Finding the preferred product based on the given quote request location product ID.
             </remarks>
         </member>
+        <member name="F:NetworkIntelligence.Services.NetworkIntelligenceService.redisConfig">
+            <summary>
+            The configuration to connect to Redis
+            </summary>
+        </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.#ctor(Microsoft.Extensions.Logging.ILogger{NetworkIntelligence.Services.NetworkIntelligenceService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CarriersService)">
             <summary>
             Initializes a new instance of the <see cref="T:NetworkIntelligence.Services.NetworkIntelligenceService"/> class.
@@ -35171,6 +35176,22 @@
             <remarks>
             This constructor is used to initialize the NetworkIntelligenceService with necessary dependencies.
             </remarks>
+        </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.RedisGetConnectBaseResponse(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
+            <summary>
+            Gets the Connect Base API Response: Network Intelligence or Building Silver
+            </summary>
+            <param name="location">The address location</param>
+            <param name="db">10 = Network Intelligence, 11 = Building Silver</param>
+            <returns></returns>
+        </member>
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.RedisSaveConnectBaseResponse(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.String,System.Int32)">
+            <summary>
+            Saves the Connect Base API Response to Redis
+            </summary>
+            <param name="location">The address location</param>
+            <param name="cbAPIResponse">The JSON API response in string format</param>
+            <param name="db">10 = Network Intelligence, 11 = Building Silver</param>
         </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.PendingNetworkIntelligence(System.Collections.Generic.List{System.Int32})">
             <summary>
