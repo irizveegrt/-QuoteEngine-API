@@ -2677,20 +2677,30 @@ namespace ServiceAvailabilityAPI.Services
                                 )
                             );
                         }
-
+                        PimSearch ipSearch = null;
                         //3.IP Block
-                        listPimSearch.Add(
-                            GetPIMSearchRecord_GridIPBlock(
+                        if (StringHelper.CompareString(item.IpType, "STATIC", StringHelper.ComparisonType.Equals) && item.A3IpQuantity >= 1)
+                        {
+                            ipSearch = GetPIMSearchRecord_GridIPBlock(
                                 item.PartnerResponseLocationProductID.ToString(),
                                 _A3Term: _term,
                                 _A3AccessType: isWalmartISP ? "N/A" : "GE TAIL",
                                 _IPType: item.IpType,
                                 countPimCallId: ++countPimCall
-                            )
-                        );
+                            );
+
+                            listPimSearch.Add(
+                                ipSearch
+                            );
+                        }
 
                         if (isWalmartISP)
                         {
+                            if (ipSearch != null)
+                            {
+                                ipSearch.ProductAlias = "Walmart DIA";
+                            }                            
+
                             listPimSearch.Add(
                                 new PimSearch
                                 {
@@ -2757,7 +2767,7 @@ namespace ServiceAvailabilityAPI.Services
                     );
 
                     //2. BB IP Block
-                    if (item.A3IpQuantity >= 1 && item.IpType.ToUpper().Equals("STATIC"))
+                    if (StringHelper.CompareString(item.IpType, "STATIC", StringHelper.ComparisonType.Equals) && item.A3IpQuantity >= 1)
                     {
                         if (itemGrtVendor.Equals("GRANITE RURAL BROADBAND"))
                         {
@@ -3429,13 +3439,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     List<PimProduct> pimResponseData = pimResponse.data.ToList();
 
-                    if (
-                        StringHelper.CompareString(
-                            connectedResponse.ProviderName,
-                            "Walmart ISP",
-                            StringHelper.ComparisonType.Equals
-                        )
-                    )
+                    if (StringHelper.CompareString(connectedResponse.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals))
                     {
                         pimResponseData
                             .Where(r => r.hasErrors == false)
@@ -3966,8 +3970,14 @@ namespace ServiceAvailabilityAPI.Services
                             }
 
                             if (
-                                _CarrierMaxDownloadSpeedInKbps < A3DownloadSpeedInKbps
-                                && _CarrierMaxDownloadSpeedInKbps < A3DownloadSpeedInKbps
+                                (
+                                    _CarrierMaxDownloadSpeedInKbps < A3DownloadSpeedInKbps
+                                )
+                                ||
+                                (
+                                    _CarrierMaxDownloadSpeedInKbps == 9999999999
+                                    && _CarrierMaxUploadSpeedInKbps == 9999999999
+                                )
                             )
                             {
                                 _multipleRecords = _multipleRecords
@@ -4068,21 +4078,6 @@ namespace ServiceAvailabilityAPI.Services
                     );
 
                     //2. Find IP Block IPQuantity - lower than or equal
-                    if (
-                        StringHelper.CompareString(
-                            connectedResponse.ProviderName,
-                            "Walmart ISP",
-                            StringHelper.ComparisonType.Equals
-                        )
-                    )
-                    {
-                        pimResponseData.RemoveAll(r =>
-                            !string.IsNullOrEmpty(r.productType)
-                            && r.productType.ToUpper() == "FEATURE"
-                            && r.productDetail2 == "IP BLOCK"
-                            && r.ipQuantity > 5
-                        );
-                    }
                     var _multipleRecordsIPqty = pimResponseData
                         .Where(r =>
                             !string.IsNullOrEmpty(r.productType)
@@ -6067,14 +6062,21 @@ namespace ServiceAvailabilityAPI.Services
                             )
                         )
                         {
+                            PimSearch walmartIpSearch = GetPIMSearchRecord_GridIPBlock(
+                                item.PartnerResponseLocationProductID.ToString(),
+                                _A3Term: _term,
+                                _A3AccessType: isWalmartISP ? "N/A" : item.GraniteAccessType,
+                                _IPType: item.IpType.ToUpper(),
+                                countPimCallId: ++countPimCall
+                            );
+
+                            if (isWalmartISP)
+                            {
+                                walmartIpSearch.ProductAlias = "Walmart DIA";
+                            }                            
+
                             listPimSearch.Add(
-                                GetPIMSearchRecord_GridIPBlock(
-                                    item.PartnerResponseLocationProductID.ToString(),
-                                    _A3Term: _term,
-                                    _A3AccessType: isWalmartISP ? "N/A" : item.GraniteAccessType,
-                                    _IPType: item.IpType.ToUpper(),
-                                    countPimCallId: ++countPimCall
-                                )
+                                walmartIpSearch
                             );
                         }
                     }
@@ -6408,7 +6410,7 @@ namespace ServiceAvailabilityAPI.Services
                         )
                     );
 
-                    //1. Find Right min speed - MRC For Grid Expansion Only
+                    //1. Find Right min speed - MRC For Grid Expansion & Walmart DIA
                     if (
                         _pimSearchList.Any(x =>
                             StringHelper.CompareString(
@@ -6537,29 +6539,6 @@ namespace ServiceAvailabilityAPI.Services
                     }
 
                     //2. Find IP Block IPQuantity - lower than or equal
-                    if (
-                        StringHelper.CompareString(
-                            connectedResponse.ProviderName,
-                            "Walmart ISP",
-                            StringHelper.ComparisonType.Equals
-                        )
-                    )
-                    {
-                        pimResponseData.RemoveAll(r =>
-                            r.hasErrors == false
-                            && StringHelper.CompareString(
-                                r.productType,
-                                "FEATURE",
-                                StringHelper.ComparisonType.Equals
-                            )
-                            && StringHelper.CompareString(
-                                r.productDetail2,
-                                "IP BLOCK",
-                                StringHelper.ComparisonType.Equals
-                            )
-                            && r.ipQuantity > 5
-                        );
-                    }
                     #region Filter by IPQuantity - lower than or equal (1,5,16)
                     var _multipleRecordsIPqty = pimResponseData
                         .Where(r =>
@@ -6579,10 +6558,29 @@ namespace ServiceAvailabilityAPI.Services
 
                     if (_multipleRecordsIPqty != null)
                     {
-                        var _recordFilteredByIpQty = _multipleRecordsIPqty
-                            .Where(i => i.ipQuantity <= A3ipQuantity && i.productAlias == "N/A")
-                            .OrderByDescending(or => or.ipQuantity)
-                            .FirstOrDefault();
+                        PimProduct _recordFilteredByIpQty = null;
+
+                        if (
+                            StringHelper.CompareString(
+                                connectedResponse.ProviderName,
+                                "Walmart ISP",
+                                StringHelper.ComparisonType.Equals
+                            )
+                        )
+                        {
+                            _recordFilteredByIpQty = _multipleRecordsIPqty
+                                .Where(i => i.ipQuantity <= A3ipQuantity && i.productAlias == "Walmart DIA")
+                                .OrderByDescending(or => or.ipQuantity)
+                                .FirstOrDefault();
+                        }
+                        else
+                        {
+                            _recordFilteredByIpQty = _multipleRecordsIPqty
+                                .Where(i => i.ipQuantity <= A3ipQuantity && i.productAlias == "N/A")
+                                .OrderByDescending(or => or.ipQuantity)
+                                .FirstOrDefault();
+                        }
+                            
 
                         if (_recordFilteredByIpQty == null)
                         {
