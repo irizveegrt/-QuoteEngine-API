@@ -483,22 +483,6 @@ namespace ServiceAvailabilityAPI.Services
 
                         if (isWalmartISP)
                         {
-                            pimResponseData.RemoveAll(r =>
-                                r.hasErrors == false
-                                && StringHelper.CompareString(
-                                    r.productType,
-                                    "FEATURE",
-                                    StringHelper.ComparisonType.Equals
-                                )
-                                && StringHelper.CompareString(
-                                    r.productDetail2,
-                                    "IP BLOCK",
-                                    StringHelper.ComparisonType.Equals
-                                )
-                                && StringHelper.CompareString(r.callerQueryId, walmartCallerId, StringHelper.ComparisonType.Contains)
-                                && r.ipQuantity > 5
-                            );
-
                             _multipleRecordsIPBlock = pimResponseData
                             .Where(r =>
                                 StringHelper.CompareString(r.productType, "FEATURE", StringHelper.ComparisonType.Equals)
