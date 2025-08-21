@@ -1950,6 +1950,26 @@
             Gets or sets the value of the currency.
             </summary>
         </member>
+        <member name="T:Domain.Model.GraniteDefaultRateAndCost">
+            <summary>
+            The GraniteDefaultRateAndCost class represents the default rate and cost for a product in the Granite system.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.GraniteDefaultRateAndCost.IPBlock">
+            <summary>
+            The IP block of the product.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.GraniteDefaultRateAndCost.Rate">
+            <summary>
+            The rate of the product.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.GraniteDefaultRateAndCost.Cost">
+            <summary>
+            The cost of the product.
+            </summary>
+        </member>
         <member name="T:Domain.Model.PimRequest">
             <summary>
             The PimRequest class is used to create a new instance of a PIM (Product Information Management) search request.
@@ -2099,26 +2119,6 @@
         <member name="P:Domain.Model.PimSearch.Fixed">
             <summary>
             The fixed property of the product.
-            </summary>
-        </member>
-        <member name="T:Domain.Model.GraniteDefaultRateAndCost">
-            <summary>
-            The GraniteDefaultRateAndCost class represents the default rate and cost for a product in the Granite system.
-            </summary>
-        </member>
-        <member name="P:Domain.Model.GraniteDefaultRateAndCost.IPBlock">
-            <summary>
-            The IP block of the product.
-            </summary>
-        </member>
-        <member name="P:Domain.Model.GraniteDefaultRateAndCost.Rate">
-            <summary>
-            The rate of the product.
-            </summary>
-        </member>
-        <member name="P:Domain.Model.GraniteDefaultRateAndCost.Cost">
-            <summary>
-            The cost of the product.
             </summary>
         </member>
         <member name="T:Domain.Model.RedisModel">
