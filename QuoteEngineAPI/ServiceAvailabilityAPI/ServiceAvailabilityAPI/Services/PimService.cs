@@ -3439,13 +3439,7 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     List<PimProduct> pimResponseData = pimResponse.data.ToList();
 
-                    if (
-                        StringHelper.CompareString(
-                            connectedResponse.ProviderName,
-                            "Walmart ISP",
-                            StringHelper.ComparisonType.Equals
-                        )
-                    )
+                    if (StringHelper.CompareString(connectedResponse.ProviderName, "Walmart ISP", StringHelper.ComparisonType.Equals))
                     {
                         pimResponseData
                             .Where(r => r.hasErrors == false)
@@ -3976,8 +3970,14 @@ namespace ServiceAvailabilityAPI.Services
                             }
 
                             if (
-                                _CarrierMaxDownloadSpeedInKbps < A3DownloadSpeedInKbps
-                                && _CarrierMaxDownloadSpeedInKbps < A3DownloadSpeedInKbps
+                                (
+                                    _CarrierMaxDownloadSpeedInKbps < A3DownloadSpeedInKbps
+                                )
+                                ||
+                                (
+                                    _CarrierMaxDownloadSpeedInKbps == 9999999999
+                                    && _CarrierMaxUploadSpeedInKbps == 9999999999
+                                )
                             )
                             {
                                 _multipleRecords = _multipleRecords
