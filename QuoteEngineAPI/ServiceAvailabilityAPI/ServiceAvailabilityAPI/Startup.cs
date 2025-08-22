@@ -644,6 +644,21 @@ namespace ServiceAvailabilityAPI
                         "ServiceAvailabilitySqlServerConnectionString"
                     )
                 );
+
+            services.AddCors(option =>
+            {
+                option.AddDefaultPolicy(builder =>
+                {
+                    builder.WithOrigins("http://localhost:4200",
+                                        "http://localhost:4400",                                        
+                                        "https://qemgrsit.granitenet.com",
+                                        "https://qemgruat.granitenet.com",
+                                        "https://qemgr.granitenet.com")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .AllowCredentials();
+                });
+            });           
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -661,6 +676,8 @@ namespace ServiceAvailabilityAPI
 
             app.UseAuthorization();
 
+            app.UseCors();
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
@@ -672,7 +689,7 @@ namespace ServiceAvailabilityAPI
                         ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,
                     }
                 );
-            });
+            });           
         }
     }
 }

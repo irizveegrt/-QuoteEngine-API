@@ -6777,6 +6777,18 @@
             <param name="request"></param>
             <returns></returns>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.GetCarrierDetails">
+            <summary>
+            Fetches Ebonded Carrier Details currently set.
+            </summary>      
+            <returns>List of EbondedCarriersManage</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.SaveCarrierDetails(System.Collections.Generic.List{Domain.Model.EbondedCarriersManage})">
+            <summary>
+            Saves Ebonded Carrier Details updated on UI.
+            </summary>      
+            <returns>Boolean</returns>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController">
             <summary>
             This is the main controller for the Network Intelligence API. It handles all incoming HTTP requests and routes them to the appropriate services.
@@ -36452,6 +36464,18 @@
             If the response status is not "ERROR", the function sets the appropriate success values in the DataTable.
             The function returns the populated DataTable.
             </remarks>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.FetchCarrierDetails">
+            <summary>
+            Fetches Ebonded Carrier Details currently set.
+            </summary>      
+            <returns>List of EbondedCarriersManage</returns>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ApplyCarrierSettingsFromUI(System.Collections.Generic.List{Domain.Model.EbondedCarriersManage})">
+            <summary>
+            Saves Ebonded Carrier Details updated on UI.
+            </summary>      
+            <returns>Boolean</returns>
         </member>
     </members>
 </doc>

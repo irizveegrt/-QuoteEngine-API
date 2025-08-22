@@ -1,4 +1,6 @@
 ﻿
+using System;
+
 namespace Domain.Configuration
 {
     /// <summary>
@@ -313,6 +315,11 @@ namespace Domain.Configuration
             /// Determines if the API outbound requests are Enabled, defaults to true.
             /// </summary>
             public bool Enabled { get; set; }
+
+            /// <summary>
+            /// Determines last update done on this.
+            /// </summary>
+            public DateTime? LastUpdate { get; set; }
         }
 
         /// <summary>
@@ -377,6 +384,11 @@ namespace Domain.Configuration
             /// Determines if the API outbound requests are Enabled, defaults to true.
             /// </summary>
             public bool Enabled { get; set; }
+
+            /// <summary>
+            /// Determines last update done on this.
+            /// </summary>
+            public DateTime? LastUpdate { get; set; }
         }
 
         /// <summary>
@@ -506,6 +518,11 @@ namespace Domain.Configuration
             /// Determines if the API outbound requests are enabled
             /// </summary>
             public bool Enabled { get; set; }
+
+            /// <summary>
+            /// Determines last update done on this.
+            /// </summary>
+            public DateTime? LastUpdate { get; set; }
         }
 
         /// <summary>
@@ -597,6 +614,11 @@ namespace Domain.Configuration
             /// Temporary enabled variable to turn on/off the Spectrum API while Granite/Spectrum sort out connectivity issues
             /// </summary>
             public bool Enabled { get; set; }
+
+            /// <summary>
+            /// Determines last update done on this.
+            /// </summary>
+            public DateTime? LastUpdate { get; set; }
         }
 
         /// <summary>
@@ -656,6 +678,11 @@ namespace Domain.Configuration
             /// Determines if the outbound API requests are enabled
             /// </summary>
             public bool Enabled { get; set; }
+
+            /// <summary>
+            /// Determines last update done on this.
+            /// </summary>
+            public DateTime? LastUpdate { get; set; }
         }
 
         /// <summary>
@@ -699,6 +726,11 @@ namespace Domain.Configuration
             /// Determines if the API outbound requests are enabled
             /// </summary>
             public bool Enabled { get; set; }
+
+            /// <summary>
+            /// Determines last update done on this.
+            /// </summary>
+            public DateTime? LastUpdate { get; set; }
         }
         
 
@@ -743,6 +775,11 @@ namespace Domain.Configuration
             /// Determines if the API outbound requests are enabled
             /// </summary>
             public bool Enabled { get; set; }
+
+            /// <summary>
+            /// Determines last update done on this.
+            /// </summary>
+            public DateTime? LastUpdate { get; set; }
         }
 
         #region Mobility Gateway

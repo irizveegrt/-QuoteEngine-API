@@ -20,6 +20,7 @@ import { QuoteModule } from './components/quote/quote.module';
 import { RouteEventsService } from './shared/services/route-events.service';
 import { ConnectBaseMappingModule } from './components/connectBaseMapping/connect-base-mapping.module';
 import { CacheManagementModule } from './components/cache-management/cache-management.module'
+import { EbondedCarriersMappingModule } from './components/ebondedCarriersMapping/ebonded-carriers-mapping.module';
 
 @NgModule({
   declarations: [
@@ -44,7 +45,8 @@ import { CacheManagementModule } from './components/cache-management/cache-manag
     QuoteModule,
     MaterialModule,
     ConnectBaseMappingModule,
-    CacheManagementModule
+    CacheManagementModule,
+    EbondedCarriersMappingModule
   ],
   providers: [
     { provide: "BASE_API_URL", useValue: environment.apiUrl },
