@@ -316,13 +316,19 @@ namespace Domain.Configuration
             /// </summary>
             public bool Enabled { get; set; }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
 
             /// <summary>
             /// Determines last update done on this.
             /// </summary>
             public DateTime? LastUpdate { get; set; }
+<<<<<<< HEAD
 =======
 >>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         }
 
         /// <summary>
@@ -388,13 +394,19 @@ namespace Domain.Configuration
             /// </summary>
             public bool Enabled { get; set; }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
 
             /// <summary>
             /// Determines last update done on this.
             /// </summary>
             public DateTime? LastUpdate { get; set; }
+<<<<<<< HEAD
 =======
 >>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         }
 
         /// <summary>
@@ -525,13 +537,19 @@ namespace Domain.Configuration
             /// </summary>
             public bool Enabled { get; set; }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
 
             /// <summary>
             /// Determines last update done on this.
             /// </summary>
             public DateTime? LastUpdate { get; set; }
+<<<<<<< HEAD
 =======
 >>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         }
 
         /// <summary>
@@ -688,13 +706,19 @@ namespace Domain.Configuration
             /// </summary>
             public bool Enabled { get; set; }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
 
             /// <summary>
             /// Determines last update done on this.
             /// </summary>
             public DateTime? LastUpdate { get; set; }
+<<<<<<< HEAD
 =======
 >>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         }
 
         /// <summary>
@@ -739,13 +763,19 @@ namespace Domain.Configuration
             /// </summary>
             public bool Enabled { get; set; }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
 
             /// <summary>
             /// Determines last update done on this.
             /// </summary>
             public DateTime? LastUpdate { get; set; }
+<<<<<<< HEAD
 =======
 >>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         }
         
 
@@ -791,13 +821,19 @@ namespace Domain.Configuration
             /// </summary>
             public bool Enabled { get; set; }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
 
             /// <summary>
             /// Determines last update done on this.
             /// </summary>
             public DateTime? LastUpdate { get; set; }
+<<<<<<< HEAD
 =======
 >>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         }
 
         #region Mobility Gateway

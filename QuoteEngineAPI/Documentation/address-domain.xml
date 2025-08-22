@@ -361,13 +361,19 @@
             </summary>
         </member>
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         <member name="P:Domain.Configuration.ServerConfiguration.ComcastAPI.LastUpdate">
             <summary>
             Determines last update done on this.
             </summary>
         </member>
+<<<<<<< HEAD
 =======
 >>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         <member name="P:Domain.Configuration.ServerConfiguration.VerizonAPIConfig">
             <summary>
             Gets or sets the configuration for the Verizon API.
@@ -432,13 +438,19 @@
             </summary>
         </member>
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         <member name="P:Domain.Configuration.ServerConfiguration.VerizonAPI.LastUpdate">
             <summary>
             Determines last update done on this.
             </summary>
         </member>
+<<<<<<< HEAD
 =======
 >>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         <member name="P:Domain.Configuration.ServerConfiguration.TelusAPIConfig">
             <summary>
             The configuration settings for the Telus API
@@ -566,13 +578,19 @@
             </summary>
         </member>
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         <member name="P:Domain.Configuration.ServerConfiguration.ATTV2API.LastUpdate">
             <summary>
             Determines last update done on this.
             </summary>
         </member>
+<<<<<<< HEAD
 =======
 >>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPIConfig">
             <summary>
             Gets or sets the configuration for the Spectrum API.
@@ -727,13 +745,19 @@
             </summary>
         </member>
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         <member name="P:Domain.Configuration.ServerConfiguration.LumenAPI.LastUpdate">
             <summary>
             Determines last update done on this.
             </summary>
         </member>
+<<<<<<< HEAD
 =======
 >>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         <member name="P:Domain.Configuration.ServerConfiguration.FrontierAPIConfig">
             <summary>
             Gets or sets the configuration for the Frontier API.
@@ -777,13 +801,19 @@
             </summary>
         </member>
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         <member name="P:Domain.Configuration.ServerConfiguration.FrontierAPI.LastUpdate">
             <summary>
             Determines last update done on this.
             </summary>
         </member>
+<<<<<<< HEAD
 =======
 >>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         <member name="P:Domain.Configuration.ServerConfiguration.WindstreamAPIConfig">
             <summary>
             Gets or sets the configuration for the Windstream API.
@@ -827,13 +857,19 @@
             </summary>
         </member>
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         <member name="P:Domain.Configuration.ServerConfiguration.WindstreamAPI.LastUpdate">
             <summary>
             Determines last update done on this.
             </summary>
         </member>
+<<<<<<< HEAD
 =======
 >>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
+=======
+>>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
         <member name="P:Domain.Configuration.ServerConfiguration.MobilityGatewayConfig">
             <summary>
             Gets or sets the configuration form MobilityGateway API.
