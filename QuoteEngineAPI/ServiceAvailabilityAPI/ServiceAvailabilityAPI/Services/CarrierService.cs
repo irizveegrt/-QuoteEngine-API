@@ -213,7 +213,8 @@ namespace ServiceAvailabilityAPI.Services
                             break;
 
                         case string GraniteVendor
-                            when GraniteVendor.Contains("SPECTRUM"):
+                            when GraniteVendor.Contains("SPECTRUM")
+                                && _config.SpectrumAPIConfig.Enabled:
                             carrierTasks.Add(
                                 Task.Run(async () =>
                                 {
