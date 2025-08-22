@@ -19,7 +19,7 @@ export class HttpRequestInterceptor implements HttpInterceptor {
     if (req.url.includes("/serviceapi")) {
       req = req.clone({
         withCredentials: true,
-        url: `${this.serviceUrl}${req.url}`
+        url: `${this.serviceUrl}${req.url.replace('/serviceapi','')}`
       }); 
     }
     else {

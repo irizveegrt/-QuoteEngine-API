@@ -13,6 +13,7 @@ using ServiceAvailabilityAPI.Handlers;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using System.Collections.Generic;
 #endregion
 
 namespace ServiceAvailabilityAPI.Controllers
@@ -683,6 +684,30 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
+
+        /// <summary>
+        /// Fetches Ebonded Carrier Details currently set.
+        /// </summary>      
+        /// <returns>List of EbondedCarriersManage</returns>
+        [HttpGet]
+        [Route("CarrierDetails")]
+        public List<EbondedCarriersManage> GetCarrierDetails()
+        {
+            _logger.LogInformation("EbondedCarrierController: GetCarrierDetails called.");
+            return _ebondedCarrierService.FetchCarrierDetails();      
+        }
+
+        /// <summary>
+        /// Saves Ebonded Carrier Details updated on UI.
+        /// </summary>      
+        /// <returns>Boolean</returns>
+        [HttpPost]
+        [Route("SaveCarrierDetails")]
+        public bool SaveCarrierDetails([FromBody] List<EbondedCarriersManage> savedDetails)
+        {
+            _logger.LogInformation("EbondedCarrierController: SaveCarrierDetails called.");
+            return _ebondedCarrierService.ApplyCarrierSettingsFromUI(savedDetails);           
+        }      
 
         /* [HttpPost("BB Pim Call")]
          public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null)
