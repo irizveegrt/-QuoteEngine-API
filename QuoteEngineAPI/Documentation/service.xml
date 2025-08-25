@@ -35286,6 +35286,11 @@
             The configuration to connect to Redis
             </summary>
         </member>
+        <member name="F:NetworkIntelligence.Services.NetworkIntelligenceService._buildingSilverOptions">
+            <summary>
+            The configuration to connect to Redis
+            </summary>
+        </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.#ctor(Microsoft.Extensions.Logging.ILogger{NetworkIntelligence.Services.NetworkIntelligenceService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CarriersService)">
             <summary>
             Initializes a new instance of the <see cref="T:NetworkIntelligence.Services.NetworkIntelligenceService"/> class.
@@ -35528,6 +35533,23 @@
             <param name="location">location object for passing to for the query.</param>
             <returns>Returns Building Name for passed location object.</returns>
             <remarks>
+            </remarks>
+        </member>
+        <member name="T:NetworkIntelligence.Services.NetworkIntelligenceService.SlidingWindowRateLimiterRestClient">
+            <summary>
+            The SlidingWindowRateLimiterRestClient class wraps a RestClient with sliding window rate limiting,
+            ensuring no more than a configured number of REST requests are executed per time window (e.g., 180 requests per 60 seconds).
+            </summary>
+            <remarks>
+            This class provides:
+            1. A simple mechanism to rate-limit outbound REST API calls using the sliding window algorithm,
+               protecting downstream services from overload and complying with external rate-limiting requirements.
+            2. Static global rate limiting: All instances of this class share a single rate limiter,
+               ensuring that the configured request limit is enforced application-wide.
+            3. Configurable rate limiting: The rate limits (permit limit, window duration, segments-per-window, etc.)
+               can be specified at construction (the first constructed instance sets these options for all instances).
+            4. Automatic response handling: Requests exceeding the configured limit are rejected with a
+               '429 Too Many Requests' HTTP response, enabling caller applications to handle rate-limit responses gracefully.
             </remarks>
         </member>
         <member name="T:EbondedCarrier.Services.EbondedCarrierService">
