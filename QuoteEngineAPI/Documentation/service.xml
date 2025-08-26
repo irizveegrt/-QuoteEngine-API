@@ -35164,7 +35164,7 @@
         </member>
         <member name="F:NetworkIntelligence.Services.NetworkIntelligenceService._buildingSilverOptions">
             <summary>
-            The configuration to connect to Redis
+            Configuration for Building Silver - Connection Limits
             </summary>
         </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.#ctor(Microsoft.Extensions.Logging.ILogger{NetworkIntelligence.Services.NetworkIntelligenceService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CarriersService)">
