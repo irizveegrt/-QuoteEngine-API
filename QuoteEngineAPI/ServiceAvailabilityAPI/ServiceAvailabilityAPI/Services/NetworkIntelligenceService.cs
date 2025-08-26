@@ -802,6 +802,14 @@ namespace NetworkIntelligence.Services
                             dto.Message =
                                 "Received a successful response from Building Silver for the provided location.";
                         }
+                        else if (restResult.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+                        {
+                            cntRetry++;
+                            _logger.LogInformation(
+                                $"{LoggingUtils.GetCallerName()}: [{quoteRequestLocationId}] - Too many requests, will try again in 15 seconds. Retry Count {cntRetry}"
+                            );
+                            await Task.Delay(15000);
+                        }
                         else if (restResult.StatusCode != System.Net.HttpStatusCode.NotFound)
                         {
                             cntRetry++;
@@ -1912,6 +1920,19 @@ namespace NetworkIntelligence.Services
                     if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
                     {
                         isSuccessful = true;
+                    }
+                    else if (restResult.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+                    {
+                        cntRetry++;
+                        _logger.LogInformation(
+                       "NetworkIntelligenceService:QueryBuildingSilverApiForBuildingName - QuoteRequestId "
+                           + quoteRequestId
+                           + " for Product Type - "
+                           + productType
+                           + ". Too many requests, will try again in 15 seconds. Retry Count "
+                           + cntRetry
+                        );
+                        await Task.Delay(15000);
                     }
                     else if ((int)restResult.StatusCode == 504) //>=400
                     {
