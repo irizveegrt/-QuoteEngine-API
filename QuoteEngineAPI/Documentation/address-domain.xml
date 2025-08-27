@@ -1950,6 +1950,26 @@
             Gets or sets the value of the currency.
             </summary>
         </member>
+        <member name="T:Domain.Model.GraniteDefaultRateAndCost">
+            <summary>
+            The GraniteDefaultRateAndCost class represents the default rate and cost for a product in the Granite system.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.GraniteDefaultRateAndCost.IPBlock">
+            <summary>
+            The IP block of the product.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.GraniteDefaultRateAndCost.Rate">
+            <summary>
+            The rate of the product.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.GraniteDefaultRateAndCost.Cost">
+            <summary>
+            The cost of the product.
+            </summary>
+        </member>
         <member name="T:Domain.Model.PimRequest">
             <summary>
             The PimRequest class is used to create a new instance of a PIM (Product Information Management) search request.
@@ -2101,26 +2121,6 @@
             The fixed property of the product.
             </summary>
         </member>
-        <member name="T:Domain.Model.GraniteDefaultRateAndCost">
-            <summary>
-            The GraniteDefaultRateAndCost class represents the default rate and cost for a product in the Granite system.
-            </summary>
-        </member>
-        <member name="P:Domain.Model.GraniteDefaultRateAndCost.IPBlock">
-            <summary>
-            The IP block of the product.
-            </summary>
-        </member>
-        <member name="P:Domain.Model.GraniteDefaultRateAndCost.Rate">
-            <summary>
-            The rate of the product.
-            </summary>
-        </member>
-        <member name="P:Domain.Model.GraniteDefaultRateAndCost.Cost">
-            <summary>
-            The cost of the product.
-            </summary>
-        </member>
         <member name="T:Domain.Model.RedisModel">
             <summary>
             Redis Model class for interacting with the Redis Carrier Cache
@@ -2147,6 +2147,13 @@
             Generates a Hash Key based on address fields
             </summary>
             <param name="carrierDatabaseCacheRecord">The Carrier Cache record with address fields</param>
+            <returns>String hash of the address</returns>
+        </member>
+        <member name="M:Domain.Model.RedisModel.GetAddressHaskKey(EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
+            <summary>
+            Generates a Hash Key based on address fields
+            </summary>
+            <param name="niLocation">The address fields</param>
             <returns>String hash of the address</returns>
         </member>
         <member name="M:Domain.Model.RedisModel.GetAddressHaskKey(Domain.Model.StandardizedAddress)">

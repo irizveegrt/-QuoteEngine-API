@@ -8,6 +8,7 @@ using Domain.Configuration;
 using Domain.Model;
 using DomainQE.Models;
 using Elastic.Apm.Api;
+using Elastic.Apm.StackExchange.Redis;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -20,6 +21,8 @@ using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using StackExchange.Redis;
+using static Domain.Model.RedisEnums;
 using static DomainQE.Models.Shared;
 using static ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseBroadband;
 using Location = EventBus.Messages.Events.NetworkIntelligenceApiV6Location;
@@ -40,6 +43,20 @@ namespace NetworkIntelligence.Services
     /// </remarks>
     public class NetworkIntelligenceService
     {
+        #region Fields
+        private readonly ILogger<NetworkIntelligenceService> _logger;
+        private readonly ServerConfiguration _config;
+        private readonly QuoteRepository _quoteRepository;
+        private readonly BroadbandRepository _broadbandRepository;
+        private readonly CmsService _cmsService;
+        private readonly PimService _pimService;
+        private readonly CarriersService _carriersService;
+
+        /// <summary>
+        /// The configuration to connect to Redis
+        /// </summary>
+        private ConfigurationOptions redisConfig;
+        #endregion
         /// <summary>
         /// Initializes a new instance of the <see cref="NetworkIntelligenceService"/> class.
         /// </summary>
@@ -70,6 +87,131 @@ namespace NetworkIntelligence.Services
             _cmsService = cmsService;
             _pimService = pimService;
             _carriersService = carriersService;
+
+            redisConfig = new ConfigurationOptions
+            {
+                AbortOnConnectFail = false,
+                ConnectRetry = 30,
+                ConnectTimeout = 1500,
+                SyncTimeout = 1500,
+                EndPoints = { _config.RedisConfig.Url },
+                User = _config.RedisConfig.User,
+                Password = _config.RedisConfig.Password,
+                Ssl = true,
+            };
+        }
+
+        /// <summary>
+        /// Gets the Connect Base API Response: Network Intelligence or Building Silver
+        /// </summary>
+        /// <param name="location">The address location</param>
+        /// <param name="db">10 = Network Intelligence, 11 = Building Silver</param>
+        /// <returns></returns>
+        protected string RedisGetConnectBaseResponse(NetworkIntelligenceApiV6Location location, int db)
+        {
+            string cacheResponse = string.Empty;
+
+            if (_config.RedisConfig.Enabled)
+            {
+                RedisModel redisModel = new RedisModel();
+                var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
+
+                try
+                {
+                    _logger.LogInformation($"Connecting to Redis for NI");
+                    ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
+                    redis.UseElasticApm();
+
+                    if (redis.IsConnected)
+                    {
+                        _logger.LogInformation($"Connected to Redis for NI");
+                        APM.endSpan(connectingSpan);
+                        var niCache = redis.GetDatabase(db);
+                        var redisValue = niCache.StringGet(redisModel.GetAddressHaskKey(location));
+
+                        if (redisValue.HasValue)
+                        {
+                            _logger.LogInformation($"Redis Found Value in Cache for: NI");
+                            cacheResponse = redisValue.ToString();
+                        }
+                        else
+                        {
+                            _logger.LogInformation($"Redis Failed to Find Value in Cache for NI");
+                        }
+
+                        redis.Close();
+                    }
+                    else
+                    {
+                        _logger.LogInformation($"Failed to Connect to Redis for NI");
+                        APM.endSpan(connectingSpan);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    APM.spanCaptureException(connectingSpan, ex);
+                    cacheResponse = string.Empty;
+                    _logger.LogError($"Error interacting with Redis: {ex.Message}");
+                    APM.endSpan(connectingSpan);
+                }
+            }
+
+            return cacheResponse;
+        }
+
+        /// <summary>
+        /// Saves the Connect Base API Response to Redis
+        /// </summary>
+        /// <param name="location">The address location</param>
+        /// <param name="cbAPIResponse">The JSON API response in string format</param>
+        /// <param name="db">10 = Network Intelligence, 11 = Building Silver</param>
+        protected async void RedisSaveConnectBaseResponse(
+            NetworkIntelligenceApiV6Location location,
+            string cbAPIResponse,
+            int db
+        )
+        {
+            if (_config.RedisConfig.Enabled)
+            {
+                RedisModel redisModel = new RedisModel();
+                var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
+
+                try
+                {
+                    _logger.LogInformation($"Connecting to Redis for NI");
+                    ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
+                    redis.UseElasticApm();
+
+                    if (redis.IsConnected)
+                    {
+                        _logger.LogInformation($"Connected to Redis for NI");
+                        APM.endSpan(connectingSpan);
+
+                        var currentCache = redis.GetDatabase(db);
+                        DateTime currentDateTime = DateTime.Now;
+                        var expireTimeSpan = currentDateTime.AddDays(90) - currentDateTime;
+
+                        currentCache.StringSet(
+                            redisModel.GetAddressHaskKey(location),
+                            cbAPIResponse,
+                            expireTimeSpan
+                        );
+
+                        redis.Close();
+                    }
+                    else
+                    {
+                        _logger.LogInformation($"Failed to Connect to Redis for NI");
+                        APM.endSpan(connectingSpan);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    APM.spanCaptureException(connectingSpan, ex);
+                    _logger.LogError($"Error interacting with Redis: {ex.Message}");
+                    APM.endSpan(connectingSpan);
+                }
+            }
         }
 
         /// <summary>
@@ -190,122 +332,142 @@ namespace NetworkIntelligence.Services
 
             try
             {
-                var requestUrl = StreetAddressToUrl(
-                    _config.NetworkIntelligenceApiV6Config.BaseUrl,
-                    location
-                );
-
-                _logger.LogDebug("QueryNetworkIntelligenceApi URL [" + requestUrl + "]");
-
-                var client = new RestClient();
-                client.AddDefaultHeader(
-                    "Ocp-Apim-Subscription-Key",
-                    _config.NetworkIntelligenceApiV6Config.PrimaryKey
-                );
-
-                RestRequest request = new RestRequest(requestUrl, Method.Get);
-                request.AddHeader("Accept", "application/json;odata=verbose");
-                request.AddHeader("Body", string.Empty);
-                request.Timeout = TimeSpan.FromSeconds(120);
-
-                RestResponse restResponse;
+                string cachedNIResponse = RedisGetConnectBaseResponse(location, 10);
                 string responseJson = string.Empty;
+                // TODO: Check NI API Redis Cache
+                // If found, skip the HTTP request portion
+                // If not do it
 
-                while (!isSuccess && cntRetry < 5)
+                if (string.IsNullOrEmpty(cachedNIResponse))
                 {
-                    restResponse = await client.ExecuteAsync(request);
-                    responseJson = restResponse.Content;
-
-                    _logger.LogInformation(
-                        "NetworkIntelligenceService:QueryNetworkIntelligenceApi "
-                            + quoteRequestLocationId
-                            + " Response: "
-                            + responseJson
+                    var requestUrl = StreetAddressToUrl(
+                        _config.NetworkIntelligenceApiV6Config.BaseUrl,
+                        location
                     );
 
-                    if (restResponse.StatusCode != System.Net.HttpStatusCode.OK)
+                    _logger.LogDebug("QueryNetworkIntelligenceApi URL [" + requestUrl + "]");
+
+                    var client = new RestClient();
+                    client.AddDefaultHeader(
+                        "Ocp-Apim-Subscription-Key",
+                        _config.NetworkIntelligenceApiV6Config.PrimaryKey
+                    );
+
+                    RestRequest request = new RestRequest(requestUrl, Method.Get);
+                    request.AddHeader("Accept", "application/json;odata=verbose");
+                    request.AddHeader("Body", string.Empty);
+                    request.Timeout = TimeSpan.FromSeconds(120);
+
+                    RestResponse restResponse;
+
+                    while (!isSuccess && cntRetry < 5)
                     {
-                        if (restResponse.StatusCode != System.Net.HttpStatusCode.NotFound)
-                        {
-                            _logger.LogInformation(
-                                "NetworkIntelligenceService:QueryNetworkIntelligenceApi Response: "
-                                    + responseJson
-                            );
+                        restResponse = await client.ExecuteAsync(request);
+                        responseJson = restResponse.Content;
 
-                            #region retry logic
-                            cntRetry++;
-
-                            if (cntRetry < 5)
-                            {
-                                ISpan childSpan = APM.getChildSpan(
-                                    "NetworkIntelligence-Polling",
-                                    "ConnectBase"
-                                );
-                                request = new RestRequest(requestUrl, Method.Get);
-                                request.AddHeader("Accept", "application/json;odata=verbose");
-                                request.AddHeader("Body", string.Empty);
-                                request.Timeout = TimeSpan.FromSeconds(120);
-
-                                _logger.LogInformation(
-                                    $"{LoggingUtils.GetCallerName()}: QRL: [{quoteRequestLocationId}] | Retry Count {cntRetry} | Sleeping for 10s"
-                                );
-
-                                Thread.Sleep(10000);
-
-                                APM.endSpan(childSpan);
-                            }
-                            #endregion
-                        }
-                        else
-                        {
-                            string niResponseMessage =
-                                "Fail response in QueryNetworkIntelligenceApi "
+                        _logger.LogInformation(
+                            "NetworkIntelligenceService:QueryNetworkIntelligenceApi "
                                 + quoteRequestLocationId
-                                + " statusCode: "
-                                + restResponse.StatusCode.ToString()
-                                + " description:"
-                                + restResponse.StatusDescription;
-                            if (
-                                restResponse.StatusDescription.Contains(
-                                    "Not Found",
-                                    StringComparison.InvariantCultureIgnoreCase
-                                )
-                            )
-                            {
-                                niResponseMessage = niResponseMessage.Replace(
-                                    "Fail",
-                                    restResponse.StatusDescription,
-                                    StringComparison.InvariantCultureIgnoreCase
-                                );
-                                _logger.LogInformation(niResponseMessage);
-                                dto.Message = niResponseMessage;
-                                dto.Status = "Fail";
+                                + " Response: "
+                                + responseJson
+                        );
 
-                                await NoAddressNetworkIntelligence(quoteRequestLocationProductIds);
-                                return dto;
+                        if (restResponse.StatusCode != System.Net.HttpStatusCode.OK)
+                        {
+                            if (restResponse.StatusCode != System.Net.HttpStatusCode.NotFound)
+                            {
+                                _logger.LogInformation(
+                                    "NetworkIntelligenceService:QueryNetworkIntelligenceApi Response: "
+                                        + responseJson
+                                );
+
+                                #region retry logic
+                                cntRetry++;
+
+                                if (cntRetry < 5)
+                                {
+                                    ISpan childSpan = APM.getChildSpan(
+                                        "NetworkIntelligence-Polling",
+                                        "ConnectBase"
+                                    );
+                                    request = new RestRequest(requestUrl, Method.Get);
+                                    request.AddHeader("Accept", "application/json;odata=verbose");
+                                    request.AddHeader("Body", string.Empty);
+                                    request.Timeout = TimeSpan.FromSeconds(120);
+
+                                    _logger.LogInformation(
+                                        $"{LoggingUtils.GetCallerName()}: QRL: [{quoteRequestLocationId}] | Retry Count {cntRetry} | Sleeping for 10s"
+                                    );
+
+                                    Thread.Sleep(10000);
+
+                                    APM.endSpan(childSpan);
+                                }
+                                #endregion
                             }
                             else
                             {
-                                throw new Exception(niResponseMessage);
+                                string niResponseMessage =
+                                    "Fail response in QueryNetworkIntelligenceApi "
+                                    + quoteRequestLocationId
+                                    + " statusCode: "
+                                    + restResponse.StatusCode.ToString()
+                                    + " description:"
+                                    + restResponse.StatusDescription;
+                                if (
+                                    restResponse.StatusDescription.Contains(
+                                        "Not Found",
+                                        StringComparison.InvariantCultureIgnoreCase
+                                    )
+                                )
+                                {
+                                    niResponseMessage = niResponseMessage.Replace(
+                                        "Fail",
+                                        restResponse.StatusDescription,
+                                        StringComparison.InvariantCultureIgnoreCase
+                                    );
+                                    _logger.LogInformation(niResponseMessage);
+                                    dto.Message = niResponseMessage;
+                                    dto.Status = "Fail";
+
+                                    await NoAddressNetworkIntelligence(
+                                        quoteRequestLocationProductIds
+                                    );
+                                    return dto;
+                                }
+                                else
+                                {
+                                    throw new Exception(niResponseMessage);
+                                }
                             }
                         }
+                        else
+                        {
+                            isSuccess = true;
+                            break;
+                        }
                     }
-                    else
+
+                    if (string.IsNullOrEmpty(responseJson) && !isSuccess)
                     {
-                        isSuccess = true;
-                        break;
+                        throw new Exception("Failed API call [" + requestUrl + "]");
                     }
-                }
 
-                if (string.IsNullOrEmpty(responseJson) && !isSuccess)
+                    dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(
+                        responseJson,
+                        new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
+                    );
+
+                    RedisSaveConnectBaseResponse(location, responseJson, 10);
+                }
+                else
                 {
-                    throw new Exception("Failed API call [" + requestUrl + "]");
+                    isSuccess = true;
+                    dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(
+                        cachedNIResponse,
+                        new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
+                    );
                 }
-
-                dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(
-                    responseJson,
-                    new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
-                );
 
                 var bl = dto.Body.Location;
                 if (
@@ -573,15 +735,15 @@ namespace NetworkIntelligence.Services
                 quoteRequestLocationId
             );
 
-            //foreach (Location location in connectedToFiberBroadbandEvent.Locations) // :is Single Location
-            {
-                dto = new BuildingSilverResponseDto(
-                    requestId,
-                    quoteRequestId,
-                    quoteRequestLocationId
-                );
+            dto = new BuildingSilverResponseDto(requestId, quoteRequestId, quoteRequestLocationId);
 
-                try
+            try
+            {
+                string cachedBSResponse = RedisGetConnectBaseResponse(location, 11);
+                string responseJson = string.Empty;
+                bool isSuccessful = false;
+
+                if (string.IsNullOrEmpty(cachedBSResponse))
                 {
                     var requestUrl = StreetAddressToUrlForBuildingAPI(
                         _config.ConnectedWorldBuildingSilverConfig.BaseUrl,
@@ -602,14 +764,12 @@ namespace NetworkIntelligence.Services
                     request.Timeout = TimeSpan.FromSeconds(120);
 
                     int cntRetry = 0;
-                    bool isSuccessful = false;
-                    string responseJson = string.Empty;
                     string responseCode = string.Empty;
                     string responseDescription = string.Empty;
                     while (!isSuccessful && cntRetry < 5)
                     {
-                        var restResponse = client.ExecuteAsync(request);
-                        var restResult = restResponse.Result;
+                        var restResponse = await client.ExecuteAsync(request);
+                        var restResult = restResponse;
                         responseJson = restResult.Content;
                         responseCode = restResult.StatusCode.ToString();
                         responseDescription = restResult.StatusDescription;
@@ -726,80 +886,85 @@ namespace NetworkIntelligence.Services
                                 + responseDescription
                         );
                     }
-
-                    if (HelperClass.IsValidJson(responseJson))
+                    else
                     {
-                        var responseDto =
-                            JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(
-                                responseJson,
-                                new JsonSerializerSettings
-                                {
-                                    NullValueHandling = NullValueHandling.Ignore,
-                                }
-                            );
+                        RedisSaveConnectBaseResponse(location, responseJson, 11);
+                    }
+                }
+                else
+                {
+                    isSuccessful = true;
+                    responseJson = cachedBSResponse;
+                }
 
-                        dto.RequestId = requestId;
-                        dto.QuoteRequestId = quoteRequestId;
-                        dto.QuoteRequestLocationId = quoteRequestLocationId;
-                        dto.Body = responseDto;
-                        dto.Status = responseDto.results != null ? "Success" : "Fail";
-                        if (!parallel)
+                if (HelperClass.IsValidJson(responseJson))
+                {
+                    var responseDto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(
+                        responseJson,
+                        new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }
+                    );
+
+                    dto.RequestId = requestId;
+                    dto.QuoteRequestId = quoteRequestId;
+                    dto.QuoteRequestLocationId = quoteRequestLocationId;
+                    dto.Body = responseDto;
+                    dto.Status = responseDto.results != null ? "Success" : "Fail";
+                    if (!parallel)
+                    {
+                        bool success =
+                            responseDto.results != null
+                                ? await _broadbandRepository.SaveBuildingApiQueryResponse(
+                                    dto,
+                                    productType,
+                                    accessType: accessType,
+                                    oneIntake: oneIntake
+                                )
+                                : false;
+                        if (!success)
                         {
-                            bool success =
-                                responseDto.results != null
-                                    ? await _broadbandRepository.SaveBuildingApiQueryResponse(
-                                        dto,
-                                        productType,
-                                        accessType: accessType,
-                                        oneIntake: oneIntake
-                                    )
-                                    : false;
-                            if (!success)
-                            {
-                                throw new Exception("Save Failed SaveApiQueryResponse BS");
-                            }
+                            throw new Exception("Save Failed SaveApiQueryResponse BS");
                         }
                     }
                 }
-                catch (TimeoutException ex)
-                {
-                    await BuildingSilverTimeOut(quoteRequestLocationProductIds);
-                    dto.Message = ex.Message;
-                    dto.Status = "Fail";
-                    _logger.LogError(
-                        $"{LoggingUtils.GetCallerName()} (c292447a-2d93-4e3b-aa3e-d0ced71fc446) TimeOutException: {ex.Message}"
-                    );
+            }
+            catch (TimeoutException ex)
+            {
+                await BuildingSilverTimeOut(quoteRequestLocationProductIds);
+                dto.Message = ex.Message;
+                dto.Status = "Fail";
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (c292447a-2d93-4e3b-aa3e-d0ced71fc446) TimeOutException: {ex.Message}"
+                );
 
-                    APM.spanCaptureException(span, ex);
-                }
-                catch (NullReferenceException ex)
-                {
-                    await FailedBuildingSilver(quoteRequestLocationProductIds);
+                APM.spanCaptureException(span, ex);
+            }
+            catch (NullReferenceException ex)
+            {
+                await FailedBuildingSilver(quoteRequestLocationProductIds);
 
-                    dto.Message = ex.Message;
-                    dto.Status = "Fail";
-                    _logger.LogError(
-                        $"{LoggingUtils.GetCallerName()} (3071c915-f62a-44b1-896f-07588a1e5751) Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
-                    );
+                dto.Message = ex.Message;
+                dto.Status = "Fail";
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (3071c915-f62a-44b1-896f-07588a1e5751) Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
 
-                    APM.spanCaptureException(span, ex);
-                }
-                catch (Exception ex)
-                {
-                    await FailedBuildingSilver(quoteRequestLocationProductIds);
+                APM.spanCaptureException(span, ex);
+            }
+            catch (Exception ex)
+            {
+                await FailedBuildingSilver(quoteRequestLocationProductIds);
 
-                    dto.Message = ex.Message;
-                    dto.Status = "Fail";
-                    _logger.LogError(
-                        $"{LoggingUtils.GetCallerName()} (7435c04a-6083-441f-a817-9d205417ea55) Exception: {ex.Message}"
-                    );
+                dto.Message = ex.Message;
+                dto.Status = "Fail";
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (7435c04a-6083-441f-a817-9d205417ea55) Exception: {ex.Message}"
+                );
 
-                    APM.spanCaptureException(span, ex);
-                }
-                finally
-                {
-                    APM.endSpan(span);
-                }
+                APM.spanCaptureException(span, ex);
+            }
+            finally
+            {
+                APM.endSpan(span);
             }
 
             return dto;
@@ -955,12 +1120,26 @@ namespace NetworkIntelligence.Services
                 else //Exclude this Vendor from list
                     listProduct = listProduct.Where(v => v.VendorName != "GRANITE RURAL BROADBAND");
             }
-            else if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals)))
+            else if (
+                listProduct.Any(v =>
+                    StringHelper.CompareString(
+                        v.VendorName,
+                        "Walmart ISP",
+                        StringHelper.ComparisonType.Equals
+                    )
+                )
+            )
             {
                 if (listProduct.Count() == 1)
                     return listProduct.FirstOrDefault();
                 else //Exclude this Vendor from list
-                    listProduct = listProduct.Where(v => StringHelper.CompareString(v.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals));
+                    listProduct = listProduct.Where(v =>
+                        StringHelper.CompareString(
+                            v.VendorName,
+                            "Walmart ISP",
+                            StringHelper.ComparisonType.Equals
+                        )
+                    );
             }
 
             if (listProduct.Count() == 1)
@@ -1272,16 +1451,6 @@ namespace NetworkIntelligence.Services
             + "&country="
             + Location.Country;
 
-        #endregion
-
-        #region Fields
-        private readonly ILogger<NetworkIntelligenceService> _logger;
-        private readonly ServerConfiguration _config;
-        private readonly QuoteRepository _quoteRepository;
-        private readonly BroadbandRepository _broadbandRepository;
-        private readonly CmsService _cmsService;
-        private readonly PimService _pimService;
-        private readonly CarriersService _carriersService;
         #endregion
 
         /// <summary>
