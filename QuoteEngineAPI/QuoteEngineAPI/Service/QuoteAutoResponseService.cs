@@ -703,6 +703,7 @@ namespace QuoteEngineAPI.Service
                                 && currentElement.StandardizedState == nextElement.StandardizedState
                                 && currentElement.StandardizedZip == nextElement.StandardizedZip
                                 && currentElement.MelissaDataAddressKey == nextElement.MelissaDataAddressKey
+                                && currentElement.QuoteRequestLocationProductId == nextElement.QuoteRequestLocationProductId
                             )
                             {
                                 tempRecords = _request
@@ -713,6 +714,7 @@ namespace QuoteEngineAPI.Service
                                         && currentElement.StandardizedState == x.StandardizedState
                                         && currentElement.StandardizedZip == x.StandardizedZip
                                         && currentElement.MelissaDataAddressKey == x.MelissaDataAddressKey
+                                        && currentElement.QuoteRequestLocationProductId == x.QuoteRequestLocationProductId
                                     )
                                     .ToList();
 
