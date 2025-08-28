@@ -132,7 +132,8 @@ namespace QuoteEngineAPI.Service
             transaction.SetLabel("QE-ID", quoteId);
             transaction.SetLabel("UpdateQuote", isUpdateQuote);
 
-            var quoteDbContext = _quoteRepository.GetQuoteService(quoteId).Result.ToList();
+            var rawResult = await _quoteRepository.GetQuoteService(quoteId);
+            var quoteDbContext = rawResult.ToList();
             bool IsAllPimCallDone = quoteDbContext.All(lp =>
                 lp.product.QuoteLocationProductStatus == QuoteDetailStatus.CompletedPIM.ToString()
             );
