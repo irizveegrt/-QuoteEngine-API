@@ -627,6 +627,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     {
                         foreach (var locationProduct in location.QuoteRequestLocationProducts)
                         {
+                            GraniteSpeedAndUnit download = new GraniteSpeedAndUnit(locationProduct.DownloadSpeedInMbps);
+
                             var pimData = await _pimService.QueryForDIA(
                                 int.Parse(locationProduct.QuoteLocationProductID),
                                 0,
@@ -635,12 +637,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                                 true,
                                 quoteType: QuoteType.QuoteUpdate,
                                 locationProduct.Vendor,
-                                decimal.Parse(
-                                    locationProduct.DownloadSpeedInMbps.Split(
-                                        " ",
-                                        StringSplitOptions.TrimEntries
-                                    )[0]
-                                )
+                                download.getSpeedInMbps()
                             );
                         }
                     }
