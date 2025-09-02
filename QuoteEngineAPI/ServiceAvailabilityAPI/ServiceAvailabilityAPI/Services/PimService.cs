@@ -14016,25 +14016,22 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     #endregion
 
-                    var attInternationalVoiceDayPass = pimResponseData.Where(x =>
+                    pimResponseData.Where(x =>
                         x.hasErrors == false
                         && StringHelper.CompareString(x.productCodeDesc, "AT&T International Day Pass", StringHelper.ComparisonType.Equals)
-                    ).FirstOrDefault();
+                    ).ForEach(z => {
+                        z.price = 0;
 
-                    if (attInternationalVoiceDayPass != null)
-                    {
-                        attInternationalVoiceDayPass.price = 0;
-
-                        if (attInternationalVoiceDayPass.price_wholesale != null && attInternationalVoiceDayPass.price_wholesale != 0)
+                        if (z.price_wholesale != null && z.price_wholesale != 0)
                         {
-                            attInternationalVoiceDayPass.price_wholesale = 0;
+                            z.price_wholesale = 0;
                         }
 
-                        if (attInternationalVoiceDayPass.price_Channel_Rate != null && attInternationalVoiceDayPass.price_Channel_Rate != 0)
+                        if (z.price_Channel_Rate != null && z.price_Channel_Rate != 0)
                         {
-                            attInternationalVoiceDayPass.price_Channel_Rate = 0;
+                            z.price_Channel_Rate = 0;
                         }
-                    }
+                    });
 
                     #endregion
 
