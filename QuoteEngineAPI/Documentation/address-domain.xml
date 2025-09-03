@@ -360,14 +360,11 @@
             Determines if the API outbound requests are Enabled, defaults to true.
             </summary>
         </member>
-<<<<<<< HEAD
         <member name="P:Domain.Configuration.ServerConfiguration.ComcastAPI.LastUpdate">
             <summary>
             Determines last update done on this.
             </summary>
         </member>
-=======
->>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
         <member name="P:Domain.Configuration.ServerConfiguration.VerizonAPIConfig">
             <summary>
             Gets or sets the configuration for the Verizon API.
@@ -431,14 +428,11 @@
             Determines if the API outbound requests are Enabled, defaults to true.
             </summary>
         </member>
-<<<<<<< HEAD
         <member name="P:Domain.Configuration.ServerConfiguration.VerizonAPI.LastUpdate">
             <summary>
             Determines last update done on this.
             </summary>
         </member>
-=======
->>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
         <member name="P:Domain.Configuration.ServerConfiguration.TelusAPIConfig">
             <summary>
             The configuration settings for the Telus API
@@ -565,14 +559,11 @@
             Determines if the API outbound requests are enabled
             </summary>
         </member>
-<<<<<<< HEAD
         <member name="P:Domain.Configuration.ServerConfiguration.ATTV2API.LastUpdate">
             <summary>
             Determines last update done on this.
             </summary>
         </member>
-=======
->>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
         <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPIConfig">
             <summary>
             Gets or sets the configuration for the Spectrum API.
@@ -726,14 +717,11 @@
             Determines if the outbound API requests are enabled
             </summary>
         </member>
-<<<<<<< HEAD
         <member name="P:Domain.Configuration.ServerConfiguration.LumenAPI.LastUpdate">
             <summary>
             Determines last update done on this.
             </summary>
         </member>
-=======
->>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
         <member name="P:Domain.Configuration.ServerConfiguration.FrontierAPIConfig">
             <summary>
             Gets or sets the configuration for the Frontier API.
@@ -776,14 +764,11 @@
             Determines if the API outbound requests are enabled
             </summary>
         </member>
-<<<<<<< HEAD
         <member name="P:Domain.Configuration.ServerConfiguration.FrontierAPI.LastUpdate">
             <summary>
             Determines last update done on this.
             </summary>
         </member>
-=======
->>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
         <member name="P:Domain.Configuration.ServerConfiguration.WindstreamAPIConfig">
             <summary>
             Gets or sets the configuration for the Windstream API.
@@ -826,14 +811,11 @@
             Determines if the API outbound requests are enabled
             </summary>
         </member>
-<<<<<<< HEAD
         <member name="P:Domain.Configuration.ServerConfiguration.WindstreamAPI.LastUpdate">
             <summary>
             Determines last update done on this.
             </summary>
         </member>
-=======
->>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
         <member name="P:Domain.Configuration.ServerConfiguration.MobilityGatewayConfig">
             <summary>
             Gets or sets the configuration form MobilityGateway API.
