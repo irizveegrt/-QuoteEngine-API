@@ -20,14 +20,10 @@ export class HttpRequestInterceptor implements HttpInterceptor {
       req = req.clone({
         withCredentials: true,
 <<<<<<< HEAD
-<<<<<<< HEAD
         url: `${this.serviceUrl}${req.url.replace('/serviceapi','')}`
 =======
         url: `${this.serviceUrl}${req.url}`
 >>>>>>> 5446584b (Adding logic to disable Ebonded Carrier APIs.)
-=======
-        url: `${this.serviceUrl}${req.url.replace('/serviceapi','')}`
->>>>>>> 05150a05 (US # 153808 - Manually Disable Endpoint)
       }); 
     }
     else {
