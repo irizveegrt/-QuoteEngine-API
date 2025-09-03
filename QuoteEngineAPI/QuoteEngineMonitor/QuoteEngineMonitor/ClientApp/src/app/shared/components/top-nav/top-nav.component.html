@@ -41,6 +41,12 @@
          [style.visibility]="">
       SETTINGS
     </div>-->
+    <div class="nav-link nav-link mx-3"
+         [ngClass]="selectedTab === 6 ? 'active' : ''"
+         (click)="selectTab(6)"
+         style="white-space: nowrap">
+      EBONDED CARRIERS
+    </div>
     <div class="nav-item nav-right">
       <span>Welcome </span><span class="navbar-user">{{ userName }}</span>
     </div>

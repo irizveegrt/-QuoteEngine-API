@@ -1,0 +1,47 @@
+<div class="page-header">
+  <div class="title">
+    Ebonded Carriers Management
+  </div>
+</div>
+
+<div class="filter-wrapper" style="padding: 20px;">
+  <button mat-raised-button color="primary" style="float: right;" [disabled]="isLoading" (click)="saveCarrierDetails()"
+    class="blue-button">
+    Save Carrier Details
+  </button>
+</div>
+
+
+<div class="table-wrapper">
+  <div class="mat-elevation-z10">
+    <ng-template [ngIf]="isLoading===true">
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </ng-template>
+    <mat-table #table [dataSource]="dataSourceForConnectBaseMapping" matSort>
+      <ng-container matColumnDef="ebondedCarrierMappingID">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Ebonded Carrier Mapping ID</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.ebondedCarrierMappingID}} </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="carrierName">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Carrier Name</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.carrierName}}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="isEnabled">
+        <mat-header-cell *matHeaderCellDef mat-sort-header disabled>Is Enabled</mat-header-cell>
+        <mat-cell *matCellDef="let row">
+          <mat-checkbox [(checked)]="row.isEnabled" (change)="onRowClick(row, $event)"></mat-checkbox>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="lastUpdate">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Last Update</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.lastUpdate | date:'MM/dd/yyyy - hh:mm:ss a' }}</mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns; let index=index; let even=even;"
+        [style.backgroundColor]="even? '#f3f3f3': '#ffffff'" #tableRow></mat-row>
+    </mat-table>
+  </div>
+</div>

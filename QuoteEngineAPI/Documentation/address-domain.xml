@@ -355,6 +355,16 @@
             A string representing the authentication token for the Comcast API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ComcastAPI.Enabled">
+            <summary>
+            Determines if the API outbound requests are Enabled, defaults to true.
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ComcastAPI.LastUpdate">
+            <summary>
+            Determines last update done on this.
+            </summary>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.VerizonAPIConfig">
             <summary>
             Gets or sets the configuration for the Verizon API.
@@ -412,6 +422,16 @@
             <value>
             A string representing the authType for the Verizon API.
             </value>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.VerizonAPI.Enabled">
+            <summary>
+            Determines if the API outbound requests are Enabled, defaults to true.
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.VerizonAPI.LastUpdate">
+            <summary>
+            Determines last update done on this.
+            </summary>
         </member>
         <member name="P:Domain.Configuration.ServerConfiguration.TelusAPIConfig">
             <summary>
@@ -534,6 +554,16 @@
             Source used in the request for Company/Application Tracking
             </summary>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ATTV2API.Enabled">
+            <summary>
+            Determines if the API outbound requests are enabled
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.ATTV2API.LastUpdate">
+            <summary>
+            Determines last update done on this.
+            </summary>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPIConfig">
             <summary>
             Gets or sets the configuration for the Spectrum API.
@@ -624,6 +654,11 @@
             Temporary enabled variable to turn on/off the Spectrum API while Granite/Spectrum sort out connectivity issues
             </summary>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.SpectrumAPI.LastUpdate">
+            <summary>
+            Determines last update done on this.
+            </summary>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.LumenAPIConfig">
             <summary>
             Gets or sets the configuration for the Lumen API.
@@ -677,6 +712,16 @@
             A string representing the grant type for the Lumen API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.LumenAPI.Enabled">
+            <summary>
+            Determines if the outbound API requests are enabled
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.LumenAPI.LastUpdate">
+            <summary>
+            Determines last update done on this.
+            </summary>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.FrontierAPIConfig">
             <summary>
             Gets or sets the configuration for the Frontier API.
@@ -714,6 +759,16 @@
             A string representing the certificate name for the Frontier API.
             </value>
         </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.FrontierAPI.Enabled">
+            <summary>
+            Determines if the API outbound requests are enabled
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.FrontierAPI.LastUpdate">
+            <summary>
+            Determines last update done on this.
+            </summary>
+        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.WindstreamAPIConfig">
             <summary>
             Gets or sets the configuration for the Windstream API.
@@ -750,6 +805,16 @@
             <value>
             A string representing the client password for the Windstream API.
             </value>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.WindstreamAPI.Enabled">
+            <summary>
+            Determines if the API outbound requests are enabled
+            </summary>
+        </member>
+        <member name="P:Domain.Configuration.ServerConfiguration.WindstreamAPI.LastUpdate">
+            <summary>
+            Determines last update done on this.
+            </summary>
         </member>
         <member name="P:Domain.Configuration.ServerConfiguration.MobilityGatewayConfig">
             <summary>
@@ -1968,6 +2033,31 @@
         <member name="P:Domain.Model.GraniteDefaultRateAndCost.Cost">
             <summary>
             The cost of the product.
+            </summary>
+        </member>
+        <member name="T:Domain.Model.EbondedCarriersManage">
+            <summary>
+            Represents the class for managing Ebonded Carriers from UI.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.EbondedCarriersManage.EbondedCarrierMappingID">
+            <summary>
+            Gets or sets the EbondedCarrierMappingID.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.EbondedCarriersManage.CarrierName">
+            <summary>
+            Gets or sets the Carrier Name.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.EbondedCarriersManage.IsEnabled">
+            <summary>
+            Gets or sets the whether ebonded carrier is enabled/disabled.
+            </summary>
+        </member>
+        <member name="P:Domain.Model.EbondedCarriersManage.LastUpdate">
+            <summary>
+            Gets or sets the whether ebonded carrier is enabled/disabled.
             </summary>
         </member>
         <member name="T:Domain.Model.PimRequest">

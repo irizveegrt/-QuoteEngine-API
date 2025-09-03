@@ -13,6 +13,7 @@ using ServiceAvailabilityAPI.Handlers;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using System.Collections.Generic;
 #endregion
 
 namespace ServiceAvailabilityAPI.Controllers
@@ -104,6 +105,41 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
+        /// Comcast Toggle endpoint for outbound API requests
+        /// </summary>
+        /// <param name="devKey"></param>
+        /// <param name="enabled"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("Comcast/toggle")]
+        public string ComcastToggle(string devKey, bool enabled)
+        {
+            if (devKey == "cffa6d9b3ec76e054745debe5383e4406cbde9abbac776ce653aebf39c057104")
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: called with correct dev key. Setting to: {enabled}");
+                _config.ComcastAPIConfig.Enabled = enabled;
+
+                return $"Comcast API is now: {(_config.ComcastAPIConfig.Enabled ? "Enabled" : "Disabled")}";
+            }
+            else
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Called with INVALID dev key. Skipping...");
+                return "Invalid Dev Key.";
+            }
+        }
+
+        /// <summary>
+        /// Gets the current Comcast API status
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("Comcast/status")]
+        public string ComcastStatus()
+        {
+            return $"Comcast API: {(_config.ComcastAPIConfig.Enabled ? "Enabled" : "Disabled")}";
+        }
+
+        /// <summary>
         /// Handles Comcast prequalification queries for connected to fiber broadband events.
         /// </summary>
         /// <param name="request">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
@@ -112,7 +148,7 @@ namespace ServiceAvailabilityAPI.Controllers
         /// "Comcast Services Identified at Address".
         /// This requirment is added as part of US # 116633.</param>
         /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
-        [HttpPost("Comcast")]
+        [HttpPost("Comcast/query")]
         public async Task<EbondedCarrierResponse> ComcastPrequalQuery(
             StandardizedAddress standardizedAddress,
             string sourceType = "Broadband"
@@ -169,11 +205,46 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
+        /// Verizon V2 Toggle endpoint for outbound API requests
+        /// </summary>
+        /// <param name="devKey"></param>
+        /// <param name="enabled"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("Verizon/toggle")]
+        public string VerizonToggle(string devKey, bool enabled)
+        {
+            if (devKey == "cffa6d9b3ec76e054745debe5383e4406cbde9abbac776ce653aebf39c057104")
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: called with correct dev key. Setting to: {enabled}");
+                _config.VerizonAPIConfig.Enabled = enabled;
+
+                return $"Verizon API is now: {(_config.VerizonAPIConfig.Enabled ? "Enabled" : "Disabled")}";
+            }
+            else
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Called with INVALID dev key. Skipping...");
+                return "Invalid Dev Key.";
+            }
+        }
+
+        /// <summary>
+        /// Gets the current Verizon V2 API status
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("Verizon/status")]
+        public string VerizonStatus()
+        {
+            return $"Verizon API: {(_config.VerizonAPIConfig.Enabled ? "Enabled" : "Disabled")}";
+        }
+
+        /// <summary>
         /// Handles Verizon prequalification queries for connected to fiber broadband events.
         /// </summary>
         /// <param name="VerizonPrequal">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
         /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
-        [HttpPost("Verizon")]
+        [HttpPost("Verizon/query")]
         public async Task<EbondedCarrierResponse> VerizonPrequalQuery(
             ConnectedToFiberBroadbandEvent VerizonPrequal
         )
@@ -190,11 +261,46 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
+        /// Verizon V2 Toggle endpoint for outbound API requests
+        /// </summary>
+        /// <param name="devKey"></param>
+        /// <param name="enabled"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("Verizonv2/toggle")]
+        public string VerizonV2Toggle(string devKey, bool enabled)
+        {
+            if (devKey == "cffa6d9b3ec76e054745debe5383e4406cbde9abbac776ce653aebf39c057104")
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: called with correct dev key. Setting to: {enabled}");
+                _config.VerizonV2APIConfig.Enabled = enabled;
+
+                return $"Verizon V2 API is now: {(_config.VerizonV2APIConfig.Enabled ? "Enabled" : "Disabled")}";
+            }
+            else
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Called with INVALID dev key. Skipping...");
+                return "Invalid Dev Key.";
+            }
+        }
+
+        /// <summary>
+        /// Gets the current Verizon V2 API status
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("VerizonV2/status")]
+        public string VerizonV2Status()
+        {
+            return $"Verizon V2 API: {(_config.VerizonV2APIConfig.Enabled ? "Enabled" : "Disabled")}";
+        }
+
+        /// <summary>
         /// Handles Verizon V2 prequalification queries for connected to fiber broadband events.
         /// </summary>
         /// <param name="quoteLocationProductID">quoteLocationProductID.</param>
         /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
-        [HttpPost("VerizonV2")]
+        [HttpPost("VerizonV2/query")]
         public async Task<EbondedCarrierResponse> VerizonV2PrequalQuery(
             int quoteLocationProductID,
             StandardizedAddress standardizedAddress
@@ -233,11 +339,46 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
+        /// ATT Toggle endpoint for outbound API requests
+        /// </summary>
+        /// <param name="devKey"></param>
+        /// <param name="enabled"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("ATTV2/toggle")]
+        public string AttToggle(string devKey, bool enabled)
+        {
+            if (devKey == "cffa6d9b3ec76e054745debe5383e4406cbde9abbac776ce653aebf39c057104")
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: called with correct dev key. Setting to: {enabled}");
+                _config.ATTV2APIConfig.Enabled = enabled;
+
+                return $"ATT API is now: {(_config.ATTV2APIConfig.Enabled ? "Enabled" : "Disabled")}";
+            }
+            else
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Called with INVALID dev key. Skipping...");
+                return "Invalid Dev Key.";
+            }
+        }
+
+        /// <summary>
+        /// Gets the current ATT API status
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("ATTV2/status")]
+        public string AttStatus()
+        {
+            return $"ATT API: {(_config.ATTV2APIConfig.Enabled ? "Enabled" : "Disabled")}";
+        }
+
+        /// <summary>
         /// For Dev Testing a specific ID - doesn't update the Database
         /// </summary>
         /// <param name="quoteLocationProductId"></param>
         /// <returns></returns>
-        [HttpPost("ATTV2")]
+        [HttpPost("ATTV2/query")]
         public async Task<EbondedCarrierResponse> ATTV2Wholesale(
             int quoteLocationProductId,
             StandardizedAddress standardizedAddress
@@ -249,11 +390,46 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
+        /// Spectrym Toggle endpoint for outbound API requests
+        /// </summary>
+        /// <param name="devKey"></param>
+        /// <param name="enabled"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("Spectrum/toggle")]
+        public string SpectrumToggle(string devKey, bool enabled)
+        {
+            if (devKey == "cffa6d9b3ec76e054745debe5383e4406cbde9abbac776ce653aebf39c057104")
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: called with correct dev key. Setting to: {enabled}");
+                _config.SpectrumAPIConfig.Enabled = enabled;
+
+                return $"Spectrum API is now: {(_config.SpectrumAPIConfig.Enabled ? "Enabled" : "Disabled")}";
+            }
+            else
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Called with INVALID dev key. Skipping...");
+                return "Invalid Dev Key.";
+            }
+        }
+
+        /// <summary>
+        /// Gets the current Spectrum API status
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("Spectrum/status")]
+        public string SpectrumStatus()
+        {
+            return $"Spectrum API: {(_config.SpectrumAPIConfig.Enabled ? "Enabled" : "Disabled")}";
+        }
+
+        /// <summary>
         /// Handles Spectrum prequalification queries for connected to fiber broadband events.
         /// </summary>
         /// <param name="SpectrumPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
         /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
-        [HttpPost("Spectrum")]
+        [HttpPost("Spectrum/query")]
         public async Task<EbondedCarrierResponse> SpectrumPrequalQuery(
             ConnectedToFiberBroadbandEvent SpectrumPrequalRequest
         )
@@ -270,11 +446,46 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
+        /// Lumen/Brightspeed Toggle endpoint for outbound API requests
+        /// </summary>
+        /// <param name="devKey"></param>
+        /// <param name="enabled"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("Lumen/toggle")]
+        public string LumenToggle(string devKey, bool enabled)
+        {
+            if (devKey == "cffa6d9b3ec76e054745debe5383e4406cbde9abbac776ce653aebf39c057104")
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: called with correct dev key. Setting to: {enabled}");
+                _config.LumenAPIConfig.Enabled = enabled;
+
+                return $"Lumen/Brightspeed API is now: {(_config.LumenAPIConfig.Enabled ? "Enabled" : "Disabled")}";
+            }
+            else
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Called with INVALID dev key. Skipping...");
+                return "Invalid Dev Key.";
+            }
+        }
+
+        /// <summary>
+        /// Gets the current Lumen/Brightspeed API status
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("Lumen/status")]
+        public string LumenStatus()
+        {
+            return $"Lumen/Brightspeed API: {(_config.LumenAPIConfig.Enabled ? "Enabled" : "Disabled")}";
+        }
+
+        /// <summary>
         /// Handles Comcast prequalification queries for connected to fiber broadband events.
         /// </summary>
         /// <param name="LumenPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
         /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
-        [HttpPost("Lumen")]
+        [HttpPost("Lumen/query")]
         public async Task<EbondedCarrierResponse> lumenPrequalQuery(
             ConnectedToFiberBroadbandEvent LumenPrequalRequest
         )
@@ -312,11 +523,46 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
+        /// Frontier Toggle endpoint for outbound API requests
+        /// </summary>
+        /// <param name="devKey"></param>
+        /// <param name="enabled"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("Frontier/toggle")]
+        public string FrontierToggle(string devKey, bool enabled)
+        {
+            if (devKey == "cffa6d9b3ec76e054745debe5383e4406cbde9abbac776ce653aebf39c057104")
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: called with correct dev key. Setting to: {enabled}");
+                _config.FrontierAPIConfig.Enabled = enabled;
+
+                return $"Frontier API is now: {(_config.FrontierAPIConfig.Enabled ? "Enabled" : "Disabled")}";
+            }
+            else
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Called with INVALID dev key. Skipping...");
+                return "Invalid Dev Key.";
+            }
+        }
+
+        /// <summary>
+        /// Gets the current Frontier API status
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("Frontier/status")]
+        public string FrontierStatus()
+        {
+            return $"Frontier API: {(_config.FrontierAPIConfig.Enabled ? "Enabled" : "Disabled")}";
+        }
+
+        /// <summary>
         /// Handles Comcast prequalification queries for connected to fiber broadband events.
         /// </summary>
         /// <param name="FrontierPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
         /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
-        [HttpPost("Frontier")]
+        [HttpPost("Frontier/query")]
         public async Task<EbondedCarrierResponse> FrontierPrequalQuery(
             ConnectedToFiberBroadbandEvent FrontierPrequalRequest
         )
@@ -333,11 +579,46 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
+        /// Windstream Toggle endpoint for outbound API requests
+        /// </summary>
+        /// <param name="devKey"></param>
+        /// <param name="enabled"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("Windstream/toggle")]
+        public string WindstreamToggle(string devKey, bool enabled)
+        {
+            if (devKey == "cffa6d9b3ec76e054745debe5383e4406cbde9abbac776ce653aebf39c057104")
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: called with correct dev key. Setting to: {enabled}");
+                _config.WindstreamAPIConfig.Enabled = enabled;
+
+                return $"Windstream API is now: {(_config.WindstreamAPIConfig.Enabled ? "Enabled" : "Disabled")}";
+            }
+            else
+            {
+                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Called with INVALID dev key. Skipping...");
+                return "Invalid Dev Key.";
+            }
+        }
+
+        /// <summary>
+        /// Gets the current Windstream API status
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("Windstream/status")]
+        public string WindstreamStatus()
+        {
+            return $"Windstream API: {(_config.WindstreamAPIConfig.Enabled ? "Enabled" : "Disabled")}";
+        }
+
+        /// <summary>
         /// Handles Comcast prequalification queries for connected to fiber broadband events.
         /// </summary>
         /// <param name="WindstreamPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
         /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
-        [HttpPost("Windstream")]
+        [HttpPost("Windstream/query")]
         public async Task<EbondedCarrierResponse> WindstreamPrequalQuery(
             ConnectedToFiberBroadbandEvent WindstreamPrequalRequest
         )
@@ -403,6 +684,30 @@ namespace ServiceAvailabilityAPI.Controllers
 
             return result;
         }
+
+        /// <summary>
+        /// Fetches Ebonded Carrier Details currently set.
+        /// </summary>      
+        /// <returns>List of EbondedCarriersManage</returns>
+        [HttpGet]
+        [Route("CarrierDetails")]
+        public List<EbondedCarriersManage> GetCarrierDetails()
+        {
+            _logger.LogInformation("EbondedCarrierController: GetCarrierDetails called.");
+            return _ebondedCarrierService.FetchCarrierDetails();      
+        }
+
+        /// <summary>
+        /// Saves Ebonded Carrier Details updated on UI.
+        /// </summary>      
+        /// <returns>Boolean</returns>
+        [HttpPost]
+        [Route("SaveCarrierDetails")]
+        public bool SaveCarrierDetails([FromBody] List<EbondedCarriersManage> savedDetails)
+        {
+            _logger.LogInformation("EbondedCarrierController: SaveCarrierDetails called.");
+            return _ebondedCarrierService.ApplyCarrierSettingsFromUI(savedDetails);           
+        }      
 
         /* [HttpPost("BB Pim Call")]
          public async Task<PimResponse> QueryPIMApiForBB(int quoteRequestLocationProductId, IEnumerable<MarketTypeDtos> marketType = null)
