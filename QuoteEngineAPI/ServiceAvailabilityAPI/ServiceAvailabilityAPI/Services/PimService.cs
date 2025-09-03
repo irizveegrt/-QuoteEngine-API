@@ -12469,6 +12469,73 @@ namespace ServiceAvailabilityAPI.Services
 
                     continue;
                 }
+
+                if (
+                    OptionalServices[i]
+                        .Contains("AT&T 10GB International Passport", StringComparison.InvariantCultureIgnoreCase)
+                )
+                {
+                    _pimSearchList.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = $"{QuoteRequestLocationProductId}-{(++countPimCall)}",
+                            ProductFamily = "Wireless Mobility",
+                            ProductType = "Feature",
+                            AccessType = _ProductAccessType,
+                            ProductGroup = "N/A",
+                            ProductDesc = "Data",
+                            ProductCodeDesc = "AT&T 10GB International Passport",
+                            ProductDetail1 = "INTERNATIONAL USAGE",
+                            VendorName = "APEX"
+                        }
+                    );
+
+                    continue;
+                }
+
+                if (
+                    OptionalServices[i]
+                        .Contains("AT&T 1GB International", StringComparison.InvariantCultureIgnoreCase)
+                )
+                {
+                    _pimSearchList.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = $"{QuoteRequestLocationProductId}-{(++countPimCall)}",
+                            ProductFamily = "Wireless Mobility",
+                            ProductType = "Feature",
+                            AccessType = _ProductAccessType,
+                            ProductGroup = "N/A",
+                            ProductDesc = "Data",
+                            ProductCodeDesc = "AT&T 1GB International",
+                            ProductDetail1 = "INTERNATIONAL USAGE",
+                            VendorName = "APEX"
+                        }
+                    );
+
+                    continue;
+                }
+
+                if (
+                    OptionalServices[i]
+                        .Contains("Mobility Management", StringComparison.InvariantCultureIgnoreCase)
+                )
+                {
+                    _pimSearchList.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = $"{QuoteRequestLocationProductId}-{(++countPimCall)}",
+                            ProductFamily = "Wireless Mobility",
+                            ProductType = "Professional Service",
+                            AccessType = "N/A",
+                            ProductGroup = "N/A",
+                            ProductDesc = "MANAGED MOBILITY SERVICE",
+                            ProductCodeDesc = "Vision Wireless - Management Fee"
+                        }
+                    );
+
+                    continue;
+                }
             }
 
             return _pimSearchList;
@@ -12758,6 +12825,69 @@ namespace ServiceAvailabilityAPI.Services
                 }
             }
 
+            if (
+                FilterResponse_OptionalService_AddExternalID(
+                    "AT&T 10GB International Passport",
+                    "AT&T 10GB International Passport",
+                    pimResponseData,
+                    true
+                )
+            )
+            {
+                //now filter vendor with primary simcarrier vendor
+                var selectedIndex = pimResponseData
+                    .Where(c => StringHelper.CompareString(c.productCodeDesc, "AT&T 10GB International Passport", StringHelper.ComparisonType.Equals))
+                    .FirstOrDefault();
+                if (selectedIndex != null)
+                {
+                    pimResponseData.RemoveAll(p =>
+                        StringHelper.CompareString(p.productCodeDesc, "AT&T 10GB International Passport", StringHelper.ComparisonType.Equals) && p.index != selectedIndex.index
+                    );
+                }
+            }
+
+            if (
+                FilterResponse_OptionalService_AddExternalID(
+                    "AT&T 1GB International",
+                    "AT&T 1GB International",
+                    pimResponseData,
+                    true
+                )
+            )
+            {
+                //now filter vendor with primary simcarrier vendor
+                var selectedIndex = pimResponseData
+                    .Where(c => StringHelper.CompareString(c.productCodeDesc, "AT&T 1GB International", StringHelper.ComparisonType.Equals))
+                    .FirstOrDefault();
+                if (selectedIndex != null)
+                {
+                    pimResponseData.RemoveAll(p =>
+                        StringHelper.CompareString(p.productCodeDesc, "AT&T 1GB International", StringHelper.ComparisonType.Equals) && p.index != selectedIndex.index
+                    );
+                }
+            }
+
+            if (
+                FilterResponse_OptionalService_AddExternalID(
+                    "Mobility Management",
+                    "Vision Wireless - Management Fee",
+                    pimResponseData,
+                    true
+                )
+            )
+            {
+                //now filter vendor with primary simcarrier vendor
+                var selectedIndex = pimResponseData
+                    .Where(c => StringHelper.CompareString(c.productCodeDesc, "Vision Wireless - Management Fee", StringHelper.ComparisonType.Equals))
+                    .FirstOrDefault();
+                if (selectedIndex != null)
+                {
+                    pimResponseData.RemoveAll(p =>
+                        StringHelper.CompareString(p.productCodeDesc, "Vision Wireless - Management Fee", StringHelper.ComparisonType.Equals) && p.index != selectedIndex.index
+                    );
+                }
+            }
+
             return true;
         }
 
@@ -12992,6 +13122,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 //A.Sim Card : Gets ALL Sim Card and filter by SmartPhone.packageDetail = ProductCode
                 if (IsDeviceAvailable)
+                {
                     _pimSearchList.Add(
                         new PimSearch()
                         {
@@ -13011,8 +13142,7 @@ namespace ServiceAvailabilityAPI.Services
                         }
                     );
 
-                //1.Equipment
-                if (IsDeviceAvailable)
+                    //1.Equipment
                     _pimSearchList.Add(
                         new PimSearch()
                         {
@@ -13031,6 +13161,32 @@ namespace ServiceAvailabilityAPI.Services
                             Country = "US",
                         }
                     );
+
+                    if (
+                            StringHelper.CompareString(_ProductAccessType, "Cellular", StringHelper.ComparisonType.Equals) 
+                            && 
+                            (
+                                StringHelper.CompareString(product.SimCarrierName, "ATT", StringHelper.ComparisonType.Equals)
+                                || StringHelper.CompareString(product.SecondarySIMCarrierName, "ATT", StringHelper.ComparisonType.Equals)
+                            )
+                        )
+                    {
+                        _pimSearchList.Add(
+                            new PimSearch()
+                            {
+                                CallerQueryId = $"{product.QuoteRequestLocationProductId}-{(++countPimCall)}",
+                                ProductFamily = "Wireless Mobility",
+                                ProductType = "Feature",
+                                AccessType = _ProductAccessType,
+                                ProductGroup = "N/A",
+                                ProductDesc = "Data",
+                                ProductCodeDesc = "AT&T International Day Pass",
+                                ProductDetail1 = "INTERNATIONAL USAGE",
+                                VendorName = "APEX"
+                            }
+                        );
+                    }
+                }
 
                 #region 3. Add Data Plan MobilityPlan, SecondarySim for Mobility and Wireless BB
                 void AddMobilityPlan(string _MobilityPlan)
@@ -13859,6 +14015,23 @@ namespace ServiceAvailabilityAPI.Services
                         );
                     }
                     #endregion
+
+                    pimResponseData.Where(x =>
+                        x.hasErrors == false
+                        && StringHelper.CompareString(x.productCodeDesc, "AT&T International Day Pass", StringHelper.ComparisonType.Equals)
+                    ).ForEach(z => {
+                        z.price = 0;
+
+                        if (z.price_wholesale != null && z.price_wholesale != 0)
+                        {
+                            z.price_wholesale = 0;
+                        }
+
+                        if (z.price_Channel_Rate != null && z.price_Channel_Rate != 0)
+                        {
+                            z.price_Channel_Rate = 0;
+                        }
+                    });
 
                     #endregion
 
