@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.RateLimiting;
 using System.Threading.Tasks;
 using Domain.Configuration;
 using Domain.Model;
@@ -56,6 +57,11 @@ namespace NetworkIntelligence.Services
         /// The configuration to connect to Redis
         /// </summary>
         private ConfigurationOptions redisConfig;
+
+        /// <summary>
+        /// Configuration for Building Silver - Connection Limits
+        /// </summary>
+        private SlidingWindowRateLimiterOptions _buildingSilverOptions;
         #endregion
         /// <summary>
         /// Initializes a new instance of the <see cref="NetworkIntelligenceService"/> class.
@@ -99,6 +105,16 @@ namespace NetworkIntelligence.Services
                 Password = _config.RedisConfig.Password,
                 Ssl = true,
             };
+
+            _buildingSilverOptions = new SlidingWindowRateLimiterOptions
+            {
+                PermitLimit = 180,                  // 180 requests
+                Window = TimeSpan.FromSeconds(60),  // Per 60 seconds.
+                SegmentsPerWindow = 60,             // 60 seconds are divided into 60 segments.
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 0
+            };
+            
         }
 
         /// <summary>
@@ -756,7 +772,9 @@ namespace NetworkIntelligence.Services
                     client.AddDefaultHeader(
                         "Ocp-Apim-Subscription-Key",
                         _config.ConnectedWorldBuildingSilverConfig.PrimaryKey
-                    );
+                    );                    
+                    
+                    var rateLimitedClient = new SlidingWindowRateLimiterRestClient(client, _buildingSilverOptions);
 
                     RestRequest request = new RestRequest(requestUrl, Method.Get);
                     request.AddHeader("Accept", "application/json;odata=verbose");
@@ -768,7 +786,7 @@ namespace NetworkIntelligence.Services
                     string responseDescription = string.Empty;
                     while (!isSuccessful && cntRetry < 5)
                     {
-                        var restResponse = await client.ExecuteAsync(request);
+                        var restResponse = await rateLimitedClient.ExecuteAsync(request);
                         var restResult = restResponse;
                         responseJson = restResult.Content;
                         responseCode = restResult.StatusCode.ToString();
@@ -783,6 +801,14 @@ namespace NetworkIntelligence.Services
                             isSuccessful = true;
                             dto.Message =
                                 "Received a successful response from Building Silver for the provided location.";
+                        }
+                        else if (restResult.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+                        {
+                            cntRetry++;
+                            _logger.LogInformation(
+                                $"{LoggingUtils.GetCallerName()}: [{quoteRequestLocationId}] - Too many requests, will try again in 15 seconds. Retry Count {cntRetry}"
+                            );
+                            await Task.Delay(15000);
                         }
                         else if (restResult.StatusCode != System.Net.HttpStatusCode.NotFound)
                         {
@@ -1859,7 +1885,9 @@ namespace NetworkIntelligence.Services
                 client.AddDefaultHeader(
                     "Ocp-Apim-Subscription-Key",
                     _config.ConnectedWorldBuildingSilverConfig.PrimaryKey
-                );
+                );                               
+
+                var rateLimitedClient = new SlidingWindowRateLimiterRestClient(client, _buildingSilverOptions);
 
                 RestRequest request = new RestRequest(requestUrl, Method.Get);
                 request.AddHeader("Accept", "application/json;odata=verbose");
@@ -1873,7 +1901,7 @@ namespace NetworkIntelligence.Services
                 string responseDescription = string.Empty;
                 while (!isSuccessful && cntRetry < 5)
                 {
-                    var restResult = await client.ExecuteAsync(request);
+                    var restResult = await rateLimitedClient.ExecuteAsync(request);
                     responseJson = restResult.Content;
                     responseCode = restResult.StatusCode.ToString();
                     responseDescription = restResult.StatusDescription;
@@ -1892,6 +1920,19 @@ namespace NetworkIntelligence.Services
                     if (restResult.StatusCode == System.Net.HttpStatusCode.OK)
                     {
                         isSuccessful = true;
+                    }
+                    else if (restResult.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+                    {
+                        cntRetry++;
+                        _logger.LogInformation(
+                       "NetworkIntelligenceService:QueryBuildingSilverApiForBuildingName - QuoteRequestId "
+                           + quoteRequestId
+                           + " for Product Type - "
+                           + productType
+                           + ". Too many requests, will try again in 15 seconds. Retry Count "
+                           + cntRetry
+                        );
+                        await Task.Delay(15000);
                     }
                     else if ((int)restResult.StatusCode == 504) //>=400
                     {
@@ -1984,6 +2025,80 @@ namespace NetworkIntelligence.Services
             }
 
             return BuildingName;
+        }
+
+        /// <summary>
+        /// The SlidingWindowRateLimiterRestClient class wraps a RestClient with sliding window rate limiting,
+        /// ensuring no more than a configured number of REST requests are executed per time window (e.g., 180 requests per 60 seconds).
+        /// </summary>
+        /// <remarks>
+        /// This class provides:
+        /// 1. A simple mechanism to rate-limit outbound REST API calls using the sliding window algorithm,
+        ///    protecting downstream services from overload and complying with external rate-limiting requirements.
+        /// 2. Static global rate limiting: All instances of this class share a single rate limiter,
+        ///    ensuring that the configured request limit is enforced application-wide.
+        /// 3. Configurable rate limiting: The rate limits (permit limit, window duration, segments-per-window, etc.)
+        ///    can be specified at construction (the first constructed instance sets these options for all instances).
+        /// 4. Automatic response handling: Requests exceeding the configured limit are rejected with a
+        ///    '429 Too Many Requests' HTTP response, enabling caller applications to handle rate-limit responses gracefully.
+        /// </remarks>
+        public class SlidingWindowRateLimiterRestClient
+        {
+            private readonly RestClient _client;
+
+            // Configurable static limiter (shared across all instances)
+            private static SlidingWindowRateLimiter? _rateLimiter;
+            private static readonly object _lock = new object();
+
+            // Provides default options
+            private static SlidingWindowRateLimiterOptions GetDefaultOptions() => new SlidingWindowRateLimiterOptions
+            {
+                PermitLimit = 180,                                 // Default - 180 requests allowed
+                Window = TimeSpan.FromSeconds(60),                 // Default - Per 60 seconds
+                SegmentsPerWindow = 60,                            // Default - 60 segments (1/s granularity)
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 0
+            };
+
+            public SlidingWindowRateLimiterRestClient(
+                RestClient client,
+                SlidingWindowRateLimiterOptions? options = null)
+            {
+                _client = client;
+
+                // Static initialization with first options provided
+                if (_rateLimiter == null)
+                {
+                    lock (_lock)
+                    {
+                        if (_rateLimiter == null)
+                        {
+                            _rateLimiter = new SlidingWindowRateLimiter(options ?? GetDefaultOptions());
+                        }
+                    }
+                }
+            }
+
+            public async Task<RestResponse> ExecuteAsync(RestRequest request, CancellationToken cancellationToken = default)
+            {
+                if (_rateLimiter == null)
+                    throw new InvalidOperationException("Rate limiter not initialized.");
+
+                using var lease = await _rateLimiter.AcquireAsync(1, cancellationToken);
+
+                if (lease.IsAcquired)
+                {
+                    return await _client.ExecuteAsync(request, cancellationToken);
+                }
+                else
+                {
+                    return new RestResponse
+                    {
+                        StatusCode = System.Net.HttpStatusCode.TooManyRequests,
+                        Content = "Too many requests."                      
+                    };
+                }
+            }
         }
     }
 }
