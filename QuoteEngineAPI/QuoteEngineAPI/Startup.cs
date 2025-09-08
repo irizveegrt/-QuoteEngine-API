@@ -107,6 +107,7 @@ namespace QuoteEngineAPI
             });
 
             services.AddAllElasticApm();
+            services.AddMemoryCache();
             services.AddAutoMapper(typeof(AssemblyReference).Assembly);
             // MassTransit-RabbitMQ Configuration
             services.AddMassTransit(config =>
