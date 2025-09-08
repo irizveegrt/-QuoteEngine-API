@@ -1,4 +1,6 @@
 ﻿
+using System;
+
 namespace Domain.Configuration
 {
     /// <summary>
@@ -308,6 +310,16 @@ namespace Domain.Configuration
             /// A string representing the authentication token for the Comcast API.
             /// </value>
             public string AuthToken { get; set; }
+
+            /// <summary>
+            /// Determines if the API outbound requests are Enabled, defaults to true.
+            /// </summary>
+            public bool Enabled { get; set; }
+
+            /// <summary>
+            /// Determines last update done on this.
+            /// </summary>
+            public DateTime? LastUpdate { get; set; }
         }
 
         /// <summary>
@@ -367,6 +379,16 @@ namespace Domain.Configuration
             /// A string representing the authType for the Verizon API.
             /// </value>
             public string authType { get; set; }
+
+            /// <summary>
+            /// Determines if the API outbound requests are Enabled, defaults to true.
+            /// </summary>
+            public bool Enabled { get; set; }
+
+            /// <summary>
+            /// Determines last update done on this.
+            /// </summary>
+            public DateTime? LastUpdate { get; set; }
         }
 
         /// <summary>
@@ -491,6 +513,16 @@ namespace Domain.Configuration
             /// Source used in the request for Company/Application Tracking
             /// </summary>
             public string Source { get; set; }
+
+            /// <summary>
+            /// Determines if the API outbound requests are enabled
+            /// </summary>
+            public bool Enabled { get; set; }
+
+            /// <summary>
+            /// Determines last update done on this.
+            /// </summary>
+            public DateTime? LastUpdate { get; set; }
         }
 
         /// <summary>
@@ -582,6 +614,11 @@ namespace Domain.Configuration
             /// Temporary enabled variable to turn on/off the Spectrum API while Granite/Spectrum sort out connectivity issues
             /// </summary>
             public bool Enabled { get; set; }
+
+            /// <summary>
+            /// Determines last update done on this.
+            /// </summary>
+            public DateTime? LastUpdate { get; set; }
         }
 
         /// <summary>
@@ -636,6 +673,16 @@ namespace Domain.Configuration
             /// A string representing the grant type for the Lumen API.
             /// </value>
             public string GrantType { get; set; }
+
+            /// <summary>
+            /// Determines if the outbound API requests are enabled
+            /// </summary>
+            public bool Enabled { get; set; }
+
+            /// <summary>
+            /// Determines last update done on this.
+            /// </summary>
+            public DateTime? LastUpdate { get; set; }
         }
 
         /// <summary>
@@ -674,6 +721,16 @@ namespace Domain.Configuration
             /// A string representing the certificate name for the Frontier API.
             /// </value>
             public string CertName { get; set; }
+
+            /// <summary>
+            /// Determines if the API outbound requests are enabled
+            /// </summary>
+            public bool Enabled { get; set; }
+
+            /// <summary>
+            /// Determines last update done on this.
+            /// </summary>
+            public DateTime? LastUpdate { get; set; }
         }
         
 
@@ -713,6 +770,16 @@ namespace Domain.Configuration
             /// A string representing the client password for the Windstream API.
             /// </value>
             public string ClientPwd { get; set; }
+
+            /// <summary>
+            /// Determines if the API outbound requests are enabled
+            /// </summary>
+            public bool Enabled { get; set; }
+
+            /// <summary>
+            /// Determines last update done on this.
+            /// </summary>
+            public DateTime? LastUpdate { get; set; }
         }
 
         #region Mobility Gateway

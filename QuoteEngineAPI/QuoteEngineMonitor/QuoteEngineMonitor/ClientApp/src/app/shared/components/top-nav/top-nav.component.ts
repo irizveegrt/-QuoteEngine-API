@@ -26,6 +26,7 @@ export class TopNavComponent implements OnInit {
                            this.url.startsWith('/quotes')      ? 2:
                            this.url.startsWith('/connectbasemapping')     ? 4:
                            this.url.startsWith('/cache-management') ? 5 :
+                           this.url.startsWith('/ebonded-carriers-mapping') ? 6 :
                            this.url.startsWith('/setting')     ? 3: 1;                           
 
       }
@@ -61,8 +62,9 @@ export class TopNavComponent implements OnInit {
        case 1: url = "healthcheck"; break;
        case 2: url = "quotes"; break;
        case 3: url = "setting"; break;
-      case 4: url = "connectbasemapping"; break;
-      case 5: url = "cache-management"; break;
+       case 4: url = "connectbasemapping"; break;
+       case 5: url = "cache-management"; break;
+       case 6: url = "ebonded-carriers-mapping"; break;
         default:
           url = "healthcheck";
     }

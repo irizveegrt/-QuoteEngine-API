@@ -353,7 +353,7 @@ namespace EbondedCarrier.Services
         /// <summary>
         /// Queries Comcast for prequalification status of a location for a given quote request location product ID.
         /// </summary>
-        /// <param name="location">The location object containing address information of the site.</param>
+        /// <param name="standardizedAddress">The location object containing address information of the site.</param>
         /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
         /// <param name="sourceType">Source Type for determing product.</param>
         /// <param name="isCallFromController">Flag to save or not to the DB</param>
@@ -408,10 +408,15 @@ namespace EbondedCarrier.Services
                     _logger.LogInformation(
                         $"Comcast Cached Response exists for QuoteRequestLocationProductId's location - [{quoteRequestLocationProductId}]."
                     );
-                }
+                }              
 
                 if (string.IsNullOrEmpty(cachedComcastResponse))
                 {
+                    if (_config.ComcastAPIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled.");
+                    }
+
                     await _comcastPool.WaitAsync();
                     PrequalifyOrderRequestType comcastRequest = new PrequalifyOrderRequestType();
 
@@ -739,6 +744,11 @@ namespace EbondedCarrier.Services
 
             try
             {
+                if (_config.VerizonAPIConfig.Enabled == false)
+                {
+                    throw new Exception("API is disabled.");
+                }
+
                 //Update status: PendingDirectCarrier
                 await _quoteRepository.UpdateQuoteDetailStatus(
                     quoteRequestLocationProductId,
@@ -1090,6 +1100,7 @@ namespace EbondedCarrier.Services
         /// Queries Verizon V2 POQ API for a given location and quote request location product ID.
         /// </summary>
         /// <param name="quoteRequestLocationProductId">The quote request location product ID associated with the prequalification request.</param>
+        /// <param name="standardizedAddress">The Melissa Data Standardized Address</param>
         /// <param name="isCallFromController">Optional Param for DEVs to Skip certin DB Saves</param>
         /// <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         public async Task<EbondedCarrierResponse> QueryVerizonV2Prequal(
@@ -1147,6 +1158,11 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedVerizonV2Response))
                 {
+                    if (_config.VerizonV2APIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled.");
+                    }
+
                     await _verizonV2Pool.WaitAsync();
                     Verizon.V2PrequalRequest verizonPrequalRequest = new Verizon.V2PrequalRequest();
                     Verizon.V2AddressInput initialAddressRequest;
@@ -2456,6 +2472,11 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedSpectrumResponse))
                 {
+                    if (_config.SpectrumAPIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled.");
+                    }
+
                     await _spectrumPool.WaitAsync();
                     SpectrumRequest = SpectrumRequestMapper(location);
 
@@ -2860,6 +2881,11 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedBrightspeedResponse))
                 {
+                    if (_config.LumenAPIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled.");
+                    }
+
                     await _lumenBrightspeedPool.WaitAsync();
                     //get Access Token
                     AccessToken access_token = _EbondedCarrierHandlers.GenerateOAuth2TokenAsync(
@@ -3199,6 +3225,11 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedLumenResponse))
                 {
+                    if (_config.LumenAPIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled.");
+                    }
+
                     await _lumenBrightspeedPool.WaitAsync();
                     AccessToken access_token = await GetLumenToken();
 
@@ -3590,6 +3621,11 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedFrontierResponse))
                 {
+                    if (_config.FrontierAPIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled");
+                    }
+
                     await _frontierPool.WaitAsync();
                     //Map request
                     localserviceporequestLoopqualificationdsl frontierRequest =
@@ -4053,6 +4089,11 @@ namespace EbondedCarrier.Services
 
                 if (string.IsNullOrEmpty(cachedWindstreamResponse))
                 {
+                    if (_config.WindstreamAPIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled.");
+                    }
+
                     await _windstreamPool.WaitAsync();
                     int retryCount = 0;
                     EbondedCarrierRequest.Windstream.WindstreamRequest WSRequest =
@@ -7281,6 +7322,7 @@ namespace EbondedCarrier.Services
         /// Queries the new ATT V2 Prequal API for the given Quote Location Product ID
         /// </summary>
         /// <param name="quoteLocationProductId">Used to get the address and update the partner response table</param>
+        /// <param name="standardizedAddress">The Melissa Data Standardized Address</param>
         /// <param name="isCallFromController">Disables the SQL Update Calls etc if from Controller for Dev testing - Defaults to False</param>
         /// <returns></returns>
         public async Task<EbondedCarrierResponse> QueryATTV2Prequal(
@@ -7298,6 +7340,8 @@ namespace EbondedCarrier.Services
 
             try
             {
+
+
                 if (!isCallFromController)
                 {
                     await _quoteRepository.UpdateQuoteDetailStatus(
@@ -7334,10 +7378,15 @@ namespace EbondedCarrier.Services
                     _logger.LogInformation(
                         $"AttV2 Cached Response exists for QuoteRequestLocationProductId's location - [{quoteLocationProductId}]."
                     );
-                }      
+                }
 
                 if (string.IsNullOrEmpty(cachedAttV2Response) || isCallFromController)
                 {
+                    if (_config.ATTV2APIConfig.Enabled == false)
+                    {
+                        throw new Exception("API is disabled.");
+                    }
+
                     await _attPool.WaitAsync();
                     var client = new HttpClient();
                     client.DefaultRequestHeaders.Accept.Clear();
@@ -11451,6 +11500,194 @@ namespace EbondedCarrier.Services
             return dt;
         }
         #endregion
+        #endregion
+
+        #region Ebonded Carriers Manage - QEM UI 
+
+        /// <summary>
+        /// Fetches Ebonded Carrier Details currently set.
+        /// </summary>      
+        /// <returns>List of EbondedCarriersManage</returns>
+        public List<EbondedCarriersManage> FetchCarrierDetails()
+        {
+            var carriersList = new List<EbondedCarriersManage>();
+
+            try
+            {
+                var ATTV2 = new EbondedCarriersManage();
+                ATTV2.EbondedCarrierMappingID = "1";
+                ATTV2.CarrierName = "ATTV2";
+                ATTV2.IsEnabled = _config.ATTV2APIConfig.Enabled;
+                ATTV2.LastUpdate = _config.ATTV2APIConfig.LastUpdate;
+                carriersList.Add(ATTV2);
+
+                var Comcast = new EbondedCarriersManage();
+                Comcast.EbondedCarrierMappingID = "2";
+                Comcast.CarrierName = "COMCAST";
+                Comcast.IsEnabled = _config.ComcastAPIConfig.Enabled;
+                Comcast.LastUpdate = _config.ComcastAPIConfig.LastUpdate;
+                carriersList.Add(Comcast);
+
+                var Frontier = new EbondedCarriersManage();
+                Frontier.EbondedCarrierMappingID = "3";
+                Frontier.CarrierName = "FRONTIER";
+                Frontier.IsEnabled = _config.FrontierAPIConfig.Enabled;
+                Frontier.LastUpdate = _config.FrontierAPIConfig.LastUpdate;
+                carriersList.Add(Frontier);
+
+                var Lumen = new EbondedCarriersManage();
+                Lumen.EbondedCarrierMappingID = "4";
+                Lumen.CarrierName = "LUMEN";
+                Lumen.IsEnabled = _config.LumenAPIConfig.Enabled;
+                Lumen.LastUpdate = _config.LumenAPIConfig.LastUpdate;
+                carriersList.Add(Lumen);
+
+                var Spectrum = new EbondedCarriersManage();
+                Spectrum.EbondedCarrierMappingID = "5";
+                Spectrum.CarrierName = "SPECTRUM";
+                Spectrum.IsEnabled = _config.SpectrumAPIConfig.Enabled;
+                Spectrum.LastUpdate = _config.SpectrumAPIConfig.LastUpdate;
+                carriersList.Add(Spectrum);
+
+                var Verizon = new EbondedCarriersManage();
+                Verizon.EbondedCarrierMappingID = "6";
+                Verizon.CarrierName = "VERIZON";
+                Verizon.IsEnabled = _config.VerizonAPIConfig.Enabled;
+                Verizon.LastUpdate = _config.VerizonAPIConfig.LastUpdate;
+                carriersList.Add(Verizon);
+
+                var VerizonV2 = new EbondedCarriersManage();
+                VerizonV2.EbondedCarrierMappingID = "7";
+                VerizonV2.CarrierName = "VERIZONV2";
+                VerizonV2.IsEnabled = _config.VerizonV2APIConfig.Enabled;
+                VerizonV2.LastUpdate = _config.VerizonV2APIConfig.LastUpdate;
+                carriersList.Add(VerizonV2);
+
+                var Windstream = new EbondedCarriersManage();
+                Windstream.EbondedCarrierMappingID = "8";
+                Windstream.CarrierName = "WINDSTREAM";
+                Windstream.IsEnabled = _config.WindstreamAPIConfig.Enabled;
+                Windstream.LastUpdate = _config.WindstreamAPIConfig.LastUpdate;
+                carriersList.Add(Windstream);
+
+                return carriersList;
+            }
+            catch(Exception ex)
+            {
+                _logger.LogError(
+                   $"{LoggingUtils.GetCallerName()} (3f8c1a2e-9d4b-4b6f-8c3a-2e7f9a1b6c5d) Exception occurred while fetching Carrier Details : {ex.Message}"
+               );             
+
+                return carriersList;
+            }            
+        }
+
+        /// <summary>
+        /// Saves Ebonded Carrier Details updated on UI.
+        /// </summary>      
+        /// <returns>Boolean</returns>
+        public bool ApplyCarrierSettingsFromUI(List<EbondedCarriersManage> savedDetails)
+        {
+            if (savedDetails != null)
+            {
+                foreach (var update in savedDetails)
+                {
+                    var carrier = update?.CarrierName?.ToUpper();
+                    var newValue = update.IsEnabled;
+
+                    switch (carrier)
+                    {
+                        case "ATTV2":
+                            if (_config.ATTV2APIConfig.Enabled != newValue)
+                            {
+                                _config.ATTV2APIConfig.Enabled = newValue;
+                                _config.ATTV2APIConfig.LastUpdate = DateTime.Now;
+                                LogChange(carrier, newValue);
+                            }
+                            break;
+
+                        case "COMCAST":
+                            if (_config.ComcastAPIConfig.Enabled != newValue)
+                            {
+                                _config.ComcastAPIConfig.Enabled = newValue;
+                                _config.ComcastAPIConfig.LastUpdate = DateTime.Now;
+                                LogChange(carrier, newValue);
+                            }
+                            break;
+
+                        case "FRONTIER":
+                            if (_config.FrontierAPIConfig.Enabled != newValue)
+                            {
+                                _config.FrontierAPIConfig.Enabled = newValue;
+                                _config.FrontierAPIConfig.LastUpdate = DateTime.Now;
+                                LogChange(carrier, newValue);
+                            }
+                            break;
+
+                        case "LUMEN":
+                            if (_config.LumenAPIConfig.Enabled != newValue)
+                            {
+                                _config.LumenAPIConfig.Enabled = newValue;
+                                _config.LumenAPIConfig.LastUpdate = DateTime.Now;
+                                LogChange(carrier, newValue);
+                            }
+                            break;
+
+                        case "SPECTRUM":
+                            if (_config.SpectrumAPIConfig.Enabled != newValue)
+                            {
+                                _config.SpectrumAPIConfig.Enabled = newValue;
+                                _config.SpectrumAPIConfig.LastUpdate = DateTime.Now;
+                                LogChange(carrier, newValue);
+                            }
+                            break;
+
+                        case "VERIZON":
+                            if (_config.VerizonAPIConfig.Enabled != newValue)
+                            {
+                                _config.VerizonAPIConfig.Enabled = newValue;
+                                _config.VerizonAPIConfig.LastUpdate = DateTime.Now;
+                                LogChange(carrier, newValue);
+                            }
+                            break;
+
+                        case "VERIZONV2":
+                            if (_config.VerizonV2APIConfig.Enabled != newValue)
+                            {
+                                _config.VerizonV2APIConfig.Enabled = newValue;
+                                _config.VerizonV2APIConfig.LastUpdate = DateTime.Now;
+                                LogChange(carrier, newValue);
+                            }
+                            break;
+
+                        case "WINDSTREAM":
+                            if (_config.WindstreamAPIConfig.Enabled != newValue)
+                            {
+                                _config.WindstreamAPIConfig.Enabled = newValue;
+                                _config.WindstreamAPIConfig.LastUpdate = DateTime.Now;
+                                LogChange(carrier, newValue);
+                            }
+                            break;
+
+                        default:
+                            break;
+                    }
+                }
+                return true;
+            }
+            else
+            {
+                _logger.LogInformation("EbondedCarrierService: SaveCarrierDetails recieved null object.");
+                return false;
+            }
+
+            void LogChange(string providerName, bool isEnabled)
+            {
+                _logger.LogInformation($"{providerName} API is now: {(isEnabled ? "Enabled" : "Disabled")}");
+            }
+        }
+
+
         #endregion
     }
 }

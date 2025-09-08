@@ -6569,6 +6569,20 @@
             <param name="networkIntelligenceService">The service for managing network intelligence.</param>
             <param name="broadbandRepository">The repository for broadband data.</param>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ComcastToggle(System.String,System.Boolean)">
+            <summary>
+            Comcast Toggle endpoint for outbound API requests
+            </summary>
+            <param name="devKey"></param>
+            <param name="enabled"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ComcastStatus">
+            <summary>
+            Gets the current Comcast API status
+            </summary>
+            <returns></returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ComcastPrequalQuery(Domain.Model.StandardizedAddress,System.String)">
             <summary>
             Handles Comcast prequalification queries for connected to fiber broadband events.
@@ -6595,12 +6609,40 @@
             the necessary information for the prequalification check.
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.VerizonToggle(System.String,System.Boolean)">
+            <summary>
+            Verizon V2 Toggle endpoint for outbound API requests
+            </summary>
+            <param name="devKey"></param>
+            <param name="enabled"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.VerizonStatus">
+            <summary>
+            Gets the current Verizon V2 API status
+            </summary>
+            <returns></returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.VerizonPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
             <summary>
             Handles Verizon prequalification queries for connected to fiber broadband events.
             </summary>
             <param name="VerizonPrequal">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.VerizonV2Toggle(System.String,System.Boolean)">
+            <summary>
+            Verizon V2 Toggle endpoint for outbound API requests
+            </summary>
+            <param name="devKey"></param>
+            <param name="enabled"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.VerizonV2Status">
+            <summary>
+            Gets the current Verizon V2 API status
+            </summary>
+            <returns></returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.VerizonV2PrequalQuery(System.Int32,Domain.Model.StandardizedAddress)">
             <summary>
@@ -6616,11 +6658,39 @@
             <param name="AttPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.AttToggle(System.String,System.Boolean)">
+            <summary>
+            ATT Toggle endpoint for outbound API requests
+            </summary>
+            <param name="devKey"></param>
+            <param name="enabled"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.AttStatus">
+            <summary>
+            Gets the current ATT API status
+            </summary>
+            <returns></returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ATTV2Wholesale(System.Int32,Domain.Model.StandardizedAddress)">
             <summary>
             For Dev Testing a specific ID - doesn't update the Database
             </summary>
             <param name="quoteLocationProductId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.SpectrumToggle(System.String,System.Boolean)">
+            <summary>
+            Spectrym Toggle endpoint for outbound API requests
+            </summary>
+            <param name="devKey"></param>
+            <param name="enabled"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.SpectrumStatus">
+            <summary>
+            Gets the current Spectrum API status
+            </summary>
             <returns></returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.SpectrumPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
@@ -6629,6 +6699,20 @@
             </summary>
             <param name="SpectrumPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.LumenToggle(System.String,System.Boolean)">
+            <summary>
+            Lumen/Brightspeed Toggle endpoint for outbound API requests
+            </summary>
+            <param name="devKey"></param>
+            <param name="enabled"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.LumenStatus">
+            <summary>
+            Gets the current Lumen/Brightspeed API status
+            </summary>
+            <returns></returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.lumenPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
             <summary>
@@ -6644,12 +6728,40 @@
             <param name="LumenPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.FrontierToggle(System.String,System.Boolean)">
+            <summary>
+            Frontier Toggle endpoint for outbound API requests
+            </summary>
+            <param name="devKey"></param>
+            <param name="enabled"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.FrontierStatus">
+            <summary>
+            Gets the current Frontier API status
+            </summary>
+            <returns></returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.FrontierPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
             <summary>
             Handles Comcast prequalification queries for connected to fiber broadband events.
             </summary>
             <param name="FrontierPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.WindstreamToggle(System.String,System.Boolean)">
+            <summary>
+            Windstream Toggle endpoint for outbound API requests
+            </summary>
+            <param name="devKey"></param>
+            <param name="enabled"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.WindstreamStatus">
+            <summary>
+            Gets the current Windstream API status
+            </summary>
+            <returns></returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.WindstreamPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
             <summary>
@@ -6664,6 +6776,18 @@
             </summary>
             <param name="request"></param>
             <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.GetCarrierDetails">
+            <summary>
+            Fetches Ebonded Carrier Details currently set.
+            </summary>      
+            <returns>List of EbondedCarriersManage</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.SaveCarrierDetails(System.Collections.Generic.List{Domain.Model.EbondedCarriersManage})">
+            <summary>
+            Saves Ebonded Carrier Details updated on UI.
+            </summary>      
+            <returns>Boolean</returns>
         </member>
         <member name="T:ServiceAvailabilityAPI.Controllers.NetworkIntelligenceController">
             <summary>
@@ -35162,6 +35286,11 @@
             The configuration to connect to Redis
             </summary>
         </member>
+        <member name="F:NetworkIntelligence.Services.NetworkIntelligenceService._buildingSilverOptions">
+            <summary>
+            Configuration for Building Silver - Connection Limits
+            </summary>
+        </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.#ctor(Microsoft.Extensions.Logging.ILogger{NetworkIntelligence.Services.NetworkIntelligenceService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CarriersService)">
             <summary>
             Initializes a new instance of the <see cref="T:NetworkIntelligence.Services.NetworkIntelligenceService"/> class.
@@ -35406,6 +35535,23 @@
             <remarks>
             </remarks>
         </member>
+        <member name="T:NetworkIntelligence.Services.NetworkIntelligenceService.SlidingWindowRateLimiterRestClient">
+            <summary>
+            The SlidingWindowRateLimiterRestClient class wraps a RestClient with sliding window rate limiting,
+            ensuring no more than a configured number of REST requests are executed per time window (e.g., 180 requests per 60 seconds).
+            </summary>
+            <remarks>
+            This class provides:
+            1. A simple mechanism to rate-limit outbound REST API calls using the sliding window algorithm,
+               protecting downstream services from overload and complying with external rate-limiting requirements.
+            2. Static global rate limiting: All instances of this class share a single rate limiter,
+               ensuring that the configured request limit is enforced application-wide.
+            3. Configurable rate limiting: The rate limits (permit limit, window duration, segments-per-window, etc.)
+               can be specified at construction (the first constructed instance sets these options for all instances).
+            4. Automatic response handling: Requests exceeding the configured limit are rejected with a
+               '429 Too Many Requests' HTTP response, enabling caller applications to handle rate-limit responses gracefully.
+            </remarks>
+        </member>
         <member name="T:EbondedCarrier.Services.EbondedCarrierService">
             <summary>
             The EbondedCarrierService class provides functionality to query different carrier prequalification services using given input parameters,
@@ -35539,7 +35685,7 @@
             <summary>
             Queries Comcast for prequalification status of a location for a given quote request location product ID.
             </summary>
-            <param name="location">The location object containing address information of the site.</param>
+            <param name="standardizedAddress">The location object containing address information of the site.</param>
             <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
             <param name="sourceType">Source Type for determing product.</param>
             <param name="isCallFromController">Flag to save or not to the DB</param>
@@ -35573,6 +35719,7 @@
             Queries Verizon V2 POQ API for a given location and quote request location product ID.
             </summary>
             <param name="quoteRequestLocationProductId">The quote request location product ID associated with the prequalification request.</param>
+            <param name="standardizedAddress">The Melissa Data Standardized Address</param>
             <param name="isCallFromController">Optional Param for DEVs to Skip certin DB Saves</param>
             <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         </member>
@@ -36035,6 +36182,7 @@
             Queries the new ATT V2 Prequal API for the given Quote Location Product ID
             </summary>
             <param name="quoteLocationProductId">Used to get the address and update the partner response table</param>
+            <param name="standardizedAddress">The Melissa Data Standardized Address</param>
             <param name="isCallFromController">Disables the SQL Update Calls etc if from Controller for Dev testing - Defaults to False</param>
             <returns></returns>
         </member>
@@ -36338,6 +36486,18 @@
             If the response status is not "ERROR", the function sets the appropriate success values in the DataTable.
             The function returns the populated DataTable.
             </remarks>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.FetchCarrierDetails">
+            <summary>
+            Fetches Ebonded Carrier Details currently set.
+            </summary>      
+            <returns>List of EbondedCarriersManage</returns>
+        </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.ApplyCarrierSettingsFromUI(System.Collections.Generic.List{Domain.Model.EbondedCarriersManage})">
+            <summary>
+            Saves Ebonded Carrier Details updated on UI.
+            </summary>      
+            <returns>Boolean</returns>
         </member>
     </members>
 </doc>
