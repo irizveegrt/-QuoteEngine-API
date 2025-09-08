@@ -930,13 +930,24 @@
             The client secret used to authenticate with the environment.
             </summary>
         </member>
-        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.#ctor(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Service.QuoteAutoResponseService},Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},DomainQE.Repositories.QuoteRepository)">
+        <member name="F:QuoteEngineAPI.Service.QuoteAutoResponseService._a3TokenLock">
+            <summary>
+            Lock for A3 Token to get one at a time
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Service.QuoteAutoResponseService._memoryCache">
+            <summary>
+            An instance of IMemoryCache used for caching data.
+            </summary>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.#ctor(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Service.QuoteAutoResponseService},Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},DomainQE.Repositories.QuoteRepository,Microsoft.Extensions.Caching.Memory.IMemoryCache)">
             <summary>
             Initializes a new instance of the QuoteAutoResponseService class with the specified logger, configuration, and quote repository.
             </summary>
             <param name="logger">The logger to be used by the service.</param>
             <param name="config">The configuration to be used by the service.</param>
             <param name="quoteRepository">The quote repository to be used by the service.</param>
+            <param name="memoryCache">The memory cache used for caching data.</param>
         </member>
         <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.CheckAndSendQuoteResponse(System.Int32,System.Boolean)">
             <summary>
@@ -979,6 +990,12 @@
             <exception cref="T:System.Exception">Thrown when an error occurs while retrieving the quote output, building the A3 request list, retrieving the A3 token, serializing the A3 request, sending the POST request, or deserializing the response.</exception>
         </member>
         <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.GetA3Token">
+            <summary>
+            A3 Token Wrapper that will get the A3 token from the cache if available, otherwise, it will get it from Salesforce and cache it.
+            </summary>
+            <returns>A3 Token in string format</returns>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.FetchA3Token">
             <summary>
             This method is used to get an A3 token from a remote server. It sends a POST request to the server with necessary parameters and retrieves the token.
             </summary>

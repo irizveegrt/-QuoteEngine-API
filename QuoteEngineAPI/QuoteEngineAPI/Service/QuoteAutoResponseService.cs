@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Domain.Model;
 using DomainQE.Configuration;
 using DomainQE.Models;
@@ -13,6 +6,7 @@ using DomainQE.Repositories;
 using Elastic.Apm.Api;
 using EventBus.Messages.Events;
 using MassTransit;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
@@ -20,6 +14,14 @@ using Newtonsoft.Json.Linq;
 using QE.Business.Entities;
 using RestSharp;
 using ServiceAvailabilityAPI.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace QuoteEngineAPI.Service
 {
@@ -84,15 +86,27 @@ namespace QuoteEngineAPI.Service
         private string Env_ClientSecret = "";
 
         /// <summary>
+        /// Lock for A3 Token to get one at a time
+        /// </summary>
+        private static SemaphoreSlim _a3TokenLock = new SemaphoreSlim(1, 1);
+
+        /// <summary>
+        /// An instance of IMemoryCache used for caching data.
+        /// </summary>
+        private readonly IMemoryCache _memoryCache;
+
+        /// <summary>
         /// Initializes a new instance of the QuoteAutoResponseService class with the specified logger, configuration, and quote repository.
         /// </summary>
         /// <param name="logger">The logger to be used by the service.</param>
         /// <param name="config">The configuration to be used by the service.</param>
         /// <param name="quoteRepository">The quote repository to be used by the service.</param>
+        /// <param name="memoryCache">The memory cache used for caching data.</param>
         public QuoteAutoResponseService(
             ILogger<QuoteAutoResponseService> logger,
             IOptionsMonitor<ServerConfiguration> config,
-            QuoteRepository quoteRepository
+            QuoteRepository quoteRepository,
+            IMemoryCache memoryCache
         )
         {
             _logger = logger;
@@ -100,6 +114,7 @@ namespace QuoteEngineAPI.Service
             _quoteRepository = quoteRepository;
             _isSIT = _config?.AddressUrl == "https://qeadsvsit.granitenet.com";
             _useCustomEnv = false;
+            _memoryCache = memoryCache;
         }
 
         /// <summary>
@@ -323,8 +338,8 @@ namespace QuoteEngineAPI.Service
                             totalRecords += a3Request.records.Count();
                             var _a3RequestJson = JsonConvert.SerializeObject(a3Request);
                             _logger.LogInformation(
-                                "QE- A3 Data Submission payload:{0} ",
-                                _a3RequestJson
+                                $"QE- A3 Data Submission Length: {_a3RequestJson.Count()} | Payload: {_a3RequestJson}"
+                                
                             );
                             using JsonDocument _a3RequestJsonDoc = JsonDocument.Parse(
                                 _a3RequestJson
@@ -355,6 +370,8 @@ namespace QuoteEngineAPI.Service
                             );
 
                             contentReturned.Add(a3Response.Content);
+
+                            access_token = await GetA3Token();
                         }
 
                         // After all A3 Batches have finished sending and looping, send the status update
@@ -410,6 +427,39 @@ namespace QuoteEngineAPI.Service
         #region Additional
 
         /// <summary>
+        /// A3 Token Wrapper that will get the A3 token from the cache if available, otherwise, it will get it from Salesforce and cache it.
+        /// </summary>
+        /// <returns>A3 Token in string format</returns>
+        async Task<string> GetA3Token()
+        {
+            string token = string.Empty;
+            if (!_memoryCache.TryGetValue("A3Token", out token))
+            {
+                await _a3TokenLock.WaitAsync();
+
+                try
+                {
+                    token = await FetchA3Token();
+
+                    if (!string.IsNullOrEmpty(token))
+                    {
+                        var cacheOptions = new MemoryCacheEntryOptions().SetSlidingExpiration(
+                            TimeSpan.FromMinutes(59)
+                        );
+
+                        _memoryCache.Set("A3Token", token, cacheOptions);
+                    }
+                }
+                finally
+                {
+                    _a3TokenLock.Release();
+                }                
+            }
+            
+            return token;             
+        }
+
+        /// <summary>
         /// This method is used to get an A3 token from a remote server. It sends a POST request to the server with necessary parameters and retrieves the token.
         /// </summary>
         /// <returns>
@@ -423,7 +473,7 @@ namespace QuoteEngineAPI.Service
         /// <exception cref="Exception">
         /// Logs any exception that occurs during the execution of the method and returns an empty string.
         /// </exception>
-        async Task<string> GetA3Token()
+        async Task<string> FetchA3Token()
         {
             ISpan tokenSpan = APM.getChildSpan("A3Token", ApiConstants.SubtypeHttp);
             int maxRetries = 5;
@@ -698,24 +748,24 @@ namespace QuoteEngineAPI.Service
 
                             if (
                                 nextElement != null
-                                && currentElement.StandardizedAddress == nextElement.StandardizedAddress
-                                && currentElement.StandardizedAddress2 == nextElement.StandardizedAddress2
-                                && currentElement.StandardizedCity == nextElement.StandardizedCity
-                                && currentElement.StandardizedState == nextElement.StandardizedState
-                                && currentElement.StandardizedZip == nextElement.StandardizedZip
-                                && currentElement.MelissaDataAddressKey == nextElement.MelissaDataAddressKey
-                                && currentElement.QuoteRequestLocationProductId == nextElement.QuoteRequestLocationProductId
+                                && Shared.StringHelper.CompareString(currentElement.StandardizedAddress, nextElement.StandardizedAddress, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(currentElement.StandardizedAddress2, nextElement.StandardizedAddress2, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(currentElement.StandardizedCity, nextElement.StandardizedCity, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(currentElement.StandardizedState, nextElement.StandardizedState, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(currentElement.StandardizedZip, nextElement.StandardizedZip, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(currentElement.MelissaDataAddressKey, nextElement.MelissaDataAddressKey, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(currentElement.QuoteRequestLocationProductId, nextElement.QuoteRequestLocationProductId, Shared.StringHelper.ComparisonType.Equals)
                             )
                             {
                                 tempRecords = _request
                                     .Where(x =>
-                                        currentElement.StandardizedAddress == x.StandardizedAddress
-                                        && currentElement.StandardizedAddress2 == x.StandardizedAddress2
-                                        && currentElement.StandardizedCity == x.StandardizedCity
-                                        && currentElement.StandardizedState == x.StandardizedState
-                                        && currentElement.StandardizedZip == x.StandardizedZip
-                                        && currentElement.MelissaDataAddressKey == x.MelissaDataAddressKey
-                                        && currentElement.QuoteRequestLocationProductId == x.QuoteRequestLocationProductId
+                                        Shared.StringHelper.CompareString(currentElement.StandardizedAddress, x.StandardizedAddress, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(currentElement.StandardizedAddress2, x.StandardizedAddress2, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(currentElement.StandardizedCity, x.StandardizedCity, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(currentElement.StandardizedState, x.StandardizedState, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(currentElement.StandardizedZip, x.StandardizedZip, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(currentElement.MelissaDataAddressKey, x.MelissaDataAddressKey, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(currentElement.QuoteRequestLocationProductId, x.QuoteRequestLocationProductId, Shared.StringHelper.ComparisonType.Equals)
                                     )
                                     .ToList();
 
@@ -747,9 +797,104 @@ namespace QuoteEngineAPI.Service
             //Batch remainings now
             if (_request.Any())
             {
-                A3Output a3Request = new A3Output();
-                a3Request.records = _request.ToList();
-                a3RequestBatch.Add(a3Request);
+                // Redo address + product batching logic
+                var firstNextRecord = _request.FirstOrDefault();
+                var lastRecord = a3RequestBatch[a3RequestBatch.Count - 1].records?.LastOrDefault();
+                List<A3Record> tempHoldRecords = new List<A3Record>();
+
+                if (
+                    firstNextRecord != null
+                    && lastRecord != null
+                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress, lastRecord.StandardizedAddress, Shared.StringHelper.ComparisonType.Equals)
+                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress2, lastRecord.StandardizedAddress2, Shared.StringHelper.ComparisonType.Equals)
+                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedCity, lastRecord.StandardizedCity, Shared.StringHelper.ComparisonType.Equals)
+                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedState, lastRecord.StandardizedState, Shared.StringHelper.ComparisonType.Equals)
+                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedZip, lastRecord.StandardizedZip, Shared.StringHelper.ComparisonType.Equals)
+                    && Shared.StringHelper.CompareString(firstNextRecord.MelissaDataAddressKey, lastRecord.MelissaDataAddressKey, Shared.StringHelper.ComparisonType.Equals)
+                    && Shared.StringHelper.CompareString(firstNextRecord.QuoteRequestLocationProductId, lastRecord.QuoteRequestLocationProductId, Shared.StringHelper.ComparisonType.Equals)
+                )
+                {
+                    tempHoldRecords = a3RequestBatch[a3RequestBatch.Count - 1].records.Where(x =>
+                        Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress, x.StandardizedAddress, Shared.StringHelper.ComparisonType.Equals)
+                        && Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress2, x.StandardizedAddress2, Shared.StringHelper.ComparisonType.Equals)
+                        && Shared.StringHelper.CompareString(firstNextRecord.StandardizedCity, x.StandardizedCity, Shared.StringHelper.ComparisonType.Equals)
+                        && Shared.StringHelper.CompareString(firstNextRecord.StandardizedState, x.StandardizedState, Shared.StringHelper.ComparisonType.Equals)
+                        && Shared.StringHelper.CompareString(firstNextRecord.StandardizedZip, x.StandardizedZip, Shared.StringHelper.ComparisonType.Equals)
+                        && Shared.StringHelper.CompareString(firstNextRecord.MelissaDataAddressKey, x.MelissaDataAddressKey, Shared.StringHelper.ComparisonType.Equals)
+                        && Shared.StringHelper.CompareString(firstNextRecord.QuoteRequestLocationProductId, x.QuoteRequestLocationProductId, Shared.StringHelper.ComparisonType.Equals)
+                    ).ToList();
+
+                    if (tempHoldRecords.Count > 0 )
+                    {
+                        if (tempHoldRecords.Count + _request.Count <= 200)
+                        {
+                            tempHoldRecords.Reverse();
+                            foreach(var record in tempHoldRecords)
+                            {
+                                _request.Prepend(record);
+                            }
+
+                            tempHoldRecords.Clear();
+                        }
+                        else
+                        {
+                            tempHoldRecords.AddRange(
+                                _request.Where(x =>
+                                    Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress, x.StandardizedAddress, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress2, x.StandardizedAddress2, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedCity, x.StandardizedCity, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedState, x.StandardizedState, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedZip, x.StandardizedZip, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(firstNextRecord.MelissaDataAddressKey, x.MelissaDataAddressKey, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(firstNextRecord.QuoteRequestLocationProductId, x.QuoteRequestLocationProductId, Shared.StringHelper.ComparisonType.Equals)
+                                ).ToList()
+                            );
+
+                            _request.RemoveAll(x =>
+                                Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress, x.StandardizedAddress, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress2, x.StandardizedAddress2, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(firstNextRecord.StandardizedCity, x.StandardizedCity, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(firstNextRecord.StandardizedState, x.StandardizedState, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(firstNextRecord.StandardizedZip, x.StandardizedZip, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(firstNextRecord.MelissaDataAddressKey, x.MelissaDataAddressKey, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(firstNextRecord.QuoteRequestLocationProductId, x.QuoteRequestLocationProductId, Shared.StringHelper.ComparisonType.Equals)
+                            );
+                        }
+
+                        a3RequestBatch[a3RequestBatch.Count - 1].records.RemoveAll(x =>
+                            Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress, x.StandardizedAddress, Shared.StringHelper.ComparisonType.Equals)
+                            && Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress2, x.StandardizedAddress2, Shared.StringHelper.ComparisonType.Equals)
+                            && Shared.StringHelper.CompareString(firstNextRecord.StandardizedCity, x.StandardizedCity, Shared.StringHelper.ComparisonType.Equals)
+                            && Shared.StringHelper.CompareString(firstNextRecord.StandardizedState, x.StandardizedState, Shared.StringHelper.ComparisonType.Equals)
+                            && Shared.StringHelper.CompareString(firstNextRecord.StandardizedZip, x.StandardizedZip, Shared.StringHelper.ComparisonType.Equals)
+                            && Shared.StringHelper.CompareString(firstNextRecord.MelissaDataAddressKey, x.MelissaDataAddressKey, Shared.StringHelper.ComparisonType.Equals)
+                            && Shared.StringHelper.CompareString(firstNextRecord.QuoteRequestLocationProductId, x.QuoteRequestLocationProductId, Shared.StringHelper.ComparisonType.Equals)
+                        );
+
+                        A3Output a3Request = new A3Output();
+                        a3Request.records = _request.ToList();
+                        a3RequestBatch.Add(a3Request);
+
+                        if (tempHoldRecords.Count > 0 )
+                        {
+                            A3Output a3HoldRecordsRequest = new A3Output();
+                            a3HoldRecordsRequest.records = tempHoldRecords.ToList();
+                            a3RequestBatch.Add(a3HoldRecordsRequest);
+                        }
+                    }
+                    else
+                    {
+                        A3Output a3Request = new A3Output();
+                        a3Request.records = _request.ToList();
+                        a3RequestBatch.Add(a3Request);
+                    }
+                }
+                else
+                {
+                    A3Output a3Request = new A3Output();
+                    a3Request.records = _request.ToList();
+                    a3RequestBatch.Add(a3Request);
+                }                
             }
 
             return a3RequestBatch;
