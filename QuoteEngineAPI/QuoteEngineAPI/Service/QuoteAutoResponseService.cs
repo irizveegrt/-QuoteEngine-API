@@ -698,24 +698,24 @@ namespace QuoteEngineAPI.Service
 
                             if (
                                 nextElement != null
-                                && currentElement.StandardizedAddress == nextElement.StandardizedAddress
-                                && currentElement.StandardizedAddress2 == nextElement.StandardizedAddress2
-                                && currentElement.StandardizedCity == nextElement.StandardizedCity
-                                && currentElement.StandardizedState == nextElement.StandardizedState
-                                && currentElement.StandardizedZip == nextElement.StandardizedZip
-                                && currentElement.MelissaDataAddressKey == nextElement.MelissaDataAddressKey
-                                && currentElement.QuoteRequestLocationProductId == nextElement.QuoteRequestLocationProductId
+                                && Shared.StringHelper.CompareString(currentElement.StandardizedAddress, nextElement.StandardizedAddress, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(currentElement.StandardizedAddress2, nextElement.StandardizedAddress2, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(currentElement.StandardizedCity, nextElement.StandardizedCity, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(currentElement.StandardizedState, nextElement.StandardizedState, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(currentElement.StandardizedZip, nextElement.StandardizedZip, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(currentElement.MelissaDataAddressKey, nextElement.MelissaDataAddressKey, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(currentElement.QuoteRequestLocationProductId, nextElement.QuoteRequestLocationProductId, Shared.StringHelper.ComparisonType.Equals)
                             )
                             {
                                 tempRecords = _request
                                     .Where(x =>
-                                        currentElement.StandardizedAddress == x.StandardizedAddress
-                                        && currentElement.StandardizedAddress2 == x.StandardizedAddress2
-                                        && currentElement.StandardizedCity == x.StandardizedCity
-                                        && currentElement.StandardizedState == x.StandardizedState
-                                        && currentElement.StandardizedZip == x.StandardizedZip
-                                        && currentElement.MelissaDataAddressKey == x.MelissaDataAddressKey
-                                        && currentElement.QuoteRequestLocationProductId == x.QuoteRequestLocationProductId
+                                        Shared.StringHelper.CompareString(currentElement.StandardizedAddress, x.StandardizedAddress, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(currentElement.StandardizedAddress2, x.StandardizedAddress2, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(currentElement.StandardizedCity, x.StandardizedCity, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(currentElement.StandardizedState, x.StandardizedState, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(currentElement.StandardizedZip, x.StandardizedZip, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(currentElement.MelissaDataAddressKey, x.MelissaDataAddressKey, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(currentElement.QuoteRequestLocationProductId, x.QuoteRequestLocationProductId, Shared.StringHelper.ComparisonType.Equals)
                                     )
                                     .ToList();
 
@@ -747,9 +747,104 @@ namespace QuoteEngineAPI.Service
             //Batch remainings now
             if (_request.Any())
             {
-                A3Output a3Request = new A3Output();
-                a3Request.records = _request.ToList();
-                a3RequestBatch.Add(a3Request);
+                // Redo address + product batching logic
+                var firstNextRecord = _request.FirstOrDefault();
+                var lastRecord = a3RequestBatch[a3RequestBatch.Count - 1].records?.LastOrDefault();
+                List<A3Record> tempHoldRecords = new List<A3Record>();
+
+                if (
+                    firstNextRecord != null
+                    && lastRecord != null
+                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress, lastRecord.StandardizedAddress, Shared.StringHelper.ComparisonType.Equals)
+                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress2, lastRecord.StandardizedAddress2, Shared.StringHelper.ComparisonType.Equals)
+                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedCity, lastRecord.StandardizedCity, Shared.StringHelper.ComparisonType.Equals)
+                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedState, lastRecord.StandardizedState, Shared.StringHelper.ComparisonType.Equals)
+                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedZip, lastRecord.StandardizedZip, Shared.StringHelper.ComparisonType.Equals)
+                    && Shared.StringHelper.CompareString(firstNextRecord.MelissaDataAddressKey, lastRecord.MelissaDataAddressKey, Shared.StringHelper.ComparisonType.Equals)
+                    && Shared.StringHelper.CompareString(firstNextRecord.QuoteRequestLocationProductId, lastRecord.QuoteRequestLocationProductId, Shared.StringHelper.ComparisonType.Equals)
+                )
+                {
+                    tempHoldRecords = a3RequestBatch[a3RequestBatch.Count - 1].records.Where(x =>
+                        Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress, x.StandardizedAddress, Shared.StringHelper.ComparisonType.Equals)
+                        && Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress2, x.StandardizedAddress2, Shared.StringHelper.ComparisonType.Equals)
+                        && Shared.StringHelper.CompareString(firstNextRecord.StandardizedCity, x.StandardizedCity, Shared.StringHelper.ComparisonType.Equals)
+                        && Shared.StringHelper.CompareString(firstNextRecord.StandardizedState, x.StandardizedState, Shared.StringHelper.ComparisonType.Equals)
+                        && Shared.StringHelper.CompareString(firstNextRecord.StandardizedZip, x.StandardizedZip, Shared.StringHelper.ComparisonType.Equals)
+                        && Shared.StringHelper.CompareString(firstNextRecord.MelissaDataAddressKey, x.MelissaDataAddressKey, Shared.StringHelper.ComparisonType.Equals)
+                        && Shared.StringHelper.CompareString(firstNextRecord.QuoteRequestLocationProductId, x.QuoteRequestLocationProductId, Shared.StringHelper.ComparisonType.Equals)
+                    ).ToList();
+
+                    if (tempHoldRecords.Count > 0 )
+                    {
+                        if (tempHoldRecords.Count + _request.Count <= 200)
+                        {
+                            tempHoldRecords.Reverse();
+                            foreach(var record in tempHoldRecords)
+                            {
+                                _request.Prepend(record);
+                            }
+
+                            tempHoldRecords.Clear();
+                        }
+                        else
+                        {
+                            tempHoldRecords.AddRange(
+                                _request.Where(x =>
+                                    Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress, x.StandardizedAddress, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress2, x.StandardizedAddress2, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedCity, x.StandardizedCity, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedState, x.StandardizedState, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(firstNextRecord.StandardizedZip, x.StandardizedZip, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(firstNextRecord.MelissaDataAddressKey, x.MelissaDataAddressKey, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(firstNextRecord.QuoteRequestLocationProductId, x.QuoteRequestLocationProductId, Shared.StringHelper.ComparisonType.Equals)
+                                ).ToList()
+                            );
+
+                            _request.RemoveAll(x =>
+                                Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress, x.StandardizedAddress, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress2, x.StandardizedAddress2, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(firstNextRecord.StandardizedCity, x.StandardizedCity, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(firstNextRecord.StandardizedState, x.StandardizedState, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(firstNextRecord.StandardizedZip, x.StandardizedZip, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(firstNextRecord.MelissaDataAddressKey, x.MelissaDataAddressKey, Shared.StringHelper.ComparisonType.Equals)
+                                && Shared.StringHelper.CompareString(firstNextRecord.QuoteRequestLocationProductId, x.QuoteRequestLocationProductId, Shared.StringHelper.ComparisonType.Equals)
+                            );
+                        }
+
+                        a3RequestBatch[a3RequestBatch.Count - 1].records.RemoveAll(x =>
+                            Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress, x.StandardizedAddress, Shared.StringHelper.ComparisonType.Equals)
+                            && Shared.StringHelper.CompareString(firstNextRecord.StandardizedAddress2, x.StandardizedAddress2, Shared.StringHelper.ComparisonType.Equals)
+                            && Shared.StringHelper.CompareString(firstNextRecord.StandardizedCity, x.StandardizedCity, Shared.StringHelper.ComparisonType.Equals)
+                            && Shared.StringHelper.CompareString(firstNextRecord.StandardizedState, x.StandardizedState, Shared.StringHelper.ComparisonType.Equals)
+                            && Shared.StringHelper.CompareString(firstNextRecord.StandardizedZip, x.StandardizedZip, Shared.StringHelper.ComparisonType.Equals)
+                            && Shared.StringHelper.CompareString(firstNextRecord.MelissaDataAddressKey, x.MelissaDataAddressKey, Shared.StringHelper.ComparisonType.Equals)
+                            && Shared.StringHelper.CompareString(firstNextRecord.QuoteRequestLocationProductId, x.QuoteRequestLocationProductId, Shared.StringHelper.ComparisonType.Equals)
+                        );
+
+                        A3Output a3Request = new A3Output();
+                        a3Request.records = _request.ToList();
+                        a3RequestBatch.Add(a3Request);
+
+                        if (tempHoldRecords.Count > 0 )
+                        {
+                            A3Output a3HoldRecordsRequest = new A3Output();
+                            a3HoldRecordsRequest.records = tempHoldRecords.ToList();
+                            a3RequestBatch.Add(a3HoldRecordsRequest);
+                        }
+                    }
+                    else
+                    {
+                        A3Output a3Request = new A3Output();
+                        a3Request.records = _request.ToList();
+                        a3RequestBatch.Add(a3Request);
+                    }
+                }
+                else
+                {
+                    A3Output a3Request = new A3Output();
+                    a3Request.records = _request.ToList();
+                    a3RequestBatch.Add(a3Request);
+                }                
             }
 
             return a3RequestBatch;
