@@ -62,6 +62,14 @@ namespace QuoteEngineAPI
                     Environment = Configuration.GetSection("Server:ElasticAPM")["Environment"],
                 };
 
+                options.RedisConfig = new ServerConfiguration.RedisAPIConfig
+                {
+                    Url = Configuration.GetSection("Server:Redis")["Url"],
+                    User = Configuration.GetSection("Server:Redis")["User"],
+                    Password = Configuration.GetSection("Server:Redis")["Password"],
+                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:Redis")["Enabled"]),
+                };
+
                 //Dyn Env if available.
 
                 options.Env1_Name = Configuration.GetSection("Server:SFConfig:Env1")["EnvName"];

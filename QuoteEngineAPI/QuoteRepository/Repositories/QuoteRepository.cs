@@ -1951,6 +1951,66 @@ where qr.QuoteRequestID = @QuoteRequestID"
             return null;
         }
 
+        public class QuoteStatusResult
+        {
+            public int QuoteRequestID { get; set; }
+            
+            public string QuoteRequestStatus { get; set; }
+
+            public string CompanyID { get; set; }
+        }
+
+        public async Task<List<QuoteStatusResult>> GetQuoteStatus(Int32 quoteId)
+        {
+            try
+            {
+                var p = new DynamicParameters();
+
+                p.Add(
+                    "@QuoteRequestID",
+                    value: quoteId,
+                    dbType: DbType.Int32,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
+                    "@AppCorrelationID",
+                    value: "",
+                    DbType.String,
+                    size: 100,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
+                    "@MachineName",
+                    value: "",
+                    DbType.String,
+                    size: 100,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
+                    "@ErrInfo",
+                    dbType: DbType.String,
+                    size: 4000,
+                    direction: ParameterDirection.Output
+                );
+                p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+                using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+                var results = await cnn.QueryAsync<QuoteStatusResult>(
+                    "Quote.GetQuoteStatus",
+                    param: p,
+                    commandType: CommandType.StoredProcedure,
+                    commandTimeout: 1200
+                );
+                return results.ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("GetQuoteStatus threw exception QuoteID: " + quoteId, ex);
+            }
+
+            return null;
+        }
+
         /// <summary>
         /// Asynchronously retrieves the output of a quote update from the database using a stored procedure.
         /// </summary>

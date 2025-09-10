@@ -39,7 +39,7 @@
             Mapper for mapping one object to another.
             </summary>
         </member>
-        <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController.MaxCount">
+        <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController.AddressMaximumRequests">
             <summary>
             Maximum count of quotes.
             </summary>
@@ -62,6 +62,11 @@
         <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController.logHeaders">
             <summary>
             Flag for logging headers.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Controllers.QuoteEngineController.redisConfig">
+            <summary>
+            The configuration to connect to Redis
             </summary>
         </member>
         <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.#ctor(DomainQE.Repositories.QuoteRepository,Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Controllers.QuoteEngineController},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},AutoMapper.IMapper,QuoteEngineAPI.Service.QuoteAutoResponseService)">

@@ -241,6 +241,11 @@
             Config class for Elastic APM
             </summary>
         </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.RedisConfig">
+            <summary>
+            The configuration for the Redis connection
+            </summary>
+        </member>
         <member name="T:DomainQE.Configuration.ServerConfiguration.ElasticAPM">
             <summary>
             Class for Elastic Application Performance Metrics configuration to send metrics to Elastic
@@ -264,6 +269,26 @@
         <member name="P:DomainQE.Configuration.ServerConfiguration.ElasticAPM.Environment">
             <summary>
             UAT, Prod etc.
+            </summary>
+        </member>
+        <member name="T:DomainQE.Configuration.ServerConfiguration.RedisAPIConfig">
+            <summary>
+            The specific config to connect to the Redis API
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.RedisAPIConfig.Url">
+            <summary>
+            URL to reach Redis
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.RedisAPIConfig.User">
+            <summary>
+            Username for Auth
+            </summary>
+        </member>
+        <member name="P:DomainQE.Configuration.ServerConfiguration.RedisAPIConfig.Password">
+            <summary>
+            Password for Auth
             </summary>
         </member>
         <member name="T:DomainQE.Models.GraniteSpeedAndUnit">

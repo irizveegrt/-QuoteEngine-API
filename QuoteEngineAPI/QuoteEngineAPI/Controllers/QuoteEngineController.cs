@@ -1,17 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
-using System.Timers;
-using AutoMapper;
+﻿using AutoMapper;
 using Domain.Model;
 using DomainQE.Configuration;
 using DomainQE.Models;
 using DomainQE.Repositories;
+using Elastic.Apm.Api;
+using Elastic.Apm.StackExchange.Redis;
 using EventBus.Messages.Core;
 using EventBus.Messages.Events;
 using MassTransit;
@@ -25,7 +18,18 @@ using Newtonsoft.Json.Linq;
 using QE.Business.Entities;
 using QuoteEngineAPI.Service;
 using RestSharp;
-using Elastic.Apm.Api;
+using StackExchange.Redis;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using System.Timers;
+using ITransaction = Elastic.Apm.Api.ITransaction;
 
 namespace QuoteEngineAPI.Controllers
 {
@@ -70,7 +74,7 @@ namespace QuoteEngineAPI.Controllers
         /// <summary>
         /// Maximum count of quotes.
         /// </summary>
-        private static int MaxCount = 100;
+        private static int AddressMaximumRequests = 100;
 
         /// <summary>
         /// Stopwatch for timing operations.
@@ -91,6 +95,11 @@ namespace QuoteEngineAPI.Controllers
         /// Flag for logging headers.
         /// </summary>
         private static readonly bool logHeaders = false;
+
+        /// <summary>
+        /// The configuration to connect to Redis
+        /// </summary>
+        private ConfigurationOptions redisConfig;
 
         #endregion
 
@@ -121,6 +130,19 @@ namespace QuoteEngineAPI.Controllers
                 ?? throw new ArgumentNullException(nameof(sendEndpointProvider));
             _config = config.CurrentValue;
             _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
+
+            redisConfig = new ConfigurationOptions
+            {
+                AbortOnConnectFail = false,
+                ConnectRetry = 30,
+                ConnectTimeout = 1500,
+                SyncTimeout = 1500,
+                EndPoints = { _config.RedisConfig.Url },
+                User = _config.RedisConfig.User,
+                Password = _config.RedisConfig.Password,
+                Ssl = true,
+            };
+
             Dependencies = new Dictionary<string, string>()
             {
                 { "Address_Service", _config.AddressUrl },
@@ -309,7 +331,7 @@ namespace QuoteEngineAPI.Controllers
                                 }
                             );
 
-                            if (batch.Count == MaxCount)
+                            if (batch.Count == AddressMaximumRequests)
                             {
                                 // SEND a request to process address to rabbit mq
                                 AddressStandardizeEventList _objPublish =
@@ -673,6 +695,113 @@ namespace QuoteEngineAPI.Controllers
         #endregion
 
         #region Company
+        public class ProcessingReturn
+        {
+            public string status { get; set; }
+
+            public int quoteId { get; set; }
+
+            public string companyID { get; set; }
+        }
+
+        protected string RedisGetQuoteOutput(int quoteId)
+        {
+            {
+                string cacheResponse = string.Empty;
+
+                if (_config.RedisConfig.Enabled)
+                {
+                    //RedisModel redisModel = new RedisModel();
+                    var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
+
+                    try
+                    {
+                        _logger.LogInformation($"Connecting to Redis for Quote Output");
+                        ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
+                        redis.UseElasticApm();
+
+                        if (redis.IsConnected)
+                        {
+                            _logger.LogInformation($"Connected to Redis for Quote Output");
+                            APM.endSpan(connectingSpan);
+                            var niCache = redis.GetDatabase(15);
+                            var redisValue = niCache.StringGet(quoteId.ToString());
+
+                            if (redisValue.HasValue)
+                            {
+                                _logger.LogInformation($"Redis Found Value in Cache for: Quote Output");
+                                cacheResponse = redisValue.ToString();
+                            }
+                            else
+                            {
+                                _logger.LogInformation($"Redis Failed to Find Value in Cache for Quote Output");
+                            }
+
+                            redis.Close();
+                        }
+                        else
+                        {
+                            _logger.LogInformation($"Failed to Connect to Redis for Quote Output");
+                            APM.endSpan(connectingSpan);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        APM.spanCaptureException(connectingSpan, ex);
+                        cacheResponse = string.Empty;
+                        _logger.LogError($"Error interacting with Redis: {ex.Message}");
+                        APM.endSpan(connectingSpan);
+                    }
+                }
+
+                return cacheResponse;
+            }
+        }
+
+        protected void RedisSaveQuoteOutput(int quoteId, ExternalOutput output)
+        {
+            if (_config.RedisConfig.Enabled)
+            {
+                //RedisModel redisModel = new RedisModel();
+                var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
+
+                try
+                {
+                    _logger.LogInformation($"Connecting to Redis for Quote Output");
+                    ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
+                    redis.UseElasticApm();
+
+                    if (redis.IsConnected)
+                    {
+                        _logger.LogInformation($"Connected to Redis for Quote Output");
+                        APM.endSpan(connectingSpan);
+
+                        var currentCache = redis.GetDatabase(15);
+                        DateTime currentDateTime = DateTime.Now;
+                        var expireTimeSpan = currentDateTime.AddMinutes(30) - currentDateTime;
+
+                        currentCache.StringSet(
+                            quoteId.ToString(),
+                            JsonConvert.SerializeObject(output),
+                            expireTimeSpan
+                        );
+
+                        redis.Close();
+                    }
+                    else
+                    {
+                        _logger.LogInformation($"Failed to Connect to Redis for Quote Output");
+                        APM.endSpan(connectingSpan);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    APM.spanCaptureException(connectingSpan, ex);
+                    _logger.LogError($"Error interacting with Redis: {ex.Message}");
+                    APM.endSpan(connectingSpan);
+                }
+            }
+        }
 
         /// <summary>
         /// This asynchronous method is used to get the output of a specific quote by its ID.
@@ -699,25 +828,12 @@ namespace QuoteEngineAPI.Controllers
                     );
                 }
 
-                var details = await _quoteRepository.GetQuoteOutput(quoteId);
-                ExternalOutput externalOutput = BuildExternalQuoteOutput(details, companyID);
-                ExternalRecord firstRecord = externalOutput.records.FirstOrDefault();
+                var quoteStatus = await _quoteRepository.GetQuoteStatus(quoteId);
+                var firstStatus = quoteStatus.FirstOrDefault();
 
-                if (firstRecord == null)
+                if (firstStatus != null)
                 {
-                    return NotFound(new { error = "Requested Quote was Not Found." });
-                }
-                else
-                {
-                    if (
-                        (
-                            firstRecord.CompanyID == null
-                            || !firstRecord.CompanyID.Equals(
-                                companyID,
-                                StringComparison.InvariantCultureIgnoreCase
-                            )
-                        ) || string.IsNullOrEmpty(firstRecord.CompanyID)
-                    )
+                    if (!Shared.StringHelper.CompareString(firstStatus.CompanyID, companyID, Shared.StringHelper.ComparisonType.Equals))
                     {
                         return StatusCode(
                             StatusCodes.Status403Forbidden,
@@ -729,8 +845,71 @@ namespace QuoteEngineAPI.Controllers
                     }
                     else
                     {
-                        return new JsonResult(externalOutput);
+                        // TODO: Add Manual Review Needed
+                        if (Shared.StringHelper.CompareString(firstStatus.QuoteRequestStatus, "CompletedPricing", Shared.StringHelper.ComparisonType.Equals))
+                        {
+                            var cachedQuoteOutput = RedisGetQuoteOutput(quoteId);
+                            ExternalOutput externalOutput;
+                            if (!string.IsNullOrEmpty(cachedQuoteOutput))
+                            {
+                                externalOutput = JsonConvert.DeserializeObject<ExternalOutput>(cachedQuoteOutput);
+                            }
+                            else
+                            {
+                                var details = await _quoteRepository.GetQuoteOutput(quoteId);
+                                externalOutput = BuildExternalQuoteOutput(details, companyID);
+                                RedisSaveQuoteOutput(quoteId, externalOutput);
+                            }                            
+
+                            ExternalRecord firstRecord = externalOutput.records.FirstOrDefault();
+
+                            if (firstRecord == null)
+                            {
+                                return NotFound(new { error = "Requested Quote was Not Found." });
+                            }
+                            else
+                            {
+                                if (
+                                    (
+                                        firstRecord.CompanyID == null
+                                        || !firstRecord.CompanyID.Equals(
+                                            companyID,
+                                            StringComparison.InvariantCultureIgnoreCase
+                                        )
+                                    ) || string.IsNullOrEmpty(firstRecord.CompanyID)
+                                )
+                                {
+                                    return StatusCode(
+                                        StatusCodes.Status403Forbidden,
+                                        new
+                                        {
+                                            error = "The provided CompanyID is Invalid for the requested Quote.",
+                                        }
+                                    );
+                                }
+                                else
+                                {
+                                    return new JsonResult(externalOutput);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            return new JsonResult(
+                                new ProcessingReturn
+                                {
+                                    quoteId = firstStatus.QuoteRequestID,
+                                    status = "Processing",
+                                    companyID = firstStatus.CompanyID
+                                }
+                            );
+                        }
                     }
+                }
+                else
+                {
+                    var result = new ProcessingReturn { status = "Processing two" };
+                    return Ok(new JsonResult(result));
                 }
             }
             catch (NullReferenceException ex)
