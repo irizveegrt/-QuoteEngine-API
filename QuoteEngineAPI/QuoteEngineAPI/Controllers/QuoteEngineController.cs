@@ -711,8 +711,7 @@ namespace QuoteEngineAPI.Controllers
 
                 if (_config.RedisConfig.Enabled)
                 {
-                    //RedisModel redisModel = new RedisModel();
-                    var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
+                    var connectingSpan = APM.getSpan("RedisConnecting", "Redis");
 
                     try
                     {
@@ -762,8 +761,7 @@ namespace QuoteEngineAPI.Controllers
         {
             if (_config.RedisConfig.Enabled)
             {
-                //RedisModel redisModel = new RedisModel();
-                var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
+                var connectingSpan = APM.getSpan("RedisConnecting", "Redis");
 
                 try
                 {
@@ -819,6 +817,8 @@ namespace QuoteEngineAPI.Controllers
         [Produces("application/json")]
         public async Task<ActionResult> GetQuoteOutputByCompanyID(string companyID, int quoteId)
         {
+            ITransaction transaction = APM.getTransaction("GetQuoteOutput", ApiConstants.TypeRequest);
+
             try
             {
                 if (string.IsNullOrEmpty(companyID))
@@ -845,8 +845,10 @@ namespace QuoteEngineAPI.Controllers
                     }
                     else
                     {
-                        // TODO: Add Manual Review Needed
-                        if (Shared.StringHelper.CompareString(firstStatus.QuoteRequestStatus, "CompletedPricing", Shared.StringHelper.ComparisonType.Equals))
+                        if (
+                            Shared.StringHelper.CompareString(firstStatus.QuoteRequestStatus, QuoteLevelStatus.CompletedPricing.ToString(), Shared.StringHelper.ComparisonType.Equals)
+                            || Shared.StringHelper.CompareString(firstStatus.QuoteRequestStatus, QuoteLevelStatus.ManualReviewNeeded.ToString(), Shared.StringHelper.ComparisonType.Equals)
+                        )
                         {
                             var cachedQuoteOutput = RedisGetQuoteOutput(quoteId);
                             ExternalOutput externalOutput;
@@ -914,6 +916,7 @@ namespace QuoteEngineAPI.Controllers
             }
             catch (NullReferenceException ex)
             {
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogError(
                     $"{LoggingUtils.GetCallerName()} (23588ba6-fb3f-46bc-b99f-e63ab54ce44f) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
                 );
@@ -927,6 +930,7 @@ namespace QuoteEngineAPI.Controllers
             }
             catch (Exception ex)
             {
+                APM.transactionCaptureException(transaction, ex);
                 _logger.LogError(
                     $"{LoggingUtils.GetCallerName()} (da9a12ed-f426-4d33-bf39-acc64842655c) Exception: {ex.Message}"
                 );
@@ -937,6 +941,10 @@ namespace QuoteEngineAPI.Controllers
                         error = "An Error Occured while attempting to retrieve the quote. Please contact your system administrator.",
                     }
                 );
+            }
+            finally
+            {
+                APM.endTransaction(transaction);
             }
         }
         #endregion
