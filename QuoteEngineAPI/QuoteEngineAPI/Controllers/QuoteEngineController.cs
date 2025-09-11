@@ -135,8 +135,8 @@ namespace QuoteEngineAPI.Controllers
             {
                 AbortOnConnectFail = false,
                 ConnectRetry = 30,
-                ConnectTimeout = 10500,
-                SyncTimeout = 10500,
+                ConnectTimeout = 3000,
+                SyncTimeout = 3000,
                 EndPoints = { _config.RedisConfig.Url },
                 User = _config.RedisConfig.User,
                 Password = _config.RedisConfig.Password,
