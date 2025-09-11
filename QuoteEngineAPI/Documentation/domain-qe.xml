@@ -2032,6 +2032,33 @@
             This method catches and logs all exceptions of type Exception. If an exception is caught, the method returns null.
             </exception>
         </member>
+        <member name="T:DomainQE.Repositories.QuoteRepository.QuoteStatusResult">
+            <summary>
+            Class to represent the status of a Quote
+            </summary>
+        </member>
+        <member name="P:DomainQE.Repositories.QuoteRepository.QuoteStatusResult.QuoteRequestID">
+            <summary>
+            The ID of the Requested Quote Status
+            </summary>
+        </member>
+        <member name="P:DomainQE.Repositories.QuoteRepository.QuoteStatusResult.QuoteRequestStatus">
+            <summary>
+            The Status of the Quote: <see cref="T:QE.Business.Entities.QuoteLevelStatus"/>
+            </summary>
+        </member>
+        <member name="P:DomainQE.Repositories.QuoteRepository.QuoteStatusResult.CompanyID">
+            <summary>
+            String representing the Company ID of the Quote
+            </summary>
+        </member>
+        <member name="M:DomainQE.Repositories.QuoteRepository.GetQuoteStatus(System.Int32)">
+            <summary>
+            Gets the status for the specified Quote ID
+            </summary>
+            <param name="quoteId">Quote ID to get the Quote Status for</param>
+            <returns><see cref="T:DomainQE.Repositories.QuoteRepository.QuoteStatusResult"/> that represents the status for the Quote</returns>
+        </member>
         <member name="M:DomainQE.Repositories.QuoteRepository.GetQuoteUpdateOutput(System.Int32)">
             <summary>
             Asynchronously retrieves the output of a quote update from the database using a stored procedure.

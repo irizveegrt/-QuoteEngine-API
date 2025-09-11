@@ -1947,19 +1947,35 @@ where qr.QuoteRequestID = @QuoteRequestID"
             {
                 _logger.LogError("GetQuoteOutput threw exception QuoteID: " + quoteId, ex);
             }
-
             return null;
         }
 
+        /// <summary>
+        /// Class to represent the status of a Quote
+        /// </summary>
         public class QuoteStatusResult
         {
+            /// <summary>
+            /// The ID of the Requested Quote Status
+            /// </summary>
             public int QuoteRequestID { get; set; }
             
+            /// <summary>
+            /// The Status of the Quote: <see cref="QuoteLevelStatus"/>
+            /// </summary>
             public string QuoteRequestStatus { get; set; }
 
+            /// <summary>
+            /// String representing the Company ID of the Quote
+            /// </summary>
             public string CompanyID { get; set; }
         }
 
+        /// <summary>
+        /// Gets the status for the specified Quote ID
+        /// </summary>
+        /// <param name="quoteId">Quote ID to get the Quote Status for</param>
+        /// <returns><see cref="QuoteStatusResult"/> that represents the status for the Quote</returns>
         public async Task<List<QuoteStatusResult>> GetQuoteStatus(Int32 quoteId)
         {
             try

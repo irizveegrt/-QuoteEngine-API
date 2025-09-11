@@ -146,6 +146,40 @@
             Updated endpoint: /qeapi/company/{companyId}/quoteId/{quoteId}
             </remarks>
         </member>
+        <member name="T:QuoteEngineAPI.Controllers.QuoteEngineController.ProcessingReturn">
+            <summary>
+            Wrapper class for when a quote is still processing
+            </summary>
+        </member>
+        <member name="P:QuoteEngineAPI.Controllers.QuoteEngineController.ProcessingReturn.status">
+            <summary>
+            Status: Processing
+            </summary>
+        </member>
+        <member name="P:QuoteEngineAPI.Controllers.QuoteEngineController.ProcessingReturn.quoteId">
+            <summary>
+            The Quote ID
+            </summary>
+        </member>
+        <member name="P:QuoteEngineAPI.Controllers.QuoteEngineController.ProcessingReturn.companyID">
+            <summary>
+            The Company ID associated to the Quote
+            </summary>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.RedisGetQuoteOutput(System.Int32)">
+            <summary>
+            Gets the Quote Output for the specified Quote ID
+            </summary>
+            <param name="quoteId">Quote ID to retrieve from the Redis cache</param>
+            <returns>JSON String of ExternalOutput</returns>
+        </member>
+        <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.RedisSaveQuoteOutput(System.Int32,QE.Business.Entities.ExternalOutput)">
+            <summary>
+            Saves the Quote ID Output to the Redis cache
+            </summary>
+            <param name="quoteId"></param>
+            <param name="output"></param>
+        </member>
         <member name="M:QuoteEngineAPI.Controllers.QuoteEngineController.GetQuoteOutputByCompanyID(System.String,System.Int32)">
             <summary>
             This asynchronous method is used to get the output of a specific quote by its ID.
