@@ -3845,7 +3845,7 @@ namespace ServiceAvailabilityAPI.Services
 
                         #region Comcast Vendor Network Filter
 
-                        if (
+                            if (
                             StringHelper.CompareString(
                                 connectedResponse.GraniteVendor,
                                 "Comcast",
@@ -3864,6 +3864,20 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 comcastNetworkType = splitComcastNetworkType[0];
                             }
+
+                            if (StringHelper.CompareString(connectedResponse.GraniteProductDetail3, "Nextgen", StringHelper.ComparisonType.Contains))
+                            {
+                                switch (connectedResponse.GraniteProductDetail3.Replace(" ", "").ToUpper())
+                                {
+                                    case "NEXTGEN:MS":
+                                        comcastNetworkType = "Nextgen";
+                                        break;
+                                    case "NEXTGEN:FDX":
+                                        comcastNetworkType = "Nextgen FDX";
+                                        break;
+                                    default: break;
+                                }
+                            }                           
 
                             pimResponseData.RemoveAll(item =>
                                 StringHelper.CompareString(
@@ -3886,10 +3900,14 @@ namespace ServiceAvailabilityAPI.Services
                                     "MONTHLY SERVICE",
                                     StringHelper.ComparisonType.Equals
                                 )
-                                && !StringHelper.CompareString(
-                                    item.VendorNetwork,
-                                    comcastNetworkType,
-                                    StringHelper.ComparisonType.Contains
+                                &&
+                                ( comcastNetworkType.Contains("Nextgen", StringComparison.OrdinalIgnoreCase) ? 
+                                  !item.VendorNetwork.Split(',').Select(part => part.Trim()).Any(part => part.Replace(" ","").Equals(comcastNetworkType.Replace(" ",""), StringComparison.OrdinalIgnoreCase)): 
+                                  !StringHelper.CompareString(
+                                      item.VendorNetwork,
+                                      comcastNetworkType,
+                                      StringHelper.ComparisonType.Contains
+                                    )
                                 )
                             );
                         }
