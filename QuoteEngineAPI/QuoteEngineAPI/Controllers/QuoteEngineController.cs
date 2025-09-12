@@ -135,8 +135,9 @@ namespace QuoteEngineAPI.Controllers
             {
                 AbortOnConnectFail = false,
                 ConnectRetry = 30,
-                ConnectTimeout = 3000,
-                SyncTimeout = 3000,
+                ConnectTimeout = 1500,
+                AsyncTimeout = 15500,
+                SyncTimeout = 15500,
                 EndPoints = { _config.RedisConfig.Url },
                 User = _config.RedisConfig.User,
                 Password = _config.RedisConfig.Password,
@@ -733,32 +734,32 @@ namespace QuoteEngineAPI.Controllers
 
                     try
                     {
-                        _logger.LogInformation($"Connecting to Redis for Quote Output: {quoteId}");
+                        _logger.LogInformation($"Connecting to Redis to GET Quote Output: {quoteId}");
                         ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
                         redis.UseElasticApm();
 
                         if (redis.IsConnected)
                         {
-                            _logger.LogInformation($"Connected to Redis for Quote Output: {quoteId}");
+                            _logger.LogInformation($"Connected to Redis to GET Quote Output: {quoteId}");
                             APM.endSpan(connectingSpan);
                             var niCache = redis.GetDatabase(15);
                             var redisValue = niCache.StringGet(quoteId.ToString());
 
                             if (redisValue.HasValue)
                             {
-                                _logger.LogInformation($"Redis Found Value in Cache for: Quote Output: {quoteId}");
+                                _logger.LogInformation($"Redis Found Value in Cache to GET: Quote Output: {quoteId}");
                                 cacheResponse = redisValue.ToString();
                             }
                             else
                             {
-                                _logger.LogInformation($"Redis Failed to Find Value in Cache for Quote Output: {quoteId}");
+                                _logger.LogInformation($"Redis Failed to Find Value in Cache to GET Quote Output: {quoteId}");
                             }
 
                             redis.Close();
                         }
                         else
                         {
-                            _logger.LogInformation($"Failed to Connect to Redis for Quote Output: {quoteId}");
+                            _logger.LogInformation($"Failed to Connect to Redis to GET Quote Output: {quoteId}");
                             APM.endSpan(connectingSpan);
                         }
                     }
@@ -788,13 +789,13 @@ namespace QuoteEngineAPI.Controllers
 
                 try
                 {
-                    _logger.LogInformation($"Connecting to Redis for Quote Output: {quoteId}");
+                    _logger.LogInformation($"Connecting to Redis to SAVE Quote Output: {quoteId}");
                     ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
                     redis.UseElasticApm();
 
                     if (redis.IsConnected)
                     {
-                        _logger.LogInformation($"Connected to Redis for Quote Output: {quoteId}");
+                        _logger.LogInformation($"Connected to Redis to SAVE Quote Output: {quoteId}");
                         APM.endSpan(connectingSpan);
 
                         var currentCache = redis.GetDatabase(15);
@@ -811,7 +812,7 @@ namespace QuoteEngineAPI.Controllers
                     }
                     else
                     {
-                        _logger.LogInformation($"Failed to Connect to Redis for Quote Output: {quoteId}");
+                        _logger.LogInformation($"Failed to Connect to Redis to SAVE Quote Output: {quoteId}");
                         APM.endSpan(connectingSpan);
                     }
                 }
