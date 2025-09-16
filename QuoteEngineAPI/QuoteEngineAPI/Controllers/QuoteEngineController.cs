@@ -1,4 +1,14 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using System.Timers;
+using AutoMapper;
 using Domain.Model;
 using DomainQE.Configuration;
 using DomainQE.Models;
@@ -19,16 +29,6 @@ using QE.Business.Entities;
 using QuoteEngineAPI.Service;
 using RestSharp;
 using StackExchange.Redis;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
-using System.Timers;
 using ITransaction = Elastic.Apm.Api.ITransaction;
 
 namespace QuoteEngineAPI.Controllers
@@ -195,7 +195,10 @@ namespace QuoteEngineAPI.Controllers
         public async Task<IActionResult> SubmitQuote(QuoteRequest request)
         {
             var resultMessage = new QuoteRequestResult();
-            ITransaction transaction = APM.getTransaction("SaveQuoteRequest", ApiConstants.TypeRequest);
+            ITransaction transaction = APM.getTransaction(
+                "SaveQuoteRequest",
+                ApiConstants.TypeRequest
+            );
 
             try
             {
@@ -272,10 +275,7 @@ namespace QuoteEngineAPI.Controllers
                 }
                 else
                 {
-                    transaction.SetLabel(
-                        "Company",
-                        "A3"
-                    );
+                    transaction.SetLabel("Company", "A3");
                 }
 
                 // SaveQuote in DB
@@ -340,7 +340,7 @@ namespace QuoteEngineAPI.Controllers
                                     {
                                         eventlist = new List<AddressStandardizeEvent>(),
                                         CompanyID = resultMessage.CompanyID,
-                                        QuoteRequestID = qId
+                                        QuoteRequestID = qId,
                                     };
 
                                 _objPublish.eventlist = batch;
@@ -361,7 +361,7 @@ namespace QuoteEngineAPI.Controllers
                                 new AddressStandardizeEventList()
                                 {
                                     eventlist = new List<AddressStandardizeEvent>(),
-                                    CompanyID = resultMessage.CompanyID
+                                    CompanyID = resultMessage.CompanyID,
                                 };
 
                             _objPublish.eventlist = batch;
@@ -369,7 +369,7 @@ namespace QuoteEngineAPI.Controllers
                                 new Uri("queue:" + EventBusConstants.AddressQueue)
                             );
 
-                            await provider.Send<AddressStandardizeEventList>(_objPublish);                            
+                            await provider.Send<AddressStandardizeEventList>(_objPublish);
                         }
 
                         await _quoteRepository.UpdateQuoteStatus(
@@ -734,32 +734,42 @@ namespace QuoteEngineAPI.Controllers
 
                     try
                     {
-                        _logger.LogInformation($"Connecting to Redis to GET Quote Output: {quoteId}");
+                        _logger.LogInformation(
+                            $"Connecting to Redis to GET Quote Output: {quoteId}"
+                        );
                         ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisConfig);
                         redis.UseElasticApm();
 
                         if (redis.IsConnected)
                         {
-                            _logger.LogInformation($"Connected to Redis to GET Quote Output: {quoteId}");
+                            _logger.LogInformation(
+                                $"Connected to Redis to GET Quote Output: {quoteId}"
+                            );
                             APM.endSpan(connectingSpan);
                             var niCache = redis.GetDatabase(15);
                             var redisValue = niCache.StringGet(quoteId.ToString());
 
                             if (redisValue.HasValue)
                             {
-                                _logger.LogInformation($"Redis Found Value in Cache to GET: Quote Output: {quoteId}");
+                                _logger.LogInformation(
+                                    $"Redis Found Value in Cache to GET: Quote Output: {quoteId}"
+                                );
                                 cacheResponse = redisValue.ToString();
                             }
                             else
                             {
-                                _logger.LogInformation($"Redis Failed to Find Value in Cache to GET Quote Output: {quoteId}");
+                                _logger.LogInformation(
+                                    $"Redis Failed to Find Value in Cache to GET Quote Output: {quoteId}"
+                                );
                             }
 
                             redis.Close();
                         }
                         else
                         {
-                            _logger.LogInformation($"Failed to Connect to Redis to GET Quote Output: {quoteId}");
+                            _logger.LogInformation(
+                                $"Failed to Connect to Redis to GET Quote Output: {quoteId}"
+                            );
                             APM.endSpan(connectingSpan);
                         }
                     }
@@ -795,7 +805,9 @@ namespace QuoteEngineAPI.Controllers
 
                     if (redis.IsConnected)
                     {
-                        _logger.LogInformation($"Connected to Redis to SAVE Quote Output: {quoteId}");
+                        _logger.LogInformation(
+                            $"Connected to Redis to SAVE Quote Output: {quoteId}"
+                        );
                         APM.endSpan(connectingSpan);
 
                         var currentCache = redis.GetDatabase(15);
@@ -812,7 +824,9 @@ namespace QuoteEngineAPI.Controllers
                     }
                     else
                     {
-                        _logger.LogInformation($"Failed to Connect to Redis to SAVE Quote Output: {quoteId}");
+                        _logger.LogInformation(
+                            $"Failed to Connect to Redis to SAVE Quote Output: {quoteId}"
+                        );
                         APM.endSpan(connectingSpan);
                     }
                 }
@@ -841,7 +855,10 @@ namespace QuoteEngineAPI.Controllers
         [Produces("application/json")]
         public async Task<ActionResult> GetQuoteOutputByCompanyID(string companyID, int quoteId)
         {
-            ITransaction transaction = APM.getTransaction("GetQuoteOutput", ApiConstants.TypeRequest);
+            ITransaction transaction = APM.getTransaction(
+                "GetQuoteOutput",
+                ApiConstants.TypeRequest
+            );
 
             try
             {
@@ -857,7 +874,13 @@ namespace QuoteEngineAPI.Controllers
 
                 if (firstStatus != null)
                 {
-                    if (!Shared.StringHelper.CompareString(firstStatus.CompanyID, companyID, Shared.StringHelper.ComparisonType.Equals))
+                    if (
+                        !Shared.StringHelper.CompareString(
+                            firstStatus.CompanyID,
+                            companyID,
+                            Shared.StringHelper.ComparisonType.Equals
+                        )
+                    )
                     {
                         return StatusCode(
                             StatusCodes.Status403Forbidden,
@@ -870,21 +893,31 @@ namespace QuoteEngineAPI.Controllers
                     else
                     {
                         if (
-                            Shared.StringHelper.CompareString(firstStatus.QuoteRequestStatus, QuoteLevelStatus.CompletedPricing.ToString(), Shared.StringHelper.ComparisonType.Equals)
-                            || Shared.StringHelper.CompareString(firstStatus.QuoteRequestStatus, QuoteLevelStatus.ManualReviewNeeded.ToString(), Shared.StringHelper.ComparisonType.Equals)
+                            Shared.StringHelper.CompareString(
+                                firstStatus.QuoteRequestStatus,
+                                QuoteLevelStatus.CompletedPricing.ToString(),
+                                Shared.StringHelper.ComparisonType.Equals
+                            )
+                            || Shared.StringHelper.CompareString(
+                                firstStatus.QuoteRequestStatus,
+                                QuoteLevelStatus.ManualReviewNeeded.ToString(),
+                                Shared.StringHelper.ComparisonType.Equals
+                            )
                         )
                         {
                             var cachedQuoteOutput = RedisGetQuoteOutput(quoteId);
                             ExternalOutput externalOutput;
                             if (!string.IsNullOrEmpty(cachedQuoteOutput))
                             {
-                                externalOutput = JsonConvert.DeserializeObject<ExternalOutput>(cachedQuoteOutput);
+                                externalOutput = JsonConvert.DeserializeObject<ExternalOutput>(
+                                    cachedQuoteOutput
+                                );
                             }
                             else
                             {
                                 var details = await _quoteRepository.GetQuoteOutput(quoteId);
                                 externalOutput = BuildExternalQuoteOutput(details, companyID);
-                            }                            
+                            }
 
                             ExternalRecord firstRecord = externalOutput.records.FirstOrDefault();
 
@@ -918,7 +951,7 @@ namespace QuoteEngineAPI.Controllers
                                     {
                                         RedisSaveQuoteOutput(quoteId, externalOutput);
                                     }
-                                        
+
                                     return new JsonResult(externalOutput);
                                 }
                             }
@@ -930,7 +963,7 @@ namespace QuoteEngineAPI.Controllers
                                 {
                                     quoteId = firstStatus.QuoteRequestID,
                                     status = "Processing",
-                                    companyID = firstStatus.CompanyID
+                                    companyID = firstStatus.CompanyID,
                                 }
                             );
                         }
@@ -941,10 +974,7 @@ namespace QuoteEngineAPI.Controllers
                     //Couldn't find quote
                     return StatusCode(
                         StatusCodes.Status404NotFound,
-                        new
-                        {
-                            error = "Quote Not Found"
-                        }
+                        new { error = "Quote Not Found" }
                     );
                 }
             }
