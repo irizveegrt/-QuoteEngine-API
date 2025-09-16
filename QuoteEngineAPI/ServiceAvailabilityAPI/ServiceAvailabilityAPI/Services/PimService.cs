@@ -3726,6 +3726,11 @@ namespace ServiceAvailabilityAPI.Services
                                 "IP BLOCK",
                                 StringHelper.ComparisonType.Equals
                             )
+                            && !StringHelper.CompareString(
+                                item.productDetail1,
+                                "DEVICE",
+                                StringHelper.ComparisonType.Equals
+                            )
                             && !relevantCoxRecords.Contains(item)
                         );
 
