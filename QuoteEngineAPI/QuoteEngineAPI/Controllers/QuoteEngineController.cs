@@ -883,7 +883,7 @@ namespace QuoteEngineAPI.Controllers
                             else
                             {
                                 var details = await _quoteRepository.GetQuoteOutput(quoteId);
-                                externalOutput = BuildExternalQuoteOutput(details, companyID);                                
+                                externalOutput = BuildExternalQuoteOutput(details, companyID);
                             }                            
 
                             ExternalRecord firstRecord = externalOutput.records.FirstOrDefault();
@@ -914,7 +914,11 @@ namespace QuoteEngineAPI.Controllers
                                 }
                                 else
                                 {
-                                    RedisSaveQuoteOutput(quoteId, externalOutput);
+                                    if (string.IsNullOrEmpty(cachedQuoteOutput))
+                                    {
+                                        RedisSaveQuoteOutput(quoteId, externalOutput);
+                                    }
+                                        
                                     return new JsonResult(externalOutput);
                                 }
                             }
@@ -934,8 +938,14 @@ namespace QuoteEngineAPI.Controllers
                 }
                 else
                 {
-                    var result = new ProcessingReturn { status = "Processing two" };
-                    return Ok(new JsonResult(result));
+                    //Couldn't find quote
+                    return StatusCode(
+                        StatusCodes.Status404NotFound,
+                        new
+                        {
+                            error = "Quote Not Found"
+                        }
+                    );
                 }
             }
             catch (NullReferenceException ex)
