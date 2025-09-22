@@ -1,9 +1,11 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
-using Newtonsoft.Json;
+using JsonIgnoreAttribute = System.Text.Json.Serialization.JsonIgnoreAttribute;
 
 namespace QE.Business.Entities
 {
@@ -21,6 +23,15 @@ namespace QE.Business.Entities
         /// Gets or sets the attributes of the A3 record.
         /// </summary>
         public A3Attributes attributes { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.Always)]
+        public string GrandparentMacnum { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.Always)]
+        public string ParentMacnum { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.Always)]
+        public string ChildMacnum { get; set; }
 
         /// <summary>
         /// Gets or sets the Quote Location Option.
@@ -195,6 +206,12 @@ namespace QE.Business.Entities
         /// </summary>
         [JsonProperty("QE_Cost__c")]
         public string QECost { get; set; }
+
+        public string SpecialRateStatus { get; set; }
+
+        public bool SpecialRateApplied { get; set; }
+
+        public string SpecialRate { get; set; }
 
         /// <summary>
         /// Gets or sets the Product Rate.

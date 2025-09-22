@@ -1099,21 +1099,21 @@ where qr.QuoteRequestID = @QuoteRequestID"
 
             SqlMetaData[] metaDataLocation =
             {
-                new SqlMetaData("QuoteLocationID", SqlDbType.Int),
-                new SqlMetaData("GroupName", SqlDbType.VarChar, 100),
-                new SqlMetaData("LocationName", SqlDbType.VarChar, 150),
-                new SqlMetaData("LocationAddress", SqlDbType.VarChar, 100),
-                new SqlMetaData("City", SqlDbType.VarChar, 30),
-                new SqlMetaData("State", SqlDbType.VarChar, 2),
-                new SqlMetaData("ZipCode", SqlDbType.VarChar, 9),
-                new SqlMetaData("BuildingApt", SqlDbType.VarChar, 25),
-                new SqlMetaData("FloorSuite", SqlDbType.VarChar, 25),
-                new SqlMetaData("PhoneNumber", SqlDbType.VarChar, 15),
-                new SqlMetaData("GLCode", SqlDbType.VarChar, 25),
-                new SqlMetaData("StoreNumber", SqlDbType.VarChar, 25),
-                new SqlMetaData("MacNum", SqlDbType.VarChar, 8),
-                new SqlMetaData("Notes", SqlDbType.VarChar, 255),
-                new SqlMetaData("GridConfirmed", SqlDbType.Bit),
+                new SqlMetaData("QuoteLocationID", SqlDbType.Int),                      // 0
+                new SqlMetaData("GroupName", SqlDbType.VarChar, 100),            // 1
+                new SqlMetaData("LocationName", SqlDbType.VarChar, 150),       // 2
+                new SqlMetaData("LocationAddress", SqlDbType.VarChar, 100),   // 3
+                new SqlMetaData("City", SqlDbType.VarChar, 30),                             // 4
+                new SqlMetaData("State", SqlDbType.VarChar, 2),                             // 5
+                new SqlMetaData("ZipCode", SqlDbType.VarChar, 9),                       // 6
+                new SqlMetaData("BuildingApt", SqlDbType.VarChar, 25),               // 7
+                new SqlMetaData("FloorSuite", SqlDbType.VarChar, 25),                  // 8
+                new SqlMetaData("PhoneNumber", SqlDbType.VarChar, 15),          // 9
+                new SqlMetaData("GLCode", SqlDbType.VarChar, 25),                      // 10
+                new SqlMetaData("StoreNumber", SqlDbType.VarChar, 25),            // 11
+                new SqlMetaData("MacNum", SqlDbType.VarChar, 8),                      // 12
+                new SqlMetaData("Notes", SqlDbType.VarChar, 255),                       // 13
+                new SqlMetaData("GridConfirmed", SqlDbType.Bit)                          // 14
             };
             SqlMetaData[] metaDataProduct =
             {
@@ -1184,7 +1184,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                 record.SetValue(9, location.quoteTelephone);
                 record.SetValue(10, location.quoteGLCode);
                 record.SetValue(11, location.quoteLocationStoreNumber);
-                //record.SetValue(13, location.Notes);
+                record.SetValue(12, location.childMacnum);
                 record.SetValue(14, location.GridConfirmed); //: default false and true
                 dataTableLocation.Add(record);
 
