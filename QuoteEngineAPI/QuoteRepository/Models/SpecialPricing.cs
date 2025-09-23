@@ -57,5 +57,32 @@ namespace DomainQE.Models.SpecialPricing
         public string effective_start_date { get; set; }
     }
 
-    //public class 
+    public class CPSDatabaseRecord
+    {
+        public int QuoteRequestID { get; set; }
+
+        public int QuoteRequestLocationID { get; set; }
+
+        public int QuoteRequestLocationProductID { get; set; }
+
+        public int PIMProductPricingID { get; set; }
+
+        public int UtilitiesID { get; set; }
+
+        public int SPItemID { get; set; }
+
+        public string SPParentMacnum { get; set; }
+
+        public string SPChildMacnum { get; set; }
+
+        public string SPTerm { get; set; }
+
+        public int SPTermID { get; set; }        
+
+        public int SPTermWeight { get; set; }
+
+        public decimal SPRate { get; set; }
+
+        public string SPEffectiveStartDate { get; set; }
+    }
 }

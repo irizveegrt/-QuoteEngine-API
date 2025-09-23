@@ -300,6 +300,7 @@ namespace QuoteEngineAPI.Service
             if (outputBatch != null && outputBatch.Count > 0 && outputBatch[0]?.records.Count > 0)
             {
                 List<CPSRequest> requests = new List<CPSRequest>();
+                List<CPSDatabaseRecord> recordsToSave = new List<CPSDatabaseRecord>();
                 string qrGrandparentMacnum = string.Empty;
                 string qrParentMacnum = string.Empty;
                 bool qrGP = false;
@@ -457,17 +458,35 @@ namespace QuoteEngineAPI.Service
                                     {
                                         if (string.IsNullOrEmpty(cpsChildMacnum))
                                         {
-                                            if (Shared.StringHelper.CompareString(cpsParentMacnum, qrGrandparentMacnum, Shared.StringHelper.ComparisonType.Equals))
+                                            if (qrGP && Shared.StringHelper.CompareString(cpsParentMacnum, qrGrandparentMacnum, Shared.StringHelper.ComparisonType.Equals))
                                             {
                                                 foreach (var record in a3Update.records.Where(x =>
                                                     Shared.StringHelper.CompareString(x.GrandparentMacnum, cpsParentMacnum, Shared.StringHelper.ComparisonType.Equals)
                                                     && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
                                                 ))
                                                 {
-                                                    // TODO: Create DB Save record
                                                     record.SpecialRate = spItem.rate.ToString();
                                                     record.SpecialRateApplied = true;
                                                     record.SpecialRateStatus = SpecialPriceStatus.SpecialPriceApplied.ToString();
+
+                                                    recordsToSave.Add(
+                                                        new CPSDatabaseRecord()
+                                                        {
+                                                            QuoteRequestID = quoteRequestID,
+                                                            QuoteRequestLocationID = int.Parse(record.QuoteRequestLocationID),
+                                                            QuoteRequestLocationProductID = int.Parse(record.QuoteRequestLocationProductId),
+                                                            PIMProductPricingID = int.Parse(record.PimProductPricingID),
+                                                            UtilitiesID = int.Parse(record.MCU_Utilities_ID),
+                                                            SPItemID = spItem.id,
+                                                            SPParentMacnum = cpsParentMacnum,
+                                                            SPChildMacnum = cpsChildMacnum,
+                                                            SPTerm = spItem.term,
+                                                            SPTermID = spItem.term_id,
+                                                            SPTermWeight = spItem.term_weight,
+                                                            SPRate = spItem.rate,
+                                                            SPEffectiveStartDate = spItem.effective_start_date
+                                                        }    
+                                                    );
                                                 }
                                             }
                                             else
@@ -477,10 +496,28 @@ namespace QuoteEngineAPI.Service
                                                     && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
                                                 ))
                                                 {
-                                                    // TODO: Create DB Save record
                                                     record.SpecialRate = spItem.rate.ToString();
                                                     record.SpecialRateApplied = true;
                                                     record.SpecialRateStatus = SpecialPriceStatus.SpecialPriceApplied.ToString();
+
+                                                    recordsToSave.Add(
+                                                        new CPSDatabaseRecord()
+                                                        {
+                                                            QuoteRequestID = quoteRequestID,
+                                                            QuoteRequestLocationID = int.Parse(record.QuoteRequestLocationID),
+                                                            QuoteRequestLocationProductID = int.Parse(record.QuoteRequestLocationProductId),
+                                                            PIMProductPricingID = int.Parse(record.PimProductPricingID),
+                                                            UtilitiesID = int.Parse(record.MCU_Utilities_ID),
+                                                            SPItemID = spItem.id,
+                                                            SPParentMacnum = cpsParentMacnum,
+                                                            SPChildMacnum = cpsChildMacnum,
+                                                            SPTerm = spItem.term,
+                                                            SPTermID = spItem.term_id,
+                                                            SPTermWeight = spItem.term_weight,
+                                                            SPRate = spItem.rate,
+                                                            SPEffectiveStartDate = spItem.effective_start_date
+                                                        }
+                                                    );
                                                 }
                                             }                                                
                                         }
@@ -492,10 +529,28 @@ namespace QuoteEngineAPI.Service
                                                 && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
                                             ))
                                             {
-                                                // TODO: Create DB Save record
                                                 record.SpecialRate = spItem.rate.ToString();
                                                 record.SpecialRateApplied = true;
                                                 record.SpecialRateStatus = SpecialPriceStatus.SpecialPriceApplied.ToString();
+
+                                                recordsToSave.Add(
+                                                        new CPSDatabaseRecord()
+                                                        {
+                                                            QuoteRequestID = quoteRequestID,
+                                                            QuoteRequestLocationID = int.Parse(record.QuoteRequestLocationID),
+                                                            QuoteRequestLocationProductID = int.Parse(record.QuoteRequestLocationProductId),
+                                                            PIMProductPricingID = int.Parse(record.PimProductPricingID),
+                                                            UtilitiesID = int.Parse(record.MCU_Utilities_ID),
+                                                            SPItemID = spItem.id,
+                                                            SPParentMacnum = cpsParentMacnum,
+                                                            SPChildMacnum = cpsChildMacnum,
+                                                            SPTerm = spItem.term,
+                                                            SPTermID = spItem.term_id,
+                                                            SPTermWeight = spItem.term_weight,
+                                                            SPRate = spItem.rate,
+                                                            SPEffectiveStartDate = spItem.effective_start_date
+                                                        }
+                                                    );
                                             }
                                         }
                                     }
@@ -504,9 +559,12 @@ namespace QuoteEngineAPI.Service
                         }
                     }
                 }
-            }
 
-            // TODO: Update DB with SP Info if any.
+                if (recordsToSave.Count > 0)
+                {
+                    await _quoteRepository.SaveSpecialPricingDetails(recordsToSave);
+                }
+            }
             return outputBatch;
         }
 

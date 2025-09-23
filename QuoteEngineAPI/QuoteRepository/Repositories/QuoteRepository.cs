@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Dapper;
 using DomainQE.Configuration;
 using DomainQE.Models;
+using DomainQE.Models.SpecialPricing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
@@ -1443,6 +1444,123 @@ where qr.QuoteRequestID = @QuoteRequestID"
                     dataTableProduct.Add(recordP);
                 }
             }
+        }
+
+        protected DataTable GetSpecialPricingDataTable(List<CPSDatabaseRecord> records)
+        {
+            DataTable dt = new DataTable();
+
+            dt.Columns.Add("QuoteRequestID", typeof(int));
+            dt.Columns.Add("QuoteRequestLocationID", typeof(int));
+            dt.Columns.Add("QuoteRequestLocationProductID", typeof(int));
+            dt.Columns.Add("PimProductPricingID", typeof(int));
+            dt.Columns.Add("UtilitiesID", typeof(int));
+            dt.Columns.Add("SpecialPricingID", typeof(int));
+            dt.Columns.Add("SpecialPricingParentMacnum", typeof(string));
+            dt.Columns.Add("SpecialPricingChildMacnum", typeof(string));
+            dt.Columns.Add("SpecialPricingTerm", typeof(string));
+            dt.Columns.Add("SpecialPricingTermID", typeof(int));
+            dt.Columns.Add("SpecialPricingTermWeight", typeof(int));
+            dt.Columns.Add("SpecialPricingPrice", typeof(decimal));
+            dt.Columns.Add("SpecialPricingEffectiveStartDate", typeof(string));
+
+            foreach (var record in records)
+            {
+                DataRow dr = dt.NewRow();
+
+                dr["QuoteRequestID"] = record.QuoteRequestID;
+                dr["QuoteRequestLocationID"] = record.QuoteRequestLocationID;
+                dr["QuoteRequestLocationProductID"] = record.QuoteRequestLocationProductID;
+                dr["PimProductPricingID"] = record.PIMProductPricingID;
+                dr["PimProductPricingID"] = record.PIMProductPricingID;
+                dr["UtilitiesID"] = record.UtilitiesID;
+                dr["SpecialPricingID"] = record.SPItemID;
+                dr["SpecialPricingParentMacnum"] = record.SPParentMacnum;
+                dr["SpecialPricingChildMacnum"] = record.SPChildMacnum;
+                dr["SpecialPricingTerm"] = record.SPTerm;
+                dr["SpecialPricingTermID"] = record.SPTermID;
+                dr["SpecialPricingTermWeight"] = record.SPTermWeight;
+                dr["SpecialPricingPrice"] = record.SPRate;
+                dr["SpecialPricingEffectiveStartDate"] = record.SPEffectiveStartDate ?? "";
+
+                dt.Rows.Add(dr);
+            }
+
+            return dt;
+        }
+
+        public async Task<bool> SaveSpecialPricingDetails(List<CPSDatabaseRecord> records)
+        {
+            bool result = false;
+
+            try
+            {
+                DynamicParameters dynamicParameters = new DynamicParameters();
+
+                var specialPricingDetails = GetSpecialPricingDataTable(records);
+
+                dynamicParameters.Add(
+                    "@SpecialPricingDetails",
+                    specialPricingDetails.AsTableValuedParameter("[CPS].[CPSDetails]")
+                );
+
+                dynamicParameters.Add(
+                    "@MachineName",
+                    value: Environment.MachineName,
+                    dbType: DbType.String,
+                    direction: ParameterDirection.Input
+                );
+
+                dynamicParameters.Add(
+                    "@AppCorrelationID",
+                    value: "",
+                    DbType.String,
+                    size: 100,
+                    direction: ParameterDirection.Input
+                );
+
+                dynamicParameters.Add(
+                    "@ErrInfo",
+                    dbType: DbType.String,
+                    size: 4000,
+                    direction: ParameterDirection.Output
+                );
+
+                dynamicParameters.Add(
+                    "@ReturnCode",
+                    dbType: DbType.Int32,
+                    direction: ParameterDirection.Output
+                );
+
+                using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+                await cnn.QueryAsync(
+                    "CPS.SaveSpecialPricingDetails",
+                    param: dynamicParameters,
+                    commandType: CommandType.StoredProcedure,
+                    commandTimeout: 600
+                );
+
+                if (dynamicParameters.Get<dynamic>("@ErrInfo") != null)
+                {
+                    var errInfo = dynamicParameters.Get<dynamic>("@ErrInfo");
+                    var errCode = dynamicParameters.Get<dynamic>("@ReturnCode");
+
+                    _logger.LogError($"SaveSpecialPricingDetails (292245ef-6154-4619-a437-c3bc876a4d85): Error when Saving Special Pricing Details; DB Error Code {errCode} | Error Info: {errInfo}");
+
+                    result = false;
+                }
+                else
+                {
+                    result = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"SaveSpecialPricingDetails (5e6fefc0-de30-4b54-964c-00f565b73721) Exception: {ex.Message}");
+                result = false;
+            }
+
+            return result;
         }
 
         public async Task<bool> SaveCPSApiRequestResponse(int quoteRequestID, string cpsRequest, string cpsResponse)
