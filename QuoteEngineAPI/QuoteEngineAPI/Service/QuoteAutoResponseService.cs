@@ -295,13 +295,27 @@ namespace QuoteEngineAPI.Service
             return "NotReadyYet";
         }
 
-        protected async Task<List<A3Output>> ApplySpecialPricing(List<A3Output> outputBatch)
+        protected async Task<List<A3Output>> ApplySpecialPricing(int quoteRequestID, List<A3Output> outputBatch)
         {
-            if (outputBatch != null && outputBatch.Count > 0)
+            if (outputBatch != null && outputBatch.Count > 0 && outputBatch[0]?.records.Count > 0)
             {
                 List<CPSRequest> requests = new List<CPSRequest>();
                 string qrGrandparentMacnum = string.Empty;
                 string qrParentMacnum = string.Empty;
+                bool qrGP = false;
+
+                var firstRecord = outputBatch[0]?.records.FirstOrDefault();
+
+                if (firstRecord != null)
+                {
+                    if (!string.IsNullOrEmpty(firstRecord.GrandparentMacnum))
+                    {
+                        qrGrandparentMacnum = firstRecord.GrandparentMacnum;
+                        qrGP = true;
+                    }
+
+                    qrParentMacnum = firstRecord.ParentMacnum;
+                }
 
                 foreach (A3Output output in outputBatch)
                 {
@@ -327,15 +341,15 @@ namespace QuoteEngineAPI.Service
 
                                 if (termSplit.Length > 0)
                                 {                                    
-                                    if (!string.IsNullOrEmpty(a3Record.GrandparentMacnum))
+                                    if (qrGP)
                                     {
-                                        buildRequest.GrandparentMacnum = a3Record.GrandparentMacnum;
-                                        buildRequest.ParentMacnum = a3Record.ParentMacnum;
+                                        buildRequest.GrandparentMacnum = qrGrandparentMacnum;
+                                        buildRequest.ParentMacnum = qrParentMacnum;
                                     }
                                     else
                                     {
-                                        buildRequest.GrandparentMacnum = a3Record.ParentMacnum;
-                                        buildRequest.ParentMacnum = a3Record.ParentMacnum;
+                                        buildRequest.GrandparentMacnum = qrParentMacnum;
+                                        buildRequest.ParentMacnum = qrParentMacnum;
                                     }
 
                                     if (!string.IsNullOrEmpty(a3Record.ChildMacnum))
@@ -357,25 +371,25 @@ namespace QuoteEngineAPI.Service
                                 {
                                     requests.Add(buildRequest);
                                 }
-                            }                            
-                        }                        
+                            }
+                        }
                     }
                 }
 
                 if (requests.Count > 0)
                 {
                     List<CPSResponse> cpsResponse = null;
-                    string rawRequest = string.Empty;
-                    string rawResponse = string.Empty;
+                    string cpsRawRequestData = string.Empty;
+                    string cpsRawResponseData = string.Empty;
                     try
                     {
-                        rawRequest = JsonConvert.SerializeObject(requests);
+                        cpsRawRequestData = JsonConvert.SerializeObject(requests);
                         _logger.LogInformation(
-                            $"QE- CPS Request: {requests.Count()} | Payload: {rawRequest}"
+                            $"QE- CPS Request: {requests.Count()} | Payload: {cpsRawRequestData}"
 
                         );
                         using JsonDocument _cpsRequestJsonDoc = JsonDocument.Parse(
-                            rawRequest
+                            cpsRawRequestData
                         );
 
                         var restOptions = new RestClientOptions(_config.CPSAPIConfig.BaseUrl)
@@ -392,12 +406,12 @@ namespace QuoteEngineAPI.Service
                         // TODO: Timeout retries
                         if (cps.StatusCode == HttpStatusCode.OK)
                         {
-                            rawResponse = cps.Content;
+                            cpsRawResponseData = cps.Content;
 
-                            if (!string.IsNullOrEmpty(rawResponse))
+                            if (!string.IsNullOrEmpty(cpsRawResponseData))
                             {
-                                // TODO: Save response
-                                cpsResponse = JsonConvert.DeserializeObject<List<CPSResponse>>(rawResponse);
+                                await _quoteRepository.SaveCPSApiRequestResponse(quoteRequestID, cpsRawRequestData, cpsRawResponseData);
+                                cpsResponse = JsonConvert.DeserializeObject<List<CPSResponse>>(cpsRawResponseData);
                             }
                         }
                     }
@@ -443,16 +457,32 @@ namespace QuoteEngineAPI.Service
                                     {
                                         if (string.IsNullOrEmpty(cpsChildMacnum))
                                         {
-                                            foreach (var record in a3Update.records.Where(x =>
-                                                Shared.StringHelper.CompareString(x.ParentMacnum, cpsParentMacnum, Shared.StringHelper.ComparisonType.Equals)
-                                                && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
-                                            ))
+                                            if (Shared.StringHelper.CompareString(cpsParentMacnum, qrGrandparentMacnum, Shared.StringHelper.ComparisonType.Equals))
                                             {
-                                                // TODO: Create DB Save record
-                                                record.SpecialRate = spItem.rate.ToString();
-                                                record.SpecialRateApplied = true;
-                                                record.SpecialRateStatus = SpecialPriceStatus.SpecialPriceApplied.ToString();
+                                                foreach (var record in a3Update.records.Where(x =>
+                                                    Shared.StringHelper.CompareString(x.GrandparentMacnum, cpsParentMacnum, Shared.StringHelper.ComparisonType.Equals)
+                                                    && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
+                                                ))
+                                                {
+                                                    // TODO: Create DB Save record
+                                                    record.SpecialRate = spItem.rate.ToString();
+                                                    record.SpecialRateApplied = true;
+                                                    record.SpecialRateStatus = SpecialPriceStatus.SpecialPriceApplied.ToString();
+                                                }
                                             }
+                                            else
+                                            {
+                                                foreach (var record in a3Update.records.Where(x =>
+                                                    Shared.StringHelper.CompareString(x.ParentMacnum, cpsParentMacnum, Shared.StringHelper.ComparisonType.Equals)
+                                                    && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
+                                                ))
+                                                {
+                                                    // TODO: Create DB Save record
+                                                    record.SpecialRate = spItem.rate.ToString();
+                                                    record.SpecialRateApplied = true;
+                                                    record.SpecialRateStatus = SpecialPriceStatus.SpecialPriceApplied.ToString();
+                                                }
+                                            }                                                
                                         }
                                         else
                                         {
@@ -510,7 +540,7 @@ namespace QuoteEngineAPI.Service
                     List<string> contentReturned = new();
                     List<A3Output> a3RequestBatch = BuildQuoteResponseList(result, isUpdateQuote);
                     var totalRecords = 0;
-                    a3RequestBatch =  await ApplySpecialPricing(a3RequestBatch);
+                    a3RequestBatch =  await ApplySpecialPricing(quoteId, a3RequestBatch);
                     string baseUrl = SetDataSubmissionURL(
                         ((dynamic)result.FirstOrDefault()).Environment?.ToString(),
                         quoteId

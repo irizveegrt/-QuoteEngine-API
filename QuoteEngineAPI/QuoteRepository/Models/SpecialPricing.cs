@@ -56,4 +56,6 @@ namespace DomainQE.Models.SpecialPricing
 
         public string effective_start_date { get; set; }
     }
+
+    //public class 
 }

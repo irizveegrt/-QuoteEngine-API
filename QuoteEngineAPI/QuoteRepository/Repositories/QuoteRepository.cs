@@ -1445,6 +1445,102 @@ where qr.QuoteRequestID = @QuoteRequestID"
             }
         }
 
+        public async Task<bool> SaveCPSApiRequestResponse(int quoteRequestID, string cpsRequest, string cpsResponse)
+        {
+            bool result = false;
+
+            try
+            {
+                DynamicParameters dynamicParameters = new DynamicParameters();
+
+                dynamicParameters.Add(
+                    "@QuoteRequestID",
+                    value: quoteRequestID,
+                    dbType: DbType.Int32,
+                    direction: ParameterDirection.Input
+                );
+
+                dynamicParameters.Add(
+                    "@CpsRequest",
+                    value: cpsRequest,
+                    dbType: DbType.String,
+                    direction: ParameterDirection.Input
+                );
+
+                dynamicParameters.Add(
+                    "@CpsResponse",
+                    value: cpsResponse,
+                    dbType: DbType.String,
+                    direction: ParameterDirection.Input
+                );
+
+                dynamicParameters.Add(
+                    "@MachineName",
+                    value: Environment.MachineName,
+                    dbType: DbType.String,
+                    direction: ParameterDirection.Input
+                );
+
+                dynamicParameters.Add(
+                    "@AppCorrelationID",
+                    value: "",
+                    DbType.String,
+                    size: 100,
+                    direction: ParameterDirection.Input
+                );
+
+                dynamicParameters.Add(
+                    "@MachineName",
+                    value: "",
+                    DbType.String,
+                    size: 100,
+                    direction: ParameterDirection.Input
+                );
+
+                dynamicParameters.Add(
+                    "@ErrInfo",
+                    dbType: DbType.String,
+                    size: 4000,
+                    direction: ParameterDirection.Output
+                );
+
+                dynamicParameters.Add(
+                    "@ReturnCode", 
+                    dbType: DbType.Int32, 
+                    direction: ParameterDirection.Output
+                );
+
+                using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
+                await cnn.QueryAsync(
+                    "CPS.SaveApiRequestResponse",
+                    param: dynamicParameters,
+                    commandType: CommandType.StoredProcedure,
+                    commandTimeout: 600
+                );
+
+                if (dynamicParameters.Get<dynamic>("@ErrInfo") != null)
+                {
+                    var errInfo = dynamicParameters.Get<dynamic>("@ErrInfo");
+                    var errCode = dynamicParameters.Get<dynamic>("@ReturnCode");
+
+                    _logger.LogError($"SaveCPSApiRequestResponse (49226474-03fd-4896-9146-5912e6e6ddab): Error when Saving CPS API Request & Response; DB Error Code {errCode} | Error Info: {errInfo}");
+
+                    result = false;
+                }
+                else
+                {
+                    result = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"SaveCPSApiRequestResponse (a493c221-6682-4616-a972-d16f1254f90a) Exception: {ex.Message}");
+                result = false;
+            }
+
+            return result;
+        }
+
         /// <summary>
         /// This method is used to extract the speed and its unit from a given string.
         /// </summary>
