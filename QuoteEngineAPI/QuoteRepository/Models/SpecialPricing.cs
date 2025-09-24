@@ -84,5 +84,7 @@ namespace DomainQE.Models.SpecialPricing
         public decimal SPRate { get; set; }
 
         public string SPEffectiveStartDate { get; set; }
+
+        public string SPStatus { get; set; }
     }
 }

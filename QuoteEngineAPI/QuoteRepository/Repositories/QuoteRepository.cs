@@ -1463,6 +1463,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
             dt.Columns.Add("SpecialPricingTermWeight", typeof(int));
             dt.Columns.Add("SpecialPricingPrice", typeof(decimal));
             dt.Columns.Add("SpecialPricingEffectiveStartDate", typeof(string));
+            dt.Columns.Add("SpecialPricingStatus", typeof(string));
 
             foreach (var record in records)
             {
@@ -1482,6 +1483,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                 dr["SpecialPricingTermWeight"] = record.SPTermWeight;
                 dr["SpecialPricingPrice"] = record.SPRate;
                 dr["SpecialPricingEffectiveStartDate"] = record.SPEffectiveStartDate ?? "";
+                dr["SpecialPricingStatus"] = record.SPStatus;
 
                 dt.Rows.Add(dr);
             }

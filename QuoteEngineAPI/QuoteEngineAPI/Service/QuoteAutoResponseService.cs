@@ -297,6 +297,7 @@ namespace QuoteEngineAPI.Service
 
         protected async Task<List<A3Output>> ApplySpecialPricing(int quoteRequestID, List<A3Output> outputBatch)
         {
+            ISpan childSpan = APM.getChildSpan("SpecialPricing", "CPS");
             if (outputBatch != null && outputBatch.Count > 0 && outputBatch[0]?.records.Count > 0)
             {
                 List<CPSRequest> requests = new List<CPSRequest>();
@@ -382,44 +383,55 @@ namespace QuoteEngineAPI.Service
                     List<CPSResponse> cpsResponse = null;
                     string cpsRawRequestData = string.Empty;
                     string cpsRawResponseData = string.Empty;
-                    try
+                    int cpsHttpCallCount = 0;
+                    bool cpsResult = false;
+                    while (cpsResult == false && cpsHttpCallCount < 5)
                     {
-                        cpsRawRequestData = JsonConvert.SerializeObject(requests);
-                        _logger.LogInformation(
-                            $"QE- CPS Request: {requests.Count()} | Payload: {cpsRawRequestData}"
-
-                        );
-                        using JsonDocument _cpsRequestJsonDoc = JsonDocument.Parse(
-                            cpsRawRequestData
-                        );
-
-                        var restOptions = new RestClientOptions(_config.CPSAPIConfig.BaseUrl)
+                        try
                         {
-                            FollowRedirects = true
-                        };
-                        var client = new RestClient(restOptions);
-                        var cpsRestRequest = new RestRequest(_config.CPSAPIConfig.SpecialPricingRoute, Method.Post)
-                            .AddHeader("Content-Type", "application/json")
-                            .AddHeader("Authorization", "Bearer ezsGc1LX4aEw7iPG")
-                            .AddJsonBody(_cpsRequestJsonDoc);
+                            cpsHttpCallCount++;
+                            cpsRawRequestData = JsonConvert.SerializeObject(requests);
+                            _logger.LogInformation(
+                                $"QE- CPS Request: {requests.Count()} | Payload: {cpsRawRequestData}"
 
-                        var cps = await client.PostAsync(cpsRestRequest);
-                        // TODO: Timeout retries
-                        if (cps.StatusCode == HttpStatusCode.OK)
-                        {
-                            cpsRawResponseData = cps.Content;
+                            );
+                            using JsonDocument _cpsRequestJsonDoc = JsonDocument.Parse(
+                                cpsRawRequestData
+                            );
 
-                            if (!string.IsNullOrEmpty(cpsRawResponseData))
+                            var restOptions = new RestClientOptions(_config.CPSAPIConfig.BaseUrl)
                             {
-                                await _quoteRepository.SaveCPSApiRequestResponse(quoteRequestID, cpsRawRequestData, cpsRawResponseData);
-                                cpsResponse = JsonConvert.DeserializeObject<List<CPSResponse>>(cpsRawResponseData);
+                                FollowRedirects = true
+                            };
+                            var client = new RestClient(restOptions);
+                            var cpsRestRequest = new RestRequest(_config.CPSAPIConfig.SpecialPricingRoute, Method.Post)
+                                .AddHeader("Content-Type", "application/json")
+                                .AddHeader("Authorization", "Bearer ezsGc1LX4aEw7iPG")
+                                .AddJsonBody(_cpsRequestJsonDoc);
+
+                            var httpCpsResponseObj = await client.PostAsync(cpsRestRequest);
+
+                            if (httpCpsResponseObj.StatusCode == HttpStatusCode.OK)
+                            {
+                                cpsRawResponseData = httpCpsResponseObj.Content;
+
+                                if (!string.IsNullOrEmpty(cpsRawResponseData))
+                                {
+                                    await _quoteRepository.SaveCPSApiRequestResponse(quoteRequestID, cpsRawRequestData, cpsRawResponseData);
+                                    cpsResponse = JsonConvert.DeserializeObject<List<CPSResponse>>(cpsRawResponseData);
+                                    cpsResult = true;
+                                    
+                                }
                             }
                         }
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError($"{LoggingUtils.GetCallerName()} (450ff5df-5a0d-4ce4-b501-4bafeb45bf67): Error making request to CPS: {ex.Message}");
-                    }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError($"{LoggingUtils.GetCallerName()} (450ff5df-5a0d-4ce4-b501-4bafeb45bf67): Error making request to CPS: {ex.Message}");
+                            APM.spanCaptureException(childSpan, ex);
+                            cpsResponse = null;
+                            cpsResult = false;
+                        }
+                    }                    
 
                     if (cpsResponse != null)
                     {
@@ -484,7 +496,8 @@ namespace QuoteEngineAPI.Service
                                                             SPTermID = spItem.term_id,
                                                             SPTermWeight = spItem.term_weight,
                                                             SPRate = spItem.rate,
-                                                            SPEffectiveStartDate = spItem.effective_start_date
+                                                            SPEffectiveStartDate = spItem.effective_start_date,
+                                                            SPStatus = record.SpecialRateStatus
                                                         }    
                                                     );
                                                 }
@@ -515,7 +528,8 @@ namespace QuoteEngineAPI.Service
                                                             SPTermID = spItem.term_id,
                                                             SPTermWeight = spItem.term_weight,
                                                             SPRate = spItem.rate,
-                                                            SPEffectiveStartDate = spItem.effective_start_date
+                                                            SPEffectiveStartDate = spItem.effective_start_date,
+                                                            SPStatus = record.SpecialRateStatus
                                                         }
                                                     );
                                                 }
@@ -548,7 +562,8 @@ namespace QuoteEngineAPI.Service
                                                             SPTermID = spItem.term_id,
                                                             SPTermWeight = spItem.term_weight,
                                                             SPRate = spItem.rate,
-                                                            SPEffectiveStartDate = spItem.effective_start_date
+                                                            SPEffectiveStartDate = spItem.effective_start_date,
+                                                            SPStatus = record.SpecialRateStatus
                                                         }
                                                     );
                                             }
@@ -565,6 +580,8 @@ namespace QuoteEngineAPI.Service
                     await _quoteRepository.SaveSpecialPricingDetails(recordsToSave);
                 }
             }
+
+            APM.endSpan(childSpan);
             return outputBatch;
         }
 

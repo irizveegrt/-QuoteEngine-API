@@ -38,7 +38,7 @@ namespace ServiceAvailabilityAPI.Services.HostedServices
             {
                 var carrierCachingRespository =
                     scope.ServiceProvider.GetRequiredService<CarrierCachingRepository>();
-                //await carrierCachingRespository.LoadAndCheck();
+                await carrierCachingRespository.LoadAndCheck();
             }
         }
 
