@@ -207,10 +207,13 @@ namespace QE.Business.Entities
         [JsonProperty("QE_Cost__c")]
         public string QECost { get; set; }
 
+        [JsonIgnore(Condition = JsonIgnoreCondition.Always)]
         public string SpecialRateStatus { get; set; }
 
+        [JsonIgnore(Condition = JsonIgnoreCondition.Always)]
         public bool SpecialRateApplied { get; set; }
 
+        [JsonIgnore(Condition = JsonIgnoreCondition.Always)]
         public string SpecialRate { get; set; }
 
         /// <summary>
