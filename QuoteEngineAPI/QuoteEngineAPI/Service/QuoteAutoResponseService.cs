@@ -324,8 +324,14 @@ namespace QuoteEngineAPI.Service
                     foreach (A3Record a3Record in output.records)
                     {
                         if (
-                            !Shared.StringHelper.CompareString(a3Record.ContractTerm, "N/A", Shared.StringHelper.ComparisonType.Equals)
-                            && !string.IsNullOrEmpty(a3Record.ParentMacnum)
+                            !string.IsNullOrEmpty(a3Record.ParentMacnum)
+                            && 
+                            (
+                                Shared.StringHelper.CompareString(a3Record.ContractTerm, "1 YR", Shared.StringHelper.ComparisonType.Equals)
+                                || Shared.StringHelper.CompareString(a3Record.ContractTerm, "2 YR", Shared.StringHelper.ComparisonType.Equals)
+                                || Shared.StringHelper.CompareString(a3Record.ContractTerm, "3 YR", Shared.StringHelper.ComparisonType.Equals)
+                                || Shared.StringHelper.CompareString(a3Record.ContractTerm, "MTM", Shared.StringHelper.ComparisonType.Equals)
+                            )
                         )
                         {
                             if (
@@ -419,9 +425,13 @@ namespace QuoteEngineAPI.Service
                                 {
                                     await _quoteRepository.SaveCPSApiRequestResponse(quoteRequestID, cpsRawRequestData, cpsRawResponseData);
                                     cpsResponse = JsonConvert.DeserializeObject<List<CPSResponse>>(cpsRawResponseData);
-                                    cpsResult = true;
-                                    
+                                    cpsResult = true;                                    
                                 }
+                            }
+                            else if (httpCpsResponseObj.StatusCode == HttpStatusCode.BadRequest)
+                            {
+                                // Escape out, the request won't change the next loop. Set to high number to escape.
+                                cpsHttpCallCount = 10;
                             }
                         }
                         catch (Exception ex)
@@ -548,24 +558,24 @@ namespace QuoteEngineAPI.Service
                                                 record.SpecialRateStatus = SpecialPriceStatus.SpecialPriceApplied.ToString();
 
                                                 recordsToSave.Add(
-                                                        new CPSDatabaseRecord()
-                                                        {
-                                                            QuoteRequestID = quoteRequestID,
-                                                            QuoteRequestLocationID = int.Parse(record.QuoteRequestLocationID),
-                                                            QuoteRequestLocationProductID = int.Parse(record.QuoteRequestLocationProductId),
-                                                            PIMProductPricingID = int.Parse(record.PimProductPricingID),
-                                                            UtilitiesID = int.Parse(record.MCU_Utilities_ID),
-                                                            SPItemID = spItem.id,
-                                                            SPParentMacnum = cpsParentMacnum,
-                                                            SPChildMacnum = cpsChildMacnum,
-                                                            SPTerm = spItem.term,
-                                                            SPTermID = spItem.term_id,
-                                                            SPTermWeight = spItem.term_weight,
-                                                            SPRate = spItem.rate,
-                                                            SPEffectiveStartDate = spItem.effective_start_date,
-                                                            SPStatus = record.SpecialRateStatus
-                                                        }
-                                                    );
+                                                    new CPSDatabaseRecord()
+                                                    {
+                                                        QuoteRequestID = quoteRequestID,
+                                                        QuoteRequestLocationID = int.Parse(record.QuoteRequestLocationID),
+                                                        QuoteRequestLocationProductID = int.Parse(record.QuoteRequestLocationProductId),
+                                                        PIMProductPricingID = int.Parse(record.PimProductPricingID),
+                                                        UtilitiesID = int.Parse(record.MCU_Utilities_ID),
+                                                        SPItemID = spItem.id,
+                                                        SPParentMacnum = cpsParentMacnum,
+                                                        SPChildMacnum = cpsChildMacnum,
+                                                        SPTerm = spItem.term,
+                                                        SPTermID = spItem.term_id,
+                                                        SPTermWeight = spItem.term_weight,
+                                                        SPRate = spItem.rate,
+                                                        SPEffectiveStartDate = spItem.effective_start_date,
+                                                        SPStatus = record.SpecialRateStatus
+                                                    }
+                                                );
                                             }
                                         }
                                     }
