@@ -330,8 +330,11 @@ namespace QuoteEngineAPI.Service
                                 Shared.StringHelper.CompareString(a3Record.ContractTerm, "1 YR", Shared.StringHelper.ComparisonType.Equals)
                                 || Shared.StringHelper.CompareString(a3Record.ContractTerm, "2 YR", Shared.StringHelper.ComparisonType.Equals)
                                 || Shared.StringHelper.CompareString(a3Record.ContractTerm, "3 YR", Shared.StringHelper.ComparisonType.Equals)
+                                || Shared.StringHelper.CompareString(a3Record.ContractTerm, "4 YR", Shared.StringHelper.ComparisonType.Equals)
+                                || Shared.StringHelper.CompareString(a3Record.ContractTerm, "5 YR", Shared.StringHelper.ComparisonType.Equals)
                                 || Shared.StringHelper.CompareString(a3Record.ContractTerm, "MTM", Shared.StringHelper.ComparisonType.Equals)
                             )
+                            && !string.IsNullOrEmpty(a3Record.MCU_Utilities_ID)
                         )
                         {
                             if (
