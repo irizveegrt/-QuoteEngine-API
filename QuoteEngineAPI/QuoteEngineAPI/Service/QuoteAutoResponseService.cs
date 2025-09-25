@@ -426,7 +426,11 @@ namespace QuoteEngineAPI.Service
 
                                 if (!string.IsNullOrEmpty(cpsRawResponseData))
                                 {
-                                    await _quoteRepository.SaveCPSApiRequestResponse(quoteRequestID, cpsRawRequestData, cpsRawResponseData);
+                                    if (_config.CPSAPIConfig.SaveRequestResponse == true)
+                                    {
+                                        await _quoteRepository.SaveCPSApiRequestResponse(quoteRequestID, cpsRawRequestData, cpsRawResponseData);
+                                    }
+                                    
                                     cpsResponse = JsonConvert.DeserializeObject<List<CPSResponse>>(cpsRawResponseData);
                                     cpsResult = true;                                    
                                 }
