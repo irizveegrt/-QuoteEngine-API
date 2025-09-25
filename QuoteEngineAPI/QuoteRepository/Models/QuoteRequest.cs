@@ -182,6 +182,8 @@ namespace DomainQE.Models
 
         [DefaultValue(false)]
         public Boolean GridConfirmed { get; set; }
+
+        public string childMacnum { get; set; }
     }
 
     /// <summary>
