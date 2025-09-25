@@ -212,6 +212,8 @@ namespace DomainQE.Configuration
         /// </summary>
         public ElasticAPM ElastAPMConfig { get; set; }
 
+        public CPSConfig CPSAPIConfig { get; set; }
+
         /// <summary>
         /// Class for Elastic Application Performance Metrics configuration to send metrics to Elastic
         /// </summary>
@@ -236,6 +238,15 @@ namespace DomainQE.Configuration
             /// UAT, Prod etc.
             /// </summary>
             public string Environment { get; set; }
+        }
+
+        public class CPSConfig
+        {
+            public string BaseUrl { get; set; }
+
+            public string SpecialPricingRoute { get; set; }
+
+            public bool SaveRequestResponse { get; set; }
         }
     }
 }

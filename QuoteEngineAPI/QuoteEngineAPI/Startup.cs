@@ -62,6 +62,13 @@ namespace QuoteEngineAPI
                     Environment = Configuration.GetSection("Server:ElasticAPM")["Environment"],
                 };
 
+                options.CPSAPIConfig = new ServerConfiguration.CPSConfig
+                {
+                    BaseUrl = Configuration.GetSection("Server:CentralPricingService")["baseUrl"],
+                    SpecialPricingRoute = Configuration.GetSection("Server:CentralPricingService")["specialPricingRoute"],
+                    SaveRequestResponse = Convert.ToBoolean(Configuration.GetSection("Server:CentralPricingService")["saveRequestResponse"]),
+                };
+
                 //Dyn Env if available.
 
                 options.Env1_Name = Configuration.GetSection("Server:SFConfig:Env1")["EnvName"];

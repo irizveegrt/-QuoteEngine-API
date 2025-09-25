@@ -323,4 +323,10 @@ namespace QE.Business.Entities
         /// </summary>
         Error,
     }
+
+    public enum SpecialPriceStatus
+    {
+        SpecialPriceApplied,
+        ManualSpecialPricingReviewRequired
+    }
 }
