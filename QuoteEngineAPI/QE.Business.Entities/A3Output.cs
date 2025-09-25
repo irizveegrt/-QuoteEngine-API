@@ -5,7 +5,6 @@ using System.Linq;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
-using JsonIgnoreAttribute = System.Text.Json.Serialization.JsonIgnoreAttribute;
 
 namespace QE.Business.Entities
 {
@@ -24,13 +23,13 @@ namespace QE.Business.Entities
         /// </summary>
         public A3Attributes attributes { get; set; }
 
-        [JsonIgnore(Condition = JsonIgnoreCondition.Always)]
+        [Newtonsoft.Json.JsonIgnore]
         public string GrandparentMacnum { get; set; }
 
-        [JsonIgnore(Condition = JsonIgnoreCondition.Always)]
+        [Newtonsoft.Json.JsonIgnore]
         public string ParentMacnum { get; set; }
 
-        [JsonIgnore(Condition = JsonIgnoreCondition.Always)]
+        [Newtonsoft.Json.JsonIgnore]
         public string ChildMacnum { get; set; }
 
         /// <summary>
@@ -207,13 +206,13 @@ namespace QE.Business.Entities
         [JsonProperty("QE_Cost__c")]
         public string QECost { get; set; }
 
-        [JsonIgnore(Condition = JsonIgnoreCondition.Always)]
+        [Newtonsoft.Json.JsonIgnore]
         public string SpecialRateStatus { get; set; }
 
-        [JsonIgnore(Condition = JsonIgnoreCondition.Always)]
+        [Newtonsoft.Json.JsonIgnore]
         public bool SpecialRateApplied { get; set; }
 
-        [JsonIgnore(Condition = JsonIgnoreCondition.Always)]
+        [Newtonsoft.Json.JsonIgnore]
         public string SpecialRate { get; set; }
 
         /// <summary>
