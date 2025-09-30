@@ -469,7 +469,7 @@ namespace QuoteEngineAPI.Service
                                     cpsParentMacnum = spItem.parent.ToString();
                                 }
 
-                                if (!Shared.StringHelper.CompareString(spItem.macnum, "0", Shared.StringHelper.ComparisonType.Equals))
+                                if (spItem.macnum != null && !Shared.StringHelper.CompareString(spItem.macnum, "0", Shared.StringHelper.ComparisonType.Equals))
                                 {
                                     if (spItem.macnum.ToString().Length == 7)
                                     {
@@ -477,7 +477,7 @@ namespace QuoteEngineAPI.Service
                                     }
                                     else
                                     {
-                                        cpsChildMacnum = spItem.parent.ToString();
+                                        cpsChildMacnum = spItem.macnum.ToString();
                                     }
                                 }
 

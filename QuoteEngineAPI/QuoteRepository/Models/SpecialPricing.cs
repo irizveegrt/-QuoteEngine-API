@@ -44,7 +44,7 @@ namespace DomainQE.Models.SpecialPricing
 
         public int parent { get; set; }
 
-        public int macnum { get; set; }
+        public int? macnum { get; set; }
 
         public int utilities_id { get; set; }
 
