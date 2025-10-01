@@ -62,6 +62,13 @@ namespace QuoteEngineAPI
                     Environment = Configuration.GetSection("Server:ElasticAPM")["Environment"],
                 };
 
+                options.CPSAPIConfig = new ServerConfiguration.CPSConfig
+                {
+                    BaseUrl = Configuration.GetSection("Server:CentralPricingService")["baseUrl"],
+                    SpecialPricingRoute = Configuration.GetSection("Server:CentralPricingService")["specialPricingRoute"],
+                    SaveRequestResponse = Convert.ToBoolean(Configuration.GetSection("Server:CentralPricingService")["saveRequestResponse"]),
+                };
+
                 options.RedisConfig = new ServerConfiguration.RedisAPIConfig
                 {
                     Url = Configuration.GetSection("Server:Redis")["Url"],
