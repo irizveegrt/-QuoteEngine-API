@@ -1700,6 +1700,7 @@ namespace ServiceAvailabilityAPI.Repositories
             bsDataTable.Columns.Add("MaxDownload", typeof(decimal));
             bsDataTable.Columns.Add("MaxUpload", typeof(decimal));
             bsDataTable.Columns.Add("Notes", typeof(string));
+            bsDataTable.Columns.Add("GraniteProductAlias", typeof(string));
 
             #endregion
 
@@ -1855,6 +1856,11 @@ namespace ServiceAvailabilityAPI.Repositories
                         bsResult.customPricingZone = "Tier 2";
                     }
                     row["GridLevelTier"] = bsResult.customPricingZone;
+                }                
+
+                if (StringHelper.CompareString(bsResult.provider, "Brightspeed", StringHelper.ComparisonType.Equals))
+                {
+                    row["GraniteProductAlias"] = bsResult.customPricingZone;
                 }
 
                 if (IsProviderConsolidated(bsResult?.provider, providerMap?.GraniteProvider))
@@ -1891,7 +1897,7 @@ namespace ServiceAvailabilityAPI.Repositories
                         && bsResult.accessMediums != null
                         && p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
                     )
-                    .FirstOrDefault();
+                    .FirstOrDefault();               
 
                 if (
                     foundProduct == null
@@ -1917,14 +1923,72 @@ namespace ServiceAvailabilityAPI.Repositories
                         .FirstOrDefault();
                 }
 
+                // US# 169102 - Brightspeed => GPON, BBF 2G.
+                if (StringHelper.CompareString(bsResult.provider, "Brightspeed", StringHelper.ComparisonType.Equals))
+                {
+                    var bbbfRecordExists = bsResponse.Body.results.Any(bsResult =>
+                                StringHelper.CompareString(bsResult.provider, "Brightspeed", StringHelper.ComparisonType.Equals) &&
+                                StringHelper.CompareString(bsResult.buildingConnectionStatus.Replace(" ", ""), "OnNet", StringHelper.ComparisonType.Equals) &&
+                                bsResult.accessMediums?.Length > 0 && StringHelper.CompareString(bsResult.accessMediums[0], "Fiber", StringHelper.ComparisonType.Equals) &&
+                                StringHelper.CompareString(bsResult.customPricingZone.Replace(" ", ""), "BBF2G", StringHelper.ComparisonType.Equals));
+
+                    var gponRecordExists = bsResponse.Body.results.Any(bsResult =>
+                         StringHelper.CompareString(bsResult.provider, "Brightspeed", StringHelper.ComparisonType.Equals) &&
+                         StringHelper.CompareString(bsResult.buildingConnectionStatus.Replace(" ", ""), "OnNet", StringHelper.ComparisonType.Equals) &&
+                         bsResult.accessMediums?.Length > 0 && StringHelper.CompareString(bsResult.accessMediums[0], "Fiber", StringHelper.ComparisonType.Equals) &&
+                         StringHelper.CompareString(bsResult.customPricingZone.Replace(" ", ""), "GPON", StringHelper.ComparisonType.Equals));
+
+                    if (StringHelper.CompareString(bsResult.customPricingZone.Replace(" ", ""), "BBF2G", StringHelper.ComparisonType.Equals))
+                    {
+                        if (bbbfRecordExists)
+                        {
+                            foundProduct = providerMapping.Where(p => StringHelper.CompareString(bsResult.provider, p.ProviderName, StringHelper.ComparisonType.Equals)
+                                           && StringHelper.CompareString(bsResult.accessMediums[0], p.ProductName, StringHelper.ComparisonType.Equals)
+                                           && StringHelper.CompareString(p.CustomProducts.Replace(" ", ""), "BBF2G", StringHelper.ComparisonType.Equals)).FirstOrDefault();
+                        }
+                        else
+                        {
+                            continue;
+                        }
+                    }
+                    else if (StringHelper.CompareString(bsResult.customPricingZone.Replace(" ", ""), "GPON", StringHelper.ComparisonType.Equals))
+                    {
+                        if (!bbbfRecordExists && gponRecordExists)
+                        {
+                            foundProduct = providerMapping.Where(p => StringHelper.CompareString(bsResult.provider, p.ProviderName, StringHelper.ComparisonType.Equals)
+                                           && StringHelper.CompareString(bsResult.accessMediums[0], p.ProductName, StringHelper.ComparisonType.Equals)
+                                           && StringHelper.CompareString(p.CustomProducts.Replace(" ", ""), "GPON", StringHelper.ComparisonType.Equals)).FirstOrDefault();
+                        }
+                        else
+                        {
+                            continue;
+                        }
+                    }
+                    else if(!bbbfRecordExists && !gponRecordExists)
+                    {
+
+                        foundProduct = providerMapping
+                            .Where(p =>
+                                p.ProviderName?.ToLower() == bsResult.provider?.ToLower()
+                                && bsResult.accessMediums != null
+                                && p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
+                                && p.CustomProducts?.ToLower() != "GPON" && p.CustomProducts?.ToLower().Replace(" ", "") != "BBF2G")
+                            .FirstOrDefault();
+                    }
+                    else
+                    {
+                        continue;
+                    }
+                }                    
+
                 if (
-                    bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC"
-                    && StringHelper.CompareString(
-                        bsResult.customField.locationstype,
-                        "Expansion",
-                        StringHelper.ComparisonType.Equals
-                    )
+                bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC"
+                && StringHelper.CompareString(
+                    bsResult.customField.locationstype,
+                    "Expansion",
+                    StringHelper.ComparisonType.Equals
                 )
+            )
                 {
                     foundProduct = providerMapping
                         .Where(p =>
@@ -2006,7 +2070,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 if (
                     productType.Contains("GRID")
                     && !StringHelper.CompareString(bsResult?.provider, "GRANITE TELECOMMUNICATIONS LLC", StringHelper.ComparisonType.Equals)
-                    && !StringHelper.CompareString(bsResult?.provider, "Walmart", StringHelper.ComparisonType.Contains)                   
+                    && !StringHelper.CompareString(bsResult?.provider, "Walmart", StringHelper.ComparisonType.Contains)
                 )
                 {
                     _logger.LogWarning(
@@ -2033,6 +2097,7 @@ namespace ServiceAvailabilityAPI.Repositories
                         string vendor = row.Field<string>("GraniteVendor");
                         string productGroup = row.Field<string>("GraniteProductGroup");
                         string accessType = row.Field<string>("GraniteAccessType");
+                        string customPricingZone = row.Field<string>("GraniteProductAlias");
 
                         return (string.IsNullOrEmpty(vendor) ? "" : vendor)
                                 == (
@@ -2051,6 +2116,12 @@ namespace ServiceAvailabilityAPI.Repositories
                                     string.IsNullOrEmpty(foundProduct.GraniteAccessType)
                                         ? ""
                                         : foundProduct.GraniteAccessType
+                                )
+                           && (string.IsNullOrEmpty(customPricingZone) ? "" : customPricingZone)
+                                == (
+                                    string.IsNullOrEmpty(foundProduct.CustomProducts)
+                                        ? ""
+                                        : foundProduct.CustomProducts
                                 );
                     });
 
@@ -2121,7 +2192,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 BSAddDataRow(providerMapGrt, bsGraniteTelCom);
             }
             #endregion
-            #endregion
+            #endregion           
 
             return bsDataTable;
         }
