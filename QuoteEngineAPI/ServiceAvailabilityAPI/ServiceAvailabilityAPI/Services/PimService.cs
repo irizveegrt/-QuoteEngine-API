@@ -2443,9 +2443,9 @@ namespace ServiceAvailabilityAPI.Services
                                 r.GraniteProductAlias.ToUpper()
                             )
                         )
-                        .ToList();
+                        .ToList();                    
 
-                    foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
+                        foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                     {
                         ++i;
                         _pimResponse = null;
@@ -2747,6 +2747,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ? item.IpType
                                 : "Dynamic", //static or dynamic
                             ProductDetail2 = "MONTHLY SERVICE",
+                            ProductAlias = itemGrtVendor.Equals("BRIGHTSPEED") && item.GraniteProductAlias == "BBF 2G" ? "BBBF" : null,
                             StateCode = itemGrtVendor.Equals("GRANITE RURAL BROADBAND")
                                 ? null
                                 : item.State, // No State available for GRT Rural
@@ -3844,6 +3845,57 @@ namespace ServiceAvailabilityAPI.Services
                                     && !relevantSpectrumRecords.Contains(item)
                                 );
                             }
+                        }
+
+                        #endregion
+
+                        #region Brightspeed GPON - Speed Filter
+
+                        if (
+                           StringHelper.CompareString(
+                               connectedResponse.GraniteProductAlias,
+                               "GPON", // To be updated back to GPON
+                               StringHelper.ComparisonType.Equals
+                           ) &&
+                           StringHelper.CompareString(
+                               connectedResponse.GraniteVendor,
+                               "Brightspeed",
+                               StringHelper.ComparisonType.Equals
+                           )
+                       )
+                        {
+                            // US# 169102 - Allowed Speeds in MBPS for GPON.
+                            var allowedDownloadSpeeds = new List<GraniteSpeedAndUnit> {
+                                new GraniteSpeedAndUnit("200","M"),
+                                new GraniteSpeedAndUnit("500","M"),
+                                new GraniteSpeedAndUnit("1000","M")
+                            };        
+
+                            pimResponseData
+                                    .RemoveAll(item =>
+                                        StringHelper.CompareString(
+                                            item.vendorName,
+                                            "Brightspeed",
+                                            StringHelper.ComparisonType.Contains
+                                        )
+                                        && StringHelper.CompareString(
+                                            item.frequency,
+                                            "Monthly",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                        && StringHelper.CompareString(
+                                            item.productType,
+                                            "Service",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                        && StringHelper.CompareString(
+                                            item.productDetail2,
+                                            "MONTHLY SERVICE",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                        && !string.IsNullOrEmpty(item.productAlias)
+                                        && !allowedDownloadSpeeds.Any(speed => speed.getSpeedInKbps() == item.downloadSpeedInKbps)
+                                    );
                         }
 
                         #endregion
