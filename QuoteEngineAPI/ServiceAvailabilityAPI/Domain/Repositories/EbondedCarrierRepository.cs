@@ -395,7 +395,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add(
                 "@ResponseDetails",
-                spectrumPrequalResponse.AsTableValuedParameter("[Serviceability].[SpectrumPrequal]")
+                spectrumPrequalResponse.AsTableValuedParameter("[Serviceability].[SpectrumPrequal_dev]")
             );
             p.Add(
                 "@MachineName",
@@ -427,7 +427,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
             using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
             await cnn.QueryAsync(
-                "Serviceability.SaveSpectrumPrequalResponse",
+                "Serviceability.SaveSpectrumPrequalResponse_dev",
                 param: p,
                 commandType: CommandType.StoredProcedure,
                 commandTimeout: 600
@@ -1372,6 +1372,9 @@ namespace ServiceAvailabilityAPI.Repositories
             dt.Columns.Add("GraniteVendor", typeof(string));
             dt.Columns.Add("GraniteSpeed", typeof(string));
             dt.Columns.Add("GraniteSpeedUnit", typeof(string));
+            dt.Columns.Add("LocationServiceStatus", typeof(string));
+            dt.Columns.Add("Latitude", typeof(decimal));
+            dt.Columns.Add("Longitude", typeof(decimal));
 
             return dt;
         }
