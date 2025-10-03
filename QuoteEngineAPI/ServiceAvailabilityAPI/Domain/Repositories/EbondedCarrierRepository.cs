@@ -395,7 +395,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add(
                 "@ResponseDetails",
-                spectrumPrequalResponse.AsTableValuedParameter("[Serviceability].[SpectrumPrequal_dev]")
+                spectrumPrequalResponse.AsTableValuedParameter("[Serviceability].[SpectrumPrequal]")
             );
             p.Add(
                 "@MachineName",
@@ -427,7 +427,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
             using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
             await cnn.QueryAsync(
-                "Serviceability.SaveSpectrumPrequalResponse_dev",
+                "Serviceability.SaveSpectrumPrequalResponse",
                 param: p,
                 commandType: CommandType.StoredProcedure,
                 commandTimeout: 600
