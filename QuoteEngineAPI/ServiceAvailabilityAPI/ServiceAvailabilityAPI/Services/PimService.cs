@@ -1,12 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Reflection;
-using System.Text;
-using System.Text.Json;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 using Domain.Configuration;
 using Domain.Model;
 using Domain.Repositories;
@@ -18,11 +9,21 @@ using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
 using MoreLinq;
 using Newtonsoft.Json;
+using Polly;
 using QE.Business.Entities;
 using RestSharp;
 using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using static DomainQE.Models.Shared;
 
 namespace ServiceAvailabilityAPI.Services
@@ -2443,9 +2444,9 @@ namespace ServiceAvailabilityAPI.Services
                                 r.GraniteProductAlias.ToUpper()
                             )
                         )
-                        .ToList();
+                        .ToList();                    
 
-                    foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
+                        foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                     {
                         ++i;
                         _pimResponse = null;
@@ -2747,6 +2748,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ? item.IpType
                                 : "Dynamic", //static or dynamic
                             ProductDetail2 = "MONTHLY SERVICE",
+                            ProductAlias = itemGrtVendor.Equals("BRIGHTSPEED") && item.GraniteProductAlias == "BBF 2G" ? "BBBF" : null,
                             StateCode = itemGrtVendor.Equals("GRANITE RURAL BROADBAND")
                                 ? null
                                 : item.State, // No State available for GRT Rural
@@ -3844,6 +3846,57 @@ namespace ServiceAvailabilityAPI.Services
                                     && !relevantSpectrumRecords.Contains(item)
                                 );
                             }
+                        }
+
+                        #endregion
+
+                        #region Brightspeed GPON - Speed Filter
+
+                        if (
+                           StringHelper.CompareString(
+                               connectedResponse.GraniteProductAlias,
+                               "GPON", // To be updated back to GPON
+                               StringHelper.ComparisonType.Equals
+                           ) &&
+                           StringHelper.CompareString(
+                               connectedResponse.GraniteVendor,
+                               "Brightspeed",
+                               StringHelper.ComparisonType.Equals
+                           )
+                       )
+                        {
+                            // US# 169102 - Allowed Speeds in MBPS for GPON.
+                            var allowedDownloadSpeeds = new List<GraniteSpeedAndUnit> {
+                                new GraniteSpeedAndUnit("200","M"),
+                                new GraniteSpeedAndUnit("500","M"),
+                                new GraniteSpeedAndUnit("1000","M")
+                            };        
+
+                            pimResponseData
+                                    .RemoveAll(item =>
+                                        StringHelper.CompareString(
+                                            item.vendorName,
+                                            "Brightspeed",
+                                            StringHelper.ComparisonType.Contains
+                                        )
+                                        && StringHelper.CompareString(
+                                            item.frequency,
+                                            "Monthly",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                        && StringHelper.CompareString(
+                                            item.productType,
+                                            "Service",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                        && StringHelper.CompareString(
+                                            item.productDetail2,
+                                            "MONTHLY SERVICE",
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                        && !string.IsNullOrEmpty(item.productAlias)
+                                        && !allowedDownloadSpeeds.Any(speed => speed.getSpeedInKbps() == item.downloadSpeedInKbps)
+                                    );
                         }
 
                         #endregion
@@ -13018,9 +13071,7 @@ namespace ServiceAvailabilityAPI.Services
                         .ProductDesc.Replace(" ", "")
                         .Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase)
                         ? "Smart Phone"
-                    : product
-                        .ProductDesc.Replace(" ", "")
-                        .Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase)
+                    : StringHelper.CompareString(product.ProductDesc, "Basic Cell Phone", StringHelper.ComparisonType.Equals)
                         ? "Basic Cell Phone"
                     : product.ProductDesc.Equals(
                         "AIR CARD",
