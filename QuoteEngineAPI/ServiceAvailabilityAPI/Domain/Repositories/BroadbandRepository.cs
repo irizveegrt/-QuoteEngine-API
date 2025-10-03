@@ -1701,7 +1701,6 @@ namespace ServiceAvailabilityAPI.Repositories
             bsDataTable.Columns.Add("MaxUpload", typeof(decimal));
             bsDataTable.Columns.Add("Notes", typeof(string));
             bsDataTable.Columns.Add("GraniteProductAlias", typeof(string));
-
             #endregion
 
             string BuildingSilverBuildingConnectionStatus(
