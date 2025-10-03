@@ -1,12 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Reflection;
-using System.Text;
-using System.Text.Json;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 using Domain.Configuration;
 using Domain.Model;
 using Domain.Repositories;
@@ -18,11 +9,21 @@ using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
 using MoreLinq;
 using Newtonsoft.Json;
+using Polly;
 using QE.Business.Entities;
 using RestSharp;
 using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using static DomainQE.Models.Shared;
 
 namespace ServiceAvailabilityAPI.Services
@@ -13070,9 +13071,7 @@ namespace ServiceAvailabilityAPI.Services
                         .ProductDesc.Replace(" ", "")
                         .Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase)
                         ? "Smart Phone"
-                    : product
-                        .ProductDesc.Replace(" ", "")
-                        .Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase)
+                    : StringHelper.CompareString(product.ProductDesc, "Basic Cell Phone", StringHelper.ComparisonType.Equals)
                         ? "Basic Cell Phone"
                     : product.ProductDesc.Equals(
                         "AIR CARD",

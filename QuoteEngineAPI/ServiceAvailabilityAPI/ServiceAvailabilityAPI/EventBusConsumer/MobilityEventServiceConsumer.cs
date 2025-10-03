@@ -181,9 +181,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         context
                             .Message.Product.ProductDesc.Replace(" ", "")
                             .Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase)
-                        || context
-                            .Message.Product.ProductDesc.Replace(" ", "")
-                            .Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase)
+                        || StringHelper.CompareString(context.Message.Product.ProductDesc, "Basic Cell Phone", StringHelper.ComparisonType.Equals)
                         || context.Message.Product.ProductDesc.Equals(
                             "AIR CARD",
                             StringComparison.InvariantCultureIgnoreCase
