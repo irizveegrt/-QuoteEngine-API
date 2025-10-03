@@ -9678,14 +9678,31 @@ namespace EbondedCarrier.Services
             dr["GraniteProductDescription"] = "INTERNET ACCESS";
             dr["GraniteProductGroup"] = "COAX";
             dr["GraniteProductDetail1"] = "";
-            dr["GraniteProductDetail2"] = "";
+            dr["GraniteProductDetail2"] = "Monthly Service";
             dr["GraniteProductDetail3"] = "";
             dr["GraniteAccessType"] = "CABLE";
-            dr["GraniteVendor"] =
-                "Spectrum - "
-                + spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.cableprovider?.ToString();
+            dr["Latitude"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut?.gislatitude ?? "";
+            dr["Longitude"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut?.gislongitude ?? "";
+
+            string graniteVendor = string.Empty;
+
+            if(StringHelper.CompareString(spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.cableprovider, "Charter", StringHelper.ComparisonType.Contains))
+            {
+                graniteVendor = "Spectrum - Charter";
+            }
+            else if(StringHelper.CompareString(spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.cableprovider, "TIME WARNER", StringHelper.ComparisonType.Contains))
+            {
+                graniteVendor = "Spectrum - Time Warner";
+            }
+            else
+            {
+                graniteVendor = "Spectrum - Time Warner/Spectrum - Charter";
+            }
+
+            dr["GraniteVendor"] = graniteVendor;
             dr["GraniteSpeed"] = "";
             dr["GraniteSpeedUnit"] = "";
+            dr["LocationServiceStatus"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.locationdesc ?? "";
 
             dt.Rows.Add(dr);
 

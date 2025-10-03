@@ -1372,6 +1372,9 @@ namespace ServiceAvailabilityAPI.Repositories
             dt.Columns.Add("GraniteVendor", typeof(string));
             dt.Columns.Add("GraniteSpeed", typeof(string));
             dt.Columns.Add("GraniteSpeedUnit", typeof(string));
+            dt.Columns.Add("LocationServiceStatus", typeof(string));
+            dt.Columns.Add("Latitude", typeof(decimal));
+            dt.Columns.Add("Longitude", typeof(decimal));
 
             return dt;
         }
