@@ -1943,7 +1943,7 @@ namespace ServiceAvailabilityAPI.Repositories
                         {
                             foundProduct = providerMapping.Where(p => StringHelper.CompareString(bsResult.provider, p.ProviderName, StringHelper.ComparisonType.Equals)
                                            && StringHelper.CompareString(bsResult.accessMediums[0], p.ProductName, StringHelper.ComparisonType.Equals)
-                                           && StringHelper.CompareString(p.CustomProducts.Replace(" ", ""), "BBF2G", StringHelper.ComparisonType.Equals)).FirstOrDefault();
+                                           && !string.IsNullOrEmpty(p.CustomProducts) && StringHelper.CompareString(p.CustomProducts.Replace(" ", ""), "BBF2G", StringHelper.ComparisonType.Equals)).FirstOrDefault();
                         }
                         else
                         {
@@ -1956,7 +1956,7 @@ namespace ServiceAvailabilityAPI.Repositories
                         {
                             foundProduct = providerMapping.Where(p => StringHelper.CompareString(bsResult.provider, p.ProviderName, StringHelper.ComparisonType.Equals)
                                            && StringHelper.CompareString(bsResult.accessMediums[0], p.ProductName, StringHelper.ComparisonType.Equals)
-                                           && StringHelper.CompareString(p.CustomProducts.Replace(" ", ""), "GPON", StringHelper.ComparisonType.Equals)).FirstOrDefault();
+                                           && !string.IsNullOrEmpty(p.CustomProducts) && StringHelper.CompareString(p.CustomProducts.Replace(" ", ""), "GPON", StringHelper.ComparisonType.Equals)).FirstOrDefault();
                         }
                         else
                         {
