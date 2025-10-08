@@ -532,6 +532,95 @@ namespace ServiceAvailabilityAPI.Repositories
             return true;
         }
         #endregion
+
+        #region Brightspeed
+
+        /// <summary>
+        /// Asynchronously saves the Lumen prequalification response to the database using a stored procedure.
+        /// </summary>
+        /// <param name="BrightspeedPrequalResponse">A DataTable containing the Lumen prequalification response data.</param>
+        /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+        /// <remarks>
+        /// This method performs the following steps:
+        /// 1. Checks if the BrightspeedPrequalResponse parameter is null. If it is, logs an error and returns false.
+        /// 2. Creates a DynamicParameters object and adds the required parameters for the stored procedure.
+        /// 3. Opens a new SqlConnection using the QuotingConnectionString.
+        /// 4. Executes the "Serviceability.SaveBrightspeedPrequalResponse" stored procedure asynchronously with a command timeout of 600 seconds.
+        /// 5. Checks if there are any errors returned from the stored procedure. If there are, logs the error and returns false.
+        /// 6. If no errors are encountered, returns true.
+        /// </remarks>
+        public async Task<bool> SaveBrightspeedResponse(DataTable BrightspeedPrequalResponse)
+        {
+            if (BrightspeedPrequalResponse == null)
+            {
+                _logger.LogError(
+                    $"Error in {LoggingUtils.GetCallerName()}, no request type present on ServiceAvailability submitted."
+                );
+                return false;
+            }
+            var p = new DynamicParameters();
+
+            p.Add(
+                "@SessionID",
+                value: 0,
+                dbType: DbType.Int32,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@ResponseDetails",
+                BrightspeedPrequalResponse.AsTableValuedParameter("[Serviceability].[LumenPrequal]")
+            );
+            p.Add(
+                "@MachineName",
+                value: Environment.MachineName,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@AppCorrelationID",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@MachineName",
+                value: "",
+                DbType.String,
+                size: 100,
+                direction: ParameterDirection.Input
+            );
+            p.Add(
+                "@ErrInfo",
+                dbType: DbType.String,
+                size: 4000,
+                direction: ParameterDirection.Output
+            );
+            p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            await cnn.QueryAsync(
+                "Serviceability.SaveBrightspeedPrequalResponse",
+                param: p,
+                commandType: CommandType.StoredProcedure,
+                commandTimeout: 600
+            );
+
+            if (p.Get<dynamic>("@ErrInfo") != null)
+            {
+                var errInfo = p.Get<dynamic>("@ErrInfo");
+                var errCode = p.Get<dynamic>("@ReturnCode");
+                _logger.LogError(
+                    $"Error in {LoggingUtils.GetCallerName()} when calling Stored Procedure: Serviceability.SaveBrightspeedPrequalResponse:  {errCode} | {errInfo}"
+                );
+                return false;
+            }
+
+            return true;
+        }
+        #endregion
+
+
         #region Frontier
 
         /// <summary>

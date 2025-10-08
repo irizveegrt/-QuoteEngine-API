@@ -7029,6 +7029,22 @@
             6. If no errors are encountered, returns true.
             </remarks>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveBrightspeedResponse(System.Data.DataTable)">
+            <summary>
+            Asynchronously saves the Lumen prequalification response to the database using a stored procedure.
+            </summary>
+            <param name="BrightspeedPrequalResponse">A DataTable containing the Lumen prequalification response data.</param>
+            <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Checks if the BrightspeedPrequalResponse parameter is null. If it is, logs an error and returns false.
+            2. Creates a DynamicParameters object and adds the required parameters for the stored procedure.
+            3. Opens a new SqlConnection using the QuotingConnectionString.
+            4. Executes the "Serviceability.SaveBrightspeedPrequalResponse" stored procedure asynchronously with a command timeout of 600 seconds.
+            5. Checks if there are any errors returned from the stored procedure. If there are, logs the error and returns false.
+            6. If no errors are encountered, returns true.
+            </remarks>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveFrontierResponse(System.Data.DataTable)">
             <summary>
             Asynchronously saves the Frontier Prequal response to the database using a stored procedure.
