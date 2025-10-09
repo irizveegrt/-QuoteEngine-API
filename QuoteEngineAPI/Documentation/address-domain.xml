@@ -5150,34 +5150,34 @@
             The WindstreamResponse class is a part of the Quoting Engine API that handles the responses from the Windstream carrier.
             </summary>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Models.WindstreamResponse.WindstreamPrequalResponse">
+        <member name="T:ServiceAvailabilityAPI.Models.WindstreamResponse.SuccessWindstreamResponse">
             <summary>
             The WindstreamPrequalResponse class represents the pre-qualification response from the Windstream carrier.
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.WindstreamResponse.WindstreamPrequalResponse.Status">
-            <summary>
-            Gets or sets the status of the pre-qualification response.
-            </summary>
-        </member>
-        <member name="P:ServiceAvailabilityAPI.Models.WindstreamResponse.WindstreamPrequalResponse.Message">
-            <summary>
-            Gets or sets the message of the pre-qualification response.
-            </summary>
-        </member>
-        <member name="P:ServiceAvailabilityAPI.Models.WindstreamResponse.WindstreamPrequalResponse.Qualification">
+        <member name="P:ServiceAvailabilityAPI.Models.WindstreamResponse.SuccessWindstreamResponse.Qualification">
             <summary>
             Gets or sets the qualification details of the pre-qualification response.
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.WindstreamResponse.WindstreamPrequalResponse.AddressInfo">
+        <member name="P:ServiceAvailabilityAPI.Models.WindstreamResponse.SuccessWindstreamResponse.AddressInfo">
             <summary>
             Gets or sets the address information of the pre-qualification response.
             </summary>
         </member>
-        <member name="P:ServiceAvailabilityAPI.Models.WindstreamResponse.WindstreamPrequalResponse.Price">
+        <member name="P:ServiceAvailabilityAPI.Models.WindstreamResponse.SuccessWindstreamResponse.Price">
             <summary>
             Gets or sets the price details of the pre-qualification response.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.WindstreamResponse.BaseWindstreamResponse.Status">
+            <summary>
+            Gets or sets the status of the pre-qualification response.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.WindstreamResponse.BaseWindstreamResponse.Message">
+            <summary>
+            Gets or sets the message of the pre-qualification response.
             </summary>
         </member>
         <member name="T:ServiceAvailabilityAPI.Models.WindstreamResponse.Qualification">

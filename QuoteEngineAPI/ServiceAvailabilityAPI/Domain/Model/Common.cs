@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 using Elastic.Apm.Api;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Schema;
+using Newtonsoft.Json.Schema.Generation;
 
 namespace Domain.Model
 {
@@ -38,6 +40,28 @@ namespace Domain.Model
     /// </summary>
     public static class HelperClass
     {
+        public static bool VerifyJsonSchema<T>(string jsonString, out IList<string> errorMessages)
+        {
+            bool result = false;
+            errorMessages = new List<string>();
+
+            try
+            {
+                JSchemaGenerator generator = new JSchemaGenerator();
+                JSchema schema = generator.Generate(typeof(T));
+
+                JObject jObj = JObject.Parse(jsonString);
+
+                result = jObj.IsValid(schema, out errorMessages);
+            }
+            catch (Exception ex)
+            {
+                result = false;
+            }
+
+            return result;
+        }
+
         /// <summary>
         /// Extracts the speed and unit from a given string by using regular expressions.
         /// </summary>
