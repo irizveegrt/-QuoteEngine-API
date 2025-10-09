@@ -221,7 +221,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     );
 
                     var bbVendors = await _quoteRepository.GetBroadbandVendorsByLocation(
-                        context.Message.QuoteRequestLocationId
+                        context.Message.QuoteRequestLocationId,
+                        "EPIK"
                     );
                     bool isGrid = bbVendors.Any(x =>
                         x.GraniteVendor.Equals(

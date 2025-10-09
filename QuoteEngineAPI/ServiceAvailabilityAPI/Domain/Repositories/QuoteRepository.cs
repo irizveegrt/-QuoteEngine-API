@@ -1254,7 +1254,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
                     using (
                         SqlCommand sqlCommand = new SqlCommand(
-                            Shared.StringHelper.CompareString(product, "Broadband", Shared.StringHelper.ComparisonType.Equals) ?  "[Serviceability].[GetBroadbandResponseVendors]" : "[Serviceability].[GetEpikResponseVendors]",
+                            Shared.StringHelper.CompareString(product, "Epik", Shared.StringHelper.ComparisonType.Equals) ? "[Serviceability].[GetEpikResponseVendors]" : "[Serviceability].[GetBroadbandResponseVendors]",
                             sqlConnection
                         )
                         {
