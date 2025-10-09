@@ -1237,7 +1237,8 @@ namespace ServiceAvailabilityAPI.Repositories
         /// If no vendors are found or an error occurs, an exception is logged and an empty list is returned.
         /// </remarks>
         public async Task<IEnumerable<VendorMappingDto>> GetBroadbandVendorsByLocation(
-            int quoteRequestLocationId
+            int quoteRequestLocationId,
+            string product = "Broadband"
         )
         {
             var dtos = new List<VendorMappingDto>();
@@ -1253,7 +1254,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
                     using (
                         SqlCommand sqlCommand = new SqlCommand(
-                            "[Serviceability].[GetBroadbandResponseVendors]",
+                            Shared.StringHelper.CompareString(product, "Broadband", Shared.StringHelper.ComparisonType.Equals) ?  "[Serviceability].[GetBroadbandResponseVendors]" : "[Serviceability].[GetEpikResponseVendors]",
                             sqlConnection
                         )
                         {

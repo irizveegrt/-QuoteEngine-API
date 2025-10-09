@@ -136,6 +136,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                         "Service Availability Response Event consumed successfully :{0}",
                         context.Message.QuoteRequestLocationID
                     );
+
+                    _logger.LogInformation($"({context.Message.QuoteRequestLocationID}) Quote Response Service Result: {result}");
                 });
             }
             catch (Exception ex)
