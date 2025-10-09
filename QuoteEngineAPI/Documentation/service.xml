@@ -36470,7 +36470,7 @@
             The Options properties (Modem_rental, Bandwidth_needed, and Static_ips) are set with default values or values from the RequestLocation object.
             </remarks>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.WindstreamResponseMapper(ServiceAvailabilityAPI.Models.WindstreamResponse.WindstreamPrequalResponse,System.Int32,System.Int32,System.Boolean@)">
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.WindstreamResponseMapper(ServiceAvailabilityAPI.Models.WindstreamResponse.SuccessWindstreamResponse,System.Int32,System.Int32,System.Boolean@)">
             <summary>
             Maps the WindstreamPrequalResponse object to a DataTable with the necessary columns and values.
             </summary>

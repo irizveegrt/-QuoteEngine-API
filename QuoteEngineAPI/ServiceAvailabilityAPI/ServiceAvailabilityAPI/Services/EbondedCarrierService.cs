@@ -2979,9 +2979,9 @@ namespace EbondedCarrier.Services
                     );
                 }
 
-                //Save Lumen Response
+                //Save Brightspeed Response
                 if (
-                    await _ebondedCarrierRepository.SaveLumenRepsonse(
+                    await _ebondedCarrierRepository.SaveBrightspeedResponse(
                         BrightspeedResponseMapper(
                             BrightspeedResponse,
                             requestId,
@@ -4068,8 +4068,8 @@ namespace EbondedCarrier.Services
 
                 string responseWS = string.Empty;
                 string windstreamRequestForLogging = string.Empty;
-                WindstreamResponse.WindstreamPrequalResponse windstreamResponse =
-                    new WindstreamResponse.WindstreamPrequalResponse();
+                WindstreamResponse.SuccessWindstreamResponse windstreamResponse =
+                    new WindstreamResponse.SuccessWindstreamResponse();
                 bool isSuccess = false;
 
                 string cachedWindstreamResponse = GetCarrierAPIResponse(
@@ -4206,13 +4206,24 @@ namespace EbondedCarrier.Services
 
                 if (isSuccess && HelperClass.IsValidJson(responseWS))
                 {
-                    responseWS = responseWS
-                        .Replace("[]", "{}")
-                        .Replace("\"addressInfo\":{}", "\"addressInfo\":[]");
-                    windstreamResponse =
-                        JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(
-                            responseWS
-                        );
+                    var verifyResponse = JsonConvert.DeserializeObject<WindstreamResponse.BaseWindstreamResponse>(responseWS);
+                    if (StringHelper.CompareString(verifyResponse.Status, "SUCCESS", StringHelper.ComparisonType.Equals))
+                    {
+                        windstreamResponse =
+                            JsonConvert.DeserializeObject<WindstreamResponse.SuccessWindstreamResponse>(
+                                responseWS
+                            );
+                    }
+                    else
+                    {
+                        responseWS = responseWS
+                            .Replace("[]", "{}")
+                            .Replace("\"addressInfo\":{}", "\"addressInfo\":[]");
+                        windstreamResponse =
+                            JsonConvert.DeserializeObject<WindstreamResponse.SuccessWindstreamResponse>(
+                                responseWS
+                            );
+                    }
                 }
 
                 bool saveResponseToCache = false;
@@ -7391,10 +7402,6 @@ namespace EbondedCarrier.Services
                     var client = new HttpClient();
                     client.DefaultRequestHeaders.Accept.Clear();
 
-                    prequalRequest.requestId = !isCallFromController
-                        ? requestId.ToString()
-                        : quoteLocationProductId.ToString();
-
                     var addressRequest = await ATTV2RequestMapper(
                         quoteLocationProductId,
                         standardizedAddress
@@ -9785,7 +9792,7 @@ namespace EbondedCarrier.Services
             string currProduct = "";
             string copperFastestDownload = "0";
             string currentDownload = "";
-            saveResponseToCache = false;
+            saveResponseToCache = true;
 
             if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP != null)
             {
@@ -11375,7 +11382,7 @@ namespace EbondedCarrier.Services
         /// The function returns the populated DataTable.
         /// </remarks>
         DataTable WindstreamResponseMapper(
-            WindstreamResponse.WindstreamPrequalResponse Response,
+            WindstreamResponse.SuccessWindstreamResponse Response,
             int requestID,
             int locationProductID,
             out bool saveResponseToCache
