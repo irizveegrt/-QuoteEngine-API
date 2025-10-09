@@ -2979,9 +2979,9 @@ namespace EbondedCarrier.Services
                     );
                 }
 
-                //Save Lumen Response
+                //Save Brightspeed Response
                 if (
-                    await _ebondedCarrierRepository.SaveLumenRepsonse(
+                    await _ebondedCarrierRepository.SaveBrightspeedResponse(
                         BrightspeedResponseMapper(
                             BrightspeedResponse,
                             requestId,
@@ -9796,7 +9796,7 @@ namespace EbondedCarrier.Services
             string currProduct = "";
             string copperFastestDownload = "0";
             string currentDownload = "";
-            saveResponseToCache = false;
+            saveResponseToCache = true;
 
             if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP != null)
             {
