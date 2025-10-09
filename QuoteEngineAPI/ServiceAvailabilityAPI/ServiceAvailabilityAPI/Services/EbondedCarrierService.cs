@@ -7402,10 +7402,6 @@ namespace EbondedCarrier.Services
                     var client = new HttpClient();
                     client.DefaultRequestHeaders.Accept.Clear();
 
-                    prequalRequest.requestId = !isCallFromController
-                        ? requestId.ToString()
-                        : quoteLocationProductId.ToString();
-
                     var addressRequest = await ATTV2RequestMapper(
                         quoteLocationProductId,
                         standardizedAddress

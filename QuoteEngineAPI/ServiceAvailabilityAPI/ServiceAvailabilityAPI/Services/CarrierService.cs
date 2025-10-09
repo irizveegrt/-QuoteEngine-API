@@ -177,7 +177,8 @@ namespace ServiceAvailabilityAPI.Services
                 location.Zip = location.Zip.Split('-')[0]; //StandardZipcode truncate
 
                 var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(
-                    quoteRequestLocationId
+                    quoteRequestLocationId,
+                    SourceType
                 );
                 var standardizedAddress = await _quoteRepository.GetStandardizedAddressByLocationID(
                     quoteRequestLocationId

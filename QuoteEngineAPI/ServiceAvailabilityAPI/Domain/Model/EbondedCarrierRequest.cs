@@ -537,8 +537,6 @@ namespace ServiceAvailabilityAPI.Models
             [Serializable]
             public class PrequalRequest
             {
-                public string requestId { get; set; }
-
                 [JsonProperty("channel")]
                 public const string channel = "Wholesale";
 

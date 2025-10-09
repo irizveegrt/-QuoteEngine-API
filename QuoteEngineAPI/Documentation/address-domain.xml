@@ -7849,7 +7849,7 @@
             - ReturnCode (output parameter)
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.GetBroadbandVendorsByLocation(System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.GetBroadbandVendorsByLocation(System.Int32,System.String)">
             <summary>
             Asynchronously retrieves a list of broadband vendors by location using the provided quote request location ID.
             </summary>

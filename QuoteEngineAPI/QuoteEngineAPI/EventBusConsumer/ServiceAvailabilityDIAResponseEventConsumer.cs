@@ -122,6 +122,8 @@ namespace QuoteEngineAPI.EventBusConsumer
                     _logger.LogInformation(
                         "DIA Service Availability Response Event consumed successfully"
                     );
+
+                    _logger.LogInformation($"({context.Message.QuoteRequestLocationId}) Quote Response Service Result: {result}");
                 });
             }
             catch (Exception ex)
