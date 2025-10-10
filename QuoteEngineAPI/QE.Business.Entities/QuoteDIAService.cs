@@ -155,7 +155,7 @@ namespace QE.Business.Entities
     }
 
     /// <summary>
-    /// Represents the response from the Melissa Data service after a get request.
+    /// Represents the response from the Masterstream DIA prequal after a get request.
     /// </summary>
     public class MSResponse : MSBase
     {       

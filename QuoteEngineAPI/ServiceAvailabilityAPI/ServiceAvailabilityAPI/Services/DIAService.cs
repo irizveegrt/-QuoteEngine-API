@@ -436,7 +436,7 @@ namespace ServiceAvailabilityAPI.Services
         private void OnTimedEvent(object source, ElapsedEventArgs e)
         {
             _logger.LogInformation(
-                "Timer check - elapsed: " + _operationStopWatch.ElapsedMilliseconds / _msToMin + " (mins)"
+                $"Timer check - elapsed: {_operationStopWatch.ElapsedMilliseconds / _msToMin} (mins)"
             );
             var tenMin = 600000;
             if (_operationStopWatch.ElapsedMilliseconds >= tenMin)
