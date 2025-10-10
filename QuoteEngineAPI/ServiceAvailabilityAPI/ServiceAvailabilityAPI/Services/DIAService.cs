@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Timers;
 using Domain.Configuration;
 using Domain.Model;
+using DomainQE.Models;
 using Elastic.Apm.Api;
 using EventBus.Messages.Events;
 using Microsoft.Extensions.Logging;
@@ -72,6 +73,8 @@ namespace ServiceAvailabilityAPI.Services
         /// Represents a flag indicating whether the current process should be stopped. This is a read-write field.
         /// </summary>
         private bool _stopCurrentProcess;
+
+        private static long _msToMin = 60000;
 
         /// <summary>
         /// Represents a timer. This is a read-write field.
@@ -408,7 +411,8 @@ namespace ServiceAvailabilityAPI.Services
             _logger.LogInformation("Setting up timers");
             if (aTimer == null)
             {
-                aTimer = new System.Timers.Timer(8000 * 60); //Every 8 minute check
+                var twoMin = 120000;
+                aTimer = new System.Timers.Timer(twoMin); //Every 2 minute check
                 aTimer.Elapsed += new ElapsedEventHandler(OnTimedEvent);
                 aTimer.Start();
             }
@@ -421,7 +425,7 @@ namespace ServiceAvailabilityAPI.Services
                 }
             }
         }
-
+        
         /// <summary>
         /// Handles the OnTimedEvent which is triggered at regular intervals by a Timer object.
         /// This method checks if the elapsed time since the start of an operation has exceeded a specified threshold (2 hours),
@@ -432,17 +436,14 @@ namespace ServiceAvailabilityAPI.Services
         private void OnTimedEvent(object source, ElapsedEventArgs e)
         {
             _logger.LogInformation(
-                "Timer check - elapsed: " + _operationStopWatch.ElapsedMilliseconds
+                $"Timer check - elapsed: {_operationStopWatch.ElapsedMilliseconds / _msToMin} (mins)"
             );
-
-            if (_operationStopWatch.ElapsedMilliseconds >= (2 * 60 * 60 * 1000))
+            var tenMin = 600000;
+            if (_operationStopWatch.ElapsedMilliseconds >= tenMin)
             {
                 // close out current request -
                 _logger.LogInformation(
-                    "Timer check - killing process time elapsed : "
-                        + _operationStopWatch.ElapsedMilliseconds
-                        + " and target: "
-                        + (2 * 60 * 60 * 1000)
+                    $"Timer check - killing process time elapsed: {_operationStopWatch.ElapsedMilliseconds / _msToMin} (mins) and target: 10 minutes"
                 );
                 _stopCurrentProcess = true;
                 aTimer.Close();
@@ -632,7 +633,7 @@ namespace ServiceAvailabilityAPI.Services
             reTryMSGetCall:
             if (_stopCurrentProcess)
             {
-                _logger.LogInformation("Cancelling Masterstream call it has been over 2 hours. ");
+                _logger.LogInformation("Cancelling Masterstream call it has been over 10 minutes.");
                 await _quoteRepository.UpdateQuoteDetailStatus(
                     returnEventData.QuoteRequestLocationProductID,
                     QuoteDetailStatus.GetQuoteDetailsTimeout.ToString()
@@ -726,12 +727,12 @@ namespace ServiceAvailabilityAPI.Services
                 return (returnEventData, returnPartnerResponseId);
             }
 
-            dynamic dobj = null;
+            MSBase masterstreamBaseCheck = null;
             try
             {
                 if (HelperClass.IsValidJson(strGetContent))
                 {
-                    dobj = JsonConvert.DeserializeObject<dynamic>(strGetContent);
+                    masterstreamBaseCheck = JsonConvert.DeserializeObject<MSBase>(strGetContent);
                 }
             }
             catch (NullReferenceException ex)
@@ -767,7 +768,7 @@ namespace ServiceAvailabilityAPI.Services
                 returnEventData.comment = "MS Get" + "Response Exception return ";
             }
 
-            if (dobj == null)
+            if (masterstreamBaseCheck == null)
             {
                 _logger.LogInformation("Invalid Response - null return");
                 //Update status
@@ -781,14 +782,14 @@ namespace ServiceAvailabilityAPI.Services
             }
             else
             {
-                if ((string)dobj["rfqStatus"] == "Executing") //strContent.Contains("Executing"))
+                if (Shared.StringHelper.CompareString(masterstreamBaseCheck.rfqStatus, "Executing", Shared.StringHelper.ComparisonType.Equals))
                 {
                     _logger.LogInformation("Retry GET MS - DIA : rfqNum: " + _rfqTrackNum);
 
                     // TODO isExecuting
                     goto reTryMSGetCall;
                 }
-                else if ((string)dobj["rfqStatus"] == "Completed")
+                else if (Shared.StringHelper.CompareString(masterstreamBaseCheck.rfqStatus, "Completed", Shared.StringHelper.ComparisonType.Equals))
                 {
                     if (strGetContent.Contains("No quotes returned."))
                     {
@@ -845,7 +846,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ?.quotes.SelectMany(q =>
                                     q?.providers ?? Enumerable.Empty<Provider>()
                                 )
-                                .SelectMany(p => p?.locations ?? Enumerable.Empty<Location>())
+                                .SelectMany(p => p?.locations ?? Enumerable.Empty<QE.Business.Entities.Location>())
                                 .Select(l => l?.location_info)
                                 .FirstOrDefault();
 

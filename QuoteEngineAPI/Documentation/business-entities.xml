@@ -1376,14 +1376,14 @@
             Gets or sets the number of remaining calls.
             </summary>
         </member>
-        <member name="T:QE.Business.Entities.MSResponse">
-            <summary>
-            Represents the response from the Melissa Data service after a get request.
-            </summary>
-        </member>
-        <member name="P:QE.Business.Entities.MSResponse.rfqStatus">
+        <member name="P:QE.Business.Entities.MSBase.rfqStatus">
             <summary>
             Gets or sets the RFQ status.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.MSResponse">
+            <summary>
+            Represents the response from the Masterstream DIA prequal after a get request.
             </summary>
         </member>
         <member name="P:QE.Business.Entities.MSResponse.rfqNotes">

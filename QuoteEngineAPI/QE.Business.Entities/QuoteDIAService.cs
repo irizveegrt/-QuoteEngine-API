@@ -146,16 +146,19 @@ namespace QE.Business.Entities
 
     #region MSResponse- Get Response
 
-    /// <summary>
-    /// Represents the response from the Melissa Data service after a get request.
-    /// </summary>
-    public class MSResponse
+    public class MSBase
     {
         /// <summary>
         /// Gets or sets the RFQ status.
         /// </summary>
         public string rfqStatus { get; set; }
+    }
 
+    /// <summary>
+    /// Represents the response from the Masterstream DIA prequal after a get request.
+    /// </summary>
+    public class MSResponse : MSBase
+    {       
         /// <summary>
         /// Gets or sets the RFQ notes.
         /// </summary>
