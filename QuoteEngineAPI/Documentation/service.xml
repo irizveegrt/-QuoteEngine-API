@@ -36054,6 +36054,16 @@
              Any other requalResponse will also result in a "Failed" status.
              </remarks>
         </member>
+        <member name="M:EbondedCarrier.Services.EbondedCarrierService.comcastMappedLocationServiceStatus(System.String)">
+            <summary>
+            Maps the given prequalResponse to a corresponding status, either "On Net" or "Off Net".
+            </summary>
+            <param name="prequalResponse">A string representing the requalification response.</param>
+            <returns>A string representing the mapped status, either "On Net" or "Off Net".</returns>
+            <remarks>  
+            Any other requalResponse will also result in a "N/A" status.
+            </remarks>
+        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonRequestMapper(Domain.Model.StandardizedAddress,System.Int32)">
             <summary>
             Maps a given Location object and quote-related IDs to a Verizon PrequalRequest object.
