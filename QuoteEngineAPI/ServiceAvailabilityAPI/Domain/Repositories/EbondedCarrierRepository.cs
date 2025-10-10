@@ -1086,7 +1086,9 @@ namespace ServiceAvailabilityAPI.Repositories
             dt.Columns.Add("PrequalMappedStatus", typeof(string));
             dt.Columns.Add("State", typeof(string));
             dt.Columns.Add("ZipCode", typeof(string));
-
+            dt.Columns.Add("ProductName", typeof(string));
+            dt.Columns.Add("ProductType", typeof(string));
+            dt.Columns.Add("LocationServiceStatus", typeof(string));
             dt.Columns.Add("GraniteProductFamily", typeof(string));
             dt.Columns.Add("GraniteProductType", typeof(string));
             dt.Columns.Add("GraniteProductDescription", typeof(string));
@@ -1097,8 +1099,8 @@ namespace ServiceAvailabilityAPI.Repositories
             dt.Columns.Add("GraniteAccessType", typeof(string));
             dt.Columns.Add("GraniteVendor", typeof(string));
             dt.Columns.Add("GraniteSpeed", typeof(string));
-            dt.Columns.Add("GraniteSpeedUnit", typeof(string));
-
+            dt.Columns.Add("GraniteSpeedUnit", typeof(string));      
+            
             return dt;
         }
 

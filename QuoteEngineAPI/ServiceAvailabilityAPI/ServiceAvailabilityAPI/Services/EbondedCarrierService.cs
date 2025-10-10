@@ -5084,12 +5084,15 @@ namespace EbondedCarrier.Services
             dr["City"] = comcastResponse.orderDetails.siteDetails.city;
             dr["State"] = comcastResponse.orderDetails.siteDetails.state;
             dr["ZipCode"] = comcastResponse.orderDetails.siteDetails.zipCode;
+            dr["ProductName"] = "Coax/HFC";
+            dr["ProductType"] = "Broadband";
+            dr["LocationServiceStatus"] = comcastMappedLocationServiceStatus(comcastResponse.orderDetails.siteDetails.prequalResults); // Add column. Logic to be added
 
             dr["PrequalResults"] = comcastResponse.orderDetails.siteDetails.prequalResults;
             dr["PrequalMappedStatus"] = comcastMappedStatus(
                 comcastResponse.orderDetails.siteDetails.prequalResults,
                 sourceType
-            );
+            );           
 
             dr["GraniteProductFamily"] = "Broadband";
             dr["GraniteProductType"] = "";
@@ -5170,6 +5173,32 @@ namespace EbondedCarrier.Services
                 };
             }
         }
+
+        /// <summary>
+        /// Maps the given prequalResponse to a corresponding status, either "On Net" or "Off Net".
+        /// </summary>
+        /// <param name="prequalResponse">A string representing the requalification response.</param>
+        /// <returns>A string representing the mapped status, either "On Net" or "Off Net".</returns>
+        /// <remarks>  
+        /// Any other requalResponse will also result in a "N/A" status.
+        /// </remarks>
+        public string comcastMappedLocationServiceStatus(string prequalResponse)
+        {     
+                return prequalResponse switch
+                {
+                    "Existing Comcast Network at Address" => "On Net",
+                    "Comcast Network in Close Proximity" => "Near Net",
+                    "Comcast Service Nearby" => "Near Net",
+                    "Comcast Services Identified at address" => "On Net",
+                    "In Comcast Territory" => "Near Net",
+                    "Invalid Address - Zip Code in Comcast Territory" => "Off Net",
+                    "Invalid Address - Zip Code not in Comcast Territory" => "Off Net",
+                    "Not In Comcast Territory" => "Off Net",
+                    "Invalid Address - ZIP code in Comcast Territory" => "N/A",
+                    _ => "N/A",
+                };            
+        }
+
         #endregion
         #region Verzion
 
