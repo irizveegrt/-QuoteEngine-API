@@ -861,6 +861,12 @@ where qr.QuoteRequestID = @QuoteRequestID"
                 dbType: DbType.String,
                 direction: ParameterDirection.Input
             );
+            p.Add(
+                "@SalesforceCompanyID",
+                value: newQuote.SalesforceCompanyID,
+                dbType: DbType.String,
+                direction: ParameterDirection.Input
+            );
 
             p.Add(
                 "@ExternalQuoteRequestNumber",
@@ -886,7 +892,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                 dbType: DbType.Boolean,
                 direction: ParameterDirection.Input
             );
-
+            
             p.Add(
                 "@AppCorrelationID",
                 value: "",
@@ -1456,6 +1462,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
             dt.Columns.Add("PimProductPricingID", typeof(int));
             dt.Columns.Add("UtilitiesID", typeof(int));
             dt.Columns.Add("SpecialPricingID", typeof(int));
+            dt.Columns.Add("SpecialPricingSalesforceCompanyID", typeof(string));
             dt.Columns.Add("SpecialPricingParentMacnum", typeof(string));
             dt.Columns.Add("SpecialPricingChildMacnum", typeof(string));
             dt.Columns.Add("SpecialPricingTerm", typeof(string));
@@ -1476,6 +1483,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                 dr["PimProductPricingID"] = record.PIMProductPricingID;
                 dr["UtilitiesID"] = record.UtilitiesID;
                 dr["SpecialPricingID"] = record.SPItemID;
+                dr["SpecialPricingSalesforceCompanyID"] = record.SalesforceCompanyID;
                 dr["SpecialPricingParentMacnum"] = record.SPParentMacnum;
                 dr["SpecialPricingChildMacnum"] = record.SPChildMacnum;
                 dr["SpecialPricingTerm"] = record.SPTerm;

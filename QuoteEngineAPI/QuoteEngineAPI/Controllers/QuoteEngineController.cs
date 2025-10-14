@@ -256,7 +256,7 @@ namespace QuoteEngineAPI.Controllers
                 }
 
                 // SaveQuote in DB
-                var result = _quoteRepository.SaveQuoteRequest(request).Result;
+                var result = await _quoteRepository.SaveQuoteRequest(request);
 
                 if (result.Item3 == 7)
                 {

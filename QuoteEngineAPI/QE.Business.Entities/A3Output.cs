@@ -24,6 +24,9 @@ namespace QE.Business.Entities
         public A3Attributes attributes { get; set; }
 
         [Newtonsoft.Json.JsonIgnore]
+        public string SalesforceCompanyID { get; set; }
+
+        [Newtonsoft.Json.JsonIgnore]
         public string GrandparentMacnum { get; set; }
 
         [Newtonsoft.Json.JsonIgnore]

@@ -9,14 +9,11 @@ namespace DomainQE.Models.SpecialPricing
 {
     public class CPSRequest
     {
-        [JsonProperty("grandparent_macnum")]
-        public string GrandparentMacnum { get; set; }
+        [JsonProperty("sfcompanyid")]
+        public string SalesforceCompanyID { get; set; }
 
-        [JsonProperty("parent_macnum")]
-        public string ParentMacnum { get; set; }
-
-        [JsonProperty("child_macnum")]
-        public string ChildMacnum { get; set; }
+        [JsonProperty("macnum")]
+        public string Macnum { get; set; }
 
         [JsonProperty("utilities_id")]
         public int UtilitiesID { get; set; }
@@ -40,6 +37,8 @@ namespace DomainQE.Models.SpecialPricing
     {
         public int id { get; set; }
 
+        public string sfcompanyid { get; set; }
+
         public int term_id { get; set; }
 
         public int parent { get; set; }
@@ -55,6 +54,8 @@ namespace DomainQE.Models.SpecialPricing
         public int term_weight { get; set; }
 
         public string effective_start_date { get; set; }
+
+        public bool has_multiple_prices { get; set; }
     }
 
     public class CPSDatabaseRecord
@@ -70,6 +71,8 @@ namespace DomainQE.Models.SpecialPricing
         public int UtilitiesID { get; set; }
 
         public int SPItemID { get; set; }
+
+        public string SalesforceCompanyID { get; set; }
 
         public string SPParentMacnum { get; set; }
 

@@ -59,6 +59,11 @@ namespace DomainQE.Models
         public string CompanyID { get; set; }
 
         /// <summary>
+        /// Gets or sets the Salesforce Company ID associated with the quote request.
+        /// </summary>
+        public string SalesforceCompanyID { get; set; }
+
+        /// <summary>
         /// Gets or sets the status of the quote request.
         /// </summary>
         public string quoteRequestStatus { get; set; }

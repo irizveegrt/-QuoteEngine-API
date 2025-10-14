@@ -302,29 +302,13 @@ namespace QuoteEngineAPI.Service
             {
                 List<CPSRequest> requests = new List<CPSRequest>();
                 List<CPSDatabaseRecord> recordsToSave = new List<CPSDatabaseRecord>();
-                string qrGrandparentMacnum = string.Empty;
-                string qrParentMacnum = string.Empty;
-                bool qrGP = false;
-
-                var firstRecord = outputBatch[0]?.records.FirstOrDefault();
-
-                if (firstRecord != null)
-                {
-                    if (!string.IsNullOrEmpty(firstRecord.GrandparentMacnum))
-                    {
-                        qrGrandparentMacnum = firstRecord.GrandparentMacnum;
-                        qrGP = true;
-                    }
-
-                    qrParentMacnum = firstRecord.ParentMacnum;
-                }
 
                 foreach (A3Output output in outputBatch)
                 {
                     foreach (A3Record a3Record in output.records)
                     {
                         if (
-                            !string.IsNullOrEmpty(a3Record.ParentMacnum)
+                            !string.IsNullOrEmpty(a3Record.SalesforceCompanyID)
                             && 
                             (
                                 Shared.StringHelper.CompareString(a3Record.ContractTerm, "1 YR", Shared.StringHelper.ComparisonType.Equals)
@@ -352,30 +336,23 @@ namespace QuoteEngineAPI.Service
 
                                 if (termSplit.Length > 0)
                                 {                                    
-                                    if (qrGP)
+                                    if (!string.IsNullOrEmpty(a3Record.SalesforceCompanyID))
                                     {
-                                        buildRequest.GrandparentMacnum = qrGrandparentMacnum;
-                                        buildRequest.ParentMacnum = qrParentMacnum;
-                                    }
-                                    else
-                                    {
-                                        buildRequest.GrandparentMacnum = qrParentMacnum;
-                                        buildRequest.ParentMacnum = qrParentMacnum;
-                                    }
+                                        buildRequest.SalesforceCompanyID = a3Record.SalesforceCompanyID;
 
-                                    if (!string.IsNullOrEmpty(a3Record.ChildMacnum))
-                                    {
-                                        buildRequest.ChildMacnum = a3Record.ChildMacnum;
+                                        if (!string.IsNullOrEmpty(a3Record.ChildMacnum))
+                                        {
+                                            buildRequest.Macnum = a3Record.ChildMacnum;
+                                        }
                                     }
-
+                                    
                                     buildRequest.UtilitiesID = int.Parse(a3Record?.MCU_Utilities_ID);
                                     buildRequest.Term = termSplit[0];
                                 }
 
                                 if (!requests.Any(x =>
-                                    Shared.StringHelper.CompareString(x.GrandparentMacnum, buildRequest.GrandparentMacnum, Shared.StringHelper.ComparisonType.Equals)
-                                    && Shared.StringHelper.CompareString(x.ParentMacnum, buildRequest.ParentMacnum, Shared.StringHelper.ComparisonType.Equals)
-                                    && (!string.IsNullOrEmpty(x.ChildMacnum) && !string.IsNullOrEmpty(buildRequest.ChildMacnum) ? Shared.StringHelper.CompareString(x.ChildMacnum, buildRequest.ChildMacnum, Shared.StringHelper.ComparisonType.Equals) : true)
+                                    Shared.StringHelper.CompareString(x.SalesforceCompanyID, buildRequest.SalesforceCompanyID, Shared.StringHelper.ComparisonType.Equals)
+                                    && (!string.IsNullOrEmpty(x.Macnum) && !string.IsNullOrEmpty(buildRequest.Macnum) ? Shared.StringHelper.CompareString(x.Macnum, buildRequest.Macnum, Shared.StringHelper.ComparisonType.Equals) : true)
                                     && Shared.StringHelper.CompareString(x.UtilitiesID, buildRequest.UtilitiesID, Shared.StringHelper.ComparisonType.Equals)
                                     && Shared.StringHelper.CompareString(x.Term, buildRequest.Term, Shared.StringHelper.ComparisonType.Equals)
                                 ))
@@ -457,17 +434,7 @@ namespace QuoteEngineAPI.Service
                             if (Shared.StringHelper.CompareString(response.status, "success", Shared.StringHelper.ComparisonType.Equals) && response?.data != null)
                             {
                                 var spItem = response.data;
-                                string cpsParentMacnum = string.Empty;
                                 string cpsChildMacnum = string.Empty;
-
-                                if (spItem.parent.ToString().Length == 7)
-                                {
-                                    cpsParentMacnum = $"0{spItem.parent}";
-                                }
-                                else
-                                {
-                                    cpsParentMacnum = spItem.parent.ToString();
-                                }
 
                                 if (spItem.macnum != null && !Shared.StringHelper.CompareString(spItem.macnum, "0", Shared.StringHelper.ComparisonType.Equals))
                                 {
@@ -481,88 +448,20 @@ namespace QuoteEngineAPI.Service
                                     }
                                 }
 
-                                if (!string.IsNullOrEmpty(cpsParentMacnum))
+                                if (!string.IsNullOrEmpty(spItem.sfcompanyid))
                                 {
                                     foreach (var a3Update in outputBatch)
                                     {
                                         if (string.IsNullOrEmpty(cpsChildMacnum))
                                         {
-                                            if (qrGP && Shared.StringHelper.CompareString(cpsParentMacnum, qrGrandparentMacnum, Shared.StringHelper.ComparisonType.Equals))
-                                            {
-                                                foreach (var record in a3Update.records.Where(x =>
-                                                    Shared.StringHelper.CompareString(x.GrandparentMacnum, cpsParentMacnum, Shared.StringHelper.ComparisonType.Equals)
-                                                    && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
-                                                ))
-                                                {
-                                                    record.SpecialRate = spItem.rate.ToString();
-                                                    record.SpecialRateApplied = true;
-                                                    record.SpecialRateStatus = SpecialPriceStatus.SpecialPriceApplied.ToString();
-
-                                                    recordsToSave.Add(
-                                                        new CPSDatabaseRecord()
-                                                        {
-                                                            QuoteRequestID = quoteRequestID,
-                                                            QuoteRequestLocationID = int.Parse(record.QuoteRequestLocationID),
-                                                            QuoteRequestLocationProductID = int.Parse(record.QuoteRequestLocationProductId),
-                                                            PIMProductPricingID = int.Parse(record.PimProductPricingID),
-                                                            UtilitiesID = int.Parse(record.MCU_Utilities_ID),
-                                                            SPItemID = spItem.id,
-                                                            SPParentMacnum = cpsParentMacnum,
-                                                            SPChildMacnum = cpsChildMacnum,
-                                                            SPTerm = spItem.term,
-                                                            SPTermID = spItem.term_id,
-                                                            SPTermWeight = spItem.term_weight,
-                                                            SPRate = spItem.rate,
-                                                            SPEffectiveStartDate = spItem.effective_start_date,
-                                                            SPStatus = record.SpecialRateStatus
-                                                        }    
-                                                    );
-                                                }
-                                            }
-                                            else
-                                            {
-                                                foreach (var record in a3Update.records.Where(x =>
-                                                    Shared.StringHelper.CompareString(x.ParentMacnum, cpsParentMacnum, Shared.StringHelper.ComparisonType.Equals)
-                                                    && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
-                                                ))
-                                                {
-                                                    record.SpecialRate = spItem.rate.ToString();
-                                                    record.SpecialRateApplied = true;
-                                                    record.SpecialRateStatus = SpecialPriceStatus.SpecialPriceApplied.ToString();
-
-                                                    recordsToSave.Add(
-                                                        new CPSDatabaseRecord()
-                                                        {
-                                                            QuoteRequestID = quoteRequestID,
-                                                            QuoteRequestLocationID = int.Parse(record.QuoteRequestLocationID),
-                                                            QuoteRequestLocationProductID = int.Parse(record.QuoteRequestLocationProductId),
-                                                            PIMProductPricingID = int.Parse(record.PimProductPricingID),
-                                                            UtilitiesID = int.Parse(record.MCU_Utilities_ID),
-                                                            SPItemID = spItem.id,
-                                                            SPParentMacnum = cpsParentMacnum,
-                                                            SPChildMacnum = cpsChildMacnum,
-                                                            SPTerm = spItem.term,
-                                                            SPTermID = spItem.term_id,
-                                                            SPTermWeight = spItem.term_weight,
-                                                            SPRate = spItem.rate,
-                                                            SPEffectiveStartDate = spItem.effective_start_date,
-                                                            SPStatus = record.SpecialRateStatus
-                                                        }
-                                                    );
-                                                }
-                                            }                                                
-                                        }
-                                        else
-                                        {
                                             foreach (var record in a3Update.records.Where(x =>
-                                                Shared.StringHelper.CompareString(x.ParentMacnum, cpsParentMacnum, Shared.StringHelper.ComparisonType.Equals)
-                                                && Shared.StringHelper.CompareString(x.ChildMacnum, cpsChildMacnum, Shared.StringHelper.ComparisonType.Equals)
+                                                Shared.StringHelper.CompareString(x.SalesforceCompanyID, spItem.sfcompanyid, Shared.StringHelper.ComparisonType.Equals)
                                                 && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
                                             ))
                                             {
                                                 record.SpecialRate = spItem.rate.ToString();
                                                 record.SpecialRateApplied = true;
-                                                record.SpecialRateStatus = SpecialPriceStatus.SpecialPriceApplied.ToString();
+                                                record.SpecialRateStatus = !spItem.has_multiple_prices ? SpecialPriceStatus.SpecialPriceApplied.ToString() : SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
 
                                                 recordsToSave.Add(
                                                     new CPSDatabaseRecord()
@@ -573,7 +472,42 @@ namespace QuoteEngineAPI.Service
                                                         PIMProductPricingID = int.Parse(record.PimProductPricingID),
                                                         UtilitiesID = int.Parse(record.MCU_Utilities_ID),
                                                         SPItemID = spItem.id,
-                                                        SPParentMacnum = cpsParentMacnum,
+                                                        SalesforceCompanyID = spItem.sfcompanyid,
+                                                        SPParentMacnum = spItem.parent.ToString(),
+                                                        SPChildMacnum = cpsChildMacnum,
+                                                        SPTerm = spItem.term,
+                                                        SPTermID = spItem.term_id,
+                                                        SPTermWeight = spItem.term_weight,
+                                                        SPRate = spItem.rate,
+                                                        SPEffectiveStartDate = spItem.effective_start_date,
+                                                        SPStatus = record.SpecialRateStatus
+                                                    }
+                                                );
+                                            }                                              
+                                        }
+                                        else
+                                        {
+                                            foreach (var record in a3Update.records.Where(x =>
+                                                Shared.StringHelper.CompareString(x.SalesforceCompanyID, spItem.sfcompanyid, Shared.StringHelper.ComparisonType.Equals)
+                                                && Shared.StringHelper.CompareString(x.ChildMacnum, cpsChildMacnum, Shared.StringHelper.ComparisonType.Equals)
+                                                && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
+                                            ))
+                                            {
+                                                record.SpecialRate = spItem.rate.ToString();
+                                                record.SpecialRateApplied = true;
+                                                record.SpecialRateStatus = !spItem.has_multiple_prices ? SpecialPriceStatus.SpecialPriceApplied.ToString() : SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
+
+                                                recordsToSave.Add(
+                                                    new CPSDatabaseRecord()
+                                                    {
+                                                        QuoteRequestID = quoteRequestID,
+                                                        QuoteRequestLocationID = int.Parse(record.QuoteRequestLocationID),
+                                                        QuoteRequestLocationProductID = int.Parse(record.QuoteRequestLocationProductId),
+                                                        PIMProductPricingID = int.Parse(record.PimProductPricingID),
+                                                        UtilitiesID = int.Parse(record.MCU_Utilities_ID),
+                                                        SPItemID = spItem.id,
+                                                        SalesforceCompanyID = spItem.sfcompanyid,
+                                                        SPParentMacnum = spItem.parent.ToString(),
                                                         SPChildMacnum = cpsChildMacnum,
                                                         SPTerm = spItem.term,
                                                         SPTermID = spItem.term_id,
@@ -632,7 +566,7 @@ namespace QuoteEngineAPI.Service
                     List<string> contentReturned = new();
                     List<A3Output> a3RequestBatch = BuildQuoteResponseList(result, isUpdateQuote);
                     var totalRecords = 0;
-                    //a3RequestBatch =  await ApplySpecialPricing(quoteId, a3RequestBatch);
+                    a3RequestBatch =  await ApplySpecialPricing(quoteId, a3RequestBatch);
                     string baseUrl = SetDataSubmissionURL(
                         ((dynamic)result.FirstOrDefault()).Environment?.ToString(),
                         quoteId
@@ -1031,6 +965,7 @@ namespace QuoteEngineAPI.Service
                             ? 0
                             : currentElement.CarrierMaxUploadSpeed,
                         BuildingName = currentElement.BuildingName,
+                        SalesforceCompanyID = currentElement.SalesforceCompanyID,
                         GrandparentMacnum = currentElement.GrandparentMacnum,
                         ParentMacnum = currentElement.ParentMacnum,
                         ChildMacnum = currentElement.ChildMacnum,
