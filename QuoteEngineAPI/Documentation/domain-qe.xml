@@ -732,6 +732,11 @@
             Gets or sets the Company ID associated with the quote request.
             </summary>
         </member>
+        <member name="P:DomainQE.Models.QuoteRequest.SalesforceCompanyID">
+            <summary>
+            Gets or sets the Salesforce Company ID associated with the quote request.
+            </summary>
+        </member>
         <member name="P:DomainQE.Models.QuoteRequest.quoteRequestStatus">
             <summary>
             Gets or sets the status of the quote request.
