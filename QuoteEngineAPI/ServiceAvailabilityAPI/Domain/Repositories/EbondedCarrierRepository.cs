@@ -1608,6 +1608,7 @@ namespace ServiceAvailabilityAPI.Repositories
             dt.Columns.Add("City", typeof(string));
             dt.Columns.Add("State", typeof(string));
             dt.Columns.Add("ZipCode", typeof(string));
+            dt.Columns.Add("LocationServiceStatus", typeof(string));
             dt.Columns.Add("MessageID", typeof(string));
             dt.Columns.Add("InteractionDate", typeof(string));
             dt.Columns.Add("CompanyCode", typeof(string));
@@ -1632,7 +1633,7 @@ namespace ServiceAvailabilityAPI.Repositories
             dt.Columns.Add("GraniteVendor", typeof(string));
             dt.Columns.Add("GraniteSpeed", typeof(string));
             dt.Columns.Add("GraniteSpeedUnit", typeof(string));
-
+            
             return dt;
         }
 
