@@ -322,9 +322,7 @@ namespace QuoteEngineAPI.Service
                         )
                         {
                             if (
-                                Shared.StringHelper.CompareString(a3Record.GrandparentMacnum, "multiple", Shared.StringHelper.ComparisonType.Equals)
-                                || Shared.StringHelper.CompareString(a3Record.ParentMacnum, "multiple", Shared.StringHelper.ComparisonType.Equals)
-                                || Shared.StringHelper.CompareString(a3Record.ChildMacnum, "multiple", Shared.StringHelper.ComparisonType.Equals)
+                                Shared.StringHelper.CompareString(a3Record.ChildMacnum, "multiple", Shared.StringHelper.ComparisonType.Equals)
                             )
                             {
                                 a3Record.SpecialRateStatus = SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
