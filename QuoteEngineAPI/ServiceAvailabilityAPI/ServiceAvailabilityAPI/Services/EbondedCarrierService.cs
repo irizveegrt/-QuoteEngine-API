@@ -10974,9 +10974,10 @@ namespace EbondedCarrier.Services
                                         .Split('/')[1]
                                         .ToString();
                                     dr["PrequalStatus"] = "Passed";
+                                    dr["LocationServiceStatus"] = "OnNet";
                                     dr["GraniteProductFamily"] = "Broadband";
                                     dr["GraniteProductType"] = "";
-                                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                    dr["GraniteProductDescription"] = "INTERNET ACCESS";                                    
                                     dr["GraniteProductGroup"] = "Copper";
                                     dr["GraniteProductDetail1"] = "";
                                     dr["GraniteProductDetail2"] = "";
@@ -10984,7 +10985,7 @@ namespace EbondedCarrier.Services
                                     dr["GraniteAccessType"] = "Line Share";
                                     dr["GraniteVendor"] = Carrier;
                                     dr["GraniteSpeed"] = "";
-                                    dr["GraniteSpeedUnit"] = "";
+                                    dr["GraniteSpeedUnit"] = "";                                    
                                 }
                                 else
                                 {
@@ -11006,6 +11007,7 @@ namespace EbondedCarrier.Services
                                         .Split('/')[1]
                                         .ToString();
                                     dr["PrequalStatus"] = "Passed";
+                                    dr["LocationServiceStatus"] = "OnNet";
                                     dr["GraniteProductFamily"] = "Broadband";
                                     dr["GraniteProductType"] = "";
                                     dr["GraniteProductDescription"] = "INTERNET ACCESS";
@@ -11016,7 +11018,7 @@ namespace EbondedCarrier.Services
                                     dr["GraniteAccessType"] = "Dry Loop";
                                     dr["GraniteVendor"] = Carrier;
                                     dr["GraniteSpeed"] = "";
-                                    dr["GraniteSpeedUnit"] = "";
+                                    dr["GraniteSpeedUnit"] = "";                                    
                                 }
                             }
                             else
@@ -11049,7 +11051,7 @@ namespace EbondedCarrier.Services
                                 dr["GraniteAccessType"] = "Dry Loop";
                                 dr["GraniteVendor"] = Carrier;
                                 dr["GraniteSpeed"] = "";
-                                dr["GraniteSpeedUnit"] = "";
+                                dr["GraniteSpeedUnit"] = "";                                
                             }
                         }
                         else
@@ -11066,6 +11068,7 @@ namespace EbondedCarrier.Services
                                 .Split('/')[1]
                                 .ToString();
                             dr["PrequalStatus"] = "Passed";
+                            dr["LocationServiceStatus"] = "OnNet";
                             dr["GraniteProductFamily"] = "Broadband";
                             dr["GraniteProductType"] = "";
                             dr["GraniteProductDescription"] = "INTERNET ACCESS";
@@ -11076,7 +11079,7 @@ namespace EbondedCarrier.Services
                             dr["GraniteAccessType"] = "Dry Loop";
                             dr["GraniteVendor"] = Carrier;
                             dr["GraniteSpeed"] = "";
-                            dr["GraniteSpeedUnit"] = "";
+                            dr["GraniteSpeedUnit"] = "";                            
                         }
                         dt.Rows.Add(dr);
                     }
