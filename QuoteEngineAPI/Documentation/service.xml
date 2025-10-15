@@ -28087,7 +28087,7 @@
             <param name="location"></param>
             <returns></returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.CarriersService.QueryEbondedVendors(System.Int32,EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.String)">
+        <member name="M:ServiceAvailabilityAPI.Services.CarriersService.QueryEbondedVendors(System.Int32,EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.String,System.Int32)">
             <summary>
             Queries the availability of various broadband vendors for a given location by making asynchronous calls to their respective prequalification APIs.
             </summary>

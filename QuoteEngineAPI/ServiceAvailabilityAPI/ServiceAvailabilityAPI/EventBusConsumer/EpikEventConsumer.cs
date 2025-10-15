@@ -217,13 +217,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     await _carriersService.QueryEbondedVendors(
                         context.Message.QuoteRequestLocationId,
                         context.Message.Locations,
-                        "EPIK"
+                        "EPIK",
+                        context.Message.QuoteRequestLocationProductId
                     );
 
                     var bbVendors = await _quoteRepository.GetBroadbandVendorsByLocation(
-                        context.Message.QuoteRequestLocationId,
+                        context.Message.QuoteRequestLocationProductId,
                         "EPIK"
                     );
+
                     bool isGrid = bbVendors.Any(x =>
                         x.GraniteVendor.Equals(
                             "Granite",
