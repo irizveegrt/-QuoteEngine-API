@@ -9485,7 +9485,7 @@ namespace EbondedCarrier.Services
                 dslRow["DownloadSpeed"] = dslFastestDownload.input;
                 dslRow["UploadSpeed"] = dslFastestUpload.input;
                 dslRow["ServiceType"] = dslServiceType;
-                dslRow["GraniteProductAlias"] = "";
+                dslRow["GraniteProductAlias"] = ""; // In PIM, ATT records with an empty GraniteProductAlias are treated as DSL speeds.
             }
             else
             {
@@ -9494,7 +9494,7 @@ namespace EbondedCarrier.Services
                 dslRow["DownloadSpeed"] = null;
                 dslRow["UploadSpeed"] = null;
                 dslRow["ServiceType"] = null;
-                dslRow["GraniteProductAlias"] = "";
+                dslRow["GraniteProductAlias"] = ""; // In PIM, ATT records with an empty GraniteProductAlias are treated as DSL speeds.
             }
 
             if (
@@ -9509,7 +9509,7 @@ namespace EbondedCarrier.Services
                 fttbRow["DownloadSpeed"] = fttbFastestDownload.input;
                 fttbRow["UploadSpeed"] = fttbFastestUpload.input;
                 fttbRow["ServiceType"] = fttbServiceType;
-                fttbRow["GraniteProductAlias"] = "FTTB";
+                fttbRow["GraniteProductAlias"] = "FTTB"; // In PIM, ATT records with FTTB GraniteProductAlias are treated as Fiber speeds.
             }
             else
             {
@@ -9518,7 +9518,7 @@ namespace EbondedCarrier.Services
                 fttbRow["DownloadSpeed"] = null;
                 fttbRow["UploadSpeed"] = null;
                 fttbRow["ServiceType"] = null;
-                fttbRow["GraniteProductAlias"] = "FTTB";
+                fttbRow["GraniteProductAlias"] = "FTTB"; // In PIM, ATT records with FTTB GraniteProductAlias are treated as Fiber speeds.
             }
 
             responseTable.Rows.Add(dslRow);
@@ -9562,6 +9562,33 @@ namespace EbondedCarrier.Services
 
                 alternateAddressTable.Rows.Add(altRow);
             }
+
+            // US # 156409 - Mapping for ATT Fiber FTTB, DSL responses:
+            foreach (DataRow row in responseTable.Rows)
+            {
+                string status = row["LocationServiceStatus"]?.ToString();
+                string productAlias = row["GraniteProductAlias"]?.ToString();
+                bool prequalStatus = row.Field<bool>("PrequalStatus");
+                if (prequalStatus)
+                {
+                    if (string.Equals(productAlias, "FTTB", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (string.Equals(status, "Green", StringComparison.OrdinalIgnoreCase))
+                        {
+                            row["LocationServiceStatus"] = "On Net";
+                        }
+                        else if (string.Equals(status, "Light Green", StringComparison.OrdinalIgnoreCase))
+                        {
+                            row["LocationServiceStatus"] = "Near Net";
+                        }
+                    }
+                    else if (string.IsNullOrWhiteSpace(productAlias))
+                    {
+                        row["LocationServiceStatus"] = "On Net";
+                    }
+                }
+            }
+
             #endregion
 
             if (responseTable?.Rows?.Count > 0)
