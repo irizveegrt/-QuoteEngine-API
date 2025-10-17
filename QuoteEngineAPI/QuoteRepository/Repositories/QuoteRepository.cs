@@ -892,7 +892,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                 dbType: DbType.Boolean,
                 direction: ParameterDirection.Input
             );
-            
+
             p.Add(
                 "@AppCorrelationID",
                 value: "",
@@ -1106,21 +1106,25 @@ where qr.QuoteRequestID = @QuoteRequestID"
 
             SqlMetaData[] metaDataLocation =
             {
-                new SqlMetaData("QuoteLocationID", SqlDbType.Int),                      // 0
-                new SqlMetaData("GroupName", SqlDbType.VarChar, 100),            // 1
-                new SqlMetaData("LocationName", SqlDbType.VarChar, 150),       // 2
-                new SqlMetaData("LocationAddress", SqlDbType.VarChar, 100),   // 3
-                new SqlMetaData("City", SqlDbType.VarChar, 30),                             // 4
-                new SqlMetaData("State", SqlDbType.VarChar, 2),                             // 5
-                new SqlMetaData("ZipCode", SqlDbType.VarChar, 9),                       // 6
-                new SqlMetaData("BuildingApt", SqlDbType.VarChar, 25),               // 7
-                new SqlMetaData("FloorSuite", SqlDbType.VarChar, 25),                  // 8
-                new SqlMetaData("PhoneNumber", SqlDbType.VarChar, 15),          // 9
-                new SqlMetaData("GLCode", SqlDbType.VarChar, 25),                      // 10
-                new SqlMetaData("StoreNumber", SqlDbType.VarChar, 25),            // 11
-                new SqlMetaData("MacNum", SqlDbType.VarChar, 8),                      // 12
-                new SqlMetaData("Notes", SqlDbType.VarChar, 255),                       // 13
-                new SqlMetaData("GridConfirmed", SqlDbType.Bit)                          // 14
+                new SqlMetaData("QuoteLocationID", SqlDbType.Int), // 0
+                new SqlMetaData("GroupName", SqlDbType.VarChar, 100), // 1
+                new SqlMetaData("LocationName", SqlDbType.VarChar, 150), // 2
+                new SqlMetaData("LocationAddress", SqlDbType.VarChar, 100), // 3
+                new SqlMetaData("City", SqlDbType.VarChar, 30), // 4
+                new SqlMetaData("State", SqlDbType.VarChar, 2), // 5
+                new SqlMetaData("ZipCode", SqlDbType.VarChar, 9), // 6
+                new SqlMetaData("BuildingApt", SqlDbType.VarChar, 25), // 7
+                new SqlMetaData("FloorSuite", SqlDbType.VarChar, 25), // 8
+                new SqlMetaData("PhoneNumber", SqlDbType.VarChar, 15), // 9
+                new SqlMetaData("GLCode", SqlDbType.VarChar, 25), // 10
+                new SqlMetaData("StoreNumber", SqlDbType.VarChar, 25), // 11
+                new SqlMetaData("MacNum", SqlDbType.VarChar, 8), // 12
+                new SqlMetaData("Notes", SqlDbType.VarChar, 255), // 13
+                new SqlMetaData(
+                    "GridConfirmed",
+                    SqlDbType.Bit
+                ) // 14
+                ,
             };
             SqlMetaData[] metaDataProduct =
             {
@@ -1230,14 +1234,18 @@ where qr.QuoteRequestID = @QuoteRequestID"
                                             .Replace("BB-", "", StringComparison.InvariantCulture);
                                     }
 
-                                    var downloadSpeedAndUnit = new GraniteSpeedAndUnit(noSpaceSpeedArray[0]);
+                                    var downloadSpeedAndUnit = new GraniteSpeedAndUnit(
+                                        noSpaceSpeedArray[0]
+                                    );
                                     downloadSpeedInMBPS = downloadSpeedAndUnit.getSpeedInMbps();
 
-                                    var uploadSpeedAndUnit = new GraniteSpeedAndUnit(noSpaceSpeedArray[1]);
+                                    var uploadSpeedAndUnit = new GraniteSpeedAndUnit(
+                                        noSpaceSpeedArray[1]
+                                    );
                                     uploadSpeedInMBPS = uploadSpeedAndUnit.getSpeedInMbps();
                                 }
                             }
-                            else  //Single speed e.g 1000MBPS 0r 1000M
+                            else //Single speed e.g 1000MBPS 0r 1000M
                             {
                                 var speedAndUnit = new GraniteSpeedAndUnit(productSpeedNoSpace);
                                 downloadSpeedInMBPS = speedAndUnit.getSpeedInMbps();
@@ -1330,11 +1338,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                                     .Split(" ", StringSplitOptions.TrimEntries)
                                     .FirstOrDefault();
 
-                                Dictionary<string, string> subNetCollection = new Dictionary<
-                                    string,
-                                    string
-                                >()
-                                {
+                                Dictionary<string, string> subNetCollection = new Dictionary<string, string>() {
                                     { "/31", "2" },
                                     { "/30", "4" },
                                     { "/29", "8" },
@@ -1555,7 +1559,9 @@ where qr.QuoteRequestID = @QuoteRequestID"
                     var errInfo = dynamicParameters.Get<dynamic>("@ErrInfo");
                     var errCode = dynamicParameters.Get<dynamic>("@ReturnCode");
 
-                    _logger.LogError($"SaveSpecialPricingDetails (292245ef-6154-4619-a437-c3bc876a4d85): Error when Saving Special Pricing Details; DB Error Code {errCode} | Error Info: {errInfo}");
+                    _logger.LogError(
+                        $"SaveSpecialPricingDetails (292245ef-6154-4619-a437-c3bc876a4d85): Error when Saving Special Pricing Details; DB Error Code {errCode} | Error Info: {errInfo}"
+                    );
 
                     result = false;
                 }
@@ -1566,14 +1572,20 @@ where qr.QuoteRequestID = @QuoteRequestID"
             }
             catch (Exception ex)
             {
-                _logger.LogError($"SaveSpecialPricingDetails (5e6fefc0-de30-4b54-964c-00f565b73721) Exception: {ex.Message}");
+                _logger.LogError(
+                    $"SaveSpecialPricingDetails (5e6fefc0-de30-4b54-964c-00f565b73721) Exception: {ex.Message}"
+                );
                 result = false;
             }
 
             return result;
         }
 
-        public async Task<bool> SaveCPSApiRequestResponse(int quoteRequestID, string cpsRequest, string cpsResponse)
+        public async Task<bool> SaveCPSApiRequestResponse(
+            int quoteRequestID,
+            string cpsRequest,
+            string cpsResponse
+        )
         {
             bool result = false;
 
@@ -1633,8 +1645,8 @@ where qr.QuoteRequestID = @QuoteRequestID"
                 );
 
                 dynamicParameters.Add(
-                    "@ReturnCode", 
-                    dbType: DbType.Int32, 
+                    "@ReturnCode",
+                    dbType: DbType.Int32,
                     direction: ParameterDirection.Output
                 );
 
@@ -1651,7 +1663,9 @@ where qr.QuoteRequestID = @QuoteRequestID"
                     var errInfo = dynamicParameters.Get<dynamic>("@ErrInfo");
                     var errCode = dynamicParameters.Get<dynamic>("@ReturnCode");
 
-                    _logger.LogError($"SaveCPSApiRequestResponse (49226474-03fd-4896-9146-5912e6e6ddab): Error when Saving CPS API Request & Response; DB Error Code {errCode} | Error Info: {errInfo}");
+                    _logger.LogError(
+                        $"SaveCPSApiRequestResponse (49226474-03fd-4896-9146-5912e6e6ddab): Error when Saving CPS API Request & Response; DB Error Code {errCode} | Error Info: {errInfo}"
+                    );
 
                     result = false;
                 }
@@ -1662,7 +1676,9 @@ where qr.QuoteRequestID = @QuoteRequestID"
             }
             catch (Exception ex)
             {
-                _logger.LogError($"SaveCPSApiRequestResponse (a493c221-6682-4616-a972-d16f1254f90a) Exception: {ex.Message}");
+                _logger.LogError(
+                    $"SaveCPSApiRequestResponse (a493c221-6682-4616-a972-d16f1254f90a) Exception: {ex.Message}"
+                );
                 result = false;
             }
 
@@ -1971,7 +1987,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                             SecondarySIM = item.SecondarySIM,
                             SecondarySIMCarrierName = item.SecondarySimCarrierName,
                             OptionalServices = item.OptionalServices,
-                            GlobalZone = item.zone ?? ""
+                            GlobalZone = item.zone ?? "",
                         },
                     };
 

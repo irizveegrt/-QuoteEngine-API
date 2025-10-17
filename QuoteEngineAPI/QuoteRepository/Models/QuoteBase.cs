@@ -202,13 +202,41 @@ namespace DomainQE.Models
         /// </value>
         public string MobilityDevice { get; set; }
 
+        public string MobilityDeviceProductDesc { get; set; }
+
+        public string MobilityDeviceGroupDesc { get; set; }
+
+        public string MobilityPrimaryDataPlan { get; set; }
+
+        public string MobilityPrimaryPlanType { get; set; }
+
+        public string MobilityPrimaryDataPlanVendor { get; set; }
+
+        public string MobilityPrimaryCompatibleServiceProviderName { get; set; }
+
+        public string MobilityPrimaryDataPlanProductCodeDesc { get; set; }
+
+        public string mobilityPrimaryDataPlanAlias { get; set; }
+
+        public string MobilitySecondaryDataPlan { get; set; }
+
+        public string MobilitySecondaryPlanType { get; set; }
+
+        public string MobilitySecondaryDataPlanVendor { get; set; }
+
+        public string MobilitySecondaryCompatibleServiceProviderName { get; set; }
+
+        public string MobilitySecondaryDataPlanProductCodeDesc { get; set; }
+
+        public string MobilitySecondaryDataPlanAlias { get; set; }
+
         /// <summary>
         /// Gets or sets the mobility plan.
         /// </summary>
         /// <value>
         /// The mobility plan.
         /// </value>
-        public string MobilityPlan { get; set; }
+        public string MobilityPlan { get; set; } // TO REMOVE
 
         /// <summary>
         /// Gets or sets the name of the SIM carrier.
@@ -216,7 +244,7 @@ namespace DomainQE.Models
         /// <value>
         /// The name of the SIM carrier.
         /// </value>
-        public string SimCarrierName { get; set; }
+        public string SimCarrierName { get; set; } // TO REMOVE
 
         /// <summary>
         /// Gets or sets the secondary mobility plan.
@@ -224,7 +252,7 @@ namespace DomainQE.Models
         /// <value>
         /// The secondary mobility plan.
         /// </value>
-        public string MobilityPlan2 { get; set; }
+        public string MobilityPlan2 { get; set; } // TO REMOVE
 
         /// <summary>
         /// Gets or sets the name of the secondary SIM carrier.
@@ -232,7 +260,7 @@ namespace DomainQE.Models
         /// <value>
         /// The name of the secondary SIM carrier.
         /// </value>
-        public string SecondarySIMCarrierName { get; set; }
+        public string SecondarySIMCarrierName { get; set; } // TO REMOVE
 
         /// <summary>
         /// Gets or sets the type of the conversion.
