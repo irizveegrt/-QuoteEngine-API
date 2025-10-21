@@ -5928,7 +5928,6 @@ namespace ServiceAvailabilityAPI.Services
                 ProductDetail1 = "Subscriber",
                 ProductCode = "VP-BG-EPOTS-002",
                 ContractTerm = _A3Term,
-                //IPQuantity : item.A3IpQuantity or lower than this
             };
         }
 
