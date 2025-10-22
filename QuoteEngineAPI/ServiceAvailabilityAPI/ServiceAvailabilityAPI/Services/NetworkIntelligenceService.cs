@@ -1573,12 +1573,14 @@ namespace NetworkIntelligence.Services
         /// <param name="quoteRequestLocationId"></param>
         /// <param name="quoteRequestLocationProductIds"></param>
         /// <param name="location"></param>
+        /// <param name="product">Optional param namely for Epik</param>
         /// <returns></returns>
         public async Task<bool> QueryConnectBaseParallel(
             int quoteRequestId,
             int quoteRequestLocationId,
             List<int> quoteRequestLocationProductIds,
-            NetworkIntelligenceApiV6Location location
+            NetworkIntelligenceApiV6Location location,
+            string product = "Broadband"
         )
         {
             bool result = false;
@@ -1587,7 +1589,7 @@ namespace NetworkIntelligence.Services
                 quoteRequestLocationId,
                 quoteRequestLocationProductIds,
                 location,
-                "Broadband",
+                product,
                 true
             );
             Task<BuildingSilverResponseDto> bsTask = QueryBuildingSilverApi(
@@ -1595,7 +1597,7 @@ namespace NetworkIntelligence.Services
                 quoteRequestLocationId,
                 quoteRequestLocationProductIds,
                 location,
-                "Broadband",
+                product,
                 true
             );
 

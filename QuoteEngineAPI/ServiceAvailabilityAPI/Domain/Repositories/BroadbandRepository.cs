@@ -94,8 +94,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     {
                         SqlParameter errInfoOut = AppendParameters(
                             sqlCommand,
-                            dto /*, broadbandResult*/
-                            ,
+                            dto,
                             providerMapping
                         );
                         sqlCommand.CommandTimeout = 600;
