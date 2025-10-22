@@ -35498,7 +35498,7 @@
             9. Sends the ConnectedToFiberBroadbandResponseEvent object to the ServiceResponseBBQueue.
             </remarks>
         </member>
-        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryConnectBaseParallel(System.Int32,System.Int32,System.Collections.Generic.List{System.Int32},EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.QueryConnectBaseParallel(System.Int32,System.Int32,System.Collections.Generic.List{System.Int32},EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.String)">
             <summary>
             Queries the Connect Base APIs, NetworkIntelligence and BuildingSilver,
             </summary>
@@ -35506,6 +35506,7 @@
             <param name="quoteRequestLocationId"></param>
             <param name="quoteRequestLocationProductIds"></param>
             <param name="location"></param>
+            <param name="product">Optional param namely for Epik</param>
             <returns></returns>
         </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.ProcessBroadbandUpdate(EventBus.Messages.Events.UpdateBroadbandEvent)">
