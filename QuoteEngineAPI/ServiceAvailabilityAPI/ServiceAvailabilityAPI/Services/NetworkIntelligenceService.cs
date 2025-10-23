@@ -1042,11 +1042,11 @@ namespace NetworkIntelligence.Services
             {
                 PreferredProductDtos selectedItem = await FindPreferredProduct(
                     quoteRequestLocationProductId
-                );
+                );  
                 if (selectedItem != null)
                 {
                     await _broadbandRepository.UpdateDefaultFlag(
-                        selectedItem.PartnerResponseLocationProductID
+                        selectedItem.PartnerResponseLocationProductID                        
                     );
                 }
                 else
@@ -1070,6 +1070,49 @@ namespace NetworkIntelligence.Services
             return true;
         }
 
+        /// <summary>
+        /// Asynchronously finds the cheapest product based on the given quote request location product ID and updates the default flag accordingly.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The ID of the quote request location product to find the cheapest product for.</param>
+        /// <returns>A boolean value indicating whether the operation was successful or not.</returns>
+        public async Task<bool> FindProductRankingPreferredProduct(int quoteRequestLocationProductId)
+        {
+            ISpan span = APM.getSpan("FindProductRankingCheapestPreferredProduct", "custom");
+
+            try
+            {              
+
+                PreferredProductDtos selectedItem = await FindCheapestPreferredProductForProductRanking(
+                    quoteRequestLocationProductId
+                );
+                
+                if (selectedItem != null)
+                {
+                    await _broadbandRepository.UpdateProductRankingFlag(
+                        selectedItem.PartnerResponseLocationProductID,
+                        selectedItem.PimResponseID
+                    );
+                }
+                else
+                {
+                    await _broadbandRepository.UpdateDefaultFlagByDefaultAnyOneCarrier(
+                        quoteRequestLocationProductId
+                    );
+                }
+            }
+            catch (Exception ex)
+            {
+                APM.spanCaptureException(span, ex);
+
+                throw;
+            }
+            finally
+            {
+                APM.endSpan(span);
+            }
+
+            return true;
+        }
         public async Task<bool> FindCheapestEpikProduct(int quoteRequestLocationProductId)
         {
             PreferredProductDtos selectedItem = await FindPreferredEpikProduct(
@@ -1424,6 +1467,190 @@ namespace NetworkIntelligence.Services
             return listProduct.OrderBy(z => z.Price).FirstOrDefault();
         }
 
+        /// <summary>
+        /// Retrieves broadband products for a given location and selects the most suitable product based on requested download speed,
+        /// price, building status (preferring "OnNet"), and preferred access types.
+        /// The selection prioritizes products that meet or exceed the requested speed, are OnNet, and fall within a $5 range of the cheapest option.
+        /// If multiple OnNet products are available at the same price, preferred access types are used to break ties.
+        /// Falls back to the cheapest product if no OnNet match is found.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId">The ID used to fetch broadband products for a specific location.</param>
+        /// <returns>
+        /// PreferredProductDtos representing the selected product, or <c>null</c> if no suitable product is found.
+        /// </returns>
+
+        public async Task<PreferredProductDtos> FindCheapestPreferredProductForProductRanking(int quoteRequestLocationProductId)
+        {
+            var listProduct = await _broadbandRepository.GetBroadbandResponseProductsForProductRanking(
+               quoteRequestLocationProductId
+           );
+
+            // Existing Logic for Granite, GRANITE RURAL BROADBAND and Walmart ISP
+            if (listProduct.Count() == 0)
+            {
+                return null;
+            }
+            
+            if (listProduct.Any(v => v.VendorName == "Granite"))
+                return listProduct.FirstOrDefault(v => v.VendorName == "Granite");
+            else if (listProduct.Any(v => v.VendorName == "GRANITE RURAL BROADBAND"))
+            {
+                if (listProduct.Count() == 1)
+                    return listProduct.FirstOrDefault();
+                else //Exclude this Vendor from list
+                    listProduct = listProduct.Where(v => v.VendorName != "GRANITE RURAL BROADBAND");
+            }
+            else if (
+                listProduct.Any(v =>
+                    StringHelper.CompareString(
+                        v.VendorName,
+                        "Walmart ISP",
+                        StringHelper.ComparisonType.Equals
+                    )
+                )
+            )
+            {
+                if (listProduct.Count() == 1)
+                    return listProduct.FirstOrDefault();
+                else //Exclude this Vendor from list
+                    listProduct = listProduct.Where(v =>
+                        StringHelper.CompareString(
+                            v.VendorName,
+                            "Walmart ISP",
+                            StringHelper.ComparisonType.Equals
+                        )
+                    );
+            }
+
+            if (listProduct.Count() == 1)
+            {
+                return listProduct.FirstOrDefault();
+            }
+            else if (listProduct.Count() == 0)
+            {
+                return null;
+            }
+            
+            //Else Proceed below with new Logic            
+
+            if (listProduct.Count() == 0)
+                return null;
+
+            var givenProductInfo = listProduct.FirstOrDefault();           
+
+            // Convert requested speeds to Kbps for comparison
+            decimal requestedDownspeed = (givenProductInfo.RequestedDownloadSpeed ?? 0) * 1024;
+            decimal requestedUploadspeed = (givenProductInfo.RequestedDownloadSpeed ?? 0) * 1024;
+
+            // Step 1: Find all products at or above requested speed
+            var productsMeetingRequestedSpeed = listProduct
+                .Where(p =>
+                    p.DownloadSpeedInKbps >= requestedDownspeed)
+                .ToList();           
+
+            List<PreferredProductDtos> speedQualifiedProducts;
+
+            if (productsMeetingRequestedSpeed.Any())
+            {
+                speedQualifiedProducts = productsMeetingRequestedSpeed;
+            }
+            else
+            {
+                speedQualifiedProducts = listProduct
+                                             .Where(p => p.DownloadSpeedInKbps < requestedDownspeed)
+                                             .OrderByDescending(p => p.DownloadSpeedInKbps).ToList();
+
+                return speedQualifiedProducts.FirstOrDefault();
+            }
+
+            // Step 2: Sort by MRC (Price), cheapest first
+            speedQualifiedProducts = speedQualifiedProducts.OrderBy(p => p.Price).ToList();
+            if (!speedQualifiedProducts.Any())
+                return null;
+
+            var cheapest = speedQualifiedProducts.FirstOrDefault();
+            var cheapestMrc = cheapest.Price;
+
+            // Step 3: If cheapest is ON NET, select it
+            if (StringHelper.CompareString(cheapest.BuildingStatus.Replace("-", "").Replace(" ", ""), "OnNet", StringHelper.ComparisonType.Contains))
+                return cheapest;
+
+            // Step 4: Look for ON NET circuit within $5 of cheapest MRC
+
+            var onNetMrcThreshold = 5;
+
+            var onNetWithinMinimumDollarValue = speedQualifiedProducts
+                .Where(p =>
+                    StringHelper.CompareString(p.BuildingStatus.Replace("-", "").Replace(" ", ""), "OnNet", StringHelper.ComparisonType.Contains) &&
+                    Math.Abs(p.Price - cheapestMrc) <= onNetMrcThreshold)
+                .ToList();
+
+            if (onNetWithinMinimumDollarValue.Any())
+            {
+                // Step 5: If multiple ON NET at same cheapest rate, use preferred access type
+                var minOnNetPrice = onNetWithinMinimumDollarValue.Min(p => p.Price);
+                var onNetCheapest = onNetWithinMinimumDollarValue.Where(p => p.Price == minOnNetPrice).ToList();
+
+                if (onNetCheapest.Count == 1)
+                    return onNetCheapest.FirstOrDefault();
+
+                // Use preferred access type for deciding among tied On Net products. First 2 in list are from submitted Quote. 
+                // If submitted Quote is having Preferred Types as empty then following list is used.
+                var preferredAccessTypesList = new[] { 
+                    givenProductInfo.PerferredProduct1, 
+                    givenProductInfo.PerferredProduct2,
+                    "FIBER",            // 1st Preference
+                    "CABLE",            // 2nd Preference
+                    "COPPER-DRY-LOOP",  // 3rd Preference
+                    "COPPER-LINE-SHARE" // 4th Preference
+                };
+
+                foreach (var preferredAccessType in preferredAccessTypesList)
+                {
+                    string productGroup = null;
+                    string accessType = null;
+
+                    if (!string.IsNullOrEmpty(preferredAccessType) && StringHelper.CompareString(preferredAccessType, "FIBER", StringHelper.ComparisonType.Contains))
+                    {
+                        productGroup = "FIBER";
+                        accessType = "DRY LOOP";
+                    }
+                    else if (!string.IsNullOrEmpty(preferredAccessType) && StringHelper.CompareString(preferredAccessType, "CABLE", StringHelper.ComparisonType.Contains))
+                    {
+                        productGroup = "COAX";
+                        accessType = "CABLE";
+                    }
+                    else if (!string.IsNullOrEmpty(preferredAccessType) && StringHelper.CompareString(preferredAccessType, "COPPER-DRY-LOOP", StringHelper.ComparisonType.Equals))
+                    {
+                        productGroup = "COPPER";
+                        accessType = "DRY LOOP";
+                    }
+                    else if (!string.IsNullOrEmpty(preferredAccessType) && StringHelper.CompareString(preferredAccessType, "COPPER-LINE-SHARE", StringHelper.ComparisonType.Equals))
+                    {
+                        productGroup = "COPPER";
+                        accessType = "LINE SHARE";
+                    }
+
+                    if (productGroup != null && accessType != null)
+                    {
+                        var preferred = onNetCheapest
+                            .Where(p => StringHelper.CompareString(p.ProductGroup, productGroup, StringHelper.ComparisonType.Contains) &&
+                                        StringHelper.CompareString(p.AccessType, accessType, StringHelper.ComparisonType.Contains))
+                            .ToList();
+
+                        if (preferred.Count == 1)
+                            return preferred.FirstOrDefault();
+
+                        if (preferred.Count > 1)
+                            return preferred.OrderBy(p => p.VendorName).FirstOrDefault();
+                    }
+                }                
+            }
+
+            // Step 6: If no ON NET within $5, return the #1 cheapest circuit
+            return cheapest;
+        }       
+
         #region Helpers
         /// <summary>
         /// Converts a street address to a URL by appending the address components to the base URL.
@@ -1536,7 +1763,8 @@ namespace NetworkIntelligence.Services
 
                     if (_pimResponse != null)
                     {
-                        await FindCheapestProduct(productId);
+                        // await FindCheapestProduct(productId);
+                        await FindProductRankingPreferredProduct(productId);
 
                         if (
                             !_pimResponse.data.Any(x =>

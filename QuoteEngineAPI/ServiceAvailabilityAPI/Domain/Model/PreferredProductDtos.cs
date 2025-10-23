@@ -20,6 +20,14 @@ namespace ServiceAvailabilityAPI.Model
         public int PartnerResponseLocationProductID { get; set; }
 
         /// <summary>
+        /// Gets or sets the PimResponseID
+        /// </summary>
+        /// <value>
+        /// The PimResponseID related to location product ID.
+        /// </value>
+        public int PimResponseID { get; set; }
+
+        /// <summary>
         /// Gets or sets the first preferred product.
         /// </summary>
         /// <value>
@@ -111,5 +119,10 @@ namespace ServiceAvailabilityAPI.Model
         /// Primarily used for addtional Fiber filtering, N/A (lower speeds), FTTI/FTTB (higher speeds)
         /// </summary>
         public string ProductAlias { get; set; }
+
+        /// <summary>
+        /// Primarily used for finding LocationServiceStatus - On Net, Off Net, Near Net etc.
+        /// </summary>
+        public string BuildingStatus { get; set; }
     }
 }
