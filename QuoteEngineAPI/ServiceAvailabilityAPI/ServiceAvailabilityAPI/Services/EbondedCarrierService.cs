@@ -3666,9 +3666,9 @@ namespace EbondedCarrier.Services
                         true
                     );
 
-                    if (cert.Count > 0 || 1==1)
+                    if (cert.Count > 0)
                     {
-                        //channelFactory.Credentials.ClientCertificate.Certificate = cert[0];
+                        channelFactory.Credentials.ClientCertificate.Certificate = cert[0];
 
                         var serviceClient = channelFactory.CreateChannel();
                         binding.Security.Transport.ClientCredentialType =

@@ -28028,6 +28028,37 @@
             and the access token and expiration time are updated accordingly.
             </remarks>
         </member>
+        <!-- Badly formed XML comment ignored for member "T:ServiceAvailabilityAPI.Services.BBProductRankingService" -->
+        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.#ctor(Microsoft.Extensions.Logging.ILogger{NetworkIntelligence.Services.NetworkIntelligenceService},ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
+            <summary>
+            Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Services.BBProductRankingService"/> class.
+            </summary>
+            <param name="logger"></param>      
+            <param name="broadbandRepository">The repository used to manage broadband data.</param>
+            <remarks>
+            This constructor is used to initialize the BBProductRankingService with necessary dependencies.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.FindCheapestPreferredProduct(System.Int32)">
+            <summary>
+            Asynchronously finds the cheapest product based on the given quote request location product ID and updates the default flag accordingly.
+            </summary>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product to find the cheapest product for.</param>
+            <returns>A boolean value indicating whether the operation was successful or not.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.CheapestPreferredProduct(System.Int32)">
+            <summary>
+            Retrieves broadband products for a given location and selects the most suitable product based on requested download speed,
+            price, building status (preferring "OnNet"), and preferred access types.
+            The selection prioritizes products that meet or exceed the requested speed, are OnNet, and fall within a $5 range of the cheapest option.
+            If multiple OnNet products are available at the same price, preferred access types are used to break ties.
+            Falls back to the cheapest product if no OnNet match is found.
+            </summary>
+            <param name="quoteRequestLocationProductId">The ID used to fetch broadband products for a specific location.</param>
+            <returns>
+            PreferredProductDtos representing the selected product, or <c>null</c> if no suitable product is found.
+            </returns>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Services.CarriersService">
             <summary>
             The CarriersService class is responsible for querying the availability of various broadband vendors for a given location by making asynchronous calls to their respective prequalification APIs.
@@ -35291,7 +35322,7 @@
             Configuration for Building Silver - Connection Limits
             </summary>
         </member>
-        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.#ctor(Microsoft.Extensions.Logging.ILogger{NetworkIntelligence.Services.NetworkIntelligenceService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CarriersService)">
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.#ctor(Microsoft.Extensions.Logging.ILogger{NetworkIntelligence.Services.NetworkIntelligenceService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CarriersService,ServiceAvailabilityAPI.Services.BBProductRankingService)">
             <summary>
             Initializes a new instance of the <see cref="T:NetworkIntelligence.Services.NetworkIntelligenceService"/> class.
             </summary>
@@ -35302,6 +35333,7 @@
             <param name="cmsService">The client used to interact with the CMS API.</param>
             <param name="pimService">The service used to interact with the PIM.</param>
             <param name="carriersService">Used for calling Ebonded Carriers</param>
+            <param name="bbProductRankingService"></param>
             <remarks>
             This constructor is used to initialize the NetworkIntelligenceService with necessary dependencies.
             </remarks>
@@ -35436,13 +35468,6 @@
             <param name="quoteRequestLocationProductId">The ID of the quote request location product to find the cheapest product for.</param>
             <returns>A boolean value indicating whether the operation was successful or not.</returns>
         </member>
-        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.FindProductRankingPreferredProduct(System.Int32)">
-            <summary>
-            Asynchronously finds the cheapest product based on the given quote request location product ID and updates the default flag accordingly.
-            </summary>
-            <param name="quoteRequestLocationProductId">The ID of the quote request location product to find the cheapest product for.</param>
-            <returns>A boolean value indicating whether the operation was successful or not.</returns>
-        </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.FindPreferredEpikProduct(System.Int32)">
             <summary>
             Finds the cheapest PIM product for the Epik Wireline Access Broadband quote, the cheapest product
@@ -35459,19 +35484,6 @@
             </summary>
             <param name="quoteRequestLocationProductId"></param>
             <returns></returns>
-        </member>
-        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.FindCheapestPreferredProductForProductRanking(System.Int32)">
-            <summary>
-            Retrieves broadband products for a given location and selects the most suitable product based on requested download speed,
-            price, building status (preferring "OnNet"), and preferred access types.
-            The selection prioritizes products that meet or exceed the requested speed, are OnNet, and fall within a $5 range of the cheapest option.
-            If multiple OnNet products are available at the same price, preferred access types are used to break ties.
-            Falls back to the cheapest product if no OnNet match is found.
-            </summary>
-            <param name="quoteRequestLocationProductId">The ID used to fetch broadband products for a specific location.</param>
-            <returns>
-            PreferredProductDtos representing the selected product, or <c>null</c> if no suitable product is found.
-            </returns>
         </member>
         <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.StreetAddressToUrl(System.String,EventBus.Messages.Events.NetworkIntelligenceApiV6Location)">
             <summary>
