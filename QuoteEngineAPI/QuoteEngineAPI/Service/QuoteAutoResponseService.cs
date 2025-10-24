@@ -359,8 +359,34 @@ namespace QuoteEngineAPI.Service
                                         circuitRequest.Carrier = a3Record.VendorName;
                                         circuitRequest.Term = termSplit[0];
 
-                                        // TODO: Service Type mapping logic
-                                        circuitRequest.ServiceType = "DIA";
+                                        if ( 
+                                            Shared.StringHelper.CompareString(a3Record.ProductAlias, "Grid", Shared.StringHelper.ComparisonType.Contains)
+                                            || Shared.StringHelper.CompareString(a3Record.ProductAlias, "Tenant", Shared.StringHelper.ComparisonType.Contains)
+                                        )
+                                        {
+                                            circuitRequest.ServiceType = a3Record.ProductAlias;
+                                        }
+                                        else if (Shared.StringHelper.CompareString(a3Record.ProductGroup, "GSE", Shared.StringHelper.ComparisonType.Equals))
+                                        {
+                                            if (
+                                                Shared.StringHelper.CompareString(a3Record.ProductDesc, "POINT", Shared.StringHelper.ComparisonType.Contains)
+                                            )
+                                            {
+                                                circuitRequest.ServiceType = a3Record.ProductDesc;
+                                            }
+                                            else
+                                            {
+                                                circuitRequest.ServiceType = a3Record.ProductGroup;
+                                            }                                                
+                                        }
+                                        else if (Shared.StringHelper.CompareString(a3Record.ProductDesc, "PIP", Shared.StringHelper.ComparisonType.Contains))
+                                        {
+                                            circuitRequest.ServiceType = a3Record.ProductGroup;
+                                        }
+                                        else
+                                        {
+                                            circuitRequest.ServiceType = "DIA";
+                                        }
                                     }
 
                                     if (!listOfCircuitRequests.Any(x =>
@@ -1220,6 +1246,7 @@ namespace QuoteEngineAPI.Service
                         GrandparentMacnum = currentElement.GrandparentMacnum,
                         ParentMacnum = currentElement.ParentMacnum,
                         ChildMacnum = currentElement.ChildMacnum,
+                        ProductAlias = currentElement.ProductAlias,
                     }
                 );
 
