@@ -64,13 +64,7 @@ namespace ServiceAvailabilityAPI.Services
                         selectedItem.PartnerResponseLocationProductID,
                         selectedItem.PimResponseID
                     );
-                }
-                else
-                {
-                    await _broadbandRepository.UpdateDefaultFlagByDefaultAnyOneCarrier(
-                        quoteRequestLocationProductId
-                    );
-                }
+                }               
 
                 _logger.LogInformation("BBProductRankingService:FindCheapestPreferredProduct - Completed for - QuoteRequestLocationId {0}", quoteRequestLocationProductId);
             }
