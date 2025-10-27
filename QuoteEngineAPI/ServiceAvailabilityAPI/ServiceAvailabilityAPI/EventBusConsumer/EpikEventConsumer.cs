@@ -197,21 +197,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     )
                 )
                 {
-                    var networkIntelResponse =
-                        await _networkIntelligenceService.QueryNetworkIntelligenceApi(
-                            context.Message.QuoteRequestId,
-                            context.Message.QuoteRequestLocationId,
-                            new List<int>(context.Message.QuoteRequestLocationProductId),
-                            context.Message.Locations,
-                            productType: "Epik"
-                        );
-
-                    await _networkIntelligenceService.QueryBuildingSilverApi(
+                    await _networkIntelligenceService.QueryConnectBaseParallel(
                         context.Message.QuoteRequestId,
                         context.Message.QuoteRequestLocationId,
                         new List<int>(context.Message.QuoteRequestLocationProductId),
-                        context.Message.Locations,
-                        "Epik"
+                        context.Message.Locations
                     );
 
                     await _carriersService.QueryEbondedVendors(
