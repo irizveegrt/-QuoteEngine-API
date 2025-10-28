@@ -17,7 +17,7 @@ namespace ServiceAvailabilityAPI.Services
     /// </summary>
     /// <remarks>
     /// Retrieves broadband products for a given location and selects the most suitable product based on Business logic
-     public class BBProductRankingService
+    public class BBProductRankingService
     {
         #region Fields
         private readonly ILogger<NetworkIntelligenceService> _logger;
@@ -34,7 +34,7 @@ namespace ServiceAvailabilityAPI.Services
         /// </remarks>
         public BBProductRankingService(
             ILogger<NetworkIntelligenceService> logger,
-            BroadbandRepository broadbandRepository             
+            BroadbandRepository broadbandRepository
         )
         {
             _logger = logger;
@@ -51,12 +51,12 @@ namespace ServiceAvailabilityAPI.Services
             ISpan span = APM.getSpan("BBProductRankingService", "FindCheapestPreferredProduct");
 
             _logger.LogInformation("BBProductRankingService:FindCheapestPreferredProduct - QuoteRequestLocationId {0}", quoteRequestLocationProductId);
-          
+
             try
             {
                 PreferredProductDtos selectedItem = await CheapestPreferredProduct(
                     quoteRequestLocationProductId
-                );
+                );               
 
                 if (selectedItem != null)
                 {
@@ -64,7 +64,7 @@ namespace ServiceAvailabilityAPI.Services
                         selectedItem.PartnerResponseLocationProductID,
                         selectedItem.PimResponseID
                     );
-                }               
+                }
 
                 _logger.LogInformation("BBProductRankingService:FindCheapestPreferredProduct - Completed for - QuoteRequestLocationId {0}", quoteRequestLocationProductId);
             }
@@ -101,10 +101,10 @@ namespace ServiceAvailabilityAPI.Services
             try
             {
                 _logger.LogInformation("BBProductRankingService:CheapestPreferredProduct - QuoteRequestLocationId {0}", quoteRequestLocationProductId);
-         
+
                 var listProduct = await _broadbandRepository.GetBroadbandResponseProductsForProductRanking(
                    quoteRequestLocationProductId
-               );        
+               );
 
                 if (listProduct.Count() == 0)
                     return null;
@@ -113,9 +113,9 @@ namespace ServiceAvailabilityAPI.Services
 
                 // Convert requested speeds to Kbps for comparison
                 decimal requestedDownspeed = (givenProductInfo.RequestedDownloadSpeed ?? 0) * 1024;
-                decimal requestedUploadspeed = (givenProductInfo.RequestedDownloadSpeed ?? 0) * 1024;              
+                decimal requestedUploadspeed = (givenProductInfo.RequestedDownloadSpeed ?? 0) * 1024;
 
-              
+
                 if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals)))
                 {
                     var WalmartList = listProduct.Where(p => StringHelper.CompareString(p.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals)).ToList();
@@ -131,7 +131,15 @@ namespace ServiceAvailabilityAPI.Services
                         .FirstOrDefault();
                 }
 
-                if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)))
+                if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "GRANITE", StringHelper.ComparisonType.Equals) &&
+                   (StringHelper.CompareString(v.ProductAlias, "GRID", StringHelper.ComparisonType.Contains) ||
+                    StringHelper.CompareString(v.ProductAlias, "TENANT", StringHelper.ComparisonType.Contains))))
+                {
+                    return listProduct.FirstOrDefault(v => StringHelper.CompareString(v.VendorName, "GRANITE", StringHelper.ComparisonType.Equals) &&
+                    (StringHelper.CompareString(v.ProductAlias, "GRID", StringHelper.ComparisonType.Contains) ||
+                    StringHelper.CompareString(v.ProductAlias, "TENANT", StringHelper.ComparisonType.Contains)));
+                }
+                else if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)))
                 {
                     var GraniteList = listProduct.Where(p => StringHelper.CompareString(p.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)).ToList();
 
@@ -156,8 +164,8 @@ namespace ServiceAvailabilityAPI.Services
                                 .OrderByDescending(p => p.DownloadSpeedInKbps)
                                 .FirstOrDefault();
                         }
-                    }                 
-                        
+                    }
+
                 }
 
                 // Step 1: Find all products at or above requested speed
