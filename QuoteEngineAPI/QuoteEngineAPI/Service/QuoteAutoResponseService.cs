@@ -1115,140 +1115,143 @@ namespace QuoteEngineAPI.Service
             for (var i = 0; i < _quoteList.Count(); i++)
             {
                 var currentElement = _quoteList.ElementAt(i);
-                _request.Add(
-                    new A3Record()
-                    {
-                        attributes = new A3Attributes()
+                try
+                {
+                    _request.Add(
+                        new A3Record()
                         {
-                            type = "Quote_Request_Rates__c",
-                            url =
-                                "/services/data/v53.0/sobjects/Quote_Request_Rates__c/a9D0m0000004jC8EAI",
-                            referenceId = RandomString(5),
-                        },
-                        QuoteLocationOption =
-                            currentElement.graniteQuoteLocationProductID.ToString(),
-                        QuoteOptionItem = currentElement.QuoteOptionItem,
-                        QuoteRequestID = currentElement.QuoteRequestID.ToString(),
-                        QuoteRequestStatus = currentElement.QuoteRequestStatus,
-                        ExternalQuoteID = currentElement.ExternalQuoteID.ToString(),
-                        QuoteRequestLocationID = currentElement.QuoteRequestLocationID.ToString(),
-                        StandardizedAddress = currentElement.StandardizedAddress,
-                        StandardizedAddress2 = currentElement.StandardizedAddress2,
-                        StandardizedCity = currentElement.StandardizedCity,
-                        StandardizedState = currentElement.StandardizedState,
-                        StandardizedZip = currentElement.StandardizedZip,
-                        MelissaDataAddressKey = currentElement.MelissaDataAddressKey,
-                        GraniteQuoteLocationProductID =
-                            currentElement.graniteQuoteLocationProductID.ToString(),
-                        QuoteRequestLocationProductId =
-                            currentElement.QuoteRequestLocationProductId.ToString(),
-                        QuoteRecordStatus = currentElement.QuoteRecordStatus,
-                        RecordErrorInfo = currentElement.RecordErrorInfo,
-                        ReadFlag = (currentElement.ReadFlag == "t" ? true : false),
-                        CheapestProduct = (currentElement.ReadFlag == "t" ? true : false),
-                        RFQNumber = currentElement.RFQNumber,
-                        PimProductPricingID =
-                            currentElement.PimProductPricingID == null
-                                ? null
-                                : currentElement.PimProductPricingID.ToString(),
-                        CMSCostItemID =
-                            currentElement.CMSCostItemID == null
-                                ? null
-                                : currentElement.CMSCostItemID.ToString(),
-                        ProductFamily = currentElement.ProductFamily,
-                        ProductType = currentElement.ProductType,
-                        AccessType = currentElement.AccessType,
-                        ProductDesc = currentElement.ProductDesc,
-                        ProductGroup = currentElement.ProductGroup,
-                        VendorName = currentElement.VendorName,
-                        Frequency = currentElement.Frequency,
+                            attributes = new A3Attributes()
+                            {
+                                type = "Quote_Request_Rates__c",
+                                url =
+                                    "/services/data/v53.0/sobjects/Quote_Request_Rates__c/a9D0m0000004jC8EAI",
+                                referenceId = RandomString(5),
+                            },
+                            QuoteLocationOption =
+                                currentElement.graniteQuoteLocationProductID == null ? "" : currentElement.graniteQuoteLocationProductID.ToString(),
+                            QuoteOptionItem = currentElement.QuoteOptionItem == null ? "" : currentElement.QuoteOptionItem,
+                            QuoteRequestID = currentElement.QuoteRequestID.ToString(),
+                            QuoteRequestStatus = currentElement.QuoteRequestStatus == null ? "" : currentElement.QuoteRequestStatus,
+                            ExternalQuoteID = currentElement.ExternalQuoteID == null ? "" : currentElement.ExternalQuoteID.ToString(),
+                            QuoteRequestLocationID = currentElement.QuoteRequestLocationID == null ? "" : currentElement.QuoteRequestLocationID.ToString(),
+                            StandardizedAddress = currentElement.StandardizedAddress == null ? "" : currentElement.StandardizedAddress,
+                            StandardizedAddress2 = currentElement.StandardizedAddress2 == null ? "" : currentElement.StandardizedAddress2,
+                            StandardizedCity = currentElement.StandardizedCity == null ? "" : currentElement.StandardizedCity,
+                            StandardizedState = currentElement.StandardizedState == null ? "" : currentElement.StandardizedState,
+                            StandardizedZip = currentElement.StandardizedZip == null ? "" : currentElement.StandardizedZip,
+                            MelissaDataAddressKey = currentElement.MelissaDataAddressKey == null ? "" : currentElement.MelissaDataAddressKey,
+                            GraniteQuoteLocationProductID =
+                                currentElement.graniteQuoteLocationProductID == null ? "" : currentElement.graniteQuoteLocationProductID.ToString(),
+                            QuoteRequestLocationProductId =
+                                currentElement.QuoteRequestLocationProductId == null ? "" : currentElement.QuoteRequestLocationProductId.ToString(),
+                            QuoteRecordStatus = currentElement.QuoteRecordStatus == null ? "" : currentElement.QuoteRecordStatus,
+                            RecordErrorInfo = currentElement.RecordErrorInfo == null ? "" : currentElement.RecordErrorInfo,
+                            ReadFlag = (currentElement.ReadFlag == "t" ? true : false),
+                            CheapestProduct = (currentElement.ReadFlag == "t" ? true : false),
+                            RFQNumber = currentElement.RFQNumber == null ? "" : currentElement.RFQNumber,
+                            PimProductPricingID =
+                                currentElement.PimProductPricingID == null
+                                    ? null
+                                    : currentElement.PimProductPricingID.ToString(),
+                            CMSCostItemID =
+                                currentElement.CMSCostItemID == null
+                                    ? null
+                                    : currentElement.CMSCostItemID.ToString(),
+                            ProductFamily = currentElement.ProductFamily == null ? "" : currentElement.ProductFamily,
+                            ProductType = currentElement.ProductType == null ? "" : currentElement.ProductType,
+                            AccessType = currentElement.AccessType == null ? "" : currentElement.AccessType,
+                            ProductDesc = currentElement.ProductDesc == null ? "" : currentElement.ProductDesc,
+                            ProductGroup = currentElement.ProductGroup == null ? "" : currentElement.ProductGroup,
+                            VendorName = currentElement.VendorName == null ? "" : currentElement.VendorName,
+                            Frequency = currentElement.Frequency == null ? "" : currentElement.Frequency,
 
-                        QECost =
-                            currentElement.Cost == null ? null : currentElement.Cost.ToString(),
-                        Rate = currentElement.Rate == null ? null : currentElement.Rate.ToString(),
+                            QECost =
+                                currentElement.Cost == null ? null : currentElement.Cost.ToString(),
+                            Rate = currentElement.Rate == null ? null : currentElement.Rate.ToString(),
 
-                        ProductDetail1 = currentElement.ProductDetail1,
-                        ProductDetail2 = currentElement.ProductDetail2,
-                        ProductDetail3 = currentElement.ProductDetail3,
-                        ProductRateType = currentElement.ProductRateType,
-                        ProductGrouping =
-                            currentElement.ProductGrouping == null
-                                ? null
-                                : currentElement.ProductGrouping.ToString(),
-                        DownloadSpeedInKbps =
-                            currentElement.DownloadSpeedInKbps == null
-                            || currentElement.DownloadSpeedInKbps == "N/A"
-                                ? null
-                                : currentElement.DownloadSpeedInKbps.ToString(),
-                        UploadSpeedInKbps =
-                            currentElement.UploadSpeedInKbps == null
-                            || currentElement.UploadSpeedInKbps == "N/A"
-                                ? null
-                                : currentElement.UploadSpeedInKbps.ToString(),
-                        IpQuantity =
-                            currentElement.IpQuantity == null
-                                ? null
-                                : Convert.ToInt32(currentElement.IpQuantity),
-                        ContractTerm = currentElement.ContractTerm,
-                        Market = currentElement.Market,
-                        MCU_Utilities_ID = currentElement.MCU_Utilities_ID?.ToString(),
-                        CMSVendorTerm = currentElement.CMSVendorTerm,
-                        CarrierAddress = currentElement.CarrierAddress,
-                        CarrierCity = currentElement.CarrierCity,
-                        CarrierState = currentElement.CarrierState,
-                        CarrierZip = currentElement.CarrierZip,
-                        BuildingStatus = currentElement.BuildingStatus,
-                        PrequalResults = currentElement.PrequalResults,
-                        PrequalStatus = currentElement.PrequalStatus,
-                        PrequalServiceAbilityID =
-                            currentElement.PrequalServiceAbilityID == null
-                                ? null
-                                : currentElement.PrequalServiceAbilityID.ToString(),
+                            ProductDetail1 = currentElement.ProductDetail1 ?? "",
+                            ProductDetail2 = currentElement.ProductDetail2 ?? "",
+                            ProductDetail3 = currentElement.ProductDetail3 ?? "",
+                            ProductRateType = currentElement.ProductRateType,
+                            ProductGrouping =
+                                currentElement.ProductGrouping == null
+                                    ? null
+                                    : currentElement.ProductGrouping.ToString(),
+                            DownloadSpeedInKbps =
+                                currentElement.DownloadSpeedInKbps == null
+                                || currentElement.DownloadSpeedInKbps == "N/A"
+                                    ? null
+                                    : currentElement.DownloadSpeedInKbps.ToString(),
+                            UploadSpeedInKbps =
+                                currentElement.UploadSpeedInKbps == null
+                                || currentElement.UploadSpeedInKbps == "N/A"
+                                    ? null
+                                    : currentElement.UploadSpeedInKbps.ToString(),
+                            IpQuantity =
+                                currentElement.IpQuantity == null
+                                    ? null
+                                    : Convert.ToInt32(currentElement.IpQuantity),
+                            ContractTerm = currentElement.ContractTerm,
+                            Market = currentElement.Market == null ? "" : currentElement.Market,
+                            MCU_Utilities_ID = currentElement.MCU_Utilities_ID?.ToString(),
+                            CMSVendorTerm = currentElement.CMSVendorTerm == null ? "" : currentElement.CMSVendorTerm,
+                            CarrierAddress = currentElement.CarrierAddress == null ? "" : currentElement.CarrierAddress,
+                            CarrierCity = currentElement.CarrierCity == null ? "" : currentElement.CarrierCity,
+                            CarrierState = currentElement.CarrierState == null ? "" : currentElement.CarrierState,
+                            CarrierZip = currentElement.CarrierZip == null ? "" : currentElement.CarrierZip,
+                            BuildingStatus = currentElement.BuildingStatus == null ? "" : currentElement.BuildingStatus,
+                            PrequalResults = currentElement.PrequalResults == null ? "" : currentElement.PrequalResults,
+                            PrequalStatus = currentElement.PrequalStatus == null ? "" : currentElement.PrequalStatus,
+                            HouseNumber = currentElement.houseNumber == null ? "" : currentElement.houseNumber,
+                            HouseNumberSuffix = currentElement.houseNumberSuffix == null ? "" : currentElement.houseNumberSuffix,
+                            StreetPrefix = currentElement.streetPrefix == null ? "" : currentElement.streetPrefix,
+                            StreetName = currentElement.streetName == null ? "" : currentElement.streetName,
+                            StreetSuffix = currentElement.streetSuffix == null ? "" : currentElement.streetSuffix,
+                            ThoroughFare = currentElement.Thoroughfare == null ? "" : currentElement.Thoroughfare,
+                            UnitType = currentElement.unitType == null ? "" : currentElement.unitType,
+                            UnitValue = currentElement.unitValue == null ? "" : currentElement.unitValue,
+                            ElevationType = currentElement.elevationType == null ? "" : currentElement.elevationType,
+                            ElevationValue = currentElement.elevationValue == null ? "" : currentElement.elevationValue,
+                            StructureType = currentElement.structureType == null ? "" : currentElement.structureType,
+                            StructureValue = currentElement.structureValue == null ? "" : currentElement.structureValue,
+                            RangeStartNumber = currentElement.rangeStartNumber == null ? "" : currentElement.rangeStartNumber,
+                            RangeEndNumber = currentElement.rangeEndNumber == null ? "" : currentElement.rangeEndNumber,
+                            RangeSideType = currentElement.rangeSideType == null ? "" : currentElement.rangeSideType,
 
-                        HouseNumber = currentElement.houseNumber,
-                        HouseNumberSuffix = currentElement.houseNumberSuffix,
-                        StreetPrefix = currentElement.streetPrefix,
-                        StreetName = currentElement.streetName__c,
-                        StreetSuffix = currentElement.streetSuffix,
-                        ThoroughFare = currentElement.Thoroughfare,
-                        UnitType = currentElement.unitType,
-                        UnitValue = currentElement.unitValue,
-                        ElevationType = currentElement.elevationType,
-                        ElevationValue = currentElement.elevationValue,
-                        StructureType = currentElement.structureType,
-                        StructureValue = currentElement.structureValue,
-                        RangeStartNumber = currentElement.rangeStartNumber,
-                        RangeEndNumber = currentElement.rangeEndNumber,
-                        RangeSideType = currentElement.rangeSideType,
+                            AddressHouseNumber = currentElement.AddressHouseNumber == null ? "" : currentElement.AddressHouseNumber,
+                            AddressStreetName = currentElement.AddressStreetName == null ? "" : currentElement.AddressStreetName,
+                            AddressStreetSuffix = currentElement.AddressStreetSuffix == null ? "" : currentElement.AddressStreetSuffix,
+                            AddressSuite = currentElement.AddressSuite == null ? "" : currentElement.AddressSuite,
+                            AddressSuiteName = currentElement.AddressSuiteName == null ? "" : currentElement.AddressSuiteName,
+                            AddressSuiteNumber = currentElement.AddressSuiteNumber == null ? "" : currentElement.AddressSuiteNumber,
+                            AddressPreDirection = currentElement.AddressPreDirection == null ? "" : currentElement.AddressPreDirection,
+                            AddressPostDirection = currentElement.AddressPostDirection == null ? "" : currentElement.AddressPostDirection,
+                            AddressExtras = currentElement.AddressExtras == null ? "" : currentElement.AddressExtras,
+                            AddressValidation = currentElement.AddressValidation == null ? "" : currentElement.AddressValidation,
+                            ErrorCode = currentElement.ErrorCode == null ? "" : currentElement.ErrorCode,
 
-                        AddressHouseNumber = currentElement.AddressHouseNumber,
-                        AddressStreetName = currentElement.AddressStreetName,
-                        AddressStreetSuffix = currentElement.AddressStreetSuffix,
-                        AddressSuite = currentElement.AddressSuite,
-                        AddressSuiteName = currentElement.AddressSuiteName,
-                        AddressSuiteNumber = currentElement.AddressSuiteNumber,
-                        AddressPreDirection = currentElement.AddressPreDirection,
-                        AddressPostDirection = currentElement.AddressPostDirection,
-                        AddressExtras = currentElement.AddressExtras,
-                        AddressValidation = currentElement.AddressValidation,
-                        ErrorCode = currentElement.ErrorCode,
-
-                        SurchargePercentage = currentElement.SurchargePercentage,
-                        SurchargeValue = currentElement.SurchargeValue,
-                        CarrierMaxDownloadSpeed = isUpdateQuote
-                            ? 0
-                            : currentElement.CarrierMaxDownloadSpeed,
-                        CarrierMaxUploadSpeed = isUpdateQuote
-                            ? 0
-                            : currentElement.CarrierMaxUploadSpeed,
-                        BuildingName = currentElement.BuildingName,
-                        SalesforceCompanyID = currentElement.SalesforceCompanyID,
-                        GrandparentMacnum = currentElement.GrandparentMacnum,
-                        ParentMacnum = currentElement.ParentMacnum,
-                        ChildMacnum = currentElement.ChildMacnum,
-                        ProductAlias = currentElement.ProductAlias,
-                    }
-                );
+                            SurchargePercentage = currentElement.SurchargePercentage == null ? null : currentElement.SurchargePercentage,
+                            SurchargeValue = currentElement.SurchargeValue == null ? null : currentElement.SurchargeValue,
+                            CarrierMaxDownloadSpeed = isUpdateQuote
+                                ? 0
+                                : currentElement.CarrierMaxDownloadSpeed,
+                            CarrierMaxUploadSpeed = isUpdateQuote
+                                ? 0
+                                : currentElement.CarrierMaxUploadSpeed,
+                            BuildingName = currentElement.BuildingName == null ? "" : currentElement.BuildingName,
+                            SalesforceCompanyID = currentElement.SalesforceCompanyID == null ? "" : currentElement.SalesforceCompanyID,
+                            GrandparentMacnum = currentElement.GrandparentMacnum == null ? "" : currentElement.GrandparentMacnum,
+                            ParentMacnum = currentElement.ParentMacnum == null ? "" : currentElement.ParentMacnum,
+                            ChildMacnum = currentElement.ChildMacnum == null ? "" : currentElement.ChildMacnum,
+                            ProductAlias = currentElement.ProductAlias == null ? "" : currentElement.ProductAlias,
+                        }
+                    );
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} Error mapping DB Output to A3Record Class with Exception: {ex.Message}");
+                }
+                
 
                 //Batch by 200
                 if (_request.Count == 200)
