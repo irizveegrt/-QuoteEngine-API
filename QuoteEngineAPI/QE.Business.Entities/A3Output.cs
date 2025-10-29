@@ -24,16 +24,19 @@ namespace QE.Business.Entities
         public A3Attributes attributes { get; set; }
 
         [Newtonsoft.Json.JsonIgnore]
+        public string? ProductAlias { get; set; }
+
+        [Newtonsoft.Json.JsonIgnore]
         public string SalesforceCompanyID { get; set; }
 
         [Newtonsoft.Json.JsonIgnore]
-        public string GrandparentMacnum { get; set; }
+        public string? GrandparentMacnum { get; set; }
 
         [Newtonsoft.Json.JsonIgnore]
-        public string ParentMacnum { get; set; }
+        public string? ParentMacnum { get; set; }
 
         [Newtonsoft.Json.JsonIgnore]
-        public string ChildMacnum { get; set; }
+        public string? ChildMacnum { get; set; }
 
         /// <summary>
         /// Gets or sets the Quote Location Option.
