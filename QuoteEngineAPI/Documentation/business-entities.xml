@@ -164,6 +164,21 @@
             Gets or sets the QE Cost.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.A3Record.SpecialRateStatus">
+            <summary>
+            The status for if the Special Rate applied or Manual Review is required
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.SpecialRateApplied">
+            <summary>
+            Boolean flag if a Special Rate was applied
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.SpecialRate">
+            <summary>
+            The actual SP Rate if applied
+            </summary>
+        </member>
         <member name="P:QE.Business.Entities.A3Record.Rate">
             <summary>
             Gets or sets the Product Rate.

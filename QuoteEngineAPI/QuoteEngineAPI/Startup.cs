@@ -65,7 +65,8 @@ namespace QuoteEngineAPI
                 options.CPSAPIConfig = new ServerConfiguration.CPSConfig
                 {
                     BaseUrl = Configuration.GetSection("Server:CentralPricingService")["baseUrl"],
-                    SpecialPricingRoute = Configuration.GetSection("Server:CentralPricingService")["specialPricingRoute"],
+                    UtilitiesRoute = Configuration.GetSection("Server:CentralPricingService")["utilitiesRoute"],
+                    CircuitSpeedRoute = Configuration.GetSection("Server:CentralPricingService")["circuitSpeedRoute"],
                     SaveRequestResponse = Convert.ToBoolean(Configuration.GetSection("Server:CentralPricingService")["saveRequestResponse"]),
                 };
 
