@@ -609,6 +609,7 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<CmsApiClient>();
             services.AddScoped<CmsService>();
             services.AddScoped<CarriersService>();
+            services.AddScoped<BBProductRankingService>();
 
             services.AddScoped<NAPServicePort, NAPServicePortClient>();
             services.AddScoped<EbondedCarrierRepository>();

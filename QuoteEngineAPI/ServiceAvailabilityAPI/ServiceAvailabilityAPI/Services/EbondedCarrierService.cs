@@ -3600,7 +3600,7 @@ namespace EbondedCarrier.Services
                     RedisEnums.Databases.FRONTIER,
                     quoteRequestLocationProductId,
                     standardizedAddress
-                );
+                );                
 
                 var soapInspector = new SoapInspectorBehavior();
                 string result = string.Empty;
