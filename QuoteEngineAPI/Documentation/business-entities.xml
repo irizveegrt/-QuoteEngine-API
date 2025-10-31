@@ -609,16 +609,6 @@
             Gets or sets the Read Flag.
             </summary>
         </member>
-        <member name="P:QE.Business.Entities.BaseRecord.FastestPreferredReadFlag">
-            <summary>
-            Gets or sets the FastestPreferredReadFlag Flag.
-            </summary>
-        </member>
-        <member name="P:QE.Business.Entities.BaseRecord.AccessPreferredReadFlag">
-            <summary>
-            Gets or sets the AccessPreferredReadFlag Flag.
-            </summary>
-        </member>
         <member name="P:QE.Business.Entities.BaseRecord.RFQNumber">
             <summary>
             Gets or sets the RFQ Number.
