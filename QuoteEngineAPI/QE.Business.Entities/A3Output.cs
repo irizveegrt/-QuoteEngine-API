@@ -147,6 +147,18 @@ namespace QE.Business.Entities
         public Boolean CheapestProduct { get; set; }
 
         /// <summary>
+        /// Gets or sets the FastestPreferredReadFlag.
+        /// </summary>
+        [JsonProperty("Fastest_Preferred__c")]
+        public override Boolean FastestPreferredReadFlag { get; set; }
+
+        /// <summary>
+        /// Gets or sets the AccessPreferredReadFlag.
+        /// </summary>
+        [JsonProperty("Access_Preferred__c")]
+        public override Boolean AccessPreferredReadFlag { get; set; }
+
+        /// <summary>
         /// Gets or sets the RFQ Number.
         /// </summary>
         [JsonProperty("RFQ_Number__c")]

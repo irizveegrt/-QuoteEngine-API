@@ -105,6 +105,16 @@ namespace QE.Business.Entities
         public virtual Boolean ReadFlag { get; set; }
 
         /// <summary>
+        /// Gets or sets the FastestPreferredReadFlag Flag.
+        /// </summary>
+        public virtual Boolean FastestPreferredReadFlag { get; set; }
+
+        /// <summary>
+        /// Gets or sets the AccessPreferredReadFlag Flag.
+        /// </summary>
+        public virtual Boolean AccessPreferredReadFlag { get; set; }
+
+        /// <summary>
         /// Gets or sets the RFQ Number.
         /// </summary>
         public virtual string RFQNumber { get; set; }
