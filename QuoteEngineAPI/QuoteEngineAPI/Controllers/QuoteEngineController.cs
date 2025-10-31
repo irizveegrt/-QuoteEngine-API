@@ -889,6 +889,8 @@ namespace QuoteEngineAPI.Controllers
                         RecordErrorInfo = o.RecordErrorInfo,
                         ReadFlag = (o.ReadFlag == "t" ? true : false),
                         CheapestProduct = (o.ReadFlag == "t" ? true : false),
+                        FastestPreferredReadFlag = (o.FastestPreferredReadFlag == "t" ? true : false),
+                        AccessPreferredReadFlag = (o.AccessPreferredReadFlag == "t" ? true : false),
                         RFQNumber = o.RFQNumber,
                         PimProductPricingID =
                             o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),

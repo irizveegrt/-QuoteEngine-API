@@ -1541,7 +1541,7 @@ namespace NetworkIntelligence.Services
 
                     if (_pimResponse != null)
                     {
-                         await _bbProductRankingService.FindCheapestPreferredProduct(productId);
+                         await _bbProductRankingService.UpdateProductRankings(productId);
 
                         if (
                             !_pimResponse.data.Any(x =>

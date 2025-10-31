@@ -6566,11 +6566,13 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the save operation.</exception>
             <exception cref="T:System.Exception">Thrown when an error occurs during the save operation.</exception>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.UpdateProductRankingFlag(System.Int32,System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.UpdateProductRankingFlag(System.Int32,System.Int32,System.String)">
             <summary>
             Asynchronously updates the default flag for a given PartnerResponseLocationProductID by executing a stored procedure.
             </summary>
             <param name="PartnerResponseLocationProductID">The ID of the PartnerResponseLocationProduct to update the Product Ranking flag for.</param>
+            <param name="PimResponseID"></param>
+            <param name="FlagToUpdate"></param>
             <returns>
             An integer representing the request ID. A value of -1 indicates an error occurred during the update process.
             </returns>

@@ -28039,14 +28039,14 @@
             This constructor is used to initialize the BBProductRankingService with necessary dependencies.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.FindCheapestPreferredProduct(System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.UpdateProductRankings(System.Int32)">
             <summary>
-            Asynchronously finds the cheapest product based on the given quote request location product ID and updates the default flag accordingly.
+            Asynchronously finds Product Ranking for the given quote request location product ID and updates the default flag accordingly.
             </summary>
-            <param name="quoteRequestLocationProductId">The ID of the quote request location product to find the cheapest product for.</param>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
             <returns>A boolean value indicating whether the operation was successful or not.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.CheapestPreferredProduct(System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.CheapestPreferredProduct(System.Int32,System.Collections.Generic.List{ServiceAvailabilityAPI.Model.PreferredProductDtos})">
             <summary>
             Retrieves broadband products for a given location and selects the most suitable product based on requested download speed,
             price, building status (preferring "OnNet"), and preferred access types.
@@ -28055,8 +28055,25 @@
             Falls back to the cheapest product if no OnNet match is found.
             </summary>
             <param name="quoteRequestLocationProductId">The ID used to fetch broadband products for a specific location.</param>
+            <param name="listProduct"></param>
             <returns>
             PreferredProductDtos representing the selected product, or <c>null</c> if no suitable product is found.
+            </returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.FastestPreferredProduct(System.Int32,System.Collections.Generic.List{ServiceAvailabilityAPI.Model.PreferredProductDtos})">
+            <summary>
+            Retrieves broadband products for a given quote request location and selects the most preferred product
+            based on business rules (favoring "OnNet" first), and preferred access types. 
+            If multiple products are tied on price in the highest tier, preferred access types and product groups (Fiber, Cable, Copper)
+            are used to break ties, with a final fallback to alphabetical vendor name selection if needed.
+            Returns <c>null</c> if no suitable product is found.
+            </summary>
+            <param name="quoteRequestLocationProductId">
+            The ID used to fetch broadband products for a specific quote request location.
+            </param>
+            <param name="listProduct"></param>
+            <returns>
+            PreferredProductDtos representing the selected product, or <c>null</c> if no suitable match is found.
             </returns>
         </member>
         <member name="T:ServiceAvailabilityAPI.Services.CarriersService">

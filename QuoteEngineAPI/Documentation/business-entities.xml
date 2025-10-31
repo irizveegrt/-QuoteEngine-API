@@ -109,6 +109,16 @@
             Gets or sets the Cheapest Product.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.A3Record.FastestPreferredReadFlag">
+            <summary>
+            Gets or sets the FastestPreferredReadFlag.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.AccessPreferredReadFlag">
+            <summary>
+            Gets or sets the AccessPreferredReadFlag.
+            </summary>
+        </member>
         <member name="P:QE.Business.Entities.A3Record.RFQNumber">
             <summary>
             Gets or sets the RFQ Number.
