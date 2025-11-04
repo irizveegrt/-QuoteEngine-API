@@ -28039,25 +28039,71 @@
             This constructor is used to initialize the BBProductRankingService with necessary dependencies.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.FindCheapestPreferredProduct(System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.UpdateProductRankings(System.Int32)">
             <summary>
-            Asynchronously finds the cheapest product based on the given quote request location product ID and updates the default flag accordingly.
+            Asynchronously finds Product Ranking for the given quote request location product ID and updates the default flag accordingly.
             </summary>
-            <param name="quoteRequestLocationProductId">The ID of the quote request location product to find the cheapest product for.</param>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
             <returns>A boolean value indicating whether the operation was successful or not.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.CheapestPreferredProduct(System.Int32)">
+        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.CheapestPreferredProduct(System.Int32,System.Collections.Generic.List{ServiceAvailabilityAPI.Model.PreferredProductDtos})">
             <summary>
-            Retrieves broadband products for a given location and selects the most suitable product based on requested download speed,
-            price, building status (preferring "OnNet"), and preferred access types.
-            The selection prioritizes products that meet or exceed the requested speed, are OnNet, and fall within a $5 range of the cheapest option.
-            If multiple OnNet products are available at the same price, preferred access types are used to break ties.
-            Falls back to the cheapest product if no OnNet match is found.
+            General Logic: Circuits are ranked by closest speed (at or above requested), 
+            then the Cheapest MRC, and finally for On Net status (within a $5 rate tolerance of the cheapest).
+            Tie-Breakers: If rates are tied, the preferred access type is used for final selection; if still tied, 
+            the circuit is chosen alphabetically by vendor name.
             </summary>
             <param name="quoteRequestLocationProductId">The ID used to fetch broadband products for a specific location.</param>
+            <param name="listProduct"></param>
             <returns>
             PreferredProductDtos representing the selected product, or <c>null</c> if no suitable product is found.
             </returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.FastestPreferredProduct(System.Int32,System.Collections.Generic.List{ServiceAvailabilityAPI.Model.PreferredProductDtos})">
+            <summary>
+            General Logic: Ranking prioritizes closest speed (at or above requested),
+            then the best On Net status (On Net > Near Net > Off Net), and finally the Cheapest price.
+            Tie-Breakers: If circuits have the same rate, the tie is broken first by the requested preferred access type(e.g., Fiber/Coax), 
+            then alphabetically by vendor name.      
+            Returns <c>null</c> if no suitable product is found.
+            </summary>
+            <param name="quoteRequestLocationProductId">
+            The ID used to fetch broadband products for a specific quote request location.
+            </param>
+            <param name="listProduct"></param>
+            <returns>
+            PreferredProductDtos representing the selected product, or <c>null</c> if no suitable match is found.
+            </returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.AccessPreferredProduct(System.Int32,System.Collections.Generic.List{ServiceAvailabilityAPI.Model.PreferredProductDtos})">
+            <summary>
+            Circuits are ranked by Speed (closest/higher to request), then Preferred Access Medium (Fiber/Coax/DSL fallback), 
+            then On Net Status, and finally the Cheapest price.
+            </summary>
+            <param name="quoteRequestLocationProductId"></param>
+            <param name="listProduct"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.FetchSpecialVendorProductMatch(System.Int32,System.Collections.Generic.List{ServiceAvailabilityAPI.Model.PreferredProductDtos})">
+            <summary>
+            Checks for special vendors in the product list:
+            If "Walmart ISP" exists, returns the best match based on requested speed.
+            If "GRANITE" with alias "GRID" or "TENANT" exists, returns that product.
+            Returns null if no special vendor is found.
+            </summary> 
+            <param name="quoteRequestLocationProductId"></param>
+            <param name="listProduct"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.CheckifGraniteRuralBB(System.Int32,System.Collections.Generic.List{ServiceAvailabilityAPI.Model.PreferredProductDtos})">
+            <summary>
+            Returns a filtered list of preferred products :
+            If other vendors exist, exclude Granite Rural Broadband.
+            If only Granite Rural Broadband exists, return the best match based on requested speed and price.
+            </summary>
+            <param name="quoteRequestLocationProductId"></param>
+            <param name="listProduct"></param>
+            <returns></returns>
         </member>
         <member name="T:ServiceAvailabilityAPI.Services.CarriersService">
             <summary>

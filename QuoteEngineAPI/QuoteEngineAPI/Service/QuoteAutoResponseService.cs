@@ -1148,6 +1148,8 @@ namespace QuoteEngineAPI.Service
                             RecordErrorInfo = currentElement.RecordErrorInfo == null ? "" : currentElement.RecordErrorInfo,
                             ReadFlag = (currentElement.ReadFlag == "t" ? true : false),
                             CheapestProduct = (currentElement.ReadFlag == "t" ? true : false),
+                            FastestPreferredReadFlag = (currentElement.FastestPreferredReadFlag == "t" ? true : false),
+                            AccessPreferredReadFlag = (currentElement.AccessPreferredReadFlag == "t" ? true : false),
                             RFQNumber = currentElement.RFQNumber == null ? "" : currentElement.RFQNumber,
                             PimProductPricingID =
                                 currentElement.PimProductPricingID == null

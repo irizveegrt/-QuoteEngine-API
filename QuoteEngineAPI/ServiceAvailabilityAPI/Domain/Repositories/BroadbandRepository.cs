@@ -979,6 +979,8 @@ namespace ServiceAvailabilityAPI.Repositories
         /// Asynchronously updates the default flag for a given PartnerResponseLocationProductID by executing a stored procedure.
         /// </summary>
         /// <param name="PartnerResponseLocationProductID">The ID of the PartnerResponseLocationProduct to update the Product Ranking flag for.</param>
+        /// <param name="PimResponseID"></param>
+        /// <param name="FlagToUpdate"></param>
         /// <returns>
         /// An integer representing the request ID. A value of -1 indicates an error occurred during the update process.
         /// </returns>
@@ -987,7 +989,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// It passes several parameters to the stored procedure, including the PartnerResponseLocationProductID, SessionID, MachineName, AppCorrelationID, and ApplicationName.
         /// The ErrInfo and ReturnCode output parameters are used to handle any errors that may occur during the execution of the stored procedure.
         /// </remarks>
-        public async Task<int> UpdateProductRankingFlag(int PartnerResponseLocationProductID, int PimResponseID = 0)
+        public async Task<int> UpdateProductRankingFlag(int PartnerResponseLocationProductID, int PimResponseID = 0, string FlagToUpdate = "CheapestPreferredFlag")
         {
             int requestId = -1;
 
@@ -1026,6 +1028,14 @@ namespace ServiceAvailabilityAPI.Repositories
                             pimRow["ID"] = PimResponseID;
                             pimTable.Rows.Add(pimRow);
                         }
+
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter("UpdateFlag", FlagToUpdate)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                                Size = 100,
+                            }
+                        );
 
                         sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
                         sqlCommand.Parameters.Add(
