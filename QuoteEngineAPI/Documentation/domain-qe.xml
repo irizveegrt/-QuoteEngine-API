@@ -1634,19 +1634,9 @@
             Gets or sets the model of the router for the product.
             </summary>
         </member>
-        <member name="P:DomainQE.Models.Product_DB.SimCarrierName">
-            <summary>
-            Gets or sets the name of the SIM carrier for the product.
-            </summary>
-        </member>
         <member name="P:DomainQE.Models.Product_DB.ConversionType">
             <summary>
             Gets or sets the conversion type for the product.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.Product_DB.MobilityPlan">
-            <summary>
-            Gets or sets the mobility plan for the product.
             </summary>
         </member>
         <member name="P:DomainQE.Models.Product_DB.MobilityDevice">
@@ -1654,14 +1644,14 @@
             Gets or sets the mobility device for the product.
             </summary>
         </member>
+        <member name="P:DomainQE.Models.Product_DB.SimCarrierName">
+            <summary>
+            Gets or sets the name of the SIM carrier for the product.
+            </summary>
+        </member>
         <member name="P:DomainQE.Models.Product_DB.SecondarySIM">
             <summary>
             Gets or sets the information if a secondary SIM is available for the product.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.Product_DB.SecondarySIMCarrierName">
-            <summary>
-            Gets or sets the name of the secondary SIM carrier for the product.
             </summary>
         </member>
         <member name="P:DomainQE.Models.Product_DB.OptionalServices">

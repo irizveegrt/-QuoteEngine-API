@@ -978,6 +978,150 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <summary>
         /// Asynchronously updates the default flag for a given PartnerResponseLocationProductID by executing a stored procedure.
         /// </summary>
+        /// <param name="PartnerResponseLocationProductID">The ID of the PartnerResponseLocationProduct to update the Product Ranking flag for.</param>
+        /// <param name="PimResponseID"></param>
+        /// <param name="FlagToUpdate"></param>
+        /// <returns>
+        /// An integer representing the request ID. A value of -1 indicates an error occurred during the update process.
+        /// </returns>
+        /// <remarks>
+        /// This method connects to the database using the QuotingConnectionString and executes the "Serviceability.UpdateProductRankingFlag" stored procedure.
+        /// It passes several parameters to the stored procedure, including the PartnerResponseLocationProductID, SessionID, MachineName, AppCorrelationID, and ApplicationName.
+        /// The ErrInfo and ReturnCode output parameters are used to handle any errors that may occur during the execution of the stored procedure.
+        /// </remarks>
+        public async Task<int> UpdateProductRankingFlag(int PartnerResponseLocationProductID, int PimResponseID = 0, string FlagToUpdate = "CheapestPreferredFlag")
+        {
+            int requestId = -1;
+
+            try
+            {
+                using (
+                    SqlConnection sqlConnection = new SqlConnection(
+                        _databaseOptions.QuotingConnectionString
+                    )
+                )
+                {
+                    using (
+                        SqlCommand sqlCommand = new SqlCommand(
+                            "[Serviceability].[UpdateProductRankingFlag]",
+                            sqlConnection
+                        )
+                        {
+                            CommandType = CommandType.StoredProcedure,
+                            CommandTimeout = 600,
+                        }
+                    )
+                    {
+                        DataTable dataTable = new DataTable();
+                        dataTable.Columns.Add("ID", typeof(int));
+
+                        var row = dataTable.NewRow();
+                        row["ID"] = PartnerResponseLocationProductID;
+                        dataTable.Rows.Add(row);
+
+                        DataTable pimTable = new DataTable();
+                        pimTable.Columns.Add("ID", typeof(int));
+
+                        if (PimResponseID != 0)
+                        {
+                            var pimRow = pimTable.NewRow();
+                            pimRow["ID"] = PimResponseID;
+                            pimTable.Rows.Add(pimRow);
+                        }
+
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter("UpdateFlag", FlagToUpdate)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                                Size = 100,
+                            }
+                        );
+
+                        sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter("PartnerResponseLocationProductIDs", dataTable)
+                        );
+
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter("@PimIDs", pimTable)
+                        );
+
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter("MachineName", DBNull.Value)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                            }
+                        );
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter("AppCorrelationID", DBNull.Value)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                            }
+                        );
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter("ApplicationName", _databaseOptions.ApplicationName)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                                Size = 100,
+                            }
+                        );
+                        SqlParameter errInfoOut = sqlCommand.Parameters.Add(
+                            new SqlParameter
+                            {
+                                ParameterName = "ErrInfo",
+                                SqlDbType = SqlDbType.VarChar,
+                                Direction = ParameterDirection.Output,
+                                Size = -1,
+                            }
+                        );
+                        SqlParameter returnCodeOut = sqlCommand.Parameters.Add(
+                            new SqlParameter
+                            {
+                                ParameterName = "ReturnCode",
+                                SqlDbType = SqlDbType.Int,
+                                Direction = ParameterDirection.Output,
+                            }
+                        );
+
+                        await sqlConnection.OpenAsync();
+                        await sqlCommand.ExecuteNonQueryAsync();
+
+                        var ret = returnCodeOut.Value;
+
+                        if (
+                            requestId < 1
+                            && errInfoOut.Value != DBNull.Value
+                            && !string.IsNullOrEmpty(errInfoOut.Value.ToString())
+                        )
+                            throw new Exception(errInfoOut.Value.ToString());
+                    }
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                requestId = -1;
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (FED8CB3C-965D-4A0B-8611-77BBAAF1384D) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
+
+                return requestId;
+            }
+            catch (Exception ex)
+            {
+                requestId = -1;
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (197344ea-3f5f-437c-8469-4cf3a9674a30) Exception: {ex.Message}"
+                );
+
+                return requestId;
+            }
+
+            return requestId;
+        }
+
+        /// <summary>
+        /// Asynchronously updates the default flag for a given PartnerResponseLocationProductID by executing a stored procedure.
+        /// </summary>
         /// <param name="PartnerResponseLocationProductID">The ID of the PartnerResponseLocationProduct to update the default flag for.</param>
         /// <returns>
         /// An integer representing the request ID. A value of -1 indicates an error occurred during the update process.
@@ -1094,7 +1238,6 @@ namespace ServiceAvailabilityAPI.Repositories
 
             return requestId;
         }
-
         /// <summary>
         /// Asynchronously updates the default flag for a specific quote request location product by executing a stored procedure.
         /// Update Default flag = t when No Pim product is found for none of carrier of the LocationProduct
@@ -1434,7 +1577,158 @@ namespace ServiceAvailabilityAPI.Repositories
                                             "UploadSpeedInKbps"
                                         ),
                                         Price = sqlDataReader.GetDecimal("Price"),
+                                        ProductAlias = sqlDataReader.GetStringEx("ProductAlias")                                       
+                                    }
+                                );
+                            }
+                        }
+
+                        if (
+                            dtos == null
+                            || dtos.Count < 1
+                                && errInfoOut.Value != DBNull.Value
+                                && !string.IsNullOrEmpty(errInfoOut.Value.ToString())
+                        )
+                            throw new Exception(errInfoOut.Value.ToString());
+                    }
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (8d99d768-def4-49cd-86c9-c3ba730b0872) [{quoteRequestLocationProductID}], Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (9078b977-cf35-4118-96fa-2c0acf19cbfc) [{quoteRequestLocationProductID}], Exception: {ex.Message}"
+                );
+            }
+
+            return dtos;
+        }
+
+        /// <summary>
+        /// Asynchronously retrieves a list of preferred broadband response products based on the given quote request location product ID.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductID">The quote request location product ID used to filter the preferred products.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable collection of PreferredProductDtos objects.</returns>
+        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during the execution of the method.</exception>
+        /// <exception cref="Exception">Thrown when an error occurs while retrieving the preferred products or when the ErrInfo output parameter from the stored procedure is not empty or null.</exception>
+        /// <remarks>
+        /// This method connects to the database using the QuotingConnectionString, and executes the [Serviceability].[GetBroadbandResponseProducts] stored procedure.
+        /// The stored procedure takes several input parameters, including SessionID, QuoteRequestLocationProductID, MachineName, AppCorrelationID, and ApplicationName.
+        /// It also has two output parameters: ErrInfo and ReturnCode.
+        /// The method reads the data returned by the stored procedure and maps it to a list of PreferredProductDtos objects.
+        /// If the ErrInfo output parameter is not empty or null, an exception is thrown with the ErrInfo value as the message.
+        /// </remarks>
+        public async Task<IEnumerable<PreferredProductDtos>> GetBroadbandResponseProductsForProductRanking(
+            int quoteRequestLocationProductID            
+        )
+        {
+            var dtos = new List<PreferredProductDtos>();
+            try
+            {
+                using (
+                    SqlConnection sqlConnection = new SqlConnection(
+                        _databaseOptions.QuotingConnectionString
+                    )
+                )
+                {
+                    await sqlConnection.OpenAsync();
+
+                    using (
+                        SqlCommand sqlCommand = new SqlCommand(
+                            "[Serviceability].[GetBroadbandResponseProductsForProductRanking]",
+                            sqlConnection
+                        )
+                        {
+                            CommandType = CommandType.StoredProcedure,
+                        }
+                    )
+                    {
+                        sqlCommand.Parameters.Add(new SqlParameter("SessionID", 0));
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter(
+                                "QuoteRequestLocationProductID",
+                                quoteRequestLocationProductID
+                            )
+                        );
+
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter("MachineName", DBNull.Value)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                            }
+                        );
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter("AppCorrelationID", DBNull.Value)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                            }
+                        );
+                        sqlCommand.Parameters.Add(
+                            new SqlParameter("ApplicationName", _databaseOptions.ApplicationName)
+                            {
+                                SqlDbType = SqlDbType.VarChar,
+                                Size = 100,
+                            }
+                        );
+                        SqlParameter errInfoOut = sqlCommand.Parameters.Add(
+                            new SqlParameter
+                            {
+                                ParameterName = "ErrInfo",
+                                SqlDbType = SqlDbType.VarChar,
+                                Direction = ParameterDirection.Output,
+                                Size = -1,
+                            }
+                        );
+                        SqlParameter returnCodeOut = sqlCommand.Parameters.Add(
+                            new SqlParameter
+                            {
+                                ParameterName = "ReturnCode",
+                                SqlDbType = SqlDbType.Int,
+                                Direction = ParameterDirection.Output,
+                            }
+                        );
+
+                        using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
+                        {
+                            while (await sqlDataReader.ReadAsync())
+                            {
+                                dtos.Add(
+                                    new PreferredProductDtos
+                                    {
+                                        PartnerResponseLocationProductID = sqlDataReader.GetInt32(
+                                            "PartnerResponseLocationProductID"
+                                        ),
+                                        PimResponseID = sqlDataReader.GetInt32(
+                                            "PIMResponseId"
+                                        ),
+                                        PerferredProduct1 = sqlDataReader.GetStringEx(
+                                            "PerferredProduct1"
+                                        ),
+                                        PerferredProduct2 =
+                                            sqlDataReader.GetStringEx("PerferredProduct2") ?? "",
+                                        RequestedDownloadSpeed = sqlDataReader.GetNullableDecimal(
+                                            "RequestedDownloadSpeed"
+                                        ),
+                                        RequestedUploadSpeed = sqlDataReader.GetNullableDecimal(
+                                            "RequestedUploadSpeed"
+                                        ),
+                                        VendorName = sqlDataReader.GetStringEx("VendorName"),
+                                        ProductGroup = sqlDataReader.GetStringEx("ProductGroup"),
+                                        AccessType = sqlDataReader.GetStringEx("AccessType"),
+                                        DownloadSpeedInKbps = sqlDataReader.GetDecimal(
+                                            "DownloadSpeedInKbps"
+                                        ),
+                                        UploadSpeedInKbps = sqlDataReader.GetDecimal(
+                                            "UploadSpeedInKbps"
+                                        ),
+                                        Price = sqlDataReader.GetDecimal("Price"),
                                         ProductAlias = sqlDataReader.GetStringEx("ProductAlias"),
+                                        BuildingStatus = sqlDataReader.GetStringEx("BuildingStatus")
                                     }
                                 );
                             }

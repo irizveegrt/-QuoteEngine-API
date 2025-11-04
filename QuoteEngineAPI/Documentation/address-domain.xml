@@ -6340,6 +6340,14 @@
             The partner response location product ID.
             </value>
         </member>
+        <member name="P:ServiceAvailabilityAPI.Model.PreferredProductDtos.PimResponseID">
+            <summary>
+            Gets or sets the PimResponseID
+            </summary>
+            <value>
+            The PimResponseID related to location product ID.
+            </value>
+        </member>
         <member name="P:ServiceAvailabilityAPI.Model.PreferredProductDtos.PerferredProduct1">
             <summary>
             Gets or sets the first preferred product.
@@ -6431,6 +6439,11 @@
         <member name="P:ServiceAvailabilityAPI.Model.PreferredProductDtos.ProductAlias">
             <summary>
             Primarily used for addtional Fiber filtering, N/A (lower speeds), FTTI/FTTB (higher speeds)
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Model.PreferredProductDtos.BuildingStatus">
+            <summary>
+            Primarily used for finding LocationServiceStatus - On Net, Off Net, Near Net etc.
             </summary>
         </member>
         <member name="T:ServiceAvailabilityAPI.Repositories.BroadbandRepository">
@@ -6553,6 +6566,22 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the save operation.</exception>
             <exception cref="T:System.Exception">Thrown when an error occurs during the save operation.</exception>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.UpdateProductRankingFlag(System.Int32,System.Int32,System.String)">
+            <summary>
+            Asynchronously updates the default flag for a given PartnerResponseLocationProductID by executing a stored procedure.
+            </summary>
+            <param name="PartnerResponseLocationProductID">The ID of the PartnerResponseLocationProduct to update the Product Ranking flag for.</param>
+            <param name="PimResponseID"></param>
+            <param name="FlagToUpdate"></param>
+            <returns>
+            An integer representing the request ID. A value of -1 indicates an error occurred during the update process.
+            </returns>
+            <remarks>
+            This method connects to the database using the QuotingConnectionString and executes the "Serviceability.UpdateProductRankingFlag" stored procedure.
+            It passes several parameters to the stored procedure, including the PartnerResponseLocationProductID, SessionID, MachineName, AppCorrelationID, and ApplicationName.
+            The ErrInfo and ReturnCode output parameters are used to handle any errors that may occur during the execution of the stored procedure.
+            </remarks>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.UpdateDefaultFlag(System.Int32)">
             <summary>
             Asynchronously updates the default flag for a given PartnerResponseLocationProductID by executing a stored procedure.
@@ -6589,6 +6618,22 @@
             <returns>A bool if the SQL DB Sproc ran sucessfully</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetBroadbandResponseProducts(System.Int32)">
+            <summary>
+            Asynchronously retrieves a list of preferred broadband response products based on the given quote request location product ID.
+            </summary>
+            <param name="quoteRequestLocationProductID">The quote request location product ID used to filter the preferred products.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains an enumerable collection of PreferredProductDtos objects.</returns>
+            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the execution of the method.</exception>
+            <exception cref="T:System.Exception">Thrown when an error occurs while retrieving the preferred products or when the ErrInfo output parameter from the stored procedure is not empty or null.</exception>
+            <remarks>
+            This method connects to the database using the QuotingConnectionString, and executes the [Serviceability].[GetBroadbandResponseProducts] stored procedure.
+            The stored procedure takes several input parameters, including SessionID, QuoteRequestLocationProductID, MachineName, AppCorrelationID, and ApplicationName.
+            It also has two output parameters: ErrInfo and ReturnCode.
+            The method reads the data returned by the stored procedure and maps it to a list of PreferredProductDtos objects.
+            If the ErrInfo output parameter is not empty or null, an exception is thrown with the ErrInfo value as the message.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.GetBroadbandResponseProductsForProductRanking(System.Int32)">
             <summary>
             Asynchronously retrieves a list of preferred broadband response products based on the given quote request location product ID.
             </summary>

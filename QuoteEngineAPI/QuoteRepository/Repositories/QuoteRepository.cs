@@ -1128,36 +1128,52 @@ where qr.QuoteRequestID = @QuoteRequestID"
             };
             SqlMetaData[] metaDataProduct =
             {
-                new SqlMetaData("QuoteLocationProductID", SqlDbType.Int),
-                new SqlMetaData("QuoteLocationID", SqlDbType.Int),
-                new SqlMetaData("graniteQuoteLocationProductID", SqlDbType.VarChar, 86),
-                new SqlMetaData("ProductFamily", SqlDbType.VarChar, 50),
-                new SqlMetaData("ProductType", SqlDbType.VarChar, 50),
-                new SqlMetaData("AccessType", SqlDbType.VarChar, 50),
-                new SqlMetaData("AccessType2", SqlDbType.VarChar, 50),
-                new SqlMetaData("DownloadCircuitSpeedInMbps", SqlDbType.Decimal, 14, 6),
-                new SqlMetaData("UploadloadCircuitSpeedInMbps", SqlDbType.Decimal, 14, 6),
-                new SqlMetaData("SpeedInDisplay", SqlDbType.VarChar, 25),
-                new SqlMetaData("IpQuantity", SqlDbType.Int),
-                new SqlMetaData("IpType", SqlDbType.VarChar, 20),
-                new SqlMetaData("Term", SqlDbType.VarChar, 10),
-                new SqlMetaData("IsRouterRequested", SqlDbType.Int),
-                new SqlMetaData("RouterPartNumber", SqlDbType.VarChar, -1),
-                new SqlMetaData("RouterModelNumber", SqlDbType.VarChar, 100),
-                new SqlMetaData("ProductServiceLevelTier", SqlDbType.VarChar, 100),
-                new SqlMetaData("ProductDesc", SqlDbType.VarChar, -1),
-                new SqlMetaData("productVendor", SqlDbType.VarChar, 100),
-                new SqlMetaData("productBillingType", SqlDbType.VarChar, 150),
-                new SqlMetaData("ProductCodeDesc", SqlDbType.VarChar, 150),
-                new SqlMetaData("IsSurcharge", SqlDbType.Bit),
-                new SqlMetaData("ProductDetail1", SqlDbType.VarChar, 150),
-                new SqlMetaData("SimCarrierName", SqlDbType.VarChar, 255),
-                new SqlMetaData("ConversionType", SqlDbType.VarChar, 255),
-                new SqlMetaData("MobilityPlan", SqlDbType.VarChar, 255),
-                new SqlMetaData("MobilityDevice", SqlDbType.VarChar, 255),
-                new SqlMetaData("SecondarySIM", SqlDbType.VarChar, 255),
-                new SqlMetaData("secondarySIMCarrierName", SqlDbType.VarChar, 255),
-                new SqlMetaData("OptionalServices", SqlDbType.VarChar, 500),
+                new SqlMetaData("QuoteLocationProductID", SqlDbType.Int), // 0
+                new SqlMetaData("QuoteLocationID", SqlDbType.Int), // 1
+                new SqlMetaData("graniteQuoteLocationProductID", SqlDbType.VarChar, 86), // 2
+                new SqlMetaData("ProductFamily", SqlDbType.VarChar, 50), // 3
+                new SqlMetaData("ProductType", SqlDbType.VarChar, 50), // 4
+                new SqlMetaData("AccessType", SqlDbType.VarChar, 50), // 5
+                new SqlMetaData("AccessType2", SqlDbType.VarChar, 50), // 6
+                new SqlMetaData("DownloadCircuitSpeedInMbps", SqlDbType.Decimal, 14, 6), // 7
+                new SqlMetaData("UploadloadCircuitSpeedInMbps", SqlDbType.Decimal, 14, 6), // 8
+                new SqlMetaData("SpeedInDisplay", SqlDbType.VarChar, 25), // 9
+                new SqlMetaData("IpQuantity", SqlDbType.Int), // 10
+                new SqlMetaData("IpType", SqlDbType.VarChar, 20), // 11
+                new SqlMetaData("Term", SqlDbType.VarChar, 10), // 12
+                new SqlMetaData("IsRouterRequested", SqlDbType.Int), // 13
+                new SqlMetaData("RouterPartNumber", SqlDbType.VarChar, -1), // 14
+                new SqlMetaData("RouterModelNumber", SqlDbType.VarChar, 100), // 15
+                new SqlMetaData("ProductServiceLevelTier", SqlDbType.VarChar, 100), // 16
+                new SqlMetaData("ProductDesc", SqlDbType.VarChar, -1), // 17
+                new SqlMetaData("productVendor", SqlDbType.VarChar, 100), // 18
+                new SqlMetaData("productBillingType", SqlDbType.VarChar, 150), // 19
+                new SqlMetaData("ProductCodeDesc", SqlDbType.VarChar, 150), // 20
+                new SqlMetaData("IsSurcharge", SqlDbType.Bit), // 21
+                new SqlMetaData("ProductDetail1", SqlDbType.VarChar, 150), // 22
+                new SqlMetaData("MobilityDevice", SqlDbType.VarChar, 255), // 23
+                new SqlMetaData("MobilityDeviceProductDesc", SqlDbType.VarChar, 255), // 24
+                new SqlMetaData("MobilityDeviceGroupDesc", SqlDbType.VarChar, 255), // 25
+                new SqlMetaData("MobilityPrimaryDataPlan", SqlDbType.VarChar, 255), // 26
+                new SqlMetaData("MobilityPrimaryPlanType", SqlDbType.VarChar, 255), // 27
+                new SqlMetaData("MobilityPrimaryDataPlanVendor", SqlDbType.VarChar, 255), // 28
+                new SqlMetaData("MobilityPrimaryCompatibleServiceProviderName", SqlDbType.VarChar, 255), // 29
+                new SqlMetaData("MobilityPrimaryDataPlanProductCodeDesc", SqlDbType.VarChar, 255), // 30
+                new SqlMetaData("MobilityPrimaryDataPlanAlias", SqlDbType.VarChar, 255), // 31
+                new SqlMetaData("MobilityPrimaryProductDesc", SqlDbType.VarChar, 255), // 32
+                new SqlMetaData("SimCarrierName", SqlDbType.VarChar, 255), // 33
+                new SqlMetaData("MobilityPlan", SqlDbType.VarChar, 255), // 34
+                new SqlMetaData("MobilitySecondaryDataPlan", SqlDbType.VarChar, 255), // 35
+                new SqlMetaData("MobilitySecondaryPlanType", SqlDbType.VarChar, 255), // 36
+                new SqlMetaData("MobilitySecondaryDataPlanVendor", SqlDbType.VarChar, 255), // 37
+                new SqlMetaData("MobilitySecondaryCompatibleServiceProviderName", SqlDbType.VarChar, 255), // 38
+                new SqlMetaData("MobilitySecondaryDataPlanProductCodeDesc", SqlDbType.VarChar, 255), // 39
+                new SqlMetaData("MobilitySecondaryDataPlanAlias", SqlDbType.VarChar, 255), // 40
+                new SqlMetaData("MobilitySecondaryProductDesc", SqlDbType.VarChar, 255), // 41
+                new SqlMetaData("SecondarySIMCarrierName", SqlDbType.VarChar, 255), // 42
+                new SqlMetaData("MobilityPlan2", SqlDbType.VarChar, 255), // 43
+                new SqlMetaData("ConversionType", SqlDbType.VarChar, 255), // 44
+                new SqlMetaData("OptionalServices", SqlDbType.VarChar, 500), // 45
             };
 
             foreach (var location in req.quoteLocationProducts)
@@ -1418,15 +1434,28 @@ where qr.QuoteRequestID = @QuoteRequestID"
                     //MobilityData Info
                     if (product.MobilityProduct != null)
                     {
-                        recordP.SetValue(24, product.MobilityProduct.ConversionType);
-
-                        recordP.SetValue(26, product.MobilityProduct.MobilityDevice);
-
-                        recordP.SetValue(23, product.MobilityProduct.SimCarrierName);
-                        recordP.SetValue(25, product.MobilityProduct.MobilityPlan);
-
-                        recordP.SetValue(27, product.MobilityProduct.MobilityPlan2);
-                        recordP.SetValue(28, product.MobilityProduct.SecondarySIMCarrierName);
+                        recordP.SetValue(23, product.MobilityProduct.MobilityDevice);
+                        recordP.SetValue(24, product.MobilityProduct.MobilityDeviceProductDesc);
+                        recordP.SetValue(25, product.MobilityProduct.MobilityDeviceGroupDesc);
+                        recordP.SetValue(26, product.MobilityProduct.MobilityPrimaryDataPlan);
+                        recordP.SetValue(27, product.MobilityProduct.MobilityPrimaryPlanType);
+                        recordP.SetValue(28, product.MobilityProduct.MobilityPrimaryDataPlanVendor);
+                        recordP.SetValue(29, product.MobilityProduct.MobilityPrimaryCompatibleServiceProviderName);
+                        recordP.SetValue(30, product.MobilityProduct.MobilityPrimaryDataPlanProductCodeDesc);
+                        recordP.SetValue(31, product.MobilityProduct.MobilityPrimaryDataPlanAlias);
+                        recordP.SetValue(32, product.MobilityProduct.MobilityPrimaryProductDesc);
+                        recordP.SetValue(33, product.MobilityProduct.SimCarrierName);
+                        recordP.SetValue(34, product.MobilityProduct.MobilityPlan);
+                        recordP.SetValue(35, product.MobilityProduct.MobilitySecondaryDataPlan);
+                        recordP.SetValue(36, product.MobilityProduct.MobilitySecondaryPlanType);
+                        recordP.SetValue(37, product.MobilityProduct.MobilitySecondaryDataPlanVendor);
+                        recordP.SetValue(38, product.MobilityProduct.MobilitySecondaryCompatibleServiceProviderName);
+                        recordP.SetValue(39, product.MobilityProduct.MobilitySecondaryDataPlanProductCodeDesc);
+                        recordP.SetValue(40, product.MobilityProduct.MobilitySecondaryDataPlanAlias);
+                        recordP.SetValue(41, product.MobilityProduct.MobilitySecondaryProductDesc);
+                        recordP.SetValue(42, product.MobilityProduct.SecondarySIMCarrierName);
+                        recordP.SetValue(43, product.MobilityProduct.MobilityPlan2);
+                        recordP.SetValue(44, product.MobilityProduct.ConversionType);
 
                         //Multiple MobilityOptionServices collection parsed to a Single String with delimiter | and , comma seperator
                         if (product.MobilityProduct.MobilityOptionServices != null)
@@ -1447,7 +1476,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
 
                             strOptionalServices = string.Join(",", optionsAndID);
 
-                            recordP.SetValue(29, strOptionalServices);
+                            recordP.SetValue(45, strOptionalServices);
                         }
                     }
 
@@ -1980,12 +2009,28 @@ where qr.QuoteRequestID = @QuoteRequestID"
                             RouterModel = item.RouterModel,
 
                             //MobilityInfo
-                            SimCarrierName = item.SimCarrierName,
-                            ConversionType = item.ConversionType,
-                            MobilityPlan = item.MobilityPlan,
                             MobilityDevice = item.MobilityDevice,
-                            SecondarySIM = item.SecondarySIM,
-                            SecondarySIMCarrierName = item.SecondarySimCarrierName,
+                            MobilityDeviceProductDesc = item.MobilityDeviceProductDesc,
+                            MobilityDeviceGroupDesc = item.MobilityDeviceGroupDesc,
+                            MobilityPrimaryDataPlan = item.MobilityPrimaryDataPlan,
+                            MobilityPrimaryPlanType = item.MobilityPrimaryPlanType,
+                            MobilityPrimaryDataPlanVendor = item.MobilityPrimaryDataPlanVendor,
+                            MobilityPrimaryCompatibleServiceProviderName = item.MobilityPrimaryCompatibleServiceProviderName,
+                            MobilityPrimaryDataPlanProductCodeDesc = item.MobilityPrimaryDataPlanProductCodeDesc,
+                            MobilityPrimaryDataPlanAlias = item.MobilityPrimaryDataPlanAlias,
+                            MobilityPrimaryProductDesc = item.MobilityPrimaryProductDesc,
+                            SimCarrierName = item.SimCarrierName,
+                            MobilityPlan = item.MobilityPlan,
+                            MobilitySecondaryDataPlan = item.MobilitySecondaryDataPlan,
+                            MobilitySecondaryPlanType = item.MobilitySecondaryPlanType,
+                            MobilitySecondaryDataPlanVendor = item.MobilitySecondaryDataPlanVendor,
+                            MobilitySecondaryCompatibleServiceProviderName = item.MobilitySecondaryCompatibleServiceProviderName,
+                            MobilitySecondaryDataPlanProductCodeDesc = item.MobilitySecondaryDataPlanProductCodeDesc,
+                            MobilitySecondaryDataPlanAlias = item.MobilitySecondaryDataPlanAlias,
+                            MobilitySecondaryProductDesc = item.MobilitySecondaryProductDesc,
+                            SecondarySIMCarrierName = item.SecondarySIMCarrierName,
+                            MobilityPlan2 = item.SecondarySIM,
+                            ConversionType = item.ConversionType,
                             OptionalServices = item.OptionalServices,
                             GlobalZone = item.zone ?? "",
                         },
