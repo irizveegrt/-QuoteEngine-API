@@ -28084,6 +28084,27 @@
             <param name="listProduct"></param>
             <returns></returns>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.FetchSpecialVendorProductMatch(System.Int32,System.Collections.Generic.List{ServiceAvailabilityAPI.Model.PreferredProductDtos})">
+            <summary>
+            Checks for special vendors in the product list:
+            If "Walmart ISP" exists, returns the best match based on requested speed.
+            If "GRANITE" with alias "GRID" or "TENANT" exists, returns that product.
+            Returns null if no special vendor is found.
+            </summary> 
+            <param name="quoteRequestLocationProductId"></param>
+            <param name="listProduct"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.BBProductRankingService.CheckifGraniteRuralBB(System.Int32,System.Collections.Generic.List{ServiceAvailabilityAPI.Model.PreferredProductDtos})">
+            <summary>
+            Returns a filtered list of preferred products :
+            If other vendors exist, exclude Granite Rural Broadband.
+            If only Granite Rural Broadband exists, return the best match based on requested speed and price.
+            </summary>
+            <param name="quoteRequestLocationProductId"></param>
+            <param name="listProduct"></param>
+            <returns></returns>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Services.CarriersService">
             <summary>
             The CarriersService class is responsible for querying the availability of various broadband vendors for a given location by making asynchronous calls to their respective prequalification APIs.

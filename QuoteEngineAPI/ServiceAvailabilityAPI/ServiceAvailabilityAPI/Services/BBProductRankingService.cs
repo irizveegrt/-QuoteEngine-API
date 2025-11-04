@@ -135,63 +135,30 @@ namespace ServiceAvailabilityAPI.Services
                 if (listProduct.Count() == 0)
                     return Task.FromResult<PreferredProductDtos>(null);
 
+                var selectedSpecialVendorProduct = FetchSpecialVendorProductMatch(quoteRequestLocationProductId, listProduct);
+
+                if (selectedSpecialVendorProduct != null)
+                {
+                    return selectedSpecialVendorProduct;
+                }
+
+                var graniteRuralBBVendorList = CheckifGraniteRuralBB(quoteRequestLocationProductId, listProduct);
+                if (graniteRuralBBVendorList != null)
+                {
+                    if (graniteRuralBBVendorList.Any(v => StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)))
+                    {
+                        return Task.FromResult(graniteRuralBBVendorList.FirstOrDefault());
+                    }
+                    else
+                    {
+                        listProduct = graniteRuralBBVendorList;
+                    }
+                }
+
                 var givenProductInfo = listProduct.FirstOrDefault();
 
                 // Convert requested speeds to Kbps for comparison
-                decimal requestedDownspeed = (givenProductInfo.RequestedDownloadSpeed ?? 0) * 1024;              
-
-
-                if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals)))
-                {
-                    var WalmartList = listProduct.Where(p => StringHelper.CompareString(p.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals)).ToList();
-
-                    var matchingSpeed = WalmartList
-                        .Where(p => p.DownloadSpeedInKbps >= requestedDownspeed)
-                        .OrderBy(p => p.DownloadSpeedInKbps)
-                        .FirstOrDefault();
-
-                    return Task.FromResult(matchingSpeed ?? WalmartList
-                        .Where(p => p.DownloadSpeedInKbps < requestedDownspeed)
-                        .OrderByDescending(p => p.DownloadSpeedInKbps)
-                        .FirstOrDefault());
-                }
-
-                if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "GRANITE", StringHelper.ComparisonType.Equals) &&
-                   (StringHelper.CompareString(v.ProductAlias, "GRID", StringHelper.ComparisonType.Contains) ||
-                    StringHelper.CompareString(v.ProductAlias, "TENANT", StringHelper.ComparisonType.Contains))))
-                {
-                    return Task.FromResult(listProduct.FirstOrDefault(v => StringHelper.CompareString(v.VendorName, "GRANITE", StringHelper.ComparisonType.Equals) &&
-                    (StringHelper.CompareString(v.ProductAlias, "GRID", StringHelper.ComparisonType.Contains) ||
-                    StringHelper.CompareString(v.ProductAlias, "TENANT", StringHelper.ComparisonType.Contains))));
-                }
-                else if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)))
-                {
-                    var GraniteList = listProduct.Where(p => StringHelper.CompareString(p.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)).ToList();
-
-                    if (listProduct.Any(v => !StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)))
-                    {
-                        // Exclude GRANITE RURAL BROADBAND if other vendors are available
-                        listProduct = (List<PreferredProductDtos>)listProduct.Where(v => !StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals));
-                    }
-                    else
-                    {                     
-                        if (GraniteList.Count() == 1)
-                            return Task.FromResult(GraniteList.FirstOrDefault());
-                        else
-                        {
-                            var matchingSpeed = GraniteList
-                                                .Where(p => p.DownloadSpeedInKbps >= requestedDownspeed)
-                                                .OrderBy(p => p.DownloadSpeedInKbps).OrderBy(p => p.Price)
-                                                .FirstOrDefault();
-
-                            return Task.FromResult(matchingSpeed ?? GraniteList
-                                .Where(p => p.DownloadSpeedInKbps < requestedDownspeed)
-                                .OrderByDescending(p => p.DownloadSpeedInKbps)
-                                .FirstOrDefault());
-                        }
-                    }
-
-                }
+                decimal requestedDownspeed = (givenProductInfo.RequestedDownloadSpeed ?? 0) * 1024;
 
                 // Step 1: Find all products at or above requested speed
                 var productsMeetingRequestedSpeed = listProduct
@@ -325,66 +292,34 @@ namespace ServiceAvailabilityAPI.Services
         public Task<PreferredProductDtos> FastestPreferredProduct(int quoteRequestLocationProductId, List<PreferredProductDtos> listProduct)
         {
             try
-            {         
+            {
                 if (listProduct.Count() == 0)
                     return Task.FromResult<PreferredProductDtos>(null);
+
+                var selectedSpecialVendorProduct = FetchSpecialVendorProductMatch(quoteRequestLocationProductId, listProduct);
+
+                if (selectedSpecialVendorProduct != null)
+                {
+                    return selectedSpecialVendorProduct;
+                }
+
+                var graniteRuralBBVendorList = CheckifGraniteRuralBB(quoteRequestLocationProductId, listProduct);
+                if (graniteRuralBBVendorList != null)
+                {
+                    if (graniteRuralBBVendorList.Any(v => StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)))
+                    {
+                        return Task.FromResult(graniteRuralBBVendorList.FirstOrDefault());
+                    }
+                    else
+                    {
+                        listProduct = graniteRuralBBVendorList;
+                    }
+                }
 
                 var givenProductInfo = listProduct.FirstOrDefault();
 
                 // Convert requested speeds to Kbps for comparison
                 decimal requestedDownspeed = (givenProductInfo.RequestedDownloadSpeed ?? 0) * 1024;
-
-
-                if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals)))
-                {
-                    var WalmartList = listProduct.Where(p => StringHelper.CompareString(p.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals)).ToList();
-
-                    var matchingSpeed = WalmartList
-                        .Where(p => p.DownloadSpeedInKbps >= requestedDownspeed)
-                        .OrderBy(p => p.DownloadSpeedInKbps)
-                        .FirstOrDefault();
-
-                    return Task.FromResult(matchingSpeed ?? WalmartList
-                        .Where(p => p.DownloadSpeedInKbps < requestedDownspeed)
-                        .OrderByDescending(p => p.DownloadSpeedInKbps)
-                        .FirstOrDefault());
-                }
-
-                if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "GRANITE", StringHelper.ComparisonType.Equals) &&
-                   (StringHelper.CompareString(v.ProductAlias, "GRID", StringHelper.ComparisonType.Contains) ||
-                    StringHelper.CompareString(v.ProductAlias, "TENANT", StringHelper.ComparisonType.Contains))))
-                {
-                    return Task.FromResult(listProduct.FirstOrDefault(v => StringHelper.CompareString(v.VendorName, "GRANITE", StringHelper.ComparisonType.Equals) &&
-                    (StringHelper.CompareString(v.ProductAlias, "GRID", StringHelper.ComparisonType.Contains) ||
-                    StringHelper.CompareString(v.ProductAlias, "TENANT", StringHelper.ComparisonType.Contains))));
-                }
-                else if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)))
-                {
-                    var GraniteList = listProduct.Where(p => StringHelper.CompareString(p.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)).ToList();
-
-                    if (listProduct.Any(v => !StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)))
-                    {
-                        // Exclude GRANITE RURAL BROADBAND if other vendors are available
-                        listProduct = (List<PreferredProductDtos>)listProduct.Where(v => !StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals));
-                    }
-                    else
-                    {
-                        if (GraniteList.Count() == 1)
-                            return Task.FromResult(GraniteList.FirstOrDefault());
-                        else
-                        {
-                            var matchingSpeed = GraniteList
-                                                .Where(p => p.DownloadSpeedInKbps >= requestedDownspeed)
-                                                .OrderBy(p => p.DownloadSpeedInKbps).OrderBy(p => p.Price)
-                                                .FirstOrDefault();
-
-                            return Task.FromResult(matchingSpeed ?? GraniteList
-                                .Where(p => p.DownloadSpeedInKbps < requestedDownspeed)
-                                .OrderByDescending(p => p.DownloadSpeedInKbps)
-                                .FirstOrDefault());
-                        }
-                    }
-                }
 
                 // STEP 1: Get products meeting or exceeding requested speed
                 var productsMeetingRequestedSpeed = listProduct
@@ -536,61 +471,30 @@ namespace ServiceAvailabilityAPI.Services
                 if (listProduct.Count() == 0)
                     return Task.FromResult<PreferredProductDtos>(null);
 
+                var selectedSpecialVendorProduct = FetchSpecialVendorProductMatch(quoteRequestLocationProductId, listProduct);
+
+                if (selectedSpecialVendorProduct != null)
+                {
+                    return selectedSpecialVendorProduct;
+                }
+
+                var graniteRuralBBVendorList = CheckifGraniteRuralBB(quoteRequestLocationProductId, listProduct);
+                if (graniteRuralBBVendorList != null)
+                {
+                    if (graniteRuralBBVendorList.Any(v => StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)))
+                    {
+                        return Task.FromResult(graniteRuralBBVendorList.FirstOrDefault());
+                    }
+                    else
+                    {
+                        listProduct = graniteRuralBBVendorList;
+                    }
+                }
+
                 var givenProductInfo = listProduct.FirstOrDefault();
 
                 // Convert requested speeds to Kbps for comparison
                 decimal requestedDownspeed = (givenProductInfo.RequestedDownloadSpeed ?? 0) * 1024;
-
-                if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals)))
-                {
-                    var WalmartList = listProduct.Where(p => StringHelper.CompareString(p.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals)).ToList();
-
-                    var matchingSpeed = WalmartList
-                        .Where(p => p.DownloadSpeedInKbps >= requestedDownspeed)
-                        .OrderBy(p => p.DownloadSpeedInKbps)
-                        .FirstOrDefault();
-
-                    return Task.FromResult(matchingSpeed ?? WalmartList
-                        .Where(p => p.DownloadSpeedInKbps < requestedDownspeed)
-                        .OrderByDescending(p => p.DownloadSpeedInKbps)
-                        .FirstOrDefault());
-                }
-
-                if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "GRANITE", StringHelper.ComparisonType.Equals) &&
-                   (StringHelper.CompareString(v.ProductAlias, "GRID", StringHelper.ComparisonType.Contains) ||
-                    StringHelper.CompareString(v.ProductAlias, "TENANT", StringHelper.ComparisonType.Contains))))
-                {
-                    return Task.FromResult(listProduct.FirstOrDefault(v => StringHelper.CompareString(v.VendorName, "GRANITE", StringHelper.ComparisonType.Equals) &&
-                    (StringHelper.CompareString(v.ProductAlias, "GRID", StringHelper.ComparisonType.Contains) ||
-                    StringHelper.CompareString(v.ProductAlias, "TENANT", StringHelper.ComparisonType.Contains))));
-                }
-                else if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)))
-                {
-                    var GraniteList = listProduct.Where(p => StringHelper.CompareString(p.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)).ToList();
-
-                    if (listProduct.Any(v => !StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)))
-                    {
-                        // Exclude GRANITE RURAL BROADBAND if other vendors are available
-                        listProduct = (List<PreferredProductDtos>)listProduct.Where(v => !StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals));
-                    }
-                    else
-                    {
-                        if (GraniteList.Count() == 1)
-                            return Task.FromResult(GraniteList.FirstOrDefault());
-                        else
-                        {
-                            var matchingSpeed = GraniteList
-                                                .Where(p => p.DownloadSpeedInKbps >= requestedDownspeed)
-                                                .OrderBy(p => p.DownloadSpeedInKbps).OrderBy(p => p.Price)
-                                                .FirstOrDefault();
-
-                            return Task.FromResult(matchingSpeed ?? GraniteList
-                                .Where(p => p.DownloadSpeedInKbps < requestedDownspeed)
-                                .OrderByDescending(p => p.DownloadSpeedInKbps)
-                                .FirstOrDefault());
-                        }
-                    }
-                }
 
                 // STEP 1: Get products meeting or exceeding requested speed
                 var productsMeetingRequestedSpeed = listProduct
@@ -736,5 +640,115 @@ namespace ServiceAvailabilityAPI.Services
             }
         }
 
+        /// <summary>
+        /// Checks for special vendors in the product list:
+        /// If "Walmart ISP" exists, returns the best match based on requested speed.
+        /// If "GRANITE" with alias "GRID" or "TENANT" exists, returns that product.
+        /// Returns null if no special vendor is found.
+        /// </summary> 
+        /// <param name="quoteRequestLocationProductId"></param>
+        /// <param name="listProduct"></param>
+        /// <returns></returns>
+        public Task<PreferredProductDtos> FetchSpecialVendorProductMatch(int quoteRequestLocationProductId, List<PreferredProductDtos> listProduct)
+        {
+            try
+            {
+                if (listProduct.Count() == 0)
+                    return Task.FromResult<PreferredProductDtos>(null);
+
+                var givenProductInfo = listProduct.FirstOrDefault();
+
+                // Convert requested speeds to Kbps for comparison
+                decimal requestedDownspeed = (givenProductInfo.RequestedDownloadSpeed ?? 0) * 1024;
+
+                if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals)))
+                {
+                    var WalmartList = listProduct.Where(p => StringHelper.CompareString(p.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals)).ToList();
+
+                    var matchingSpeed = WalmartList
+                        .Where(p => p.DownloadSpeedInKbps >= requestedDownspeed)
+                        .OrderBy(p => p.DownloadSpeedInKbps)
+                        .FirstOrDefault();
+
+                    return Task.FromResult(matchingSpeed ?? WalmartList
+                        .Where(p => p.DownloadSpeedInKbps < requestedDownspeed)
+                        .OrderByDescending(p => p.DownloadSpeedInKbps)
+                        .FirstOrDefault());
+                }
+
+                if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "GRANITE", StringHelper.ComparisonType.Equals) &&
+                   (StringHelper.CompareString(v.ProductAlias, "GRID", StringHelper.ComparisonType.Contains) ||
+                    StringHelper.CompareString(v.ProductAlias, "TENANT", StringHelper.ComparisonType.Contains))))
+                {
+                    return Task.FromResult(listProduct.FirstOrDefault(v => StringHelper.CompareString(v.VendorName, "GRANITE", StringHelper.ComparisonType.Equals) &&
+                    (StringHelper.CompareString(v.ProductAlias, "GRID", StringHelper.ComparisonType.Contains) ||
+                    StringHelper.CompareString(v.ProductAlias, "TENANT", StringHelper.ComparisonType.Contains))));
+                }
+
+                return null;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error in BBProductRankingService:FetchSpecialVendorProductMatch (43514fd0-8ee5-47e3-95a9-9ce9a9a65e78) for QuoteRequestLocationProductId : {quoteRequestLocationProductId}. Error : {ex.Message}");
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Returns a filtered list of preferred products :
+        /// If other vendors exist, exclude Granite Rural Broadband.
+        /// If only Granite Rural Broadband exists, return the best match based on requested speed and price.
+        /// </summary>
+        /// <param name="quoteRequestLocationProductId"></param>
+        /// <param name="listProduct"></param>
+        /// <returns></returns>
+        public List<PreferredProductDtos> CheckifGraniteRuralBB(int quoteRequestLocationProductId, List<PreferredProductDtos> listProduct)
+        {
+            try
+            {
+                if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)))
+                {
+                    var GraniteList = listProduct.Where(p => StringHelper.CompareString(p.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)).ToList();
+
+                    if (listProduct.Any(v => !StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)))
+                    {
+                        // Exclude GRANITE RURAL BROADBAND if other vendors are available
+                        listProduct = listProduct.Where(v => !StringHelper.CompareString(v.VendorName, "GRANITE RURAL BROADBAND", StringHelper.ComparisonType.Equals)).ToList();
+                        return listProduct;
+                    }
+                    else
+                    {
+                        if (GraniteList.Count() == 1)
+                            return new List<PreferredProductDtos> { GraniteList.FirstOrDefault() };
+                        else
+                        {
+                            var givenProductInfo = listProduct.FirstOrDefault();
+                            // Convert requested speeds to Kbps for comparison
+                            decimal requestedDownspeed = (givenProductInfo.RequestedDownloadSpeed ?? 0) * 1024;
+
+                            var matchingSpeed = GraniteList
+                                                .Where(p => p.DownloadSpeedInKbps >= requestedDownspeed)
+                                                .OrderBy(p => p.DownloadSpeedInKbps).OrderBy(p => p.Price)
+                                                .FirstOrDefault();
+
+                            var fallbackItem = GraniteList
+                                .Where(p => p.DownloadSpeedInKbps < requestedDownspeed)
+                                .OrderByDescending(p => p.DownloadSpeedInKbps)
+                                .FirstOrDefault();
+
+                            return new List<PreferredProductDtos> { matchingSpeed ?? fallbackItem };
+
+                        }
+                    }
+                }
+
+                return null;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error in BBProductRankingService:CheckifGraniteRuralBB (3caf24db-7d0d-4330-a053-8478f2c9c569) for QuoteRequestLocationProductId : {quoteRequestLocationProductId}. Error : {ex.Message}");
+                throw;
+            }
+        }
     }
 }
