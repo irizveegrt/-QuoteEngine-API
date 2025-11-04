@@ -216,7 +216,9 @@ namespace DomainQE.Models
 
         public string MobilityPrimaryDataPlanProductCodeDesc { get; set; }
 
-        public string mobilityPrimaryDataPlanAlias { get; set; }
+        public string MobilityPrimaryDataPlanAlias { get; set; }
+
+        public string MobilityPrimaryProductDesc { get; set; }
 
         public string MobilitySecondaryDataPlan { get; set; }
 
@@ -229,6 +231,8 @@ namespace DomainQE.Models
         public string MobilitySecondaryDataPlanProductCodeDesc { get; set; }
 
         public string MobilitySecondaryDataPlanAlias { get; set; }
+
+        public string MobilitySecondaryProductDesc { get; set; }
 
         /// <summary>
         /// Gets or sets the mobility plan.

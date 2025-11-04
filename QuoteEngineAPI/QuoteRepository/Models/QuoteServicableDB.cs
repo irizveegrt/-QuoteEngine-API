@@ -264,35 +264,65 @@ namespace DomainQE.Models
         /// </summary>
         public string RouterModel { get; set; }
 
-        /// <summary>
-        /// Gets or sets the name of the SIM carrier for the product.
-        /// </summary>
-        public string SimCarrierName { get; set; }
-
-        /// <summary>
+         /// <summary>
         /// Gets or sets the conversion type for the product.
         /// </summary>
         public string ConversionType { get; set; }
-
-        /// <summary>
-        /// Gets or sets the mobility plan for the product.
-        /// </summary>
-        public string MobilityPlan { get; set; }
 
         /// <summary>
         /// Gets or sets the mobility device for the product.
         /// </summary>
         public string MobilityDevice { get; set; }
 
+        public string MobilityDeviceProductDesc { get; set; }
+
+        public string MobilityDeviceGroupDesc { get; set; }
+
+        public string MobilityPrimaryDataPlan { get; set; }
+
+        public string MobilityPrimaryPlanType { get; set; }
+
+        public string MobilityPrimaryDataPlanVendor { get; set; }
+
+        public string MobilityPrimaryCompatibleServiceProviderName { get; set; }
+
+        public string MobilityPrimaryDataPlanProductCodeDesc { get; set; }
+
+        public string MobilityPrimaryDataPlanAlias { get; set; }
+
+        public string MobilityPrimaryProductDesc { get; set; }
+
+        public string MobilitySecondaryDataPlan { get; set; }
+
+        public string MobilitySecondaryPlanType { get; set; }
+
+        public string MobilitySecondaryDataPlanVendor { get; set; }
+
+        public string MobilitySecondaryCompatibleServiceProviderName { get; set; }
+
+        public string MobilitySecondaryDataPlanProductCodeDesc { get; set; }
+
+        public string MobilitySecondaryDataPlanAlias { get; set; }
+
+        public string MobilitySecondaryProductDesc { get; set; }
+
+        public string MobilityPlan {  get; set; }
+
+        public string MobilityPlan2 { get; set; }
+
+
+
+        /// <summary>
+        /// Gets or sets the name of the SIM carrier for the product.
+        /// </summary>
+        public string SimCarrierName { get; set; }
+
+        public string SecondarySIMCarrierName { get; set; }
+
         /// <summary>
         /// Gets or sets the information if a secondary SIM is available for the product.
         /// </summary>
         public string SecondarySIM { get; set; }
-
-        /// <summary>
-        /// Gets or sets the name of the secondary SIM carrier for the product.
-        /// </summary>
-        public string SecondarySIMCarrierName { get; set; }
 
         /// <summary>
         /// Gets or sets the optional services for the product.

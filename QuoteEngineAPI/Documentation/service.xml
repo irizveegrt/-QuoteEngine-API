@@ -29404,7 +29404,7 @@
             Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
             </summary>
             <param name="_simCarrierName">The name of the SIM carrier to translate.</param>
-            <param name="accessType">The access type (such as Voice or Data) which impacts the translation logic.</param>
+            <param name="type">The access type (such as Voice or Data) which impacts the translation logic.</param>
             <param name="IsOptionalService">A flag indicating if the service is an optional feature.</param>
             <returns>A vendor-specific identifier based on the provided SIM carrier name and access type.</returns>
             <remarks>
@@ -29472,7 +29472,7 @@
             <param name="isRouter">Wether it is a router, which affects the term we use.</param>
             <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Device.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility_PlanOnly(System.Int32,DomainQE.Models.Product_DB)">
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility_GraniteUnmatched(System.Int32,DomainQE.Models.Product_DB)">
             <summary>
             Queries the PIM API for a mobility plan based on the specified location and product details. This method performs several operations like standardizing product descriptions,
             determining product access types, building PIM search filters, invoking the PIM API, and processing the API response. It also handles updating quote detail statuses and logging.
