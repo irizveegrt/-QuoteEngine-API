@@ -15744,16 +15744,16 @@ namespace ServiceAvailabilityAPI.Services
                 );
 
                 // Additional Data Plan.
-                if (
+                if (!string.IsNullOrEmpty(product.MobilityPlan2) &&
                     !StringHelper.CompareString(
-                        product.SecondarySIM,
+                        product.MobilityPlan2,
                         "Starlink - None",
                         StringHelper.ComparisonType.Equals
                     )
                 )
                 {
                     string extractedNumber = Regex
-                        .Match(product.SecondarySIM, @"(\d+(\.\d+)?)")
+                        .Match(product.MobilityPlan2, @"(\d+(\.\d+)?)")
                         .Value;
 
                     additionalDataPlan = (
@@ -15781,7 +15781,7 @@ namespace ServiceAvailabilityAPI.Services
                             ProductCodeDesc = "Starlink Additional Data Plan",
                             DataPlan =
                                 additionalDataPlan
-                                + (product.SecondarySIM.Contains("GB") ? " GB" : " TB"),
+                                + (product.MobilityPlan2.Contains("GB") ? " GB" : " TB"),
                             ContractTerm = _term,
                         }
                     );
