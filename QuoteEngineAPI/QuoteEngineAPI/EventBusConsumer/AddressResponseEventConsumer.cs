@@ -326,6 +326,7 @@ namespace QuoteEngineAPI.EventBusConsumer
                                 )
                                 || item.product.ProductType.ToUpper() == "MOBILITY"
                                 || item.product.ProductType.ToUpper() == "EDGEBOOT"
+                                || item.product.ProductType.ToUpper().Replace(" ","") == "MANAGEDSTARLINK"
                             )
                             {
                                 hasAddressSkipProduct = true;
