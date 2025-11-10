@@ -310,6 +310,7 @@ namespace QuoteEngineAPI.Service
                     {
                         if (
                             !string.IsNullOrEmpty(a3Record.SalesforceCompanyID)
+                            && !string.IsNullOrEmpty(a3Record.MCU_Utilities_ID)
                             && 
                             (
                                 Shared.StringHelper.CompareString(a3Record.ContractTerm, "1 YR", Shared.StringHelper.ComparisonType.Equals)
@@ -319,7 +320,15 @@ namespace QuoteEngineAPI.Service
                                 || Shared.StringHelper.CompareString(a3Record.ContractTerm, "5 YR", Shared.StringHelper.ComparisonType.Equals)
                                 || Shared.StringHelper.CompareString(a3Record.ContractTerm, "MTM", Shared.StringHelper.ComparisonType.Equals)
                             )
-                            && !string.IsNullOrEmpty(a3Record.MCU_Utilities_ID)
+                            || 
+                            (
+                                (
+                                    Shared.StringHelper.CompareString(a3Record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
+                                    || Shared.StringHelper.CompareString(a3Record.ProductType, "Software", Shared.StringHelper.ComparisonType.Equals)
+                                )
+                                &&
+                                Shared.StringHelper.CompareString(a3Record.ContractTerm, "N/A", Shared.StringHelper.ComparisonType.Equals)
+                            )
                         )
                         {
                             if (
@@ -335,6 +344,8 @@ namespace QuoteEngineAPI.Service
                                 if (
                                     Shared.StringHelper.CompareString(a3Record.ProductFamily, "Access", Shared.StringHelper.ComparisonType.Equals)
                                     && !string.IsNullOrEmpty(a3Record.DownloadSpeedInKbps)
+                                    && !Shared.StringHelper.CompareString(a3Record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
+                                    && !Shared.StringHelper.CompareString(a3Record.ProductType, "Software", Shared.StringHelper.ComparisonType.Equals)
                                 )
                                 {
                                     // Circuit Speed Request
@@ -406,23 +417,32 @@ namespace QuoteEngineAPI.Service
                                     // Utilities ID Request
                                     CPSUtilitiesRequest utilitiesRequest = new CPSUtilitiesRequest();
                                     
-                                    if (termSplit.Length > 0)
+                                    if (
+                                        !Shared.StringHelper.CompareString(a3Record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
+                                        && !Shared.StringHelper.CompareString(a3Record.ProductType, "Software", Shared.StringHelper.ComparisonType.Equals)
+                                        && !Shared.StringHelper.CompareString(a3Record.ContractTerm, "N/A", Shared.StringHelper.ComparisonType.Equals)
+                                        && termSplit.Length > 0
+                                    )
                                     {
-                                        if (!string.IsNullOrEmpty(a3Record.SalesforceCompanyID))
-                                        {
-                                            utilitiesRequest.SalesforceCompanyID = a3Record.SalesforceCompanyID;
-
-                                            if (!string.IsNullOrEmpty(a3Record.ChildMacnum))
-                                            {
-                                                utilitiesRequest.Macnum = a3Record.ChildMacnum;
-                                            }
-                                        }
-
-                                        utilitiesRequest.UtilitiesID = int.Parse(a3Record?.MCU_Utilities_ID);
                                         utilitiesRequest.Term = termSplit[0];
                                     }
 
-                                    if (!listOfUtilitiesRequests.Any(x =>
+                                    if (!string.IsNullOrEmpty(a3Record.SalesforceCompanyID))
+                                    {
+                                        utilitiesRequest.SalesforceCompanyID = a3Record.SalesforceCompanyID;
+
+                                        if (!string.IsNullOrEmpty(a3Record.ChildMacnum))
+                                        {
+                                            utilitiesRequest.Macnum = a3Record.ChildMacnum;
+                                        }
+                                    }
+
+                                    utilitiesRequest.UtilitiesID = int.Parse(a3Record?.MCU_Utilities_ID);
+
+                                    if (
+                                        !string.IsNullOrEmpty(utilitiesRequest.SalesforceCompanyID)
+                                        && utilitiesRequest.UtilitiesID != 0
+                                        && !listOfUtilitiesRequests.Any(x =>
                                         Shared.StringHelper.CompareString(x.SalesforceCompanyID, utilitiesRequest.SalesforceCompanyID, Shared.StringHelper.ComparisonType.Equals)
                                         && (!string.IsNullOrEmpty(x.Macnum) && !string.IsNullOrEmpty(utilitiesRequest.Macnum) ? Shared.StringHelper.CompareString(x.Macnum, utilitiesRequest.Macnum, Shared.StringHelper.ComparisonType.Equals) : true)
                                         && Shared.StringHelper.CompareString(x.UtilitiesID, utilitiesRequest.UtilitiesID, Shared.StringHelper.ComparisonType.Equals)
