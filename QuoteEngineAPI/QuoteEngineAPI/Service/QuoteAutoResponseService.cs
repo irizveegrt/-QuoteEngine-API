@@ -342,7 +342,7 @@ namespace QuoteEngineAPI.Service
                                 var termSplit = a3Record?.ContractTerm.Split(" ");
                                 decimal dowloadSpeed = 0.0M;
 
-                                if (decimal.TryParse(a3Record.DownloadSpeedInKbps, out dowloadSpeed)) ;
+                                if (a3Record?.DownloadSpeedInKbps != null && !string.IsNullOrEmpty(a3Record.DownloadSpeedInKbps) && decimal.TryParse(a3Record.DownloadSpeedInKbps, out dowloadSpeed)) ;
 
                                 if (
                                     Shared.StringHelper.CompareString(a3Record.ProductFamily, "Access", Shared.StringHelper.ComparisonType.Equals)
