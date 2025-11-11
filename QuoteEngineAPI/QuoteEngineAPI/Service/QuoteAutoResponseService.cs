@@ -340,10 +340,13 @@ namespace QuoteEngineAPI.Service
                             else
                             {
                                 var termSplit = a3Record?.ContractTerm.Split(" ");
+                                decimal dowloadSpeed = 0.0M;
+
+                                if (decimal.TryParse(a3Record.DownloadSpeedInKbps, out dowloadSpeed)) ;
 
                                 if (
                                     Shared.StringHelper.CompareString(a3Record.ProductFamily, "Access", Shared.StringHelper.ComparisonType.Equals)
-                                    && !string.IsNullOrEmpty(a3Record.DownloadSpeedInKbps)
+                                    && dowloadSpeed > 0
                                     && !Shared.StringHelper.CompareString(a3Record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
                                     && !Shared.StringHelper.CompareString(a3Record.ProductType, "Software", Shared.StringHelper.ComparisonType.Equals)
                                 )
