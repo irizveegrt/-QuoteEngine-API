@@ -748,7 +748,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
             );
             p.Add(
                 "@Products",
-                value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteLocationProducts]")
+                value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteLocationProducts_dev_jb]")
             );
 
             p.Add(
@@ -917,7 +917,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
 
             using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
             var LocationList = await cnn.QueryAsync<LocationDB>(
-                "Quoting.Quote.SaveQuoteRequest",
+                "Quoting.Quote.SaveQuoteRequest_dev_jb",
                 param: p,
                 commandType: CommandType.StoredProcedure,
                 commandTimeout: 600
@@ -1174,6 +1174,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                 new SqlMetaData("MobilityPlan2", SqlDbType.VarChar, 255), // 43
                 new SqlMetaData("ConversionType", SqlDbType.VarChar, 255), // 44
                 new SqlMetaData("OptionalServices", SqlDbType.VarChar, 500), // 45
+                new SqlMetaData("MobilityAccessories", SqlDbType.VarChar, 500), // 46
             };
 
             foreach (var location in req.quoteLocationProducts)
@@ -1477,6 +1478,11 @@ where qr.QuoteRequestID = @QuoteRequestID"
                             strOptionalServices = string.Join(",", optionsAndID);
 
                             recordP.SetValue(45, strOptionalServices);
+                        }
+
+                        if (product.MobilityProduct.MobilityAccessories != null)
+                        {
+                            recordP.SetValue(46, Shared.MobilityAccessoryParser.Serialize(product.MobilityProduct.MobilityAccessories));
                         }
                     }
 
@@ -1938,7 +1944,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
 
             using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
             var results = await cnn.QueryAsync<dynamic>(
-                "Quoting.Quote.GetLocationProductsByLocation",
+                "Quoting.Quote.GetLocationProductsByLocation_dev_jb",
                 param: p,
                 commandType: CommandType.StoredProcedure,
                 commandTimeout: 600
@@ -2032,6 +2038,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                             MobilityPlan2 = item.SecondarySIM,
                             ConversionType = item.ConversionType,
                             OptionalServices = item.OptionalServices,
+                            MobilityAccessories = item.MobilityAccessories,
                             GlobalZone = item.zone ?? "",
                         },
                     };

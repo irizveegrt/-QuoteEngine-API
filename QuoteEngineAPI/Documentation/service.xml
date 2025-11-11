@@ -7845,7 +7845,7 @@
             Implements Consume method to process incoming messages and two methods to handle the health checking of APIs.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,EbondedCarrier.Services.EbondedCarrierService,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer},ServiceAvailabilityAPI.Services.PIM.Mobility,ServiceAvailabilityAPI.Services.CmsService,EbondedCarrier.Services.EbondedCarrierService,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer"/> class.
             </summary>
@@ -28902,6 +28902,26 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered while processing the PIM products.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified error occurs while processing the PIM products.</exception>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GraniteUnmatchedAddRouter(System.String,System.Int32,System.Int32)">
+            <summary>
+            Creates a new PimSearch object for a Granite Unmatched Router.
+            </summary>
+            <param name="term">The contract term for the product.</param>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="pimCallCount">The call count for the PIM search.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Router.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PimService.GraniteUnmatchedAddDevice(System.String,System.Int32,System.Int32,System.String,System.Boolean)">
+            <summary>
+            Creates a new PimSearch object for a Granite Unmatched Device.
+            </summary>
+            <param name="term">The contract term for the product.</param>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="pimCallCount">The call count for the PIM search.</param>
+            <param name="productCode">The product code for the device.</param>
+            <param name="isRouter">Wether it is a router, which affects the term we use.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Device.</returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB(System.String,System.String,System.Int32,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},DomainQE.Models.Shared.QuoteType,System.String,Domain.Model.BBPimDetails)">
             <summary>
             Queries the PIM API for broadband information based on the provided IBBRequest and quoteRequestLocationProductId.
@@ -29415,127 +29435,6 @@
             7. If there are errors in the PIM response, updates the quote detail status to ErrorPIM and logs the error.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.BuildMobilityOptionalPIMSearch(System.Int32@,System.Collections.Generic.List{System.String},System.String,System.Int32)">
-            <summary>
-            Constructs a list of PimSearch objects to represent mobility optional services for a quote request.
-            </summary>
-            <param name="countPimCall">Reference to the running total of PIM API calls made.</param>
-            <param name="OptionalServices">List of optional services required for a quote.</param>
-            <param name="_ProductAccessType">Access type for the product, e.g., Cellular or M2M/IOT.</param>
-            <param name="QuoteRequestLocationProductId">Unique identifier for the quote request location product.</param>
-            <returns>A list of PimSearch objects to define the optional services search criteria.</returns>
-            <remarks>
-            Optional services are identified by their descriptive names, such as "Noverage - Overage Protection Plan"
-            or "Static IP". These services are requested by splitting the input strings and looking for matches.
-            Each found service results in a PimSearch object being added to the returned list.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.FilterMobilityOptionalPIMResponse(System.Collections.Generic.List{System.String},System.Collections.Generic.List{QE.Business.Entities.PimProduct}@,System.String,System.String)">
-            <summary>
-            Filters the PIM response data for mobility optional services, ensuring only relevant products are included.
-            </summary>
-            <param name="OptionalServices">List of optional services for which the PIM response should be filtered.</param>
-            <param name="pimResponseData">Reference to the list of PimProduct objects from the PIM response to be filtered.</param>
-            <param name="simCarrierName">The name of the SIM carrier to use for additional filtering criteria.</param>
-            <param name="accessType">The access type related to the SIM carrier, affecting the filtering process.</param>
-            <returns>A boolean indicating if the filtering operation was successful.</returns>
-            <remarks>
-            The method calls the 'FilterResponse_OptionalService_AddExternalID' function for various optional services
-            and uses its output to execute conditional filtering on the response data. It aims to narrow down responses
-            to the most relevant products based on external identifiers and criteria like vendor name and fixed attributes.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.MobilityTranslateVendor(System.String,System.String,System.Boolean)">
-            <summary>
-            Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
-            </summary>
-            <param name="_simCarrierName">The name of the SIM carrier to translate.</param>
-            <param name="type">The access type (such as Voice or Data) which impacts the translation logic.</param>
-            <param name="IsOptionalService">A flag indicating if the service is an optional feature.</param>
-            <returns>A vendor-specific identifier based on the provided SIM carrier name and access type.</returns>
-            <remarks>
-            Vendor identifiers are specific to certain SIM carrier names and may be different if the service is an optional feature.
-            The method uses a series of conditional checks to determine the correct vendor identifier to return.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility(System.String,System.Int32,DomainQE.Models.Product_DB,System.String,System.String)">
-            <summary>
-            Used for SmartPhone and Basic Phone, Routerm Tablet, Hostspot, Air Card, Wireless Broadband
-            </summary>
-            <param name="quoteBusinessUnit">Standard or Wholesale</param>
-            <param name="quoteRequestLocationProductId">The location product ID associated with the quote request.</param>
-            <param name="product">Contains the Product information for the given location</param>
-            <param name="companyId">The Company ID for External Quotes</param>
-            <param name="quoteCurrencyType">The currency for the quote: USD or CAD</param>
-            <returns></returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility_Accessory(System.Int32,DomainQE.Models.Product_DB)">
-            <summary>
-            Queries the PIM API for Mobility Accessory information based on the given quoteRequestLocationProductId and product.
-            </summary>
-            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
-            <param name="product">The Product_DB object containing product information.</param>
-            <returns>A Task that represents the asynchronous operation, containing a PimResponse object with the PIM API query results.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Logs the initial information.
-            2. Determines the product description, access type, term, and product group based on the given product.
-            3. Updates the quote detail status to ProductandPricingPending.
-            4. Creates a list of PimSearch objects based on the product information.
-            5. Gets the request ID and saves it to the database.
-            6. Connects to the PIM API and retrieves the response.
-            7. Processes the PIM API response, filtering the results based on the product information.
-            8. Saves the response to the database and updates the quote detail status accordingly.
-            9. Handles any exceptions that may occur during the process.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GraniteUnmatchedAddRouter(System.String,System.Int32,System.Int32)">
-            <summary>
-            Creates a new PimSearch object for a Granite Unmatched Router.
-            </summary>
-            <param name="term">The contract term for the product.</param>
-            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-            <param name="pimCallCount">The call count for the PIM search.</param>
-            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Router.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GraniteUnmatchedAddTablet(System.String,System.Int32,System.Int32)">
-            <summary>
-            Creates a new PimSearch object for a Granite Unmatched Tablet.
-            </summary>
-            <param name="term">The contract term for the product.</param>
-            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-            <param name="pimCallCount">The call count for the PIM search.</param>
-            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Tablet.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GraniteUnmatchedAddDevice(System.String,System.Int32,System.Int32,System.String,System.Boolean)">
-            <summary>
-            Creates a new PimSearch object for a Granite Unmatched Device.
-            </summary>
-            <param name="term">The contract term for the product.</param>
-            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-            <param name="pimCallCount">The call count for the PIM search.</param>
-            <param name="productCode">The product code for the device.</param>
-            <param name="isRouter">Wether it is a router, which affects the term we use.</param>
-            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Device.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForMobility_GraniteUnmatched(System.Int32,DomainQE.Models.Product_DB)">
-            <summary>
-            Queries the PIM API for a mobility plan based on the specified location and product details. This method performs several operations like standardizing product descriptions,
-            determining product access types, building PIM search filters, invoking the PIM API, and processing the API response. It also handles updating quote detail statuses and logging.
-            </summary>
-            <param name="quoteRequestLocationProductId">The identifier of the quote request location product.</param>
-            <param name="product">The product details that include description, access type, term, optional services, etc.</param>
-            <returns>
-            A <see cref="T:QE.Business.Entities.PimResponse"/> object which contains the mobility plan data from the PIM API or <c>null</c> if an error occurs.
-            </returns>
-            <remarks>
-            This method is part of the middleware that interfaces with the PIM API to provide mobile plan quotes. It utilises helper methods to add router,
-            tablet, and device details to the search query. It also processes optional services for the quote. If an exception occurs, the status of the quote
-            is updated to an error state, and an error log is recorded.
-            </remarks>
-            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during operations. Logs and updates quote details accordingly.</exception>
-            <exception cref="T:System.Exception">Thrown when an unspecified exception occurs. Logs and updates quote details accordingly.</exception>
-        </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForVOC(EventBus.Messages.Events.IBBRequest,System.Int32,DomainQE.Models.Product_DB,System.String)">
             <summary>
             Queries the PIM API for VOC (Voice Over Cable) information based on the provided IBBRequest, quoteRequestLocationProductId, and Product_DB.
@@ -29628,6 +29527,142 @@
             <param name="quoteRequestLocationProductId">The location product ID associated with the quote request.</param>
             <param name="product">Contains the Product information for the given location</param>
             <returns></returns>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Services.PIM.Mobility._logger">
+            <summary>
+            The logger used to log information, warnings, and errors.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Services.PIM.Mobility._quoteRepository">
+            <summary>
+            The repository used to manage and access quote data.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Services.PIM.Mobility._broadbandRepository">
+            <summary>
+            The repository used to manage and access broadband data.
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.BuildMobilityOptionalPIMSearch(System.Int32@,System.Collections.Generic.List{System.String},System.String,System.Int32)">
+            <summary>
+            Constructs a list of PimSearch objects to represent mobility optional services for a quote request.
+            </summary>
+            <param name="countPimCall">Reference to the running total of PIM API calls made.</param>
+            <param name="OptionalServices">List of optional services required for a quote.</param>
+            <param name="_ProductAccessType">Access type for the product, e.g., Cellular or M2M/IOT.</param>
+            <param name="QuoteRequestLocationProductId">Unique identifier for the quote request location product.</param>
+            <returns>A list of PimSearch objects to define the optional services search criteria.</returns>
+            <remarks>
+            Optional services are identified by their descriptive names, such as "Noverage - Overage Protection Plan"
+            or "Static IP". These services are requested by splitting the input strings and looking for matches.
+            Each found service results in a PimSearch object being added to the returned list.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.FilterMobilityOptionalPIMResponse(System.Collections.Generic.List{System.String},System.Collections.Generic.List{QE.Business.Entities.PimProduct}@,System.String,System.String)">
+            <summary>
+            Filters the PIM response data for mobility optional services, ensuring only relevant products are included.
+            </summary>
+            <param name="OptionalServices">List of optional services for which the PIM response should be filtered.</param>
+            <param name="pimResponseData">Reference to the list of PimProduct objects from the PIM response to be filtered.</param>
+            <param name="simCarrierName">The name of the SIM carrier to use for additional filtering criteria.</param>
+            <param name="accessType">The access type related to the SIM carrier, affecting the filtering process.</param>
+            <returns>A boolean indicating if the filtering operation was successful.</returns>
+            <remarks>
+            The method calls the 'FilterResponse_OptionalService_AddExternalID' function for various optional services
+            and uses its output to execute conditional filtering on the response data. It aims to narrow down responses
+            to the most relevant products based on external identifiers and criteria like vendor name and fixed attributes.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.MobilityTranslateVendor(System.String,System.String,System.Boolean)">
+            <summary>
+            Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
+            </summary>
+            <param name="_simCarrierName">The name of the SIM carrier to translate.</param>
+            <param name="type">The access type (such as Voice or Data) which impacts the translation logic.</param>
+            <param name="IsOptionalService">A flag indicating if the service is an optional feature.</param>
+            <returns>A vendor-specific identifier based on the provided SIM carrier name and access type.</returns>
+            <remarks>
+            Vendor identifiers are specific to certain SIM carrier names and may be different if the service is an optional feature.
+            The method uses a series of conditional checks to determine the correct vendor identifier to return.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.QueryPIMApiForMobility(System.String,System.Int32,DomainQE.Models.Product_DB,System.String,System.String)">
+            <summary>
+            Used for SmartPhone and Basic Phone, Routerm Tablet, Hostspot, Air Card, Wireless Broadband
+            </summary>
+            <param name="quoteBusinessUnit">Standard or Wholesale</param>
+            <param name="quoteRequestLocationProductId">The location product ID associated with the quote request.</param>
+            <param name="product">Contains the Product information for the given location</param>
+            <param name="companyId">The Company ID for External Quotes</param>
+            <param name="quoteCurrencyType">The currency for the quote: USD or CAD</param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.QueryPIMApiForMobility_SimOnly(System.Int32,DomainQE.Models.Product_DB)">
+            <summary>
+            Queries the PIM API for Mobility Accessory information based on the given quoteRequestLocationProductId and product.
+            </summary>
+            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
+            <param name="product">The Product_DB object containing product information.</param>
+            <returns>A Task that represents the asynchronous operation, containing a PimResponse object with the PIM API query results.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Logs the initial information.
+            2. Determines the product description, access type, term, and product group based on the given product.
+            3. Updates the quote detail status to ProductandPricingPending.
+            4. Creates a list of PimSearch objects based on the product information.
+            5. Gets the request ID and saves it to the database.
+            6. Connects to the PIM API and retrieves the response.
+            7. Processes the PIM API response, filtering the results based on the product information.
+            8. Saves the response to the database and updates the quote detail status accordingly.
+            9. Handles any exceptions that may occur during the process.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.GraniteUnmatchedAddRouter(System.String,System.Int32,System.Int32)">
+            <summary>
+            Creates a new PimSearch object for a Granite Unmatched Router.
+            </summary>
+            <param name="term">The contract term for the product.</param>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="pimCallCount">The call count for the PIM search.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Router.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.GraniteUnmatchedAddTablet(System.String,System.Int32,System.Int32)">
+            <summary>
+            Creates a new PimSearch object for a Granite Unmatched Tablet.
+            </summary>
+            <param name="term">The contract term for the product.</param>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="pimCallCount">The call count for the PIM search.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Tablet.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.GraniteUnmatchedAddDevice(System.String,System.Int32,System.Int32,System.String,System.Boolean)">
+            <summary>
+            Creates a new PimSearch object for a Granite Unmatched Device.
+            </summary>
+            <param name="term">The contract term for the product.</param>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="pimCallCount">The call count for the PIM search.</param>
+            <param name="productCode">The product code for the device.</param>
+            <param name="isRouter">Wether it is a router, which affects the term we use.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Device.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.QueryPIMApiForMobility_GraniteUnmatched(System.Int32,DomainQE.Models.Product_DB)">
+            <summary>
+            Queries the PIM API for a mobility plan based on the specified location and product details. This method performs several operations like standardizing product descriptions,
+            determining product access types, building PIM search filters, invoking the PIM API, and processing the API response. It also handles updating quote detail statuses and logging.
+            </summary>
+            <param name="quoteRequestLocationProductId">The identifier of the quote request location product.</param>
+            <param name="product">The product details that include description, access type, term, optional services, etc.</param>
+            <returns>
+            A <see cref="T:QE.Business.Entities.PimResponse"/> object which contains the mobility plan data from the PIM API or <c>null</c> if an error occurs.
+            </returns>
+            <remarks>
+            This method is part of the middleware that interfaces with the PIM API to provide mobile plan quotes. It utilises helper methods to add router,
+            tablet, and device details to the search query. It also processes optional services for the quote. If an exception occurs, the status of the quote
+            is updated to an error state, and an error log is recorded.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during operations. Logs and updates quote details accordingly.</exception>
+            <exception cref="T:System.Exception">Thrown when an unspecified exception occurs. Logs and updates quote details accordingly.</exception>
         </member>
         <member name="T:ServiceAvailabilityAPI.Services.POTSService">
             <summary>

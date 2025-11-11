@@ -281,6 +281,11 @@ namespace DomainQE.Models
         /// The mobility option services.
         /// </value>
         public List<MobilityOptionService> MobilityOptionServices { get; set; }
+
+        /// <summary>
+        /// The list of requested Mobility Accessories
+        /// </summary>
+        public List<MobilityAccessory> MobilityAccessories { get; set; }
     }
 
     /// <summary>
@@ -306,5 +311,29 @@ namespace DomainQE.Models
         /// A string representing the service description.
         /// </value>
         public string serviceDesc { get; set; }
+    }
+
+    /// <summary>
+    /// Additional Mobility Accessories like Otter Boxes and additional Antennas etc.
+    /// </summary>
+    public class MobilityAccessory
+    {
+        /// <summary>
+        /// Gets or sets the quote option ID of the mobility accessory.
+        /// </summary>
+        /// <value>
+        /// A string representing the quote option ID.
+        /// </value>
+        public string quoteOptionId { get; set; }
+
+        /// <summary>
+        /// The Product Code or Part #
+        /// </summary>
+        public string productCode { get; set; }
+
+        /// <summary>
+        /// Wether it is Purchased or Financed
+        /// </summary>
+        public string productGroup { get; set; }
     }
 }
