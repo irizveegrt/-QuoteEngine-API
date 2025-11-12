@@ -890,10 +890,12 @@ namespace ServiceAvailabilityAPI.Repositories
             List<string> strOnNet = new List<string>()
             {
                 "Alpheus",
-                " AltaFiber",
+                "AltaFiber",
                 "Altice",
                 "Arvig",
                 "AT&T ASE",
+                "AT&T - ASE (API)",
+                "AT&T - ASE (TCW)",
                 "AT&T Blitz",
                 "AT&T Promo Tier",
                 "Atlantic Broadband",
@@ -915,7 +917,9 @@ namespace ServiceAvailabilityAPI.Repositories
                 "Frontier - EPATH",
                 "Granite Fiber",
                 "Granite Grid",
+                "Granite Promo 1",
                 "Hargray",
+                "Horizon",
                 "IndaTel",
                 "Level 3 (TWT)",
                 "Lightpath",
@@ -925,6 +929,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 "MetroNet",
                 "Midco",
                 "Midco HFC",
+                "Mid-Atlantic",
                 "Pilot Fiber",
                 "Rogers",
                 "Rogers - HFC",
@@ -938,16 +943,21 @@ namespace ServiceAvailabilityAPI.Repositories
                 "UPN",
                 "Verizon",
                 "Verizon TLS",
+                "Verizon - TLS (API)",
                 "Vyve",
                 "Wave",
                 "Walmart Tenant Access",
+                "Walmart Access",
+                "Walmart ISP",
                 "Windstream",
                 "Windstream - API",
                 "Windstream API",
                 "WOW HFC",
                 "WOW!",
                 "Zayo",
+                "Zayo - API",
                 "Ziply",
+                "Ziply - EPATH"
             };
 
             List<string> strOffNet = new List<string>()
@@ -955,24 +965,38 @@ namespace ServiceAvailabilityAPI.Repositories
                 "Accelecom",
                 "123Net",
                 "2pifi",
+                "Accelecom",
                 "AireSpring",
+                "Alabama Fiber Network",
                 "Alaska Communications",
+                "Allo",
+                "Allo Communications (DIA)",
                 "Allstream",
                 "Altafiber (DIA)",
+                "Armstrong",
                 "AT&T ADI",
+                "AT&T ADI Promo",
+                "Aurora",
                 "Beyond Reach",
+                "BlueBird",
+                "Bluepeak",
                 "Breezeline",
                 "Brightspeed",
                 "Claro",
+                "Celito",
                 "CenturyLink",
                 "Centurylink Fiber+",
                 "Cogent",
                 "Comcast EDI",
                 "Conterra",
                 "COX DIA Essentials",
+                "Consolidated - DIA",
                 "Dobson",
+                "DQE Communications",
                 "Frontier",
                 "Frontier -EIA",
+                "Earthlink",
+                "Everfast Fiber",
                 "GCI",
                 "GeoLinks",
                 "Great Plains",
@@ -986,36 +1010,41 @@ namespace ServiceAvailabilityAPI.Repositories
                 "Nitel",
                 "Paxio",
                 "PenTel",
+                "Range Telecom",
                 "Ritter",
+                "Salish Networks",
                 "Shaw",
                 "Skywire",
                 "SPECTRUM FIA",
                 "Southern Light",
                 "Summit",
+                "Syringa Networks",
                 "Towerstream",
                 "UNITI DIA",
                 "TPx",
                 "TPx Communications",
                 "Verizon - IDE Essentials",
                 "Verizon IDE",
+                "Verizon - IDE (API)",
+                "Verizon - IDE Essentials (API)",
                 "Verizon PRI",
                 "Fairpoint PRI",
                 "Vexus",
                 "Windstream Fixed Wireless",
-                "Walmart ISP"
+                "Ziply - EIA"
             };
 
             if (
                 strOnNet.Exists(i =>
-                    i.Equals(providerName, StringComparison.InvariantCultureIgnoreCase)
+                    i.Trim().Replace(" ", "").Equals(providerName.Trim().Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase)
                 )
             )
             {
                 return "OnNet";
             }
             else if (
-                strOffNet.Exists(i =>
-                    i.Equals(providerName, StringComparison.InvariantCultureIgnoreCase)
+                strOffNet.Exists(i => 
+                    i.Trim().Replace(" ", "").Equals(providerName.Trim().Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase)
                 )
             )
             {

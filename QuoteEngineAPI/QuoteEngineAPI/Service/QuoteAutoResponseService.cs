@@ -1224,7 +1224,7 @@ namespace QuoteEngineAPI.Service
                             CarrierCity = currentElement.CarrierCity == null ? "" : currentElement.CarrierCity,
                             CarrierState = currentElement.CarrierState == null ? "" : currentElement.CarrierState,
                             CarrierZip = currentElement.CarrierZip == null ? "" : currentElement.CarrierZip,
-                            BuildingStatus = currentElement.BuildingStatus == null ? "" : currentElement.BuildingStatus,
+                            BuildingStatus = currentElement.BuildingStatus == null ? "" : currentElement.BuildingStatus,                            
                             PrequalResults = currentElement.PrequalResults == null ? "" : currentElement.PrequalResults,
                             PrequalStatus = currentElement.PrequalStatus == null ? "" : currentElement.PrequalStatus,
                             HouseNumber = currentElement.houseNumber == null ? "" : currentElement.houseNumber,
@@ -1487,6 +1487,7 @@ namespace QuoteEngineAPI.Service
 
             return builder.ToString();
         }
+
         #endregion
 
         string SetDataSubmissionURL(string _environment, int quoteId)
