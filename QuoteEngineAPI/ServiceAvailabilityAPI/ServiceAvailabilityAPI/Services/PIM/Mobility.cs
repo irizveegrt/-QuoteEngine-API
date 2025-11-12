@@ -50,7 +50,8 @@ namespace ServiceAvailabilityAPI.Services.PIM
         protected List<PimSearch> BuildAccessoriesSearch(
             ref int countPimCall,
             List<MobilityAccessory> mobilityAccessories,
-            int QuoteRequestLocationProductId
+            int QuoteRequestLocationProductId,
+            string term
         )
         {
             List<PimSearch> result = new List<PimSearch>();
@@ -67,7 +68,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             ProductDetail1 = "Accessory",
                             ProductGroup = accessory.productGroup,
                             ProductCode = accessory.productCode,
-                            // TODO: Term?
+                            ContractTerm = StringHelper.CompareString(accessory.productGroup, "Financed", StringHelper.ComparisonType.Equals) ? term: null
                         }    
                     );
                 }
@@ -1185,7 +1186,8 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         BuildAccessoriesSearch(
                             ref countPimCall,
                             listOfAccessories,
-                            product.QuoteRequestLocationProductId
+                            product.QuoteRequestLocationProductId,
+                            _term
                         )
                     );
                 }
@@ -1261,10 +1263,9 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             {
                                 var mobilityDevicesToRemove = pimResponseData
                                     .Where(p =>
-                                        p.productDesc.Equals(
-                                            product.MobilityDeviceProductDesc,
-                                            StringComparison.InvariantCultureIgnoreCase
-                                        )
+                                        StringHelper.CompareString(p.productType, "Equipment", StringHelper.ComparisonType.Equals)
+                                        && StringHelper.CompareString(p.productDetail1, "Device", StringHelper.ComparisonType.Equals)
+                                        && StringHelper.CompareString(p.productDesc, product.MobilityDeviceProductDesc, StringHelper.ComparisonType.Equals)
                                         && p.hasErrors == false
                                     )
                                     .Except(new List<PimProduct>() { _MobilityDevice })
