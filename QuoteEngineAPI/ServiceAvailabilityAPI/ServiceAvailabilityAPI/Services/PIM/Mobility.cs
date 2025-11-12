@@ -77,6 +77,26 @@ namespace ServiceAvailabilityAPI.Services.PIM
             return result;
         }
 
+        protected void FilterAccessoriesResponse
+        (
+            ref List<PimProduct> pimResponse,
+            List<MobilityAccessory> mobilityAccessories
+        )
+        {
+            if (pimResponse != null)
+            {
+                foreach (var accessory in mobilityAccessories)
+                {
+                    var pimItem = pimResponse.Where(x => StringHelper.CompareString(x.productCode, accessory.productCode, StringHelper.ComparisonType.Equals)).FirstOrDefault();
+
+                    if (pimItem != null)
+                    {
+                        pimItem.externalQuoteLocationProductID = accessory.quoteOptionId;
+                    }
+                }
+            }
+        }
+
         /// <summary>
         /// Constructs a list of PimSearch objects to represent mobility optional services for a quote request.
         /// </summary>
@@ -858,20 +878,16 @@ namespace ServiceAvailabilityAPI.Services.PIM
 
             try
             {
-                string _ProductAccessType =
-                    product
-                        .AccessType.Replace(" ", "")
-                        .Equals("VOICE", StringComparison.InvariantCultureIgnoreCase)
-                        ? "Cellular"
-                    : product
-                        .MobilityPrimaryProductDesc.Replace(" ", "")
-                        .Contains("Data", StringComparison.InvariantCultureIgnoreCase)
-                    || product.MobilityPrimaryProductDesc.Contains(
-                        "Wireless Broadband",
-                        StringComparison.InvariantCultureIgnoreCase
-                    )
-                        ? "M2M/Iot"
-                    : string.Empty;
+                string _ProductAccessType = string.Empty;
+
+                if (StringHelper.CompareString(product.AccessType, "Wireless Network Devices", StringHelper.ComparisonType.Equals))
+                {
+                    _ProductAccessType = "M2M/Iot";
+                }
+                else
+                {
+                    _ProductAccessType = "Cellular";
+                }
 
                 var _term =
                     product.Term == null || String.IsNullOrEmpty(product.Term) ? null
@@ -970,7 +986,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                 }
 
                 #region 3. Add Data Plan MobilityPlan, SecondarySim for Mobility and Wireless BB
-                void AddMobilityPlan(string mobilityPlanDetail1, string compatibleServiceProviderName, string dataPlan)
+                void AddMobilityPlan(string mobilityPlanDetail1, string compatibleServiceProviderName, string dataPlan, string productCodeDesc, string productAlias)
                 {
                     string dataPlanTerm = _term;
 
@@ -996,6 +1012,8 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         ProductDetail1 = mobilityPlanDetail1,
                         ProductDetail2 = "Monthly Service",
                         DataPlan = dataPlan,
+                        ProductCodeDesc = productCodeDesc,
+                        ProductAlias = productAlias,
                         ContractTerm = dataPlanTerm
                     };
 
@@ -1013,7 +1031,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                     );
                 }
 
-                async Task<bool> AddWirelessBBPlan(string dataPlan, string mobilityPlan, string compatibleServiceProviderName, bool prequalCheck = false)
+                async Task<bool> AddWirelessBBPlan(string dataPlan, string mobilityPlan, string compatibleServiceProviderName, string productCodeDesc, string productAlias, bool prequalCheck = false)
                 {
                     List<Connected2FiberResponseDto> wirelessBBPrequalDetails = prequalCheck
                         ? await _broadbandRepository.GetPIMDetails(
@@ -1117,6 +1135,8 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             DownloadSpeedInKbps = downloadSpeedKbps == 0 ? null : downloadSpeedKbps,
                             UploadSpeedInKbps = uploadSpeedKbps == 0 ? null : downloadSpeedKbps,
                             ContractTerm = dataPlanTerm,
+                            ProductCodeDesc = productCodeDesc,
+                            ProductAlias = productAlias
                         }
                     );
 
@@ -1135,7 +1155,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             prequalCheck = true;
                         }*/
 
-                        await AddWirelessBBPlan(product.MobilityPrimaryDataPlan, product.MobilityPlan, product.MobilityPrimaryCompatibleServiceProviderName, prequalCheck);
+                        await AddWirelessBBPlan(product.MobilityPrimaryDataPlan, product.MobilityPlan, product.MobilityPrimaryCompatibleServiceProviderName, product.MobilityPrimaryDataPlanProductCodeDesc, product.MobilityPrimaryDataPlanAlias, prequalCheck);
                     }
                     if (!string.IsNullOrEmpty(product.MobilitySecondaryDataPlan) && !string.IsNullOrEmpty(product.MobilityPlan2) && !string.IsNullOrEmpty(product.MobilitySecondaryCompatibleServiceProviderName))
                     {
@@ -1144,7 +1164,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             prequalCheck = true;
                         }*/
 
-                        await AddWirelessBBPlan(product.MobilitySecondaryDataPlan, product.MobilityPlan2, product.MobilitySecondaryCompatibleServiceProviderName, prequalCheck);
+                        await AddWirelessBBPlan(product.MobilitySecondaryDataPlan, product.MobilityPlan2, product.MobilitySecondaryCompatibleServiceProviderName, product.MobilitySecondaryDataPlanProductCodeDesc, product.MobilitySecondaryDataPlanAlias, prequalCheck);
                     }
                 }
                 else if (
@@ -1153,12 +1173,12 @@ namespace ServiceAvailabilityAPI.Services.PIM
                 {
                     if (!string.IsNullOrEmpty(product?.MobilityPrimaryPlanType) && !string.IsNullOrEmpty(product?.MobilityPrimaryCompatibleServiceProviderName) && !string.IsNullOrEmpty(product?.MobilityPrimaryDataPlan))
                     {
-                        AddMobilityPlan(product.MobilityPrimaryPlanType, product.MobilityPrimaryCompatibleServiceProviderName, product.MobilityPrimaryDataPlan);
+                        AddMobilityPlan(product.MobilityPrimaryPlanType, product.MobilityPrimaryCompatibleServiceProviderName, product.MobilityPrimaryDataPlan, product.MobilityPrimaryDataPlanProductCodeDesc, product.MobilityPrimaryDataPlanAlias);
                     }
 
                     if (!string.IsNullOrEmpty(product?.MobilitySecondaryPlanType) && !string.IsNullOrEmpty(product?.MobilitySecondaryCompatibleServiceProviderName) && !string.IsNullOrEmpty(product?.MobilitySecondaryDataPlan))
                     {
-                        AddMobilityPlan(product.MobilitySecondaryPlanType, product.MobilitySecondaryCompatibleServiceProviderName, product.MobilitySecondaryDataPlan);
+                        AddMobilityPlan(product.MobilitySecondaryPlanType, product.MobilitySecondaryCompatibleServiceProviderName, product.MobilitySecondaryDataPlan, product.MobilitySecondaryDataPlanProductCodeDesc, product.MobilitySecondaryDataPlanAlias);
                     }
                 }
                 #endregion
@@ -1738,7 +1758,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         #endregion
                     }
 
-                    #region Optional Services : Updated externalQuoteLocationProductID
+                    #region Optional Services and Accessories : Updated externalQuoteLocationProductID
                     if (!string.IsNullOrEmpty(product.OptionalServices))
                     {
                         FilterMobilityOptionalPIMResponse(
@@ -1746,6 +1766,14 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             ref pimResponseData,
                             product.SimCarrierName,
                             _ProductAccessType
+                        );
+                    }
+
+                    if (listOfAccessories != null && listOfAccessories.Count > 0) 
+                    {
+                        FilterAccessoriesResponse(
+                                ref pimResponseData,
+                                listOfAccessories
                         );
                     }
                     #endregion
