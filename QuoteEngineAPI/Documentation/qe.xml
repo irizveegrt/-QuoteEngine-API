@@ -1041,6 +1041,18 @@
             The System.Text.StringBuilder class is used for efficient string concatenation.
             </remarks>
         </member>
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.GetBuildingStatus(System.String,System.String)">
+            <summary>
+            Determines the building status based on the vendor name - US# 189098
+            </summary>
+            <param name="vendorName">The name of the vendor to check.</param>
+            <param name="buildingStatus">The default building status if the vendor is not recognized.</param>
+            <returns>
+            Returns "Yes" if the vendor is in the On-Net Yes list, 
+            "No" if the vendor is in the On-Net No list, 
+            otherwise returns the provided <paramref name="buildingStatus"/>.
+            </returns>
+        </member>
         <member name="T:QuoteEngineAPI.Service.tempQuote">
             <summary>
             The tempQuote class is a static class that manages a list of quote IDs. It provides a method to add a quote ID to the list.

@@ -1224,7 +1224,8 @@ namespace QuoteEngineAPI.Service
                             CarrierCity = currentElement.CarrierCity == null ? "" : currentElement.CarrierCity,
                             CarrierState = currentElement.CarrierState == null ? "" : currentElement.CarrierState,
                             CarrierZip = currentElement.CarrierZip == null ? "" : currentElement.CarrierZip,
-                            BuildingStatus = currentElement.BuildingStatus == null ? "" : currentElement.BuildingStatus,
+                            BuildingStatus = currentElement.BuildingStatus == null ? "" : (string.Equals((currentElement.ProductDesc as string)?.Trim(), "DIA", StringComparison.OrdinalIgnoreCase) ? 
+                                                                                          GetBuildingStatus(currentElement.VendorName, currentElement.BuildingStatus) : currentElement.BuildingStatus),
                             PrequalResults = currentElement.PrequalResults == null ? "" : currentElement.PrequalResults,
                             PrequalStatus = currentElement.PrequalStatus == null ? "" : currentElement.PrequalStatus,
                             HouseNumber = currentElement.houseNumber == null ? "" : currentElement.houseNumber,
@@ -1486,6 +1487,140 @@ namespace QuoteEngineAPI.Service
             }
 
             return builder.ToString();
+        }
+
+        /// <summary>
+        /// Determines the building status based on the vendor name - US# 189098
+        /// </summary>
+        /// <param name="vendorName">The name of the vendor to check.</param>
+        /// <param name="buildingStatus">The default building status if the vendor is not recognized.</param>
+        /// <returns>
+        /// Returns "Yes" if the vendor is in the On-Net Yes list, 
+        /// "No" if the vendor is in the On-Net No list, 
+        /// otherwise returns the provided <paramref name="buildingStatus"/>.
+        /// </returns>
+        private string GetBuildingStatus(string vendorName, string buildingStatus)
+        {
+            string normalizedVendor = vendorName?.Trim().ToLower().Replace(" ","");
+
+            var onNetYesVendors = new HashSet<string> {"Alta Fiber",
+                                                       "Altice",
+                                                       "Arvig",
+                                                       "AT&T - ASE (API)",
+                                                       "AT&T - ASE (TCW)",
+                                                       "Bell Canada",
+                                                       "C Spire",
+                                                       "Comcast Fiber",
+                                                       "Comcast HFC",
+                                                       "Consolidated Legacy",
+                                                       "Cox",
+                                                       "Cox HFC",
+                                                       "Crown Castle",
+                                                       "Everstream",
+                                                       "FiberLight",
+                                                       "FirstLight",
+                                                       "Frontier - EPATH",
+                                                       "Granite Fiber",
+                                                       "Granite Grid",
+                                                       "Granite Promo 1",
+                                                       "Hargray",
+                                                       "Horizon",
+                                                       "IndaTel",
+                                                       "Level 3 (TWT)",
+                                                       "Lightpath",
+                                                       "Logix",
+                                                       "LS Networks",
+                                                       "Mediacom",
+                                                       "MetroNet",
+                                                       "Mid-Atlantic",
+                                                       "Midco",
+                                                       "Midco HFC",
+                                                       "Pilot Fiber",
+                                                       "Segra",
+                                                       "Shaw - EoD",
+                                                       "Shentel",
+                                                       "Sparklight",
+                                                       "Spectrum",
+                                                       "Telus",
+                                                       "Uniti",
+                                                       "Verizon - TLS (API)",
+                                                       "Vyve",
+                                                       "Walmart Access",
+                                                       "Walmart ISP",
+                                                       "Wave",
+                                                       "Windstream - API",
+                                                       "WOW!",
+                                                       "Zayo - API",
+                                                       "Ziply - EPATH"
+                                                       }.Select(v => v.Trim().Replace(" ","").ToLower());
+
+
+            var onNetNoVendors = new HashSet<string> {"123Net",
+                                                      "2pifi",
+                                                      "Accelecom",
+                                                      "Alabama Fiber Network",
+                                                      "Alaska Communications",
+                                                      "Allo",
+                                                      "Allo Communications (DIA)",
+                                                      "Altafiber (DIA)",
+                                                      "Armstrong",
+                                                      "AT&T ADI",
+                                                      "AT&T ADI Promo",
+                                                      "Aurora ",
+                                                      "Beyond Reach",
+                                                      "BlueBird",
+                                                      "Bluepeak",
+                                                      "Breezeline",
+                                                      "Brightspeed",
+                                                      "Celito",
+                                                      "Claro",
+                                                      "Cogent",
+                                                      "Comcast EDI",
+                                                      "Consolidated - DIA",
+                                                      "Conterra",
+                                                      "COX DIA Essentials",
+                                                      "Dobson",
+                                                      "DQE Communications",
+                                                      "Earthlink",
+                                                      "Everfast Fiber",
+                                                      "Frontier",
+                                                      "GCI",
+                                                      "Great Plains",
+                                                      "Hunter Communications",
+                                                      "Level 3 (Legacy)",
+                                                      "Liberty",
+                                                      "McDonough Telco",
+                                                      "Nex-Tech",
+                                                      "Paxio",
+                                                      "PenTel",
+                                                      "Range Telecom",
+                                                      "Ritter",
+                                                      "Salish Networks",
+                                                      "Shaw",
+                                                      "Skywire",
+                                                      "Spectrum FIA",
+                                                      "Summit",
+                                                      "Syringa Networks",
+                                                      "TPx Communications",
+                                                      "Uniti DIA",
+                                                      "Verizon - IDE (API)",
+                                                      "Verizon - IDE Essentials (API)",
+                                                      "Ziply - EIA"
+                                                      }.Select(v => v.Trim().Replace(" ", "").ToLower());
+
+
+            if (onNetYesVendors.Contains(normalizedVendor))
+            {
+                return "Yes";
+            }
+            else if (onNetNoVendors.Contains(normalizedVendor))
+            {
+                return "No";
+            }
+            else
+            {
+                return buildingStatus;
+            }
         }
         #endregion
 
