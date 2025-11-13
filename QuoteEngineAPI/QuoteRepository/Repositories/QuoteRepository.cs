@@ -748,7 +748,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
             );
             p.Add(
                 "@Products",
-                value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteLocationProducts_dev_jb]")
+                value: dataTableProduct.AsTableValuedParameter("[dbo].[QuoteLocationProducts]")
             );
 
             p.Add(
@@ -917,7 +917,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
 
             using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
             var LocationList = await cnn.QueryAsync<LocationDB>(
-                "Quoting.Quote.SaveQuoteRequest_dev_jb",
+                "Quoting.Quote.SaveQuoteRequest",
                 param: p,
                 commandType: CommandType.StoredProcedure,
                 commandTimeout: 600
