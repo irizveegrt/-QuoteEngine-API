@@ -2060,6 +2060,27 @@
             Gets or sets the whether ebonded carrier is enabled/disabled.
             </summary>
         </member>
+        <!-- Badly formed XML comment ignored for member "M:Domain.Model.MobilityShared.GraniteUnmatched.AddRouter(System.String,System.Int32,System.Int32)" -->
+        <member name="M:Domain.Model.MobilityShared.GraniteUnmatched.AddDevice(System.String,System.Int32,System.Int32,System.String,System.Boolean)">
+            <summary>
+            Creates a new PimSearch object for a Granite Unmatched Device.
+            </summary>
+            <param name="term">The contract term for the product.</param>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="pimCallCount">The call count for the PIM search.</param>
+            <param name="productCode">The product code for the device.</param>
+            <param name="isRouter">Wether it is a router, which affects the term we use.</param>
+            <returns>The result contains the PimSearch object for the Granite Unmatched Device.</returns>
+        </member>
+        <member name="M:Domain.Model.MobilityShared.GraniteUnmatched.AddTablet(System.String,System.Int32,System.Int32)">
+            <summary>
+            Creates a new PimSearch object for a Granite Unmatched Tablet.
+            </summary>
+            <param name="term">The contract term for the product.</param>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="pimCallCount">The call count for the PIM search.</param>
+            <returns>The result contains the PimSearch object for the Granite Unmatched Tablet.</returns>
+        </member>
         <member name="T:Domain.Model.PimRequest">
             <summary>
             The PimRequest class is used to create a new instance of a PIM (Product Information Management) search request.

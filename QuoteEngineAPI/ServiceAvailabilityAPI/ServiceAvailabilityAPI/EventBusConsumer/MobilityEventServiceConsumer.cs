@@ -19,6 +19,7 @@ using RestSharp;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using ServiceAvailabilityAPI.Services.PIM;
 using static DomainQE.Models.Shared;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -39,7 +40,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ILogger<MobilityEventServiceConsumer> _logger;
         private readonly ServerConfiguration _config;
         private readonly ISendEndpointProvider _sendEndpointProvider;
-        private readonly PimService _pimService;
+        //private readonly PimService _pimService;
+        private readonly Mobility _pimMobility;
         private readonly CmsService _cmsService;
         private readonly EbondedCarrierService _ebondedCarrierService;
         private readonly EbondedCarrierRepository _ebondedCarrierRepository;
@@ -65,7 +67,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             IOptionsMonitor<ServerConfiguration> config,
             ISendEndpointProvider sendEndpointProvider,
             ILogger<MobilityEventServiceConsumer> logger,
-            PimService pimService,
+            Mobility pimMobility,
             CmsService cmsService,
             EbondedCarrierService ebondedCarrierService,
             EbondedCarrierRepository ebondedCarrierRepository,
@@ -74,7 +76,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         {
             _config = config.CurrentValue;
             _logger = logger;
-            _pimService = pimService;
+            _pimMobility = pimMobility;
             _cmsService = cmsService;
             _ebondedCarrierService = ebondedCarrierService;
             _ebondedCarrierRepository = ebondedCarrierRepository;
@@ -160,7 +162,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     if (isGraniteUnmatched)
                     {
-                        _pimResponse = await _pimService.QueryPIMApiForMobility_GraniteUnmatched(
+                        _pimResponse = await _pimMobility.QueryPIMApiForMobility_GraniteUnmatched(
                             context.Message.QuoteRequestLocationProductId,
                             context.Message.Product
                         );
@@ -177,7 +179,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         || StringHelper.CompareString(context.Message.Product.ProductDesc, "NONE", StringHelper.ComparisonType.Equals)
                     )
                     {
-                        _pimResponse = await _pimService.QueryPIMApiForMobility(
+                        _pimResponse = await _pimMobility.QueryPIMApiForMobility(
                             context.Message.QuoteBusinessUnit,
                             context.Message.QuoteRequestLocationProductId,
                             context.Message.Product,
@@ -191,7 +193,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         )
                     )
                     {
-                        _pimResponse = await _pimService.QueryPIMApiForMobility_Accessory(
+                        _pimResponse = await _pimMobility.QueryPIMApiForMobility_SimOnly(
                             context.Message.QuoteRequestLocationProductId,
                             context.Message.Product
                         );

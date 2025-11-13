@@ -121,5 +121,64 @@ namespace DomainQE.Models
             /// </summary>
             OneIntake,
         }
+
+        static public class MobilityAccessoryParser
+        {
+            public static string Serialize(List<MobilityAccessory> mobilityAsseccories)
+            {
+                string result = string.Empty;
+
+                foreach (var asseccory in mobilityAsseccories)
+                {
+                    if (!string.IsNullOrEmpty(asseccory?.quoteOptionId) && !string.IsNullOrEmpty(asseccory?.productCode) && !string.IsNullOrEmpty(asseccory?.productGroup))
+                    {
+                        string newAsseccory = $"{asseccory.productCode};{asseccory.productGroup}||{asseccory.quoteOptionId}";
+
+                        result += $"{(result.Length > 0 ? "," : null)}{newAsseccory}";
+                    }
+                }
+
+                return result;
+            }
+
+            public static List<MobilityAccessory> Deserialize(string stringAsseccories)
+            {
+                List<MobilityAccessory> result = new List<MobilityAccessory>();
+
+                var asseccorySplit = stringAsseccories != null ? stringAsseccories.Split(",", StringSplitOptions.TrimEntries) : null;
+
+                if (asseccorySplit != null && asseccorySplit.Length > 0)
+                {
+                    //[0]box;purchased||12345
+                    //[1]=antenna;financed||987
+                    foreach (var item in asseccorySplit)
+                    {
+                        if (!string.IsNullOrEmpty(item))
+                        {
+                            //item=box;purchased||12345
+                            var pipeSplit = item.Split("||");
+                            if (pipeSplit != null && pipeSplit.Length == 2)
+                            {
+                                var semicolonSplit = pipeSplit[0].Split(";");
+                                var id = pipeSplit[1];
+
+                                if (semicolonSplit != null && semicolonSplit.Length == 2)
+                                {
+                                    if (!string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(semicolonSplit[0]) && !string.IsNullOrEmpty(semicolonSplit[1]))
+                                        result.Add(new MobilityAccessory()
+                                        {
+                                            quoteOptionId = id,
+                                            productCode = semicolonSplit[0],
+                                            productGroup = semicolonSplit[1]
+                                        });
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return result;
+            }
+        }
     }
 }
