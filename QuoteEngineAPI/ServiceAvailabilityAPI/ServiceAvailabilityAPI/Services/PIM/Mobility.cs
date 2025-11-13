@@ -1,4 +1,5 @@
 ﻿using Domain.Model;
+using Domain.Model.MobilityShared;
 using DomainQE.Models;
 using Elastic.Apm.Api;
 using Microsoft.Extensions.Logging;
@@ -2092,93 +2093,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
             return _pimResponse;
         }
 
-        /// <summary>
-        /// Creates a new PimSearch object for a Granite Unmatched Router.
-        /// </summary>
-        /// <param name="term">The contract term for the product.</param>
-        /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-        /// <param name="pimCallCount">The call count for the PIM search.</param>
-        /// <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Router.</returns>
-        protected PimSearch GraniteUnmatchedAddRouter(
-            string term,
-            int quoteRequestLocationProductId,
-            int pimCallCount
-        )
-        {
-            return new PimSearch()
-            {
-                CallerQueryId = string.Format(
-                    "{0}-{1}",
-                    quoteRequestLocationProductId.ToString(),
-                    (pimCallCount)
-                ), //e.g xxxxx-000
-                ProductFamily = "Wireless Mobility",
-                VendorName = "Granite",
-                ContractTerm = term,
-                ProductCodeDesc = "Granite Unmatched Router",
-            };
-        }
-
-        /// <summary>
-        /// Creates a new PimSearch object for a Granite Unmatched Tablet.
-        /// </summary>
-        /// <param name="term">The contract term for the product.</param>
-        /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-        /// <param name="pimCallCount">The call count for the PIM search.</param>
-        /// <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Tablet.</returns>
-        protected PimSearch GraniteUnmatchedAddTablet(
-            string term,
-            int quoteRequestLocationProductId,
-            int pimCallCount
-        )
-        {
-            return new PimSearch()
-            {
-                CallerQueryId = string.Format(
-                    "{0}-{1}",
-                    quoteRequestLocationProductId.ToString(),
-                    (pimCallCount)
-                ), //e.g xxxxx-000
-                ProductFamily = "Wireless Mobility",
-                VendorName = "Granite",
-                ContractTerm = term,
-                ProductCodeDesc = "Granite Unmatched Tablet",
-            };
-        }
-
-        /// <summary>
-        /// Creates a new PimSearch object for a Granite Unmatched Device.
-        /// </summary>
-        /// <param name="term">The contract term for the product.</param>
-        /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-        /// <param name="pimCallCount">The call count for the PIM search.</param>
-        /// <param name="productCode">The product code for the device.</param>
-        /// <param name="isRouter">Wether it is a router, which affects the term we use.</param>
-        /// <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Device.</returns>
-        protected PimSearch GraniteUnmatchedAddDevice(
-            string term,
-            int quoteRequestLocationProductId,
-            int pimCallCount,
-            string productCode,
-            bool isRouter
-        )
-        {
-            return new PimSearch()
-            {
-                CallerQueryId = string.Format(
-                    "{0}-{1}",
-                    quoteRequestLocationProductId.ToString(),
-                    (pimCallCount)
-                ), //e.g xxxxx-000
-                ProductFamily = "Wireless Mobility",
-                ProductType = "Equipment",
-                ProductCode = productCode, //product.MobilityDevice,
-                ContractTerm =
-                    term.Equals("MTM", StringComparison.InvariantCultureIgnoreCase) && isRouter
-                        ? "1 YR"
-                        : term, // US# 95031
-            };
-        }
+        
 
         /// <summary>
         /// Queries the PIM API for a mobility plan based on the specified location and product details. This method performs several operations like standardizing product descriptions,
@@ -2280,7 +2195,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         )
                     )
                     {
-                        var graniteRouter = GraniteUnmatchedAddRouter(
+                        var graniteRouter = GraniteUnmatched.AddRouter(
                             _term,
                             product.QuoteRequestLocationProductId,
                             ++countPimCall
@@ -2298,7 +2213,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         )
                     )
                     {
-                        var graniteTablet = GraniteUnmatchedAddTablet(
+                        var graniteTablet = GraniteUnmatched.AddTablet(
                             _term,
                             product.QuoteRequestLocationProductId,
                             ++countPimCall
@@ -2317,7 +2232,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                     )
                 )
                 {
-                    var graniteRouter = GraniteUnmatchedAddRouter(
+                    var graniteRouter = GraniteUnmatched.AddRouter(
                         _term,
                         product.QuoteRequestLocationProductId,
                         ++countPimCall
@@ -2328,7 +2243,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         _pimSearchList.Add(graniteRouter);
                     }
 
-                    var graniteDevice = GraniteUnmatchedAddDevice(
+                    var graniteDevice = GraniteUnmatched.AddDevice(
                         _term,
                         product.QuoteRequestLocationProductId,
                         ++countPimCall,
@@ -2351,7 +2266,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                     )
                 )
                 {
-                    var graniteTablet = GraniteUnmatchedAddTablet(
+                    var graniteTablet = GraniteUnmatched.AddTablet(
                         _term,
                         product.QuoteRequestLocationProductId,
                         ++countPimCall
@@ -2362,7 +2277,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         _pimSearchList.Add(graniteTablet);
                     }
 
-                    var graniteDevice = GraniteUnmatchedAddDevice(
+                    var graniteDevice = GraniteUnmatched.AddDevice(
                         _term,
                         product.QuoteRequestLocationProductId,
                         ++countPimCall,

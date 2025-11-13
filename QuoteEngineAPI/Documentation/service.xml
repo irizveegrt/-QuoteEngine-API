@@ -28902,26 +28902,6 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered while processing the PIM products.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified error occurs while processing the PIM products.</exception>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GraniteUnmatchedAddRouter(System.String,System.Int32,System.Int32)">
-            <summary>
-            Creates a new PimSearch object for a Granite Unmatched Router.
-            </summary>
-            <param name="term">The contract term for the product.</param>
-            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-            <param name="pimCallCount">The call count for the PIM search.</param>
-            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Router.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GraniteUnmatchedAddDevice(System.String,System.Int32,System.Int32,System.String,System.Boolean)">
-            <summary>
-            Creates a new PimSearch object for a Granite Unmatched Device.
-            </summary>
-            <param name="term">The contract term for the product.</param>
-            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-            <param name="pimCallCount">The call count for the PIM search.</param>
-            <param name="productCode">The product code for the device.</param>
-            <param name="isRouter">Wether it is a router, which affects the term we use.</param>
-            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Device.</returns>
-        </member>
         <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB(System.String,System.String,System.Int32,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},DomainQE.Models.Shared.QuoteType,System.String,Domain.Model.BBPimDetails)">
             <summary>
             Queries the PIM API for broadband information based on the provided IBBRequest and quoteRequestLocationProductId.
@@ -29616,35 +29596,6 @@
             8. Saves the response to the database and updates the quote detail status accordingly.
             9. Handles any exceptions that may occur during the process.
             </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.GraniteUnmatchedAddRouter(System.String,System.Int32,System.Int32)">
-            <summary>
-            Creates a new PimSearch object for a Granite Unmatched Router.
-            </summary>
-            <param name="term">The contract term for the product.</param>
-            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-            <param name="pimCallCount">The call count for the PIM search.</param>
-            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Router.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.GraniteUnmatchedAddTablet(System.String,System.Int32,System.Int32)">
-            <summary>
-            Creates a new PimSearch object for a Granite Unmatched Tablet.
-            </summary>
-            <param name="term">The contract term for the product.</param>
-            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-            <param name="pimCallCount">The call count for the PIM search.</param>
-            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Tablet.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.GraniteUnmatchedAddDevice(System.String,System.Int32,System.Int32,System.String,System.Boolean)">
-            <summary>
-            Creates a new PimSearch object for a Granite Unmatched Device.
-            </summary>
-            <param name="term">The contract term for the product.</param>
-            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-            <param name="pimCallCount">The call count for the PIM search.</param>
-            <param name="productCode">The product code for the device.</param>
-            <param name="isRouter">Wether it is a router, which affects the term we use.</param>
-            <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Device.</returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.QueryPIMApiForMobility_GraniteUnmatched(System.Int32,DomainQE.Models.Product_DB)">
             <summary>

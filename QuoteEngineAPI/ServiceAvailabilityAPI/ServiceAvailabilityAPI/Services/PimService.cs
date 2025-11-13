@@ -1,5 +1,6 @@
 using Domain.Configuration;
 using Domain.Model;
+using Domain.Model.MobilityShared;
 using Domain.Repositories;
 using DomainQE.Models;
 using Elastic.Apm.Api;
@@ -2250,68 +2251,6 @@ namespace ServiceAvailabilityAPI.Services
         #endregion
 
         #region Broadband
-
-        /// <summary>
-        /// Creates a new PimSearch object for a Granite Unmatched Router.
-        /// </summary>
-        /// <param name="term">The contract term for the product.</param>
-        /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-        /// <param name="pimCallCount">The call count for the PIM search.</param>
-        /// <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Router.</returns>
-        protected PimSearch GraniteUnmatchedAddRouter(
-            string term,
-            int quoteRequestLocationProductId,
-            int pimCallCount
-        )
-        {
-            return new PimSearch()
-            {
-                CallerQueryId = string.Format(
-                    "{0}-{1}",
-                    quoteRequestLocationProductId.ToString(),
-                    (pimCallCount)
-                ), //e.g xxxxx-000
-                ProductFamily = "Wireless Mobility",
-                VendorName = "Granite",
-                ContractTerm = term,
-                ProductCodeDesc = "Granite Unmatched Router",
-            };
-        }
-
-        /// <summary>
-        /// Creates a new PimSearch object for a Granite Unmatched Device.
-        /// </summary>
-        /// <param name="term">The contract term for the product.</param>
-        /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-        /// <param name="pimCallCount">The call count for the PIM search.</param>
-        /// <param name="productCode">The product code for the device.</param>
-        /// <param name="isRouter">Wether it is a router, which affects the term we use.</param>
-        /// <returns>A task that represents the asynchronous operation. The task result contains the PimSearch object for the Granite Unmatched Device.</returns>
-        protected PimSearch GraniteUnmatchedAddDevice(
-            string term,
-            int quoteRequestLocationProductId,
-            int pimCallCount,
-            string productCode,
-            bool isRouter
-        )
-        {
-            return new PimSearch()
-            {
-                CallerQueryId = string.Format(
-                    "{0}-{1}",
-                    quoteRequestLocationProductId.ToString(),
-                    (pimCallCount)
-                ), //e.g xxxxx-000
-                ProductFamily = "Wireless Mobility",
-                ProductType = "Equipment",
-                ProductCode = productCode, //product.MobilityDevice,
-                ContractTerm =
-                    term.Equals("MTM", StringComparison.InvariantCultureIgnoreCase) && isRouter
-                        ? "1 YR"
-                        : term, // US# 95031
-            };
-        }
-
         /// <summary>
         /// Queries the PIM API for broadband information based on the provided IBBRequest and quoteRequestLocationProductId.
         /// </summary>
@@ -2476,19 +2415,19 @@ namespace ServiceAvailabilityAPI.Services
                 {
                     List<PimSearch> graniteUnmatchedSearch = new List<PimSearch>();
 
-                    var graniteUnmatchedRouterSearch = GraniteUnmatchedAddRouter(
+                    var graniteUnmatchedRouterSearch = GraniteUnmatched.AddRouter(
                         "3 YR",
                         quoteRequestLocationProductId,
                         1
                     );
-                    var cradlePointDevice = GraniteUnmatchedAddDevice(
+                    var cradlePointDevice = GraniteUnmatched.AddDevice(
                         "3 YR",
                         quoteRequestLocationProductId,
                         2,
                         "BE03-1850-5GC-GN",
                         true
                     );
-                    var inHandDevice = GraniteUnmatchedAddDevice(
+                    var inHandDevice = GraniteUnmatched.AddDevice(
                         "3 YR",
                         quoteRequestLocationProductId,
                         3,

@@ -1944,7 +1944,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
 
             using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
             var results = await cnn.QueryAsync<dynamic>(
-                "Quoting.Quote.GetLocationProductsByLocation_dev_jb",
+                "Quoting.Quote.GetLocationProductsByLocation",
                 param: p,
                 commandType: CommandType.StoredProcedure,
                 commandTimeout: 600
