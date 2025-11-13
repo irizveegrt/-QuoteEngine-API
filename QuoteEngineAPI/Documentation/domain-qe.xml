@@ -655,6 +655,11 @@
             The mobility option services.
             </value>
         </member>
+        <member name="P:DomainQE.Models.MobilityProduct.MobilityAccessories">
+            <summary>
+            The list of requested Mobility Accessories
+            </summary>
+        </member>
         <member name="T:DomainQE.Models.MobilityOptionService">
             <summary>
             The MobilityOptionService class is a model class that represents a mobility option service with its quote option ID and service description.
@@ -678,6 +683,29 @@
             <value>
             A string representing the service description.
             </value>
+        </member>
+        <member name="T:DomainQE.Models.MobilityAccessory">
+            <summary>
+            Additional Mobility Accessories like Otter Boxes and additional Antennas etc.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.MobilityAccessory.quoteOptionId">
+            <summary>
+            Gets or sets the quote option ID of the mobility accessory.
+            </summary>
+            <value>
+            A string representing the quote option ID.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.MobilityAccessory.productCode">
+            <summary>
+            The Product Code or Part #
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.MobilityAccessory.productGroup">
+            <summary>
+            Wether it is Purchased or Financed
+            </summary>
         </member>
         <member name="T:DomainQE.Models.QuoteRequestResult">
             <summary>

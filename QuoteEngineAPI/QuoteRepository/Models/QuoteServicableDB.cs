@@ -329,6 +329,8 @@ namespace DomainQE.Models
         /// </summary>
         public string OptionalServices { get; set; }
 
+        public string MobilityAccessories { get; set; }
+
         /// <summary>
         /// Gets or sets the service level tier for the product.
         /// </summary>

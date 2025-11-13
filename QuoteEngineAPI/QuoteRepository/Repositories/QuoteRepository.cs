@@ -1174,6 +1174,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                 new SqlMetaData("MobilityPlan2", SqlDbType.VarChar, 255), // 43
                 new SqlMetaData("ConversionType", SqlDbType.VarChar, 255), // 44
                 new SqlMetaData("OptionalServices", SqlDbType.VarChar, 500), // 45
+                new SqlMetaData("MobilityAccessories", SqlDbType.VarChar, 500), // 46
             };
 
             foreach (var location in req.quoteLocationProducts)
@@ -1477,6 +1478,11 @@ where qr.QuoteRequestID = @QuoteRequestID"
                             strOptionalServices = string.Join(",", optionsAndID);
 
                             recordP.SetValue(45, strOptionalServices);
+                        }
+
+                        if (product.MobilityProduct.MobilityAccessories != null)
+                        {
+                            recordP.SetValue(46, Shared.MobilityAccessoryParser.Serialize(product.MobilityProduct.MobilityAccessories));
                         }
                     }
 
@@ -2028,10 +2034,11 @@ where qr.QuoteRequestID = @QuoteRequestID"
                             MobilitySecondaryDataPlanProductCodeDesc = item.MobilitySecondaryDataPlanProductCodeDesc,
                             MobilitySecondaryDataPlanAlias = item.MobilitySecondaryDataPlanAlias,
                             MobilitySecondaryProductDesc = item.MobilitySecondaryProductDesc,
-                            SecondarySIMCarrierName = item.SecondarySIMCarrierName,
+                            SecondarySIMCarrierName = item.SecondarySimCarrierName,
                             MobilityPlan2 = item.SecondarySIM,
                             ConversionType = item.ConversionType,
                             OptionalServices = item.OptionalServices,
+                            MobilityAccessories = item.MobilityAccessories,
                             GlobalZone = item.zone ?? "",
                         },
                     };
