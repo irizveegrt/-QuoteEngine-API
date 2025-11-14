@@ -12,8 +12,8 @@ using ServiceAvailabilityAPI.NAPService;
 using ServiceAvailabilityAPI.Handlers;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
-using ServiceAvailabilityAPI.Services;
 using System.Collections.Generic;
+using ServiceAvailabilityAPI.Services.PIM;
 #endregion
 
 namespace ServiceAvailabilityAPI.Controllers

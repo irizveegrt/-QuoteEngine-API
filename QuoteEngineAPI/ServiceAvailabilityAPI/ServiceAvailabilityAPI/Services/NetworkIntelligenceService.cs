@@ -22,6 +22,7 @@ using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using ServiceAvailabilityAPI.Services.PIM;
 using StackExchange.Redis;
 using static Domain.Model.RedisEnums;
 using static DomainQE.Models.Shared;
