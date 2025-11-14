@@ -23,6 +23,7 @@ using RestSharp.Authenticators;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using ServiceAvailabilityAPI.Services.PIM;
 using StackExchange.Redis;
 using static NetworkIntelligence.Services.NetworkIntelligenceService;
 

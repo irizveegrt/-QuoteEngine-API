@@ -21,6 +21,7 @@ using RestSharp;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using ServiceAvailabilityAPI.Services.PIM;
 using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer

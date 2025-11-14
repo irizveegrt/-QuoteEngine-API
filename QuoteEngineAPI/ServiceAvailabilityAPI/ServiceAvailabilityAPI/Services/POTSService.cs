@@ -17,6 +17,7 @@ using QE.Business.Entities;
 using RestSharp;
 using RestSharp.Authenticators;
 using ServiceAvailabilityAPI.Repositories;
+using ServiceAvailabilityAPI.Services.PIM;
 
 namespace ServiceAvailabilityAPI.Services
 {

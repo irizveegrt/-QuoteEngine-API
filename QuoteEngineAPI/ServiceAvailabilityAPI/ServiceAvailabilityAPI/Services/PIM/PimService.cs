@@ -16,7 +16,6 @@ using RestSharp;
 using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
-using ServiceAvailabilityAPI.Services.PIM;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -28,7 +27,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using static DomainQE.Models.Shared;
 
-namespace ServiceAvailabilityAPI.Services
+namespace ServiceAvailabilityAPI.Services.PIM
 {
     /// <summary>
     /// The PimService class provides methods to query the PIM (Product Information Management) API for various product types and process the responses.
@@ -120,7 +119,7 @@ namespace ServiceAvailabilityAPI.Services
             {
                 // For 1250 MBPS or 1.25 GBPS = 1310720 KBPS
                 strSpeedInMbps = (
-                    (Convert.ToDecimal(strSpeedInMbps) / 1000) * 1024 * 1024
+                    Convert.ToDecimal(strSpeedInMbps) / 1000 * 1024 * 1024
                 ).ToString();
             }
             else
@@ -400,10 +399,10 @@ namespace ServiceAvailabilityAPI.Services
                             StringHelper.ComparisonType.Equals
                         )
                         ||
-                        (
+                        
                             StringHelper.CompareString(z.productDetail1, "SERVICE ACTIVATION", StringHelper.ComparisonType.Equals)
                             && StringHelper.CompareString(z.CostCode, "WALMART DIA", StringHelper.ComparisonType.Equals)
-                        )
+                        
                     );
                     // If no Tenant Access on Request - Remove all Tenant Access
                     if (
@@ -785,13 +784,13 @@ namespace ServiceAvailabilityAPI.Services
                         string[] _optionalServicesArray = !string.IsNullOrEmpty(
                             _firstItem.ProductDesc
                         )
-                            ? (
+                            ? 
                                 (string[])
                                     ((dynamic)_firstItem)
                                         .ProductDesc.ToString()
                                         .Split(",", StringSplitOptions.TrimEntries)
-                            )
-                            : System.Array.Empty<string>();
+                            
+                            : Array.Empty<string>();
 
                         var productDescArray =
                             _optionalServicesArray.Length > 0
@@ -809,11 +808,11 @@ namespace ServiceAvailabilityAPI.Services
 
                         //US # 123242 - MNS Standalone - MNS Enhanced (edgeboot) - return port rate if >2 other wise zero out charges
                         var ipQuantity =
-                            (
+                            
                                 productDescArray.Count > 1
                                 && int.TryParse(productDescArray[1], out var temp)
                                 && temp >= 0
-                            )
+                            
                                 ? temp
                                 : 0;
                         isRequiredIpQuantity = !(ipQuantity > 2);
@@ -1017,11 +1016,11 @@ namespace ServiceAvailabilityAPI.Services
 
                             if (
                                 isEdgebootRecord
-                                || (
+                                || 
                                     isEdgebootPortRecord
                                     && isManagedNetworkService
                                     && isRequiredIpQuantity
-                                )
+                                
                             )
                             {
                                 if (HelperClass.NotNull(item.price) && item.price.Value > 0)
@@ -1112,7 +1111,7 @@ namespace ServiceAvailabilityAPI.Services
                 if (!IsCallFromController)
                     await _quoteRepository.UpdateQuoteDetailStatus(
                         quoteRequestLocationProductId,
-                        String.IsNullOrEmpty(status) || status == "error"
+                        string.IsNullOrEmpty(status) || status == "error"
                             ? QuoteDetailStatus.ErrorPIM.ToString()
                             : QuoteDetailStatus.CompletedPIM.ToString()
                     );
@@ -1149,7 +1148,7 @@ namespace ServiceAvailabilityAPI.Services
                 .Select(x =>
                     (
                         ProviderName: CheckIfWalmartTenantAccess(x.ProviderName, x.GraniteVendor),
-                        GraniteAccessType: (string)x.GraniteAccessType
+                        x.GraniteAccessType
                     )
                 )
                 .Distinct()
@@ -1362,7 +1361,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countMrc)
+                                ++countMrc
                             ),
                             ProductFamily = "ACCESS",
                             ProductType = "SERVICE",
@@ -1389,7 +1388,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countMrc)
+                                    ++countMrc
                                 ),
                                 ProductFamily = "ACCESS",
                                 ProductType = "FEATURE",
@@ -1411,7 +1410,7 @@ namespace ServiceAvailabilityAPI.Services
                         //Filter IP Block Cost
                         var IpQty = listPimSearch
                             .Where(s => s.IpQuantity > 0)
-                            .FirstOrDefault<PimSearch>()
+                            .FirstOrDefault()
                             .IpQuantity;
                         selGraniteCost = graniteDefaultRateAndCost
                             .Where(r =>
@@ -1434,7 +1433,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countMrc)
+                                    ++countMrc
                                 ),
                                 ProductFamily = "ACCESS",
                                 ProductType = "EQUIPMENT",
@@ -1451,7 +1450,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countMrc)
+                                    ++countMrc
                                 ),
                                 ProductFamily = "ACCESS",
                                 ProductType = "EQUIPMENT",
@@ -1471,7 +1470,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countMrc)
+                                    ++countMrc
                                 ),
                                 ProductFamily = "ACCESS",
                                 ProductType = "EQUIPMENT",
@@ -1509,7 +1508,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countMrc)
+                                ++countMrc
                             ),
                             ProductFamily = "Access",
                             AccessType = "ACCESS REMEDIATION",
@@ -1547,7 +1546,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}-MNS-Install",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countMrc)
+                                ++countMrc
                             ),
                             ProductFamily = "ACCESS",
                             ProductType = "SERVICE",
@@ -1562,13 +1561,13 @@ namespace ServiceAvailabilityAPI.Services
 
                 #region EdgeBoot Bundle : DIA ReadFlag = true. Add By Default - MNS Edgeboot
                 string[] optionalServicesArray = !string.IsNullOrEmpty(item.ProductDesc)
-                    ? (
+                    ? 
                         (string[])
                             ((dynamic)item)
                                 .ProductDesc.ToString()
                                 .Split(",", StringSplitOptions.TrimEntries)
-                    )
-                    : System.Array.Empty<string>();
+                    
+                    : Array.Empty<string>();
                 if (
                     item.AmountType == "MRC"
                     && item.ReadFlag == "t"
@@ -1583,7 +1582,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countMrc)
+                                ++countMrc
                             ),
                             ProductFamily = "ACCESS",
                             ProductType = "Professional Service",
@@ -1603,7 +1602,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countMrc)
+                                ++countMrc
                             ),
                             ProductFamily = "ACCESS",
                             ProductType = "EQUIPMENT",
@@ -1622,7 +1621,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countMrc)
+                                ++countMrc
                             ),
                             ProductFamily = "Access",
                             ProductType = "Professional Service",
@@ -1644,7 +1643,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countMrc)
+                                    ++countMrc
                                 ),
                                 ProductFamily = "ACCESS",
                                 ProductType = "EQUIPMENT",
@@ -1723,7 +1722,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countMrc)
+                                    ++countMrc
                                 ),
                                 ProductFamily = "ACCESS",
                                 ProductType = "SERVICE",
@@ -1745,7 +1744,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countMrc)
+                                    ++countMrc
                                 ),
                                 ProductFamily = "ACCESS",
                                 ProductType = "FEATURE",
@@ -1774,7 +1773,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countMrc)
+                                    ++countMrc
                                 ),
                                 ProductFamily = "ACCESS",
                                 ProductType = "EQUIPMENT",
@@ -1851,7 +1850,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countMrc)
+                                    ++countMrc
                                 ),
                                 ProductFamily = "ACCESS",
                                 ProductType = "SERVICE",
@@ -1873,7 +1872,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countMrc)
+                                    ++countMrc
                                 ),
                                 ProductFamily = "ACCESS",
                                 ProductType = "FEATURE",
@@ -1980,8 +1979,8 @@ namespace ServiceAvailabilityAPI.Services
                             "wholesale",
                             StringComparison.InvariantCultureIgnoreCase
                         )
-                        && ((pp.whsl_utilities_id ?? 0) == 0)
-                        && ((pp.price_wholesale ?? 0) == 0)
+                        && (pp.whsl_utilities_id ?? 0) == 0
+                        && (pp.price_wholesale ?? 0) == 0
                         && pp.hasErrors == false
                     )
                     {
@@ -2218,7 +2217,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     record.SetValue(
                         record.GetOrdinal("mcu_utilities_id"),
-                        (
+                        
                             quoteBusinessUnit.Equals(
                                 "wholesale",
                                 StringComparison.InvariantCultureIgnoreCase
@@ -2226,7 +2225,7 @@ namespace ServiceAvailabilityAPI.Services
                                 ? pp.whsl_utilities_id
                             : pp.std_utilities_id == null ? null
                             : pp.std_utilities_id
-                        )
+                        
                     );
 
                     dataTable.Add(record);
@@ -2600,7 +2599,7 @@ namespace ServiceAvailabilityAPI.Services
                             quoteRequestLocationProductId,
                             QuoteDetailStatus.CompletedPIM.ToString()
                         );
-                        if (quoteType != QuoteType.Epik && Shared.IsA3OrDev(companyId))
+                        if (quoteType != QuoteType.Epik && IsA3OrDev(companyId))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(
                                 quoteRequestLocationProductId,
@@ -2665,7 +2664,7 @@ namespace ServiceAvailabilityAPI.Services
                     : string.Concat(item.Term.Trim(), " YR");
                 string[] optionalServicesArray = !string.IsNullOrEmpty(item.ProductDesc)
                     ? item.ProductDesc.ToString().Split(",", StringSplitOptions.TrimEntries)
-                    : System.Array.Empty<string>();
+                    : Array.Empty<string>();
 
                 string[] grtVendors = item.GraniteVendor.Split('/'); // Implemented for carrier like Alice- that has Granite Mapping vendors as Altice - Suddenlink/ Altice - Cablevision
 
@@ -2835,7 +2834,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "BROADBAND", //item.ProductFamily.ToUpper(),
                             ProductType = "SERVICE",
@@ -2877,7 +2876,7 @@ namespace ServiceAvailabilityAPI.Services
                                     CallerQueryId = string.Format(
                                         "{0}-{1}",
                                         item.PartnerResponseLocationProductID.ToString(),
-                                        (++countPimCall)
+                                        ++countPimCall
                                     ),
                                     ProductFamily = "BROADBAND", //item.ProductFamily,
                                     ProductType = "FEATURE",
@@ -2900,7 +2899,7 @@ namespace ServiceAvailabilityAPI.Services
                                     CallerQueryId = string.Format(
                                         "{0}-{1}",
                                         item.PartnerResponseLocationProductID.ToString(),
-                                        (++countPimCall)
+                                        ++countPimCall
                                     ),
                                     ProductFamily = "BROADBAND", //item.ProductFamily,
                                     ProductType = "FEATURE",
@@ -2927,7 +2926,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "BROADBAND", //item.ProductFamily,
                             ProductType = "SERVICE",
@@ -2949,7 +2948,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "BROADBAND", //item.ProductFamily,
                             ProductType = "EQUIPMENT",
@@ -3004,7 +3003,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "Access",
                                 AccessType = "ACCESS REMEDIATION",
@@ -3033,7 +3032,7 @@ namespace ServiceAvailabilityAPI.Services
                                     CallerQueryId = string.Format(
                                         "{0}-{1}-MNS-Install",
                                         item.PartnerResponseLocationProductID.ToString(),
-                                        (++countPimCall)
+                                        ++countPimCall
                                     ),
                                     ProductFamily = "ACCESS",
                                     ProductType = "SERVICE",
@@ -3058,7 +3057,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "ACCESS",
                                 ProductType = "Professional Service",
@@ -3079,7 +3078,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "ACCESS",
                                 ProductType = "EQUIPMENT",
@@ -3099,7 +3098,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "Access",
                                 ProductType = "Professional Service",
@@ -3122,7 +3121,7 @@ namespace ServiceAvailabilityAPI.Services
                                     CallerQueryId = string.Format(
                                         "{0}-{1}",
                                         item.PartnerResponseLocationProductID.ToString(),
-                                        (++countPimCall)
+                                        ++countPimCall
                                     ),
                                     ProductFamily = "ACCESS",
                                     ProductType = "EQUIPMENT",
@@ -3181,7 +3180,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format(
                             "{0}-{1}",
                             item.PartnerResponseLocationProductID.ToString(),
-                            (++countPimCall)
+                            ++countPimCall
                         ),
                         ProductFamily = "BROADBAND",
                         ProductType = "SERVICE",
@@ -3210,7 +3209,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "BROADBAND", //item.ProductFamily,
                             ProductType = "FEATURE",
@@ -3236,7 +3235,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format(
                             "{0}-{1}",
                             item.PartnerResponseLocationProductID.ToString(),
-                            (++countPimCall)
+                            ++countPimCall
                         ),
                         ProductFamily = "BROADBAND", //item.ProductFamily,
                         ProductType = "SERVICE",
@@ -3258,7 +3257,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format(
                             "{0}-{1}",
                             item.PartnerResponseLocationProductID.ToString(),
-                            (++countPimCall)
+                            ++countPimCall
                         ),
                         ProductFamily = "BROADBAND", //item.ProductFamily,
                         ProductType = "EQUIPMENT",
@@ -3300,7 +3299,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "Access",
                             AccessType = "ACCESS REMEDIATION",
@@ -3329,7 +3328,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}-MNS-Install",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "ACCESS",
                                 ProductType = "SERVICE",
@@ -3354,7 +3353,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "ACCESS",
                             ProductType = "Professional Service",
@@ -3375,7 +3374,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "ACCESS",
                             ProductType = "EQUIPMENT",
@@ -3395,7 +3394,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "Access", // Bug 74466 "BROADBAND",
                             ProductType = "Professional Service",
@@ -3418,7 +3417,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "ACCESS",
                                 ProductType = "EQUIPMENT",
@@ -3601,7 +3600,7 @@ namespace ServiceAvailabilityAPI.Services
                                     !string.IsNullOrEmpty(r.productType)
                                     && r.productType.ToUpper() == "SERVICE"
                                     && (
-                                        (
+                                        
                                             StringHelper.CompareString(
                                                 r.productAlias,
                                                 "Tenant Broadband Access",
@@ -3612,8 +3611,8 @@ namespace ServiceAvailabilityAPI.Services
                                                 "MONTHLY SERVICE",
                                                 StringHelper.ComparisonType.Equals
                                             )
-                                        )
-                                        || (
+                                        
+                                        || 
                                             !StringHelper.CompareString(
                                                 r.productAlias,
                                                 "Tenant Broadband Access",
@@ -3624,7 +3623,7 @@ namespace ServiceAvailabilityAPI.Services
                                                 "MONTHLY SERVICE",
                                                 StringHelper.ComparisonType.Equals
                                             )
-                                        )
+                                        
                                     )
                                     && r.downloadSpeedInKbps == A3DownloadSpeedInKbps
                                     && r.uploadSpeedInKbps == A3UploadSpeedInKbps
@@ -3639,7 +3638,7 @@ namespace ServiceAvailabilityAPI.Services
                                     !string.IsNullOrEmpty(r.productType)
                                     && r.productType.ToUpper() == "SERVICE"
                                     && (
-                                        (
+                                        
                                             StringHelper.CompareString(
                                                 r.productAlias,
                                                 "Tenant Broadband Access",
@@ -3650,8 +3649,8 @@ namespace ServiceAvailabilityAPI.Services
                                                 "MONTHLY SERVICE",
                                                 StringHelper.ComparisonType.Equals
                                             )
-                                        )
-                                        || (
+                                        
+                                        || 
                                             !StringHelper.CompareString(
                                                 r.productAlias,
                                                 "Tenant Broadband Access",
@@ -3662,7 +3661,7 @@ namespace ServiceAvailabilityAPI.Services
                                                 "MONTHLY SERVICE",
                                                 StringHelper.ComparisonType.Equals
                                             )
-                                        )
+                                        
                                     )
                                     && r.downloadSpeedInKbps == A3DownloadSpeedInKbps
                                     && r.hasErrors == false
@@ -3680,7 +3679,7 @@ namespace ServiceAvailabilityAPI.Services
                                 !string.IsNullOrEmpty(x.productType)
                                 && x.productType.ToUpper() == "SERVICE"
                                 && (
-                                    (
+                                    
                                         StringHelper.CompareString(
                                             x.productAlias,
                                             "Tenant Broadband Access",
@@ -3691,8 +3690,8 @@ namespace ServiceAvailabilityAPI.Services
                                             "MONTHLY SERVICE",
                                             StringHelper.ComparisonType.Equals
                                         )
-                                    )
-                                    || (
+                                    
+                                    || 
                                         !StringHelper.CompareString(
                                             x.productAlias,
                                             "Tenant Broadband Access",
@@ -3703,7 +3702,7 @@ namespace ServiceAvailabilityAPI.Services
                                             "MONTHLY SERVICE",
                                             StringHelper.ComparisonType.Equals
                                         )
-                                    )
+                                    
                                 )
                                 && (
                                     x.pricingId != _recordFilteredBySpeed.pricingId
@@ -3719,7 +3718,7 @@ namespace ServiceAvailabilityAPI.Services
                                     !string.IsNullOrEmpty(x.productType)
                                     && x.productType.ToUpper() == "SERVICE"
                                     && (
-                                        (
+                                        
                                             StringHelper.CompareString(
                                                 x.productAlias,
                                                 "Tenant Broadband Access",
@@ -3730,8 +3729,8 @@ namespace ServiceAvailabilityAPI.Services
                                                 "MONTHLY SERVICE",
                                                 StringHelper.ComparisonType.Equals
                                             )
-                                        )
-                                        || (
+                                        
+                                        || 
                                             !StringHelper.CompareString(
                                                 x.productAlias,
                                                 "Tenant Broadband Access",
@@ -3742,7 +3741,7 @@ namespace ServiceAvailabilityAPI.Services
                                                 "MONTHLY SERVICE",
                                                 StringHelper.ComparisonType.Equals
                                             )
-                                        )
+                                        
                                     )
                                     && x.hasErrors == true
                                 )
@@ -3752,7 +3751,7 @@ namespace ServiceAvailabilityAPI.Services
                                 !string.IsNullOrEmpty(x.productType)
                                 && x.productType.ToUpper() == "SERVICE"
                                 && (
-                                    (
+                                    
                                         StringHelper.CompareString(
                                             x.productAlias,
                                             "Tenant Broadband Access",
@@ -3763,8 +3762,8 @@ namespace ServiceAvailabilityAPI.Services
                                             "MONTHLY SERVICE",
                                             StringHelper.ComparisonType.Equals
                                         )
-                                    )
-                                    || (
+                                    
+                                    || 
                                         !StringHelper.CompareString(
                                             x.productAlias,
                                             "Tenant Broadband Access",
@@ -3775,7 +3774,7 @@ namespace ServiceAvailabilityAPI.Services
                                             "MONTHLY SERVICE",
                                             StringHelper.ComparisonType.Equals
                                         )
-                                    )
+                                    
                                 )
                             );
 
@@ -4078,7 +4077,7 @@ namespace ServiceAvailabilityAPI.Services
                                 && (
                                     r.productDetail2 == "MONTHLY SERVICE"
                                     || //Broadband filter
-                                    (
+                                    
                                         !string.IsNullOrEmpty(r.productAlias)
                                         && //Walmart Tenant Access & Grid BB Filter
                                         !string.IsNullOrEmpty(r.productDetail1)
@@ -4099,7 +4098,7 @@ namespace ServiceAvailabilityAPI.Services
                                             "Monthly Service",
                                             StringComparison.InvariantCultureIgnoreCase
                                         )
-                                    )
+                                    
                                 )
                                 && r.hasErrors == false
                             )
@@ -4144,14 +4143,14 @@ namespace ServiceAvailabilityAPI.Services
                             }
 
                             if (
-                                (
+                                
                                     _CarrierMaxDownloadSpeedInKbps < A3DownloadSpeedInKbps
-                                )
+                                
                                 ||
-                                (
+                                
                                     _CarrierMaxDownloadSpeedInKbps == 9999999999
                                     && _CarrierMaxUploadSpeedInKbps == 9999999999
-                                )
+                                
                             )
                             {
                                 _multipleRecords = _multipleRecords
@@ -4495,31 +4494,31 @@ namespace ServiceAvailabilityAPI.Services
                     // BB + MNS Enhanced   - return port rate if >2 other wise zero out charges
                     // BB + MNS Essentials - return port rate if >1 other wise zero out charges
                     var ipQuantity =
-                        (
+                        
                             productDescDetails.Count > 1
                             && int.TryParse(productDescDetails[1], out var temp)
                             && temp >= 0
-                        )
+                        
                             ? temp
                             : 0;
 
                     isRequiredIpQuantity =
                         productDescDetails.Count > 0
                         && (
-                            (
+                            
                                 StringHelper.CompareString(
                                     productDescDetails[0].Replace(" ", ""),
                                     "ManagedNetworkServices-Enhanced",
                                     StringHelper.ComparisonType.Equals
                                 ) && !(ipQuantity > 2)
-                            )
-                            || (
+                            
+                            || 
                                 StringHelper.CompareString(
                                     productDescDetails[0].Replace(" ", ""),
                                     "ManagedNetworkServices-Essentials",
                                     StringHelper.ComparisonType.Equals
                                 ) && !(ipQuantity > 1)
-                            )
+                            
                         );
 
                     var _gdnList = pimResponseData
@@ -4599,19 +4598,19 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 if (item.price != null && item.price > 0)
                                 {
-                                    item.price = item.price / ((float)cadToUsdRate);
+                                    item.price = item.price / (float)cadToUsdRate;
                                 }
 
                                 if (item.price_wholesale != null && item.price_wholesale > 0)
                                 {
                                     item.price_wholesale =
-                                        item.price_wholesale / ((float)cadToUsdRate);
+                                        item.price_wholesale / (float)cadToUsdRate;
                                 }
 
                                 if (item.price_Channel_Rate != null && item.price_Channel_Rate > 0)
                                 {
                                     item.price_Channel_Rate =
-                                        item.price_Channel_Rate / ((float)cadToUsdRate);
+                                        item.price_Channel_Rate / (float)cadToUsdRate;
                                 }
                             }
                         }
@@ -4720,11 +4719,11 @@ namespace ServiceAvailabilityAPI.Services
 
                             if (
                                 isEdgebootRecord
-                                || (
+                                || 
                                     isEdgebootPortRecord
                                     && isManagedNetworkService
                                     && isRequiredIpQuantity
-                                )
+                                
                             )
                             {
                                 if (HelperClass.NotNull(item.price) && item.price.Value > 0)
@@ -5348,31 +5347,31 @@ namespace ServiceAvailabilityAPI.Services
                     // BB + MNS Enhanced   - return port rate if >2 other wise zero out charges
                     // BB + MNS Essentials - return port rate if >1 other wise zero out charges
                     var ipQuantity =
-                        (
+                        
                             productDescDetails.Count > 1
                             && int.TryParse(productDescDetails[1], out var temp)
                             && temp >= 0
-                        )
+                        
                             ? temp
                             : 0;
 
                     isRequiredIpQuantity =
                         productDescDetails.Count > 0
                         && (
-                            (
+                            
                                 StringHelper.CompareString(
                                     productDescDetails[0].Replace(" ", ""),
                                     "ManagedNetworkServices-Enhanced",
                                     StringHelper.ComparisonType.Equals
                                 ) && !(ipQuantity > 2)
-                            )
-                            || (
+                            
+                            || 
                                 StringHelper.CompareString(
                                     productDescDetails[0].Replace(" ", ""),
                                     "ManagedNetworkServices-Essentials",
                                     StringHelper.ComparisonType.Equals
                                 ) && !(ipQuantity > 1)
-                            )
+                            
                         );
 
                     var _gdnList = pimResponseData
@@ -5454,19 +5453,19 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 if (item.price != null && item.price > 0)
                                 {
-                                    item.price = item.price / ((float)cadToUsdRate);
+                                    item.price = item.price / (float)cadToUsdRate;
                                 }
 
                                 if (item.price_wholesale != null && item.price_wholesale > 0)
                                 {
                                     item.price_wholesale =
-                                        item.price_wholesale / ((float)cadToUsdRate);
+                                        item.price_wholesale / (float)cadToUsdRate;
                                 }
 
                                 if (item.price_Channel_Rate != null && item.price_Channel_Rate > 0)
                                 {
                                     item.price_Channel_Rate =
-                                        item.price_Channel_Rate / ((float)cadToUsdRate);
+                                        item.price_Channel_Rate / (float)cadToUsdRate;
                                 }
                             }
                         }
@@ -5576,11 +5575,11 @@ namespace ServiceAvailabilityAPI.Services
 
                             if (
                                 isEdgebootRecord
-                                || (
+                                || 
                                     isEdgebootPortRecord
                                     && isManagedNetworkService
                                     && isRequiredIpQuantity
-                                )
+                                
                             )
                             {
                                 if (HelperClass.NotNull(item.price) && item.price.Value > 0)
@@ -5694,7 +5693,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = string.Format(
                     "{0}-{1}",
                     PartnerResponseLocationProductID.ToString(),
-                    (countPimCallId)
+                    countPimCallId
                 ),
                 ProductFamily = "ACCESS",
                 ProductType = "SERVICE",
@@ -5732,7 +5731,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = string.Format(
                     "{0}-{1}",
                     PartnerResponseLocationProductID.ToString(),
-                    (countPimCallId)
+                    countPimCallId
                 ),
                 ProductFamily = "ACCESS",
                 ProductType = "SERVICE",
@@ -5838,7 +5837,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = string.Format(
                     "{0}-{1}",
                     PartnerResponseLocationProductID.ToString(),
-                    (countPimCallId)
+                    countPimCallId
                 ),
                 ProductFamily = "ACCESS",
                 ProductType = "SERVICE",
@@ -5983,7 +5982,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = string.Format(
                     "{0}-{1}",
                     PartnerResponseLocationProductID.ToString(),
-                    (countPimCallId)
+                    countPimCallId
                 ),
                 ProductFamily = "ACCESS",
                 ProductType = "FEATURE",
@@ -6018,7 +6017,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = string.Format(
                     "{0}-{1}",
                     PartnerResponseLocationProductID.ToString(),
-                    (countPimCallId)
+                    countPimCallId
                 ),
                 ProductFamily = "VoIP",
                 ProductDesc = "Emulated POTS",
@@ -6058,7 +6057,7 @@ namespace ServiceAvailabilityAPI.Services
                     CallerQueryId = string.Format(
                         "{0}-{1}",
                         PartnerResponseLocationProductID.ToString(),
-                        (countPimCallId)
+                        countPimCallId
                     ),
                     ProductCode = routerPartNumber,
                     ProductGroup = "RENTAL",
@@ -6073,7 +6072,7 @@ namespace ServiceAvailabilityAPI.Services
                     CallerQueryId = string.Format(
                         "{0}-{1}",
                         PartnerResponseLocationProductID.ToString(),
-                        (countPimCallId)
+                        countPimCallId
                     ),
                     ProductCodeDesc = routerPartNumber,
                     ProductGroup = "RENTAL",
@@ -6099,7 +6098,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = string.Format(
                     "{0}-{1}",
                     PartnerResponseLocationProductID.ToString(),
-                    (countPimCallId)
+                    countPimCallId
                 ),
                 ProductCode = "1700341F1",
                 ProductGroup = "RENTAL",
@@ -6226,13 +6225,13 @@ namespace ServiceAvailabilityAPI.Services
                                 "Walmart Access",
                                 StringHelper.ComparisonType.Equals
                             )
-                            || (
+                            || 
                                 StringHelper.CompareString(
                                     item.IpType,
                                     "Static",
                                     StringHelper.ComparisonType.Equals
                                 ) && isWalmartISP
-                            )
+                            
                         )
                         {
                             PimSearch walmartIpSearch = GetPIMSearchRecord_GridIPBlock(
@@ -6376,11 +6375,11 @@ namespace ServiceAvailabilityAPI.Services
                         );
 
                         if (
-                            (
+                            
                                 _productCode.FindIndex(x =>
                                     x.Contains("NETVANTA", StringComparison.OrdinalIgnoreCase)
                                 ) != -1
-                            )
+                            
                             && (
                                 _routerPartNumber == "HT812"
                                 || _routerPartNumber == "HT814"
@@ -6927,7 +6926,7 @@ namespace ServiceAvailabilityAPI.Services
                 List<PimSearch> _pimSearchList = new();
 
                 var _term =
-                    product.Term == null || String.IsNullOrEmpty(product.Term)
+                    product.Term == null || string.IsNullOrEmpty(product.Term)
                         ? null
                         : string.Concat(product.Term.Trim(), " YR");
 
@@ -7020,7 +7019,7 @@ namespace ServiceAvailabilityAPI.Services
                     //continue CMS invocation:
                     if (
                         pimResponseData.FirstOrDefault().hasErrors == false
-                        && Shared.IsA3OrDev(companyId)
+                        && IsA3OrDev(companyId)
                     )
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(
@@ -7151,7 +7150,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 product.QuoteRequestLocationProductId.ToString(),
-                                (++count)
+                                ++count
                             ),
                             ProductFamily = pf, //default "ACCESS",
                             AccessType = product.AccessType,
@@ -7175,7 +7174,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 product.QuoteRequestLocationProductId.ToString(),
-                                (++count)
+                                ++count
                             ),
                             ProductFamily = "ACCESS",
                             ProductType = "SERVICE",
@@ -7209,13 +7208,13 @@ namespace ServiceAvailabilityAPI.Services
                             if (keyValue.Length > 0)
                             {
                                 if (
-                                    (
+                                    
                                         keyValue[0]
                                             .Contains(
                                                 "edgeboot",
                                                 StringComparison.InvariantCultureIgnoreCase
                                             )
-                                    )
+                                    
                                     && keyValue.Length == 3
                                 )
                                 {
@@ -7241,7 +7240,7 @@ namespace ServiceAvailabilityAPI.Services
                             var callerQueryId = string.Format(
                                 "{0}-{1}",
                                 product.QuoteRequestLocationProductId.ToString(),
-                                (++count)
+                                ++count
                             );
                             _pimSearchList.Add(
                                 new PimSearch()
@@ -7268,22 +7267,22 @@ namespace ServiceAvailabilityAPI.Services
                     if (keyValue.Length > 0)
                     {
                         if (
-                            (
+                            
                                 keyValue[0]
                                     .Contains(
                                         "edgeboot",
                                         StringComparison.InvariantCultureIgnoreCase
                                     ) && validMNSService
-                            )
+                            
                             && keyValue.Length >= 1
                         )
                         {
                             ipQuantity =
-                                (
+                                
                                     keyValue.Length > 1
                                     && int.TryParse(keyValue[1], out var temp)
                                     && temp >= 0
-                                )
+                                
                                     ? temp
                                     : 0;
 
@@ -7294,7 +7293,7 @@ namespace ServiceAvailabilityAPI.Services
                                     CallerQueryId = string.Format(
                                         "{0}-{1}",
                                         product.QuoteRequestLocationProductId.ToString(),
-                                        (++count)
+                                        ++count
                                     ),
                                     ProductFamily = "Access",
                                     ProductType = "Professional Service",
@@ -7314,7 +7313,7 @@ namespace ServiceAvailabilityAPI.Services
                                     CallerQueryId = string.Format(
                                         "{0}-{1}",
                                         product.QuoteRequestLocationProductId.ToString(),
-                                        (++count)
+                                        ++count
                                     ),
                                     ProductFamily = "Access",
                                     ProductType = "EQUIPMENT",
@@ -7540,11 +7539,11 @@ namespace ServiceAvailabilityAPI.Services
 
                             if (
                                 isEdgebootRecord
-                                || (
+                                || 
                                     isEdgebootPortRecord
                                     && isManagedNetworkService
                                     && isRequiredIpQuantity
-                                )
+                                
                             )
                             {
                                 if (HelperClass.NotNull(item.price) && item.price.Value > 0)
@@ -7659,7 +7658,7 @@ namespace ServiceAvailabilityAPI.Services
                     );
 
                     //continue CMS invocation:
-                    if (pimResponseData.Count > 0 && Shared.IsA3OrDev(companyId))
+                    if (pimResponseData.Count > 0 && IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(
                             quoteRequestLocationProductId,
@@ -7777,7 +7776,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format(
                             "{0}-{1}",
                             quoteRequestLocationProductId.ToString(),
-                            (++countPimCall)
+                            ++countPimCall
                         ),
                         ProductFamily = "Wireless Mobility",
                         ProductType = "Software",
@@ -7795,7 +7794,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format(
                             "{0}-{1}",
                             quoteRequestLocationProductId.ToString(),
-                            (++countPimCall)
+                            ++countPimCall
                         ),
                         ProductFamily = "Wireless Mobility",
                         ProductType = "Equipment",
@@ -7814,7 +7813,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format(
                             "{0}-{1}",
                             quoteRequestLocationProductId.ToString(),
-                            (++countPimCall)
+                            ++countPimCall
                         ),
                         ProductFamily = "Wireless Mobility",
                         ProductType = "Service",
@@ -7835,7 +7834,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format(
                             "{0}-{1}",
                             quoteRequestLocationProductId.ToString(),
-                            (++countPimCall)
+                            ++countPimCall
                         ),
                         ProductFamily = "Wireless Mobility",
                         ProductType = "Feature",
@@ -7891,7 +7890,7 @@ namespace ServiceAvailabilityAPI.Services
                     //continue CMS invocation:
                     if (
                         pimResponseData.FirstOrDefault().hasErrors == false
-                        && Shared.IsA3OrDev(companyId)
+                        && IsA3OrDev(companyId)
                     )
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(
@@ -8023,7 +8022,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 quoteRequestLocationProductId.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "Broadband",
                             AccessType = "Cable",
@@ -8044,7 +8043,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 quoteRequestLocationProductId.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "Broadband",
                             AccessType = "Cable",
@@ -8063,7 +8062,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 quoteRequestLocationProductId.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "BROADBAND",
                             ProductType = "EQUIPMENT",
@@ -8135,7 +8134,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     quoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "Broadband",
                                 AccessType = "Cable",
@@ -8157,7 +8156,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     quoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "Broadband",
                                 AccessType = "Cable",
@@ -8203,7 +8202,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     quoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "BROADBAND",
                                 ProductType = "EQUIPMENT",
@@ -8298,19 +8297,19 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 if (item.price != null && item.price > 0)
                                 {
-                                    item.price = item.price / ((float)cadToUsdRate);
+                                    item.price = item.price / (float)cadToUsdRate;
                                 }
 
                                 if (item.price_wholesale != null && item.price_wholesale > 0)
                                 {
                                     item.price_wholesale =
-                                        item.price_wholesale / ((float)cadToUsdRate);
+                                        item.price_wholesale / (float)cadToUsdRate;
                                 }
 
                                 if (item.price_Channel_Rate != null && item.price_Channel_Rate > 0)
                                 {
                                     item.price_Channel_Rate =
-                                        item.price_Channel_Rate / ((float)cadToUsdRate);
+                                        item.price_Channel_Rate / (float)cadToUsdRate;
                                 }
                             }
                         }
@@ -8448,7 +8447,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format(
                             "{0}-{1}",
                             quoteRequestLocationProductId.ToString(),
-                            (++countPimCall)
+                            ++countPimCall
                         ),
                         ProductDesc = "DIA",
                         ProductFamily = "Access",
@@ -8557,19 +8556,19 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 if (item.price != null && item.price > 0)
                                 {
-                                    item.price = item.price / ((float)cadToUsdRate);
+                                    item.price = item.price / (float)cadToUsdRate;
                                 }
 
                                 if (item.price_wholesale != null && item.price_wholesale > 0)
                                 {
                                     item.price_wholesale =
-                                        item.price_wholesale / ((float)cadToUsdRate);
+                                        item.price_wholesale / (float)cadToUsdRate;
                                 }
 
                                 if (item.price_Channel_Rate != null && item.price_Channel_Rate > 0)
                                 {
                                     item.price_Channel_Rate =
-                                        item.price_Channel_Rate / ((float)cadToUsdRate);
+                                        item.price_Channel_Rate / (float)cadToUsdRate;
                                 }
                             }
                         }
@@ -8731,7 +8730,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     if (
                         pots.GraniteProductType == "POTS"
-                        && (pots.GraniteProductDescription?.ToUpper() == "LOCAL")
+                        && pots.GraniteProductDescription?.ToUpper() == "LOCAL"
                     )
                     {
                         pimResponseData.RemoveAll(s =>
@@ -8808,19 +8807,19 @@ namespace ServiceAvailabilityAPI.Services
                             {
                                 if (item.price != null && item.price > 0)
                                 {
-                                    item.price = item.price / ((float)cadToUsdRate);
+                                    item.price = item.price / (float)cadToUsdRate;
                                 }
 
                                 if (item.price_wholesale != null && item.price_wholesale > 0)
                                 {
                                     item.price_wholesale =
-                                        item.price_wholesale / ((float)cadToUsdRate);
+                                        item.price_wholesale / (float)cadToUsdRate;
                                 }
 
                                 if (item.price_Channel_Rate != null && item.price_Channel_Rate > 0)
                                 {
                                     item.price_Channel_Rate =
-                                        item.price_Channel_Rate / ((float)cadToUsdRate);
+                                        item.price_Channel_Rate / (float)cadToUsdRate;
                                 }
                             }
                         }
@@ -8844,7 +8843,7 @@ namespace ServiceAvailabilityAPI.Services
                         QuoteDetailStatus.CompletedPIM.ToString()
                     );
                     //cms invocation
-                    if (Shared.IsA3OrDev(companyId))
+                    if (IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(
                             quoteRequestLocationProductId,
@@ -8962,7 +8961,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format(
                             "{0}-{1}",
                             product.QuoteRequestLocationProductId.ToString(),
-                            (++countPimCall)
+                            ++countPimCall
                         ),
                         ProductFamily = "VoIP",
                         ProductType = "SERVICE",
@@ -8984,7 +8983,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 product.QuoteRequestLocationProductId.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "VoIP",
                             ProductType = "FEATURE",
@@ -9011,7 +9010,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 product.QuoteRequestLocationProductId.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "VoIP",
                             ProductType = "FEATURE",
@@ -9040,7 +9039,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 product.QuoteRequestLocationProductId.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "VoIP",
                             ProductType = "FEATURE",
@@ -9115,7 +9114,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "EQUIPMENT",
@@ -9338,7 +9337,7 @@ namespace ServiceAvailabilityAPI.Services
                     //continue CMS invocation:
                     if (
                         pimResponseData.FirstOrDefault().hasErrors == false
-                        && Shared.IsA3OrDev(companyId)
+                        && IsA3OrDev(companyId)
                     )
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(
@@ -9532,7 +9531,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SERVICE",
@@ -9554,7 +9553,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SERVICE",
@@ -9595,7 +9594,7 @@ namespace ServiceAvailabilityAPI.Services
                                     CallerQueryId = string.Format(
                                         "{0}-{1}",
                                         product.QuoteRequestLocationProductId.ToString(),
-                                        (++countPimCall)
+                                        ++countPimCall
                                     ),
                                     ProductFamily = "VoIP",
                                     ProductType = "FEATURE",
@@ -9614,7 +9613,7 @@ namespace ServiceAvailabilityAPI.Services
                                     CallerQueryId = string.Format(
                                         "{0}-{1}-{2}",
                                         product.QuoteRequestLocationProductId.ToString(),
-                                        (++countPimCall),
+                                        ++countPimCall,
                                         "25size"
                                     ),
                                     ProductFamily = "VoIP",
@@ -9643,7 +9642,7 @@ namespace ServiceAvailabilityAPI.Services
                                     CallerQueryId = string.Format(
                                         "{0}-{1}",
                                         product.QuoteRequestLocationProductId.ToString(),
-                                        (++countPimCall)
+                                        ++countPimCall
                                     ),
                                     ProductFamily = "VoIP",
                                     ProductType = "FEATURE",
@@ -9662,7 +9661,7 @@ namespace ServiceAvailabilityAPI.Services
                                     CallerQueryId = string.Format(
                                         "{0}-{1}-{2}",
                                         product.QuoteRequestLocationProductId.ToString(),
-                                        (++countPimCall),
+                                        ++countPimCall,
                                         "100size"
                                     ),
                                     ProductFamily = "VoIP",
@@ -9688,7 +9687,7 @@ namespace ServiceAvailabilityAPI.Services
                                     CallerQueryId = string.Format(
                                         "{0}-{1}-{2}",
                                         product.QuoteRequestLocationProductId.ToString(),
-                                        (++countPimCall),
+                                        ++countPimCall,
                                         "ExecSeat"
                                     ),
                                     ProductFamily = "VoIP",
@@ -9714,7 +9713,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "FEATURE",
@@ -9754,7 +9753,7 @@ namespace ServiceAvailabilityAPI.Services
                                         string.Format(
                                             "{0}-{1}",
                                             product.QuoteRequestLocationProductId.ToString(),
-                                            (++countPimCall)
+                                            ++countPimCall
                                         )
                                         + " - "
                                         + strSeatType,
@@ -9798,7 +9797,7 @@ namespace ServiceAvailabilityAPI.Services
                                         string.Format(
                                             "{0}-{1}",
                                             product.QuoteRequestLocationProductId.ToString(),
-                                            (++countPimCall)
+                                            ++countPimCall
                                         )
                                         + " - "
                                         + strSeatType,
@@ -9824,7 +9823,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SERVICE",
@@ -9844,7 +9843,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "Service",
@@ -9864,7 +9863,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "Service",
@@ -9900,7 +9899,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "FEATURE",
@@ -9921,7 +9920,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "FEATURE",
@@ -9945,7 +9944,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "FEATURE",
@@ -9966,7 +9965,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "FEATURE",
@@ -9997,7 +9996,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "FEATURE",
@@ -10031,7 +10030,7 @@ namespace ServiceAvailabilityAPI.Services
                                     "{0}-{1}-{2}",
                                     product.QuoteRequestLocationProductId.ToString(),
                                     "VoIP-Activation",
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 AccessType = "N/A",
@@ -10054,7 +10053,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SOFTWARE",
@@ -10076,7 +10075,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SOFTWARE",
@@ -10098,7 +10097,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SOFTWARE",
@@ -10120,7 +10119,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SOFTWARE",
@@ -10190,7 +10189,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SERVICE",
@@ -10235,7 +10234,7 @@ namespace ServiceAvailabilityAPI.Services
                                         CallerQueryId = string.Format(
                                             "{0}-{1}",
                                             product.QuoteRequestLocationProductId.ToString(),
-                                            (++countPimCall)
+                                            ++countPimCall
                                         ),
                                         ProductFamily = "VoIP",
                                         ProductType = "EQUIPMENT",
@@ -10787,10 +10786,10 @@ namespace ServiceAvailabilityAPI.Services
                                         .Where(c =>
                                             c.productType.ToUpper() == "Equipment".ToUpper()
                                             && c.productDetail1.ToUpper() == "DEVICE"
-                                            && (
+                                            && 
                                                 c.productCode.ToUpper()
                                                 == _CodeItem.FirstOrDefault().ToUpper()
-                                            )
+                                            
                                         )
                                         .ToList()
                                         .ForEach(i =>
@@ -10838,7 +10837,7 @@ namespace ServiceAvailabilityAPI.Services
                     //continue CMS invocation:
                     if (
                         pimResponseData.FirstOrDefault().hasErrors == false
-                        && Shared.IsA3OrDev(companyId)
+                        && IsA3OrDev(companyId)
                     )
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(
@@ -10961,7 +10960,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format(
                             "{0}-{1}",
                             product.QuoteRequestLocationProductId.ToString(),
-                            (++countPimCall)
+                            ++countPimCall
                         ),
                         ProductFamily = "VoIP",
                         ProductType = "SERVICE",
@@ -10981,7 +10980,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format(
                             "{0}-{1}",
                             product.QuoteRequestLocationProductId.ToString(),
-                            (++countPimCall)
+                            ++countPimCall
                         ),
                         ProductFamily = "VoIP",
                         ProductType = "REGULATORY CHARGE",
@@ -11411,7 +11410,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = string.Format(
                     "{0}-{1}",
                     PartnerResponseLocationProductID.ToString(),
-                    (countPimCallId)
+                    countPimCallId
                 ),
                 ProductFamily = "VoIP",
                 ProductType = "ENHANCED FEATURE",
@@ -11442,7 +11441,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = string.Format(
                     "{0}-{1}",
                     PartnerResponseLocationProductID.ToString(),
-                    (countPimCallId)
+                    countPimCallId
                 ),
                 ProductFamily = "VoIP",
                 ProductType = "ENHANCED FEATURE",
@@ -11473,7 +11472,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = string.Format(
                     "{0}-{1}",
                     PartnerResponseLocationProductID.ToString(),
-                    (countPimCallId)
+                    countPimCallId
                 ),
                 ProductFamily = "VoIP",
                 ProductType = "ENHANCED FEATURE",
@@ -11506,7 +11505,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = string.Format(
                     "{0}-{1}",
                     PartnerResponseLocationProductID.ToString(),
-                    (countPimCallId)
+                    countPimCallId
                 ),
                 ProductFamily = "VoIP",
                 ProductType = "SOFTWARE",
@@ -11539,7 +11538,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = string.Format(
                     "{0}-{1}",
                     PartnerResponseLocationProductID.ToString(),
-                    (countPimCallId)
+                    countPimCallId
                 ),
                 ProductFamily = "VoIP",
                 ProductType = "FEATURE",
@@ -11567,7 +11566,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = string.Format(
                     "{0}-{1}",
                     PartnerResponseLocationProductID.ToString(),
-                    (countPimCallId)
+                    countPimCallId
                 ),
                 ProductFamily = "VoIP",
                 ProductType = "FEATURE",
@@ -11597,7 +11596,7 @@ namespace ServiceAvailabilityAPI.Services
                 CallerQueryId = string.Format(
                     "{0}-{1}",
                     PartnerResponseLocationProductID.ToString(),
-                    (countPimCallId)
+                    countPimCallId
                 ),
                 ProductFamily = "VoIP",
                 ProductType = "FEATURE",
@@ -11672,7 +11671,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SERVICE",
@@ -11696,7 +11695,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "Service",
@@ -11716,7 +11715,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "Service",
@@ -11736,7 +11735,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "ENHANCED FEATURE",
@@ -11758,7 +11757,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SOFTWARE",
@@ -11778,7 +11777,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "FEATURE",
@@ -11798,7 +11797,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SERVICE",
@@ -11847,7 +11846,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "FEATURE",
@@ -11877,7 +11876,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "FEATURE",
@@ -11898,7 +11897,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "Service",
@@ -11932,7 +11931,7 @@ namespace ServiceAvailabilityAPI.Services
                                     "{0}-{1}-{2}",
                                     product.QuoteRequestLocationProductId.ToString(),
                                     "VoIP-Activation",
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 AccessType = "N/A",
@@ -11955,7 +11954,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SOFTWARE",
@@ -11977,7 +11976,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SOFTWARE",
@@ -11999,7 +11998,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SOFTWARE",
@@ -12021,7 +12020,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     product.QuoteRequestLocationProductId.ToString(),
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "VoIP",
                                 ProductType = "SOFTWARE",
@@ -12306,7 +12305,7 @@ namespace ServiceAvailabilityAPI.Services
                     //continue CMS invocation:
                     if (
                         pimResponseData.FirstOrDefault().hasErrors == false
-                        && Shared.IsA3OrDev(companyId)
+                        && IsA3OrDev(companyId)
                     )
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(
@@ -12459,7 +12458,7 @@ namespace ServiceAvailabilityAPI.Services
                             QuoteDetailStatus.CompletedPIM.ToString()
                         );
 
-                        if (Shared.IsA3OrDev(companyId))
+                        if (IsA3OrDev(companyId))
                         {
                             await _quoteRepository.UpdateQuoteDetailStatus(
                                 quoteRequestLocationProductId,
@@ -12535,7 +12534,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countPimCallId)
+                                ++countPimCallId
                             ),
                             ProductFamily = "VoIP",
                             ProductType = "SERVICE",
@@ -12558,7 +12557,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countPimCallId)
+                                ++countPimCallId
                             ),
                             ProductFamily = "VoIP",
                             ProductType = "REGULATORY CHARGE",
@@ -12578,7 +12577,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countPimCallId)
+                                ++countPimCallId
                             ),
                             ProductFamily = "VoIP",
                             ProductType = "REGULATORY CHARGE",
@@ -12598,7 +12597,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 item.PartnerResponseLocationProductID.ToString(),
-                                (++countPimCallId)
+                                ++countPimCallId
                             ),
                             ProductFamily = "VoIP",
                             ProductType = "REGULATORY CHARGE",
@@ -12620,7 +12619,7 @@ namespace ServiceAvailabilityAPI.Services
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
                                     item.PartnerResponseLocationProductID.ToString(),
-                                    (++countPimCallId)
+                                    ++countPimCallId
                                 ),
                                 ProductFamily = "BROADBAND", //item.ProductFamily,
                                 ProductType = "SERVICE",
@@ -12882,7 +12881,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format(
                             "{0}-{1}",
                             product.QuoteRequestLocationProductId.ToString(),
-                            (000)
+                            000
                         ), //e.g xxxxx-000
                         ProductFamily = "Access",
                         ProductType = "Professional Service",
@@ -12938,7 +12937,7 @@ namespace ServiceAvailabilityAPI.Services
 
                 // Port Service (condidition Qty)
                 var iQty = Convert.ToInt16(product.ProductDesc?.ToString());
-                if ((iQty >= 2 && !isProductEdgebootPRO) || (iQty > 4 && isProductEdgebootPRO))
+                if (iQty >= 2 && !isProductEdgebootPRO || iQty > 4 && isProductEdgebootPRO)
                 {
                     _pimSearchList.Add(
                         new PimSearch()
@@ -12946,7 +12945,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 product.QuoteRequestLocationProductId.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "Access",
                             ProductType = "Professional Service",
@@ -12967,7 +12966,7 @@ namespace ServiceAvailabilityAPI.Services
                         CallerQueryId = string.Format(
                             "{0}-{1}",
                             product.QuoteRequestLocationProductId.ToString(),
-                            (++countPimCall)
+                            ++countPimCall
                         ),
                         ProductFamily = "Access",
                         ProductType = "EQUIPMENT",
@@ -12993,7 +12992,7 @@ namespace ServiceAvailabilityAPI.Services
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
                                 product.QuoteRequestLocationProductId.ToString(),
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "ACCESS",
                             ProductType = "SERVICE",
@@ -13104,7 +13103,7 @@ namespace ServiceAvailabilityAPI.Services
                         quoteRequestLocationProductId,
                         QuoteDetailStatus.CompletedPIM.ToString()
                     );
-                    if (Shared.IsA3OrDev(companyId))
+                    if (IsA3OrDev(companyId))
                     {
                         await _quoteRepository.UpdateQuoteDetailStatus(
                             quoteRequestLocationProductId,
@@ -13191,7 +13190,7 @@ namespace ServiceAvailabilityAPI.Services
             // Check if cleanedMainString contains valid target strings without the false variants
 
             bool isValid =
-                (
+                
                     StringHelper.CompareString(
                         cleanedMainString,
                         essential,
@@ -13202,8 +13201,8 @@ namespace ServiceAvailabilityAPI.Services
                         essentialFalse,
                         StringHelper.ComparisonType.Contains
                     )
-                )
-                || (
+                
+                || 
                     StringHelper.CompareString(
                         cleanedMainString,
                         enhanced,
@@ -13214,7 +13213,7 @@ namespace ServiceAvailabilityAPI.Services
                         enhancedFalse,
                         StringHelper.ComparisonType.Contains
                     )
-                );
+                ;
 
             return isValid;
         }
@@ -13243,7 +13242,7 @@ namespace ServiceAvailabilityAPI.Services
                     ? IsValidMNSService(productInfo[0])
                     : false;
             var ipQuantity =
-                (productInfo.Length > 1 && int.TryParse(productInfo[1], out var temp) && temp >= 0)
+                productInfo.Length > 1 && int.TryParse(productInfo[1], out var temp) && temp >= 0
                     ? temp
                     : 0;
 
@@ -13320,7 +13319,7 @@ namespace ServiceAvailabilityAPI.Services
                             "{0}-{1}-{2}",
                             product.QuoteRequestLocationProductId.ToString(),
                             "MAIN-SERVICE",
-                            (++countPimCall)
+                            ++countPimCall
                         ),
                         ProductFamily = "ACCESS",
                         ProductType = "PROFESSIONAL SERVICE",
@@ -13354,11 +13353,11 @@ namespace ServiceAvailabilityAPI.Services
                         .Match(product.MobilityPlan2, @"(\d+(\.\d+)?)")
                         .Value;
 
-                    additionalDataPlan = (
+                    additionalDataPlan = 
                         decimal.TryParse(new string(extractedNumber), out decimal result)
                             ? result
                             : 0
-                    );
+                    ;
 
                     _pimSearchList.Add(
                         new PimSearch()
@@ -13367,7 +13366,7 @@ namespace ServiceAvailabilityAPI.Services
                                 "{0}-{1}-{2}",
                                 product.QuoteRequestLocationProductId.ToString(),
                                 "ADDITIONAL-DATA-PLAN",
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "ACCESS",
                             ProductType = "PROFESSIONAL SERVICE",
@@ -13393,7 +13392,7 @@ namespace ServiceAvailabilityAPI.Services
                             "{0}-{1}-{2}",
                             product.QuoteRequestLocationProductId.ToString(),
                             "ACTIVATION",
-                            (++countPimCall)
+                            ++countPimCall
                         ),
                         ProductFamily = "ACCESS",
                         ProductType = "PROFESSIONAL SERVICE",
@@ -13431,7 +13430,7 @@ namespace ServiceAvailabilityAPI.Services
                                     "{0}-{1}-{2}",
                                     product.QuoteRequestLocationProductId.ToString(),
                                     "EDGEBOOTPRO-EQUIPMENT",
-                                    (++countPimCall)
+                                    ++countPimCall
                                 ),
                                 ProductFamily = "Access",
                                 ProductType = "EQUIPMENT",
@@ -13454,7 +13453,7 @@ namespace ServiceAvailabilityAPI.Services
                                 "{0}-{1}-{2}",
                                 product.QuoteRequestLocationProductId.ToString(),
                                 "EDGEBOOT-DEVICE-AND-SERVICE",
-                                (++countPimCall)
+                                ++countPimCall
                             ),
                             ProductFamily = "ACCESS",
                             ProductType = "EQUIPMENT",
@@ -13492,7 +13491,7 @@ namespace ServiceAvailabilityAPI.Services
 
                     var edgebootRecords = pimResponseData
                         .Where(item =>
-                            (
+                            
                                 StringHelper.CompareString(
                                     item.productDetail1,
                                     "DEVICE",
@@ -13508,8 +13507,8 @@ namespace ServiceAvailabilityAPI.Services
                                     "edgebootPro Bundle",
                                     StringHelper.ComparisonType.Contains
                                 )
-                            )
-                            || (
+                            
+                            || 
                                 StringHelper.CompareString(
                                     item.productCodeDesc,
                                     "edgebootPro-Starlink",
@@ -13525,7 +13524,7 @@ namespace ServiceAvailabilityAPI.Services
                                     "DEVICE",
                                     StringHelper.ComparisonType.Equals
                                 )
-                            )
+                            
                         )
                         .ToList();
 
