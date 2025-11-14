@@ -1151,21 +1151,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                     bool prequalCheck = false;
                     if (!string.IsNullOrEmpty(product.MobilityPrimaryDataPlan) && !string.IsNullOrEmpty(product.MobilityPlan) && !string.IsNullOrEmpty(product.MobilityPrimaryCompatibleServiceProviderName))
                     {
-                        /*if (StringHelper.CompareString(product.SimCarrierName, "Verizon", StringHelper.ComparisonType.Contains))
-                        {
-                            prequalCheck = true;
-                        }*/
-
                         await AddWirelessBBPlan(product.MobilityPrimaryDataPlan, product.MobilityPlan, product.MobilityPrimaryCompatibleServiceProviderName, product.MobilityPrimaryDataPlanProductCodeDesc, product.MobilityPrimaryDataPlanAlias, prequalCheck);
-                    }
-                    if (!string.IsNullOrEmpty(product.MobilitySecondaryDataPlan) && !string.IsNullOrEmpty(product.MobilityPlan2) && !string.IsNullOrEmpty(product.MobilitySecondaryCompatibleServiceProviderName))
-                    {
-                        /*if (StringHelper.CompareString(product.SecondarySIMCarrierName, "Verizon", StringHelper.ComparisonType.Contains))
-                        {
-                            prequalCheck = true;
-                        }*/
-
-                        await AddWirelessBBPlan(product.MobilitySecondaryDataPlan, product.MobilityPlan2, product.MobilitySecondaryCompatibleServiceProviderName, product.MobilitySecondaryDataPlanProductCodeDesc, product.MobilitySecondaryDataPlanAlias, prequalCheck);
                     }
                 }
                 else if (
@@ -1176,7 +1162,22 @@ namespace ServiceAvailabilityAPI.Services.PIM
                     {
                         AddMobilityPlan(product.MobilityPrimaryPlanType, product.MobilityPrimaryCompatibleServiceProviderName, product.MobilityPrimaryDataPlan, product.MobilityPrimaryDataPlanProductCodeDesc, product.MobilityPrimaryDataPlanAlias);
                     }
+                }
 
+                if (
+                    StringHelper.CompareString(product.MobilitySecondaryProductDesc, "Wireless Broadband", StringHelper.ComparisonType.Equals)
+                )
+                {
+                    bool prequalCheck = false;
+                    if (!string.IsNullOrEmpty(product.MobilitySecondaryDataPlan) && !string.IsNullOrEmpty(product.MobilityPlan2) && !string.IsNullOrEmpty(product.MobilitySecondaryCompatibleServiceProviderName))
+                    {
+                        await AddWirelessBBPlan(product.MobilitySecondaryDataPlan, product.MobilityPlan2, product.MobilitySecondaryCompatibleServiceProviderName, product.MobilitySecondaryDataPlanProductCodeDesc, product.MobilitySecondaryDataPlanAlias, prequalCheck);
+                    }
+                }
+                else if (
+                    StringHelper.CompareString(product.MobilitySecondaryProductDesc, "Data", StringHelper.ComparisonType.Equals)
+                )
+                {
                     if (!string.IsNullOrEmpty(product?.MobilitySecondaryPlanType) && !string.IsNullOrEmpty(product?.MobilitySecondaryCompatibleServiceProviderName) && !string.IsNullOrEmpty(product?.MobilitySecondaryDataPlan))
                     {
                         AddMobilityPlan(product.MobilitySecondaryPlanType, product.MobilitySecondaryCompatibleServiceProviderName, product.MobilitySecondaryDataPlan, product.MobilitySecondaryDataPlanProductCodeDesc, product.MobilitySecondaryDataPlanAlias);
