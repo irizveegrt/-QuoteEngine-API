@@ -1408,30 +1408,14 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                         }
                                     }
 
-                                    // Prefer POD19 for ATT
                                     var DataPlanGroupInd = pimResponseData
                                         .Where(p =>
                                             p.productDesc == "Data"
                                             && p.productType == "Service"
                                             && p.hasErrors == false
                                             && p.callerQueryId  == _DataPlansGroupList[i].callerQueryId
-                                        )
-                                        .Where(s =>
-                                            s.compatibleServiceProviderName.ToUpper() == simcarrierItem.compatibleServiceProviderName.ToUpper()
-                                            && (
-                                                !StringHelper.CompareString(
-                                                    simcarrierItem.compatibleServiceProviderName,
-                                                    "ATT",
-                                                    StringHelper.ComparisonType.Equals
-                                                )
-                                                || StringHelper.CompareString(
-                                                    s.productCodeDesc,
-                                                    "POD19",
-                                                    StringHelper.ComparisonType.Contains
-                                                )
-                                            )
-                                        )
-                                        .FirstOrDefault();
+                                            && p.compatibleServiceProviderName.ToUpper() == simcarrierItem.compatibleServiceProviderName.ToUpper()
+                                        ).FirstOrDefault();
 
                                     if (DataPlanGroupInd != null)
                                     {
@@ -1509,14 +1493,11 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                             && p.productType == "Service"
                                             && p.hasErrors == false
                                             && p.callerQueryId == _WirelessBroadbandList[z].callerQueryId
-                                        )
-                                        .Where(s =>
-                                            s.vendorName.ToUpper() == this.MobilityTranslateVendor(
+                                            && p.vendorName.ToUpper() == this.MobilityTranslateVendor(
                                                 simcarrierItem.compatibleServiceProviderName,
                                                 !secondaryDataPlanIndicatorFlag ? product.MobilityPrimaryProductDesc : product.MobilitySecondaryProductDesc
                                             )
-                                        )
-                                        .FirstOrDefault();
+                                        ).FirstOrDefault();
 
                                     if (WirelessBroadbandPlanGroupInd != null)
                                     {
@@ -1627,29 +1608,13 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                     }
                                 }
 
-                                // Prefer POD19 for ATT
                                 var DataPlanGroupInd = pimResponseData
                                     .Where(p =>
                                         p.productDesc == "Data"
                                         && p.productType == "Service"
                                         && p.callerQueryId == _DataPlansGroupList[i].callerQueryId
-                                    )
-                                    .Where(s =>
-                                        s.compatibleServiceProviderName.ToUpper() == simCarrierName.ToUpper()
-                                        && (
-                                            !StringHelper.CompareString(
-                                                _simCarrierVendorList[i],
-                                                "ATT",
-                                                StringHelper.ComparisonType.Equals
-                                            )
-                                            || StringHelper.CompareString(
-                                                s.productCodeDesc,
-                                                "POD19",
-                                                StringHelper.ComparisonType.Contains
-                                            )
-                                        )
-                                    )
-                                    .FirstOrDefault();
+                                        && p.compatibleServiceProviderName.ToUpper() == simCarrierName.ToUpper()
+                                    ).FirstOrDefault();
 
                                 if (DataPlanGroupInd != null)
                                 {
@@ -1716,11 +1681,8 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                         p.productDesc == "WIRELESS BROADBAND"
                                         && p.productType == "Service"
                                         && p.callerQueryId == _WirelessBroadbandList[k].callerQueryId
-                                    )
-                                    .Where(s =>
-                                        s.vendorName.ToUpper() == simCarrierName.ToUpper()
-                                    )
-                                    .FirstOrDefault();
+                                        && p.vendorName.ToUpper() == simCarrierName.ToUpper()
+                                    ).FirstOrDefault();
 
                                 if (WirelessBroadbandPlanGroupInd != null)
                                 {
