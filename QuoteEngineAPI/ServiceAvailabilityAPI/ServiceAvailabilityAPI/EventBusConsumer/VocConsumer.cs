@@ -23,6 +23,7 @@ using RestSharp;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using ServiceAvailabilityAPI.Services.PIM;
 #endregion
 
 namespace ServiceAvailabilityAPI.EventBusConsumer

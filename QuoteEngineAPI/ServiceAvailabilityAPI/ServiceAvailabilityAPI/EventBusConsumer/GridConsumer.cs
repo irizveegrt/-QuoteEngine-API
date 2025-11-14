@@ -20,7 +20,7 @@ using Newtonsoft.Json;
 using QE.Business.Entities;
 using RestSharp;
 using ServiceAvailabilityAPI.Repositories;
-using ServiceAvailabilityAPI.Services;
+using ServiceAvailabilityAPI.Services.PIM;
 using static DomainQE.Models.Shared;
 #endregion
 

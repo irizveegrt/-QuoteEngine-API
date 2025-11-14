@@ -6554,7 +6554,7 @@
             The service responsible for managing bonded carrier handlers.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.EbondedCarrierController},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},EbondedCarrier.Services.EbondedCarrierService,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.NAPService.NAPServicePort,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.EbondedCarrierController},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},EbondedCarrier.Services.EbondedCarrierService,ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository,ServiceAvailabilityAPI.Services.PIM.PimService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.NAPService.NAPServicePort,ServiceAvailabilityAPI.Handlers.EbondedCarrierHandlers,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
             <summary>
             Initializes a new instance of the EbondedCarrierController class.
             </summary>
@@ -6898,7 +6898,7 @@
             The CMS service, which contains the business logic for handling and processing CMS data.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.#ctor(ServiceAvailabilityAPI.Repositories.DIARepository,Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Repositories.QuoteRepository,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Services.PimService,NetworkIntelligence.Services.CmsApiClient,ServiceAvailabilityAPI.Services.CmsService,Domain.Repositories.CurrencyRespository,EbondedCarrier.Services.EbondedCarrierService)">
+        <member name="M:ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController.#ctor(ServiceAvailabilityAPI.Repositories.DIARepository,Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Controllers.ServiceAvailabilityController},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Repositories.QuoteRepository,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Services.PIM.PimService,NetworkIntelligence.Services.CmsApiClient,ServiceAvailabilityAPI.Services.CmsService,Domain.Repositories.CurrencyRespository,EbondedCarrier.Services.EbondedCarrierService)">
             <summary>
             Initializes a new instance of the ServiceAvailabilityController class.
             </summary>
@@ -7214,7 +7214,7 @@
             Quote Repostiry, namely for updating statuses here
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer},ServiceAvailabilityAPI.Services.DIAService,ServiceAvailabilityAPI.Services.PIM.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.DIAServiceEventConsumer"/> class.
             </summary>
@@ -7369,7 +7369,7 @@
             A dictionary to store dependencies.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer},ServiceAvailabilityAPI.Services.PIM.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.EdgebootEventServiceConsumer"/> class.
             </summary>
@@ -7488,7 +7488,7 @@
             The dependencies used in this class.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Services.CarriersService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EpikEventConsumer.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Services.PIM.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Services.CarriersService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
             <summary>
             Constructor for the Epik Event consumer
             </summary>
@@ -7650,7 +7650,7 @@
             Dictionary for storing dependencies.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EquipmentServiceEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EquipmentServiceEventConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.EquipmentServiceEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.EquipmentServiceEventConsumer},ServiceAvailabilityAPI.Services.PIM.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.EquipmentServiceEventConsumer"/> class.
             </summary>
@@ -7725,7 +7725,7 @@
             This instance is used to interact with the Price Information Management (PIM) service.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.GridConsumer.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Services.PimService)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.GridConsumer.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Services.PIM.PimService)">
             <summary>
             Initializes a new instance of the GridConsumer class.
             </summary>
@@ -7785,14 +7785,14 @@
             Implements Consume method to process incoming messages and two methods to handle the health checking of APIs.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer},ServiceAvailabilityAPI.Services.PIM.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer"/> class.
             </summary>
             <param name="config">An instance of <see cref="T:Microsoft.Extensions.Options.IOptionsMonitor`1"/> for accessing the current <see cref="T:Domain.Configuration.ServerConfiguration"/> values.</param>
             <param name="sendEndpointProvider">An instance of <see cref="T:MassTransit.ISendEndpointProvider"/> for sending messages to message endpoints.</param>
             <param name="logger">An instance of <see cref="T:Microsoft.Extensions.Logging.ILogger`1"/> for logging messages in the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.ManagedStarlinkEventServiceConsumer"/> class.</param>
-            <param name="pimService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.PimService"/> for handling PIM (Product Information Management) service operations.</param>
+            <param name="pimService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.PIM.PimService"/> for handling PIM (Product Information Management) service operations.</param>
             <param name="cmsService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.CmsService"/> for handling CMS (Content Management System) service operations.</param>
             <param name="quoteRepository">Quote Repo for updating Quote Status</param>
             <exception cref="T:System.ArgumentNullException">Thrown when the <paramref name="sendEndpointProvider"/> parameter is null.</exception>
@@ -7852,7 +7852,7 @@
             <param name="config">An instance of <see cref="T:Microsoft.Extensions.Options.IOptionsMonitor`1"/> for accessing the current <see cref="T:Domain.Configuration.ServerConfiguration"/> values.</param>
             <param name="sendEndpointProvider">An instance of <see cref="T:MassTransit.ISendEndpointProvider"/> for sending messages to message endpoints.</param>
             <param name="logger">An instance of <see cref="T:Microsoft.Extensions.Logging.ILogger`1"/> for logging messages in the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.MobilityEventServiceConsumer"/> class.</param>
-            <param name="pimService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.PimService"/> for handling PIM (Product Information Management) service operations.</param>
+            <param name="pimService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.PIM.PimService"/> for handling PIM (Product Information Management) service operations.</param>
             <param name="cmsService">An instance of <see cref="T:ServiceAvailabilityAPI.Services.CmsService"/> for handling CMS (Content Management System) service operations.</param>
             <param name="ebondedCarrierRepository">An instance of <see cref="T:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository"/></param>
             <param name="ebondedCarrierService">An instance of <see cref="T:EbondedCarrier.Services.EbondedCarrierService"/></param>
@@ -8074,7 +8074,7 @@
             A dictionary to store dependencies.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer},ServiceAvailabilityAPI.Services.PIM.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.OneIntakeEventConsumer"/> class.
             </summary>
@@ -8341,7 +8341,7 @@
             Represents a collection of dependencies.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.VocConsumer.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Services.CarriersService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.VocConsumer.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.NetworkIntelligenceConsumer},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,NetworkIntelligence.Services.NetworkIntelligenceService,ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Services.CarriersService,ServiceAvailabilityAPI.Services.PIM.PimService,ServiceAvailabilityAPI.Services.CmsService)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.VocConsumer"/> class.
             </summary>
@@ -8452,7 +8452,7 @@
             Dictionary to hold dependencies.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.VoipServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.VoipServiceConsumer},ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.VoipServiceConsumer.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},MassTransit.ISendEndpointProvider,Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.EventBusConsumer.VoipServiceConsumer},ServiceAvailabilityAPI.Services.PIM.PimService,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Repositories.QuoteRepository)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.VoipServiceConsumer"/> class.
             </summary>
@@ -28511,7 +28511,7 @@
             Represents a timer. This is a read-write field.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.DIAService.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Services.DIAService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Repositories.DIARepository,ServiceAvailabilityAPI.Services.PimService,NetworkIntelligence.Services.NetworkIntelligenceService)">
+        <member name="M:ServiceAvailabilityAPI.Services.DIAService.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Services.DIAService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Repositories.DIARepository,ServiceAvailabilityAPI.Services.PIM.PimService,NetworkIntelligence.Services.NetworkIntelligenceService)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Services.DIAService"/> class.
             </summary>
@@ -28732,782 +28732,6 @@
             <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> used to observe when the shutdown process has been aborted.</param>
             <returns>A <see cref="T:System.Threading.Tasks.Task"/> representing the completion of the shutdown process.</returns>
         </member>
-        <member name="T:ServiceAvailabilityAPI.Services.PimService">
-            <summary>
-            The PimService class provides methods to query the PIM (Product Information Management) API for various product types and process the responses.
-            </summary>
-            <remarks>
-            This class contains methods for querying the PIM API for DIA, GSE, PIP, Broadband,
-            Direct Products (Equipment, Guardian, Epik), POTS, Grid, VoIP (ePots, HPBX, Business SIP), Mobility, and VOC products.
-            Each method typically follows a similar process:
-            1. Update the quote detail status to ProductandPricingPending.
-            2. Construct a list of PimSearch objects based on the product details.
-            3. Save the internal service request to the database.
-            4. Connect to the PIM API and retrieve the response.
-            5. Process the PIM API response and update the quote detail status accordingly.
-            6. If successful, save the internal service response to the database and continue with the CMS invocation.
-            7. If unsuccessful, update the quote detail status to ErrorPIM and log the error.
-            </remarks>
-        </member>
-        <member name="F:ServiceAvailabilityAPI.Services.PimService._logger">
-            <summary>
-            The logger used to log information, warnings, and errors.
-            </summary>
-        </member>
-        <member name="F:ServiceAvailabilityAPI.Services.PimService._config">
-            <summary>
-            The configuration settings for the server.
-            </summary>
-        </member>
-        <member name="F:ServiceAvailabilityAPI.Services.PimService._quoteRepository">
-            <summary>
-            The repository used to manage and access quote data.
-            </summary>
-        </member>
-        <member name="F:ServiceAvailabilityAPI.Services.PimService._currencyRepository">
-            <summary>
-            The repository used to get currency exchange values.
-            </summary>
-        </member>
-        <member name="F:ServiceAvailabilityAPI.Services.PimService._diaRepository">
-            <summary>
-            The repository used to manage and access DIA (Dedicated Internet Access) data.
-            </summary>
-        </member>
-        <member name="F:ServiceAvailabilityAPI.Services.PimService._broadbandRepository">
-            <summary>
-            The repository used to manage and access broadband data.
-            </summary>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Services.PimService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.DIARepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,Domain.Repositories.CurrencyRespository)">
-            <summary>
-            Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Services.PimService"/> class.
-            </summary>
-            <param name="logger">The logger to use for logging.</param>
-            <param name="config">The configuration settings for the server.</param>
-            <param name="quoteRepository">The repository to use for managing and accessing quote data.</param>
-            <param name="diaRepository">The repository to use for managing and accessing DIA (Dedicated Internet Access) data.</param>
-            <param name="broadbandRepository">The repository to use for managing and accessing broadband data.</param>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.ConvertToKBPS(System.String)">
-            /// <summary>
-            Converts the given speed in Mbps to Kbps for PIM lookups using download_speed_in_kbps from PIM.
-            </summary>
-            <param name="strSpeedInMbps">The speed in Mbps as a string.</param>
-            <param name="unit">The unit of the converted speed, which is always "KBPS".</param>
-            <returns>The converted speed in Kbps as a string.</returns>
-            <remarks>
-            This method is used in the Quoting Engine to convert the speed of internet service from Mbps to Kbps.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.ConnectPIMApi(System.Collections.Generic.List{Domain.Model.PimSearch},System.Boolean,System.String)">
-            <summary>
-            Connects to the PIM API and retrieves the PIM response for the given list of PimSearch objects.
-            </summary>
-            <param name="_pimSearchList">A list of PimSearch objects containing the search criteria for the PIM API.</param>
-            <param name="filterByAvailability">Optional flag to filter the PIM Response based on the System Availability Fields</param>
-            <param name="businessUnit">The Business Unit used in the Filtering by Availability</param>
-            <returns>A Task that represents the asynchronous operation, containing the PimResponse object with the API results.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Logs the start of the PIM token retrieval process.
-            2. Retrieves the PIM access token using the PIMHandler.GetToken method.
-            3. Logs the receipt of the PIM token and the start of the batch process.
-            4. Serializes the list of PimSearch objects into a JSON string and parses it into a JsonDocument.
-            5. Creates a RestClient object with the PIM API base URL and sets up a RestRequest with the required headers and JSON body.
-            6. Sets the request timeout to 120000 milliseconds (2 minutes).
-            7. Sends the request to the PIM API and awaits the response, which is deserialized into a PimResponse object.
-            8. Logs the PIM request JSON.
-            9. Returns the PimResponse object.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.FilterPimByAvailability(QE.Business.Entities.PimProduct[],System.String)">
-            <summary>
-            Function to filter the PIM Response based on either Standard or Wholesale System_Availability based on the Business Unit
-            </summary>
-            <param name="pimProducts">Array of Pim Products</param>
-            <param name="businessUnit">String representing the Business Unit: Standard or Wholesale supported</param>
-            <returns>All Pim Products that have Quoting in either the Standard or Wholesale System_Availability fields</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA(System.Int32,System.Int32,System.String,System.String,System.Boolean,DomainQE.Models.Shared.QuoteType,System.String,System.Decimal)">
-            <summary>
-            Queries the PIM API for DIA, GSE, or PIP product types and processes the response.
-            </summary>
-            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
-            <param name="partnerResponseId">The partner response ID.</param>
-            <param name="productType">The product type to query for (DIA, GSE, or PIP).</param>
-            <param name="quoteCurrencyType">The type of currency on the quote, either USD or CAD</param>
-            <param name="IsCallFromController">Optional flag to indicate if the call is from a controller. Default is false.</param>
-            <param name="quoteType">Optional ENUM to dictate if the request type. Namely for Update Quotes and OneIntake Quotes</param>
-            <param name="exactVendorRequested">If it is an update quote request, the vendor is sent for the specific update</param>
-            <param name="exactSpeedRequested">The requested speed if an update quote request</param>
-            <returns>A task that represents the asynchronous operation. The task result contains the PimResponse object.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Updates the quote detail status to ProductandPricingPending if not called from a controller.
-            2. Retrieves the serviceability response and Granite default rate and cost list.
-            3. Calls the appropriate method to get the PIM search record based on the product type.
-            4. Saves the internal service request to the database.
-            5. Connects to the PIM API and processes the response.
-            6. Filters the response based on the product type and updates the quote detail status.
-            7. Returns the PimResponse object.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA_GetPIMSearchRecord_DIA(System.Collections.Generic.List{Domain.Model.DIAPimDetails},System.Collections.Generic.List{Domain.Model.GraniteDefaultRateAndCost})">
-            <summary>
-            Return Search request resultset with addition records and Also return GraniteDefaultRateAndCost to overwrite PartnerResponse cost
-            //Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
-            Includes Acess Type T1 Condition
-            </summary>
-            <param name="_searchList"></param>
-            <param name="graniteDefaultRateAndCost"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA_GetPIMSearchRecord_GSE(System.Collections.Generic.IEnumerable{System.Object},System.String)">
-            <summary>
-            Asynchronously retrieves a list of PIM search records for GSE products.
-            </summary>
-            <param name="_searchList">An enumerable collection of dynamic objects containing search criteria.</param>
-            <param name="productType">A string representing the product type.</param>
-            <returns>A task that represents the asynchronous operation. The task result contains a list of PimSearch objects.</returns>
-            <remarks>
-            This method processes the input search list and creates PimSearch objects based on the criteria provided.
-            It supports both NRC (Non-Recurring Cost) and MRC (Monthly Recurring Cost) amount types.
-            For each item in the search list, it creates PimSearch objects with relevant properties set, such as ProductFamily, ProductType, ProductGroup, AccessType, ProductDesc, ProductDetail1, VendorName, ContractTerm, DownloadSpeedInKbps, UploadSpeedInKbps, and ServiceLevelTier.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForDIA_GetPIMSearchRecord_PIP(System.Collections.Generic.IEnumerable{System.Object},System.String)">
-            <summary>
-            Asynchronously retrieves a list of PIM search records for PIP products based on the provided search list and product type.
-            </summary>
-            <param name="_searchList">An enumerable collection of dynamic objects representing the search criteria.</param>
-            <param name="productType">A string representing the product type to filter the search results.</param>
-            <returns>A task that represents the asynchronous operation. The task result contains a list of PimSearch objects representing the PIP search records.</returns>
-            <remarks>
-            This method iterates through the provided search list and creates PimSearch objects based on the search criteria.
-            It filters the search results based on the product type and amount type (NRC or MRC).
-            The method also calculates the contract term and sets various properties of the PimSearch objects accordingly.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMDetailResponseParameter(System.String,System.Int32,System.Collections.Generic.List{QE.Business.Entities.PimProduct},Domain.Model.GraniteDefaultRateAndCost,System.Boolean)">
-            <summary>
-            Generates a list of SqlDataRecord objects containing PIM product details and pricing information.
-            </summary>
-            <param name="quoteBusinessUnit">The business unit for the quote (e.g. "wholesale", "channels").</param>
-            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-            <param name="pimProducts">A list of PimProduct objects containing product information.</param>
-            <param name="graniteDefaultRateAndCost">A GraniteDefaultRateAndCost object containing default rate and cost information.</param>
-            <param name="HasPartnerResponse"> Tells information that depend on Serviceability APIs like MasterStream and NI, BS APIs. True for products like DIA, BB, VOC, Grid. Used to store PartnerResonseLocationProductID in PIMResponse table </param>
-            <returns>A list of SqlDataRecord objects containing PIM product details and pricing information.</returns>
-            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered while processing the PIM products.</exception>
-            <exception cref="T:System.Exception">Thrown when an unspecified error occurs while processing the PIM products.</exception>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB(System.String,System.String,System.Int32,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},DomainQE.Models.Shared.QuoteType,System.String,Domain.Model.BBPimDetails)">
-            <summary>
-            Queries the PIM API for broadband information based on the provided IBBRequest and quoteRequestLocationProductId.
-            </summary>
-            <param name="quoteBusinessUnit">The business unit IE: Standard and Wholesale</param>
-            <param name="quoteCurrencyType">The currency of the request, USD or CAD</param>
-            <param name="quoteRequestLocationProductId">An integer representing the QuoteRequestLocationProductId for the broadband query.</param>
-            <param name="marketType">An optional IEnumerable of MarketTypeDtos representing the market types to be considered in the query. Default is null.</param>
-            <param name="quoteType">ENUM to specify the type of quote, defaults to A3</param>
-            <param name="companyId">Company string for External Partners</param>
-            <param name="bBPimDetailsByVendor">For specific vendor requests to PIM</param>
-            <returns>A Task that represents the asynchronous operation, containing a PimResponse object with the results of the PIM API query.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Logs the query information.
-            2. Updates the quote detail status to ProductandPricingPending.
-            3. Retrieves the Connected2FiberResponse list for the given quoteRequestLocationProductId.
-            4. Processes the Connected2FiberResponse list, querying the PIM API for each item and updating the quote detail status accordingly.
-            5. Returns the final PimResponse object.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_GetPIMSearchRecord_BB(Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},DomainQE.Models.Shared.QuoteType)">
-            <summary>
-            Queries for PIM search records for broadband products based on the Connected2FiberResponseDto item and optional market types.
-            </summary>
-            <param name="item">A Connected2FiberResponseDto object containing information about the broadband product.</param>
-            <param name="marketTypes">An optional IEnumerable of MarketTypeDtos objects containing market type information for specific carriers.</param>
-            <param name="quoteType">The Quote Type ENUM for how to interact with PIM</param>
-            <returns>A Task that represents the asynchronous operation, containing a List of PimSearch objects with the queried PIM search records.</returns>
-            <remarks>
-            This function processes the given Connected2FiberResponseDto item and generates a list of PimSearch objects based on the item's properties.
-            It handles different scenarios such as Granite Grid, carrier-specific market types, and various product details (e.g., IP block, installation, modem).
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_GetPIMSearchRecord_BB_ATT(Domain.Model.Connected2FiberResponseDto,DomainQE.Models.Shared.QuoteType)">
-            <summary>
-            Queries for PIM search records for BB_ATT based on the provided Connected2FiberResponseDto item.
-            </summary>
-            <param name="item">A Connected2FiberResponseDto object containing the necessary data for the query.</param>
-            <param name="quoteType">The Quote Type ENUM for the quote</param>
-            <returns>A Task that represents the asynchronous operation, containing a list of PimSearch objects.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Circuit: Filters by Speed for response.
-            2. BB IP Block: Adds an IP block if the item has a static IP type and A3IpQuantity is greater than or equal to 1.
-            3. Installation: Adds an installation if the term is month-to-month or less than 3 years.
-            4. Modem: Always adds a modem.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},DomainQE.Models.Shared.QuoteType)">
-            <summary>
-            Queries the PIM API for broadband products and processes the response to filter and select the appropriate products based on the provided criteria.
-            </summary>
-            <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
-            <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
-            <param name="quoteRequestLocationProductID">The unique identifier for the quote request location product.</param>
-            <param name="connectedResponse">The Connected2Fiber response data containing carrier speed and other information.</param>
-            <param name="_pimSearchList">A list of PimSearch objects containing the search criteria for the PIM API query.</param>
-            <param name="quoteType">The Quote Type ENUM for different PIM interactions</param>
-            <returns>A PimResponse object containing the filtered and selected broadband products based on the provided criteria, or null if an error occurs.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Get A4 Speeds and IP Quantity from the Connected2Fiber response.
-            2. Save the internal service request to the database.
-            3. Call the PIM API with the provided search criteria.
-            4. Process the PIM API response by filtering and selecting the appropriate products based on the provided criteria.
-            5. Save the internal service response to the database.
-            6. Update the quote detail status based on the processing result.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForBB_ProcessResponse_BB_ATT(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},DomainQE.Models.Shared.QuoteType)">
-            <summary>
-            Queries the PIM API for broadband products and processes the response for ATT business rules.
-            </summary>
-            <param name="quoteBusinessUnit">The quote business unit.</param>
-            <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
-            <param name="quoteRequestLocationProductID">The quote request location product ID.</param>
-            <param name="connectedResponse">The Connected2Fiber response DTO.</param>
-            <param name="_pimSearchList">The list of PIM search objects.</param>
-            <param name="quoteType">The Quote Type ENUM</param>
-            <returns>A PimResponse object containing the filtered PIM data based on ATT business rules.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Filters the PIM response data based on ATT business rules.
-            2. Saves the request and response data to the database.
-            3. Updates the quote detail status based on the success or failure of the PIM API call.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridActivation(System.String,System.String,System.String,System.Int32,System.String)">
-            /// <summary>
-            This method is used to get the PIM (Price Information Management) search record for grid activation.
-            </summary>
-            <param name="PartnerResponseLocationProductID">The product ID from the partner's response location.</param>
-            <param name="_A3Term">The term from A3/Salesforce.</param>
-            <param name="_A3AccessType">The access type from A3/Salesforce.</param>
-            <param name="countPimCallId">The count of PIM call ID. Default value is 0.</param>
-            <param name="productDesc">For DIA etc</param>
-            <returns>
-            Returns a new instance of PimSearch with the specified parameters.
-            </returns>
-            <remarks>
-            A3AccessType : FE TAIL or GE TAIL
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_WalmartMonthlyService(System.String,System.String,System.Int32,System.String,System.String,System.Decimal)">
-            <summary>
-            Generates a PimSearch object with the specified parameters for a monthly service.
-            </summary>
-            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
-            <param name="_A3Term">The contract term for the service.</param>
-            <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
-            <param name="providerName">providerName for Provider specific logic</param>
-            <param name="productType">For BB and DIA primarily</param>
-            <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridMonthlyService(System.String,System.String,System.String,System.Nullable{System.Decimal},System.Nullable{System.Decimal},System.Int32,System.String,System.String,System.String,System.Boolean,System.Boolean)">
-            <summary>
-            Generates a PimSearch object with the specified parameters for a monthly service.
-            </summary>
-            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
-            <param name="_A3Term">The contract term for the service.</param>
-            <param name="_A3AccessType">The access type for the service.</param>
-            <param name="_A3DownSpeedInKbps">The speed of the service in Kbps - DownloadSpeed.</param>
-            <param name="_A3UpSpeedInKbps">The speed of the service in Kbps -UploadSpeed.</param>
-            <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
-            <param name="gridLevelTier">The Tier if it is a GRID BB Product, IE Tier 1 or Tier 2</param>
-            <param name="providerName">providerName for Provider specific logic</param>
-            <param name="productAlias">productAlias for Grid</param>
-            <param name="isBBGrid">Is request for BroadbandGrid</param>
-            <param name="isBroadbandQuote">Handles Broadband quotes MRC request little differently, no speed on the request</param>
-            <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridIPBlock(System.String,System.String,System.String,System.String,System.Int32)">
-            <summary>
-            Retrieves a PIM search record for a Grid IP Block - Static
-            </summary>
-            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
-            <param name="_A3Term">The contract term for the IP block.</param>
-            <param name="_A3AccessType">The access type for the IP block : FE Tail or GE Tail. Standalone Grid it's GE Tail.</param>
-            <param name="_IPType">productDetail1 that could be either Static or Dynamic  </param>
-            <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
-            <returns>A PimSearch object containing the search record for the Grid IP Block.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridHostedVoiceEPOTS(System.String,System.String,System.Int32)">
-            <summary>
-            Retrieves a PIM search record for Grid Hosted Voice - ePOTS.
-            </summary>
-            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
-            <param name="_A3Term">The contract term for the A3 access type.</param>
-            <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
-            <returns>A PimSearch object containing the search record for Grid Hosted Voice - ePOTS.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridVoicePackageDevice(System.String,System.String,System.Int32)">
-            <summary>
-            Retrieves a PIM search record for a grid voice package device based on the given parameters.
-            </summary>
-            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
-            <param name="routerPartNumber">The router part number.</param>
-            <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
-            <returns>A PimSearch object containing the search record for the specified grid voice package device.</returns>
-            <remarks>
-            This method checks the router part number and creates a PimSearch object with the appropriate product family and details.
-            If the router part number is "HT812", "HT814", or "HT818", the product family is set to "VOIP" and product detail is set to "DEVICE".
-            Otherwise, the product family is set to "ACCESS" and product detail is set to "DEVICE".
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecord_GridNetvantaVoicePackageDevice(System.String,System.Int32)">
-            <summary>
-            Generates a PimSearch object with specific properties for a GridNetvantaVoicePackageDevice.
-            </summary>
-            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
-            <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
-            <returns>A PimSearch object with the specified properties.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForGRID_GetPIMSearchRecord(Domain.Model.Connected2FiberResponseDto,DomainQE.Models.Product_DB)">
-            <summary>
-            Returns Pim Search records in list
-            </summary>
-            <param name="item"></param>
-            <param name="product"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForGRID(EventBus.Messages.Events.IBBRequest,System.Int32,DomainQE.Models.Product_DB)">
-            <summary>
-            Queries the PIM API for GRID information and updates the quote detail status accordingly.
-            </summary>
-            <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing the connected to fiber broadband event information.</param>
-            <param name="quoteRequestLocationProductId">An integer representing the quote request location product ID.</param>
-            <param name="product">A Product_DB object containing the product information.</param>
-            <returns>A Task&lt;PimResponse&gt; object containing the PIM response for the GRID query.</returns>
-            <remarks>
-            This function performs the following steps:
-            1. Logs the information about the query.
-            2. Updates the quote detail status to ProductandPricingPending.
-            3. Retrieves the connected to fiber response list for the given quote request location product ID.
-            4. If the response list is not empty, iterates through the list and queries the PIM API for GRID information.
-            5. If the response list is empty, updates the quote detail status to NoCarrierFound.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForGRID_ProcessResponse(System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch})">
-            <summary>
-            Queries the PIM API for GRID data and processes the response.
-            </summary>
-            <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
-            <param name="quoteRequestLocationProductID">The location product ID associated with the quote request.</param>
-            <param name="connectedResponse">The Connected2Fiber response data.</param>
-            <param name="_pimSearchList">A list of PimSearch objects to be used in the PIM API query.</param>
-            <returns>A PimResponse object containing the processed PIM API response data.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Get A4 Speeds and IP Quantity from the Connected2Fiber response.
-            2. Save the internal service request to the database.
-            3. Connect to the PIM API and retrieve the response.
-            4. Process the PIM API response, applying various rules and filters.
-            5. Save the internal service response to the database.
-            6. Update the quote detail status based on the success or failure of the PIM API query.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEquipment(System.Int32,DomainQE.Models.Product_DB,System.String)">
-            <summary>
-            Queries the PIM API for equipment information based on the given quoteRequestLocationProductId and product details.
-            </summary>
-            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-            <param name="product">The product details to be used for querying the PIM API.</param>
-            <returns>A PimResponse object containing the equipment information from the PIM API, or null if an error occurs or no matching equipment is found.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Updates the quote detail status to ProductandPricingPending.
-            2. Constructs a PimSearch object based on the product details.
-            3. Saves the internal service request to the database.
-            4. Connects to the PIM API and retrieves the equipment information.
-            5. Processes the PIM API response, filtering and selecting the appropriate equipment.
-            6. Saves the internal service response to the database.
-            7. Updates the quote detail status based on the PIM API response.
-            8. If no errors are found in the PIM API response, continues with CMS invocation.
-            9. Handles any exceptions that may occur during the process.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForGuardian(System.Int32,DomainQE.Models.Product_DB,System.String)">
-            <summary>
-            Queries the PIM API for Guardian products and optional services based on the given quoteRequestLocationProductId and product.
-            </summary>
-            <param name="quoteRequestLocationProductId">The QuoteRequestLocationProductId used to identify the product request.</param>
-            <param name="product">The Product_DB object containing product information to be used in the PIM API query.</param>
-            <returns>A PimResponse object containing the PIM API response data or null if an error occurs or no valid product is found.</returns>
-            <remarks>
-            This function performs the following steps:
-            1. Updates the quote detail status to ProductandPricingPending.
-            2. Constructs a list of PimSearch objects based on the input product and optional services.
-            3. Saves the internal service request to the database.
-            4. Calls the ConnectPIMApi function to query the PIM API.
-            5. Processes the PIM API response, filtering and selecting the appropriate products and optional services.
-            6. Saves the internal service response to the database.
-            7. Updates the quote detail status based on the PIM API response.
-            8. If a valid product is found, continues with CMS invocation.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpik(System.Int32,System.String,System.String,System.String)">
-            <summary>
-            Queries the PIM API for EPIK product information and updates the quote detail status accordingly.
-            </summary>
-            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
-            <param name="term">The term string for the product.</param>
-            <param name="quoteBusinessUnit">The quote business unit.</param>
-            <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Updates the quote detail status to ProductandPricingPending.
-            2. Constructs a list of PimSearch objects for the EPIK product.
-            3. Saves the internal service request to the database.
-            4. Connects to the PIM API and retrieves the response.
-            5. Processes the PIM API response and updates the quote detail status accordingly.
-            6. If the response is successful and has no errors, continues with CMS invocation.
-            7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpikBB(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.Collections.Generic.List{ServiceAvailabilityAPI.Models.VendorMappingDto},DomainQE.Models.Shared.QuoteType)">
-            <summary>
-            Queries the PIM API for EPIK product information and updates the quote detail status accordingly.
-            </summary>
-            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
-            <param name="term">The term string for the product.</param>
-            <param name="quoteBusinessUnit">The quote business unit.</param>
-            <param name="quoteCurrencyType">The currency of the Quote, USD OR CAD</param>
-            <param name="carrier">The carrier, comcast etc</param>
-            <param name="stateCode">The State of the quote</param>
-            <param name="country">The Country requested, US or Canada</param>
-            <param name="epikVendors">Epik Vendors list that prequal</param>
-            <param name="quoteType">Adding Quote Type for OneIntake Quotes</param>
-            <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Updates the quote detail status to ProductandPricingPending.
-            2. Constructs a list of PimSearch objects for the EPIK product.
-            3. Saves the internal service request to the database.
-            4. Connects to the PIM API and retrieves the response.
-            5. Processes the PIM API response and updates the quote detail status accordingly.
-            6. If the response is successful and has no errors, continues with CMS invocation.
-            7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForEpikGrid(System.Int32,System.String,System.String,System.String,System.String,System.Single)">
-            <summary>
-            Asynchronously queries the PIM API for EpikGrid data based on the provided parameters, updates quote detail status, and processes the response.
-            </summary>
-            <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
-            <param name="term">The contract term for the product. If the term contains "mtm", it is converted to uppercase; otherwise, " YR" is appended to the term.</param>
-            <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
-            <param name="quoteCurrencyType">The currency type of the quote (e.g., USD, CAD).</param>
-            <param name="ipType">Static or Dynamic</param>
-            <param name="ipQuantity">When the IP Type is Static, then a number is required for the number of Static IPs</param>
-            <returns>A <see cref="T:System.Threading.Tasks.Task`1"/> representing the asynchronous operation, with a PIM response containing the queried data.</returns>
-            <remarks>
-            This method performs several key operations:
-            - Updates the quote detail status to <c>ProductandPricingPending</c>.
-            - Constructs a search query for the PIM API based on the provided parameters.
-            - Submits the query to the PIM API and processes the response.
-            - Updates the quote detail status based on the response (to either <c>CompletedPIM</c>, <c>ErrorPIM</c>, or <c>ProductandPricingPending</c>).
-            - Converts currency from CAD to USD if necessary, based on the response data.
-            - Saves the request and response data to the database.
-            This method handles <see cref="T:System.NullReferenceException"/> and <see cref="T:System.Exception"/> by logging the error and updating the quote detail status to <c>ErrorPIM</c>.
-            </remarks>
-            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the operation.</exception>
-            <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the operation.</exception>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForPOTS(System.String,System.String,System.Int32,EventBus.Messages.Events.PotsResponse,System.String)">
-            <summary>
-            Queries the PIM API for POTS (Plain Old Telephone Service) information and updates the quote detail status accordingly.
-            </summary>
-            <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
-            <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
-            <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
-            <param name="pots">The POTS response object containing information about the POTS service.</param>
-            <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
-            <remarks>
-            This method performs the following tasks:
-            1. Updates the quote detail status to ProductandPricingPending.
-            2. Constructs a PimSearch object with the necessary information from the POTS response.
-            3. Saves the internal service request to the database.
-            4. Connects to the PIM API and retrieves the response.
-            5. Processes the PIM API response, updating the quote detail status and saving the internal service response to the database.
-            6. Handles any exceptions that may occur during the process, logging the errors and updating the quote detail status accordingly.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForEPots(System.Int32,DomainQE.Models.Product_DB,System.String)">
-            <summary>
-            Queries the PIM API for ePots products and updates the quote request location product status accordingly.
-            </summary>
-            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
-            <param name="product">The product details from the database.</param>
-            <returns>A task that represents the asynchronous operation. The task result contains the PimResponse object with the PIM API response data.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Updates the quote detail status to ProductandPricingPending.
-            2. Constructs a list of PimSearch objects based on the product details.
-            3. Connects to the PIM API and retrieves the response.
-            4. Processes the PIM API response and updates the quote detail status accordingly.
-            5. If there are no errors in the PIM API response, continues with the CMS invocation.
-            6. If there are errors in the PIM API response or an exception occurs, updates the quote detail status to ErrorPIM.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.IsProductCodeAvailable(System.Collections.Generic.List{System.String},System.String)">
-            <summary>
-            Determines if the given searchCode is available in the list of product descriptions.
-            </summary>
-            <param name="productDesc">A list of product descriptions, each containing product codes separated by "||".</param>
-            <param name="searchCode">The product code to search for in the list of product descriptions.</param>
-            <returns>Returns true if the searchCode is found in any of the product descriptions, otherwise returns false.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetServiceLevelTierForVOIP(System.Collections.Generic.List{System.String})">
-            <summary>
-            Returns Service Level Tier based on Product Description
-            </summary>
-            <param name="A3productDescpList">A list of product descriptions, each containing product codes separated by "||".</param>
-            <returns>Returns string - Service Level Tier based on Product Description</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetExternalIdForProductCodeDescAvailable(System.Collections.Generic.List{System.String},System.String)">
-            <summary>
-            Gets the external ID for a product based on the provided search code and product descriptions.
-            </summary>
-            <param name="productDesc">A list of product descriptions, each containing the product code and external ID separated by "||".</param>
-            <param name="searchCode">The product code to search for in the list of product descriptions.</param>
-            <returns>Returns the external ID (A3ID) associated with the search code if found, otherwise returns an empty string.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForHPBX(System.Int32,DomainQE.Models.Product_DB,System.String)">
-            <summary>
-            Queries the PIM API for HPBX products and returns a PimResponse object containing the results.
-            </summary>
-            <param name="quoteRequestLocationProductId">The QuoteRequestLocationProductId used to identify the quote request location product.</param>
-            <param name="product">The Product_DB object containing the product details to be queried.</param>
-            <returns>A Task that represents the asynchronous operation, containing a PimResponse object with the results of the PIM API query.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Updates the quote detail status to ProductandPricingPending.
-            2. Constructs a list of PimSearch objects based on the product details.
-            3. Connects to the PIM API and retrieves the PIM response.
-            4. Processes the PIM response and updates the quote detail status accordingly.
-            5. If there are no errors in the PIM response, continues with the CMS invocation.
-            6. If there are errors in the PIM response, updates the quote detail status to ErrorPIM and logs the error.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiFor_OCMSTEAMS(System.String,System.Int32,DomainQE.Models.Product_DB)">
-            <summary>
-            Queries the PIM API for VoIP Operator Connect for Microsoft Teams and updates the quote detail status accordingly.
-            </summary>
-            <param name="quoteBusinessUnit">BusinessUnit of Quote.</param>
-            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
-            <param name="product">The product details from the database.</param>
-            <returns>A task that represents the asynchronous operation. The task result contains the PIM response for the VoIP Standalone products.</returns>
-            <remarks>
-            This function performs the following steps:
-            1. Logs the quote request location product ID.
-            2. Updates the quote detail status to ProductandPricingPending.
-            3. Creates a list of PimSearch objects based on the product details.
-            4. Saves the internal service request to the database.
-            5. Connects to the PIM API and retrieves the response.
-            6. Processes the PIM response and updates the quote detail status accordingly.
-            7. If successful, saves the internal service response to the database.
-            8. If unsuccessful, updates the quote detail status to ErrorPIM and logs the error.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForVoip_Standalones(System.Int32,DomainQE.Models.Product_DB)">
-            <summary>
-            Queries the PIM API for VoIP Standalone products and updates the quote detail status accordingly.
-            </summary>
-            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
-            <param name="product">The product details from the database.</param>
-            <returns>A task that represents the asynchronous operation. The task result contains the PIM response for the VoIP Standalone products.</returns>
-            <remarks>
-            This function performs the following steps:
-            1. Logs the quote request location product ID.
-            2. Updates the quote detail status to ProductandPricingPending.
-            3. Creates a list of PimSearch objects based on the product details.
-            4. Saves the internal service request to the database.
-            5. Connects to the PIM API and retrieves the response.
-            6. Processes the PIM response and updates the quote detail status accordingly.
-            7. If successful, saves the internal service response to the database.
-            8. If unsuccessful, updates the quote detail status to ErrorPIM and logs the error.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecordForVoip_VoiceMail(System.String,System.Int32)">
-            <summary>
-            For Feature Voicemail
-            </summary>
-            <param name="PartnerResponseLocationProductID"></param>
-            <param name="countPimCallId"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecordForVoip_PAA(System.String,System.Int32)">
-            <summary>
-            For Premium Auto Attendant
-            </summary>
-            <param name="PartnerResponseLocationProductID"></param>
-            <param name="countPimCallId"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecordForVoip_EAA(System.String,System.Int32)">
-            <summary>
-            For Easy Auto Attendanto
-            </summary>
-            <param name="PartnerResponseLocationProductID"></param>
-            <param name="countPimCallId"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecordForVoip_ACD(System.String,System.Int32,System.String)">
-            <summary>
-            Cloud Contact
-            </summary>
-            <param name="PartnerResponseLocationProductID"></param>
-            <param name="countPimCallId"></param>
-            <param name="_term"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecordForVoip_GraniteConnector(System.String,System.Int32,System.String)">
-            <summary>
-            Granite Connector: Feature
-            </summary>
-            <param name="PartnerResponseLocationProductID"></param>
-            <param name="countPimCallId"></param>
-            <param name="_term"></param>
-            <returns></returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecordForVoip_CallRecording(System.String,System.Int32,System.String)">
-            <summary>
-            Call Recording : feature
-            </summary>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.GetPIMSearchRecordForVoip_MultiHunt(System.String,System.Int32)">
-            <summary>
-            Generates a PimSearch object for a VoIP Multi-Line Hunt Group Pilot product.
-            </summary>
-            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
-            <param name="countPimCallId">The count of PIM call IDs.</param>
-            <returns>A PimSearch object with the specified product details.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForBusinessSIP(System.Int32,DomainQE.Models.Product_DB,System.String)">
-            <summary>
-            Queries the PIM API for Business SIP products and returns a PimResponse object containing the results.
-            </summary>
-            <param name="quoteRequestLocationProductId">The QuoteRequestLocationProductId used to identify the quote request location product.</param>
-            <param name="product">The Product_DB object containing the product details to be queried.</param>
-            <returns>A PimResponse object containing the results of the PIM API query for Business SIP products.</returns>
-            <remarks>
-            This function performs the following steps:
-            1. Updates the quote detail status to ProductandPricingPending.
-            2. Constructs a list of PimSearch objects based on the product details provided.
-            3. Saves the internal service request to the database.
-            4. Connects to the PIM API and retrieves the PIM response.
-            5. Processes the PIM response and updates the quote detail status accordingly.
-            6. If there are no errors in the PIM response, continues with the CMS invocation.
-            7. If there are errors in the PIM response, updates the quote detail status to ErrorPIM and logs the error.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForVOC(EventBus.Messages.Events.IBBRequest,System.Int32,DomainQE.Models.Product_DB,System.String)">
-            <summary>
-            Queries the PIM API for VOC (Voice Over Cable) information based on the provided IBBRequest, quoteRequestLocationProductId, and Product_DB.
-            </summary>
-            <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing information about the connected fiber broadband event.</param>
-            <param name="quoteRequestLocationProductId">An integer representing the quote request location product ID.</param>
-            <param name="product">A Product_DB object containing information about the product.</param>
-            <returns>A Task that represents the asynchronous operation, with a PimResponse object containing the PIM API response for the VOC query.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Logs the start of the QueryPIMApiForVOC operation for the given quoteRequestLocationProductId.
-            2. Updates the quote detail status to ProductandPricingPending.
-            3. Retrieves the list of Connected2FiberResponseDto objects for the given quoteRequestLocationProductId.
-            4. If the list is not empty, iterates through the Connected2FiberResponseDto objects and performs the following steps for each:
-               a. Calls QueryForVOC_GetSearchRecord to get a list of PimSearch records.
-               b. Calls QueryForVOC_ProcessResponse to process the response and returns a PimResponse object.
-            5. If the list is empty, updates the quote detail status to NoCarrierFound.
-            6. Returns the PimResponse object.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForVOC_GetSearchRecord(Domain.Model.Connected2FiberResponseDto,DomainQE.Models.Product_DB)">
-            <summary>
-            Queries for Voice Over Cable (VOC) search records based on the provided Connected2FiberResponseDto item and Product_DB product.
-            </summary>
-            <param name="item">A Connected2FiberResponseDto object containing information about the product and its terms.</param>
-            <param name="product">A Product_DB object containing information about the product's details.</param>
-            <returns>A Task that represents the asynchronous operation, containing a list of PimSearch objects with the VOC search records.</returns>
-            <remarks>
-            This method creates a list of PimSearch objects for each vendor in the GraniteVendor property of the Connected2FiberResponseDto item.
-            The PimSearch objects are populated with information from the Connected2FiberResponseDto item and the Product_DB product.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryForVOC_ProcessResponse(System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},DomainQE.Models.Product_DB)">
-            <summary>
-            Queries the PIM API for a list of PimSearch objects and processes the response.
-            </summary>
-            <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
-            <param name="quoteRequestLocationProductID">The location product ID associated with the quote request.</param>
-            <param name="connectedResponse">The Connected2Fiber response data transfer object.</param>
-            <param name="_pimSearchList">A list of PimSearch objects to be queried.</param>
-            <param name="product">The VoC Product to be quoted</param>
-            <returns>A PimResponse object containing the results of the PIM API query, or null if the query was unsuccessful.</returns>
-            <remarks>
-            This method performs the following steps:
-            1. Saves the internal service request to the database.
-            2. Connects to the PIM API and retrieves the response.
-            3. Processes the PIM API response, removing duplicates and saving the response to the database.
-            4. VOC: only one vendor exists. But Rule created for Spectrum - if Timewarner and Charter both retuned from PIM then always pick Timewarner.
-            5. Updates the quote detail status based on the success or failure of the PIM API query.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForEdgeboot(System.Int32,DomainQE.Models.Product_DB,System.String)">
-            <summary>
-            This method is used to query the PIM API for Edgeboot. It updates the status of the quote, prepares the PIM requests, gets the RequestID, connects to the PIM API, processes the response, and handles any exceptions that may occur during the process.
-            </summary>
-            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
-            <param name="product">The product details.</param>
-            <returns>Returns a PimResponse object containing the response from the PIM API.</returns>
-            <remarks>
-            This method performs several operations. First, it updates the status of the quote to 'ProductandPricingPending'. Then, it prepares a list of PIM requests based on the product details. The method also handles special cases where the ServiceLevelTier is 'Yes' or the ProdDesc is 'Add On'. After preparing the requests, it saves the internal service request to the database and gets the RequestID. The method then connects to the PIM API and logs the response. Finally, it processes the response from the PIM API, updates the status of the quote based on the response, and saves the internal service response to the database. If any exceptions occur during the process, the method catches them, logs the error, updates the status of the quote to 'ErrorPIM', and returns null.
-            </remarks>
-            <exception cref="T:System.NullReferenceException">Thrown when a null reference exception occurs during the process.</exception>
-            <exception cref="T:System.Exception">Thrown when a general exception occurs during the process.</exception>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.IsValidMNSService(System.Object)">
-            <summary>
-            Determines whether the provided string represents a valid Managed Network Services (MNS) service type. The method checks if the input string matches
-            specific valid MNS service types while ensuring it does not include the corresponding "false" variants.
-            </summary>
-            <param name="mainString">The object to be evaluated, which is expected to be a string representing the MNS service type.</param>
-            <returns>
-            A <see cref="T:System.Boolean"/> indicating whether the passed string contains a valid MNS service type and does not include the false variant. Returns <c>true</c> if valid, otherwise <c>false</c>.
-            </returns>
-            <remarks>
-            This method cleans the input string by removing spaces and then checks if it contains one of the valid MNS service types without including the false variant.
-            </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.AddEdgebootPlus(System.String)">
-            <summary>
-            Checks if the provided product description array meets the conditions for Edgeboot+.
-            </summary>
-            <param name="productDescription">A string containing the product description and IP quantity.</param>
-            <returns>True if the product is a valid Managed Network Service and meet the IP quantity; otherwise, false.</returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PimService.QueryPIMApiForManagedStarlink(System.String,System.Int32,DomainQE.Models.Product_DB,System.String)">
-            <summary>
-            Used for Managed Starlink
-            </summary>
-            <param name="quoteBusinessUnit">Standard or Wholesale</param>
-            <param name="quoteRequestLocationProductId">The location product ID associated with the quote request.</param>
-            <param name="product">Contains the Product information for the given location</param>
-            <returns></returns>
-        </member>
         <member name="F:ServiceAvailabilityAPI.Services.PIM.Mobility._logger">
             <summary>
             The logger used to log information, warnings, and errors.
@@ -29615,6 +28839,782 @@
             <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during operations. Logs and updates quote details accordingly.</exception>
             <exception cref="T:System.Exception">Thrown when an unspecified exception occurs. Logs and updates quote details accordingly.</exception>
         </member>
+        <member name="T:ServiceAvailabilityAPI.Services.PIM.PimService">
+            <summary>
+            The PimService class provides methods to query the PIM (Product Information Management) API for various product types and process the responses.
+            </summary>
+            <remarks>
+            This class contains methods for querying the PIM API for DIA, GSE, PIP, Broadband,
+            Direct Products (Equipment, Guardian, Epik), POTS, Grid, VoIP (ePots, HPBX, Business SIP), Mobility, and VOC products.
+            Each method typically follows a similar process:
+            1. Update the quote detail status to ProductandPricingPending.
+            2. Construct a list of PimSearch objects based on the product details.
+            3. Save the internal service request to the database.
+            4. Connect to the PIM API and retrieve the response.
+            5. Process the PIM API response and update the quote detail status accordingly.
+            6. If successful, save the internal service response to the database and continue with the CMS invocation.
+            7. If unsuccessful, update the quote detail status to ErrorPIM and log the error.
+            </remarks>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Services.PIM.PimService._logger">
+            <summary>
+            The logger used to log information, warnings, and errors.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Services.PIM.PimService._config">
+            <summary>
+            The configuration settings for the server.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Services.PIM.PimService._quoteRepository">
+            <summary>
+            The repository used to manage and access quote data.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Services.PIM.PimService._currencyRepository">
+            <summary>
+            The repository used to get currency exchange values.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Services.PIM.PimService._diaRepository">
+            <summary>
+            The repository used to manage and access DIA (Dedicated Internet Access) data.
+            </summary>
+        </member>
+        <member name="F:ServiceAvailabilityAPI.Services.PIM.PimService._broadbandRepository">
+            <summary>
+            The repository used to manage and access broadband data.
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Services.PIM.PimService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.DIARepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,Domain.Repositories.CurrencyRespository)">
+            <summary>
+            Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Services.PIM.PimService"/> class.
+            </summary>
+            <param name="logger">The logger to use for logging.</param>
+            <param name="config">The configuration settings for the server.</param>
+            <param name="quoteRepository">The repository to use for managing and accessing quote data.</param>
+            <param name="diaRepository">The repository to use for managing and accessing DIA (Dedicated Internet Access) data.</param>
+            <param name="broadbandRepository">The repository to use for managing and accessing broadband data.</param>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.ConvertToKBPS(System.String)">
+            /// <summary>
+            Converts the given speed in Mbps to Kbps for PIM lookups using download_speed_in_kbps from PIM.
+            </summary>
+            <param name="strSpeedInMbps">The speed in Mbps as a string.</param>
+            <param name="unit">The unit of the converted speed, which is always "KBPS".</param>
+            <returns>The converted speed in Kbps as a string.</returns>
+            <remarks>
+            This method is used in the Quoting Engine to convert the speed of internet service from Mbps to Kbps.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.ConnectPIMApi(System.Collections.Generic.List{Domain.Model.PimSearch},System.Boolean,System.String)">
+            <summary>
+            Connects to the PIM API and retrieves the PIM response for the given list of PimSearch objects.
+            </summary>
+            <param name="_pimSearchList">A list of PimSearch objects containing the search criteria for the PIM API.</param>
+            <param name="filterByAvailability">Optional flag to filter the PIM Response based on the System Availability Fields</param>
+            <param name="businessUnit">The Business Unit used in the Filtering by Availability</param>
+            <returns>A Task that represents the asynchronous operation, containing the PimResponse object with the API results.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Logs the start of the PIM token retrieval process.
+            2. Retrieves the PIM access token using the PIMHandler.GetToken method.
+            3. Logs the receipt of the PIM token and the start of the batch process.
+            4. Serializes the list of PimSearch objects into a JSON string and parses it into a JsonDocument.
+            5. Creates a RestClient object with the PIM API base URL and sets up a RestRequest with the required headers and JSON body.
+            6. Sets the request timeout to 120000 milliseconds (2 minutes).
+            7. Sends the request to the PIM API and awaits the response, which is deserialized into a PimResponse object.
+            8. Logs the PIM request JSON.
+            9. Returns the PimResponse object.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.FilterPimByAvailability(QE.Business.Entities.PimProduct[],System.String)">
+            <summary>
+            Function to filter the PIM Response based on either Standard or Wholesale System_Availability based on the Business Unit
+            </summary>
+            <param name="pimProducts">Array of Pim Products</param>
+            <param name="businessUnit">String representing the Business Unit: Standard or Wholesale supported</param>
+            <returns>All Pim Products that have Quoting in either the Standard or Wholesale System_Availability fields</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForDIA(System.Int32,System.Int32,System.String,System.String,System.Boolean,DomainQE.Models.Shared.QuoteType,System.String,System.Decimal)">
+            <summary>
+            Queries the PIM API for DIA, GSE, or PIP product types and processes the response.
+            </summary>
+            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
+            <param name="partnerResponseId">The partner response ID.</param>
+            <param name="productType">The product type to query for (DIA, GSE, or PIP).</param>
+            <param name="quoteCurrencyType">The type of currency on the quote, either USD or CAD</param>
+            <param name="IsCallFromController">Optional flag to indicate if the call is from a controller. Default is false.</param>
+            <param name="quoteType">Optional ENUM to dictate if the request type. Namely for Update Quotes and OneIntake Quotes</param>
+            <param name="exactVendorRequested">If it is an update quote request, the vendor is sent for the specific update</param>
+            <param name="exactSpeedRequested">The requested speed if an update quote request</param>
+            <returns>A task that represents the asynchronous operation. The task result contains the PimResponse object.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Updates the quote detail status to ProductandPricingPending if not called from a controller.
+            2. Retrieves the serviceability response and Granite default rate and cost list.
+            3. Calls the appropriate method to get the PIM search record based on the product type.
+            4. Saves the internal service request to the database.
+            5. Connects to the PIM API and processes the response.
+            6. Filters the response based on the product type and updates the quote detail status.
+            7. Returns the PimResponse object.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForDIA_GetPIMSearchRecord_DIA(System.Collections.Generic.List{Domain.Model.DIAPimDetails},System.Collections.Generic.List{Domain.Model.GraniteDefaultRateAndCost})">
+            <summary>
+            Return Search request resultset with addition records and Also return GraniteDefaultRateAndCost to overwrite PartnerResponse cost
+            //Return IP Block Selected Granite Cost and Rate in __graniteDefaultRateAndCost, to apply after receiving PIM response
+            Includes Acess Type T1 Condition
+            </summary>
+            <param name="_searchList"></param>
+            <param name="graniteDefaultRateAndCost"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForDIA_GetPIMSearchRecord_GSE(System.Collections.Generic.IEnumerable{System.Object},System.String)">
+            <summary>
+            Asynchronously retrieves a list of PIM search records for GSE products.
+            </summary>
+            <param name="_searchList">An enumerable collection of dynamic objects containing search criteria.</param>
+            <param name="productType">A string representing the product type.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains a list of PimSearch objects.</returns>
+            <remarks>
+            This method processes the input search list and creates PimSearch objects based on the criteria provided.
+            It supports both NRC (Non-Recurring Cost) and MRC (Monthly Recurring Cost) amount types.
+            For each item in the search list, it creates PimSearch objects with relevant properties set, such as ProductFamily, ProductType, ProductGroup, AccessType, ProductDesc, ProductDetail1, VendorName, ContractTerm, DownloadSpeedInKbps, UploadSpeedInKbps, and ServiceLevelTier.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForDIA_GetPIMSearchRecord_PIP(System.Collections.Generic.IEnumerable{System.Object},System.String)">
+            <summary>
+            Asynchronously retrieves a list of PIM search records for PIP products based on the provided search list and product type.
+            </summary>
+            <param name="_searchList">An enumerable collection of dynamic objects representing the search criteria.</param>
+            <param name="productType">A string representing the product type to filter the search results.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains a list of PimSearch objects representing the PIP search records.</returns>
+            <remarks>
+            This method iterates through the provided search list and creates PimSearch objects based on the search criteria.
+            It filters the search results based on the product type and amount type (NRC or MRC).
+            The method also calculates the contract term and sets various properties of the PimSearch objects accordingly.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMDetailResponseParameter(System.String,System.Int32,System.Collections.Generic.List{QE.Business.Entities.PimProduct},Domain.Model.GraniteDefaultRateAndCost,System.Boolean)">
+            <summary>
+            Generates a list of SqlDataRecord objects containing PIM product details and pricing information.
+            </summary>
+            <param name="quoteBusinessUnit">The business unit for the quote (e.g. "wholesale", "channels").</param>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="pimProducts">A list of PimProduct objects containing product information.</param>
+            <param name="graniteDefaultRateAndCost">A GraniteDefaultRateAndCost object containing default rate and cost information.</param>
+            <param name="HasPartnerResponse"> Tells information that depend on Serviceability APIs like MasterStream and NI, BS APIs. True for products like DIA, BB, VOC, Grid. Used to store PartnerResonseLocationProductID in PIMResponse table </param>
+            <returns>A list of SqlDataRecord objects containing PIM product details and pricing information.</returns>
+            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered while processing the PIM products.</exception>
+            <exception cref="T:System.Exception">Thrown when an unspecified error occurs while processing the PIM products.</exception>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForBB(System.String,System.String,System.Int32,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},DomainQE.Models.Shared.QuoteType,System.String,Domain.Model.BBPimDetails)">
+            <summary>
+            Queries the PIM API for broadband information based on the provided IBBRequest and quoteRequestLocationProductId.
+            </summary>
+            <param name="quoteBusinessUnit">The business unit IE: Standard and Wholesale</param>
+            <param name="quoteCurrencyType">The currency of the request, USD or CAD</param>
+            <param name="quoteRequestLocationProductId">An integer representing the QuoteRequestLocationProductId for the broadband query.</param>
+            <param name="marketType">An optional IEnumerable of MarketTypeDtos representing the market types to be considered in the query. Default is null.</param>
+            <param name="quoteType">ENUM to specify the type of quote, defaults to A3</param>
+            <param name="companyId">Company string for External Partners</param>
+            <param name="bBPimDetailsByVendor">For specific vendor requests to PIM</param>
+            <returns>A Task that represents the asynchronous operation, containing a PimResponse object with the results of the PIM API query.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Logs the query information.
+            2. Updates the quote detail status to ProductandPricingPending.
+            3. Retrieves the Connected2FiberResponse list for the given quoteRequestLocationProductId.
+            4. Processes the Connected2FiberResponse list, querying the PIM API for each item and updating the quote detail status accordingly.
+            5. Returns the final PimResponse object.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForBB_GetPIMSearchRecord_BB(Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.IEnumerable{ServiceAvailabilityAPI.Model.MarketTypeDtos},DomainQE.Models.Shared.QuoteType)">
+            <summary>
+            Queries for PIM search records for broadband products based on the Connected2FiberResponseDto item and optional market types.
+            </summary>
+            <param name="item">A Connected2FiberResponseDto object containing information about the broadband product.</param>
+            <param name="marketTypes">An optional IEnumerable of MarketTypeDtos objects containing market type information for specific carriers.</param>
+            <param name="quoteType">The Quote Type ENUM for how to interact with PIM</param>
+            <returns>A Task that represents the asynchronous operation, containing a List of PimSearch objects with the queried PIM search records.</returns>
+            <remarks>
+            This function processes the given Connected2FiberResponseDto item and generates a list of PimSearch objects based on the item's properties.
+            It handles different scenarios such as Granite Grid, carrier-specific market types, and various product details (e.g., IP block, installation, modem).
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForBB_GetPIMSearchRecord_BB_ATT(Domain.Model.Connected2FiberResponseDto,DomainQE.Models.Shared.QuoteType)">
+            <summary>
+            Queries for PIM search records for BB_ATT based on the provided Connected2FiberResponseDto item.
+            </summary>
+            <param name="item">A Connected2FiberResponseDto object containing the necessary data for the query.</param>
+            <param name="quoteType">The Quote Type ENUM for the quote</param>
+            <returns>A Task that represents the asynchronous operation, containing a list of PimSearch objects.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Circuit: Filters by Speed for response.
+            2. BB IP Block: Adds an IP block if the item has a static IP type and A3IpQuantity is greater than or equal to 1.
+            3. Installation: Adds an installation if the term is month-to-month or less than 3 years.
+            4. Modem: Always adds a modem.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForBB_ProcessResponse_BB(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},DomainQE.Models.Shared.QuoteType)">
+            <summary>
+            Queries the PIM API for broadband products and processes the response to filter and select the appropriate products based on the provided criteria.
+            </summary>
+            <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
+            <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
+            <param name="quoteRequestLocationProductID">The unique identifier for the quote request location product.</param>
+            <param name="connectedResponse">The Connected2Fiber response data containing carrier speed and other information.</param>
+            <param name="_pimSearchList">A list of PimSearch objects containing the search criteria for the PIM API query.</param>
+            <param name="quoteType">The Quote Type ENUM for different PIM interactions</param>
+            <returns>A PimResponse object containing the filtered and selected broadband products based on the provided criteria, or null if an error occurs.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Get A4 Speeds and IP Quantity from the Connected2Fiber response.
+            2. Save the internal service request to the database.
+            3. Call the PIM API with the provided search criteria.
+            4. Process the PIM API response by filtering and selecting the appropriate products based on the provided criteria.
+            5. Save the internal service response to the database.
+            6. Update the quote detail status based on the processing result.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForBB_ProcessResponse_BB_ATT(System.String,System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},DomainQE.Models.Shared.QuoteType)">
+            <summary>
+            Queries the PIM API for broadband products and processes the response for ATT business rules.
+            </summary>
+            <param name="quoteBusinessUnit">The quote business unit.</param>
+            <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
+            <param name="quoteRequestLocationProductID">The quote request location product ID.</param>
+            <param name="connectedResponse">The Connected2Fiber response DTO.</param>
+            <param name="_pimSearchList">The list of PIM search objects.</param>
+            <param name="quoteType">The Quote Type ENUM</param>
+            <returns>A PimResponse object containing the filtered PIM data based on ATT business rules.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Filters the PIM response data based on ATT business rules.
+            2. Saves the request and response data to the database.
+            3. Updates the quote detail status based on the success or failure of the PIM API call.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMSearchRecord_GridActivation(System.String,System.String,System.String,System.Int32,System.String)">
+            /// <summary>
+            This method is used to get the PIM (Price Information Management) search record for grid activation.
+            </summary>
+            <param name="PartnerResponseLocationProductID">The product ID from the partner's response location.</param>
+            <param name="_A3Term">The term from A3/Salesforce.</param>
+            <param name="_A3AccessType">The access type from A3/Salesforce.</param>
+            <param name="countPimCallId">The count of PIM call ID. Default value is 0.</param>
+            <param name="productDesc">For DIA etc</param>
+            <returns>
+            Returns a new instance of PimSearch with the specified parameters.
+            </returns>
+            <remarks>
+            A3AccessType : FE TAIL or GE TAIL
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMSearchRecord_WalmartMonthlyService(System.String,System.String,System.Int32,System.String,System.String,System.Decimal)">
+            <summary>
+            Generates a PimSearch object with the specified parameters for a monthly service.
+            </summary>
+            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
+            <param name="_A3Term">The contract term for the service.</param>
+            <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
+            <param name="providerName">providerName for Provider specific logic</param>
+            <param name="productType">For BB and DIA primarily</param>
+            <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMSearchRecord_GridMonthlyService(System.String,System.String,System.String,System.Nullable{System.Decimal},System.Nullable{System.Decimal},System.Int32,System.String,System.String,System.String,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a PimSearch object with the specified parameters for a monthly service.
+            </summary>
+            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
+            <param name="_A3Term">The contract term for the service.</param>
+            <param name="_A3AccessType">The access type for the service.</param>
+            <param name="_A3DownSpeedInKbps">The speed of the service in Kbps - DownloadSpeed.</param>
+            <param name="_A3UpSpeedInKbps">The speed of the service in Kbps -UploadSpeed.</param>
+            <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
+            <param name="gridLevelTier">The Tier if it is a GRID BB Product, IE Tier 1 or Tier 2</param>
+            <param name="providerName">providerName for Provider specific logic</param>
+            <param name="productAlias">productAlias for Grid</param>
+            <param name="isBBGrid">Is request for BroadbandGrid</param>
+            <param name="isBroadbandQuote">Handles Broadband quotes MRC request little differently, no speed on the request</param>
+            <returns>A PimSearch object with the specified parameters for a monthly service.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMSearchRecord_GridIPBlock(System.String,System.String,System.String,System.String,System.Int32)">
+            <summary>
+            Retrieves a PIM search record for a Grid IP Block - Static
+            </summary>
+            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
+            <param name="_A3Term">The contract term for the IP block.</param>
+            <param name="_A3AccessType">The access type for the IP block : FE Tail or GE Tail. Standalone Grid it's GE Tail.</param>
+            <param name="_IPType">productDetail1 that could be either Static or Dynamic  </param>
+            <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
+            <returns>A PimSearch object containing the search record for the Grid IP Block.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMSearchRecord_GridHostedVoiceEPOTS(System.String,System.String,System.Int32)">
+            <summary>
+            Retrieves a PIM search record for Grid Hosted Voice - ePOTS.
+            </summary>
+            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
+            <param name="_A3Term">The contract term for the A3 access type.</param>
+            <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
+            <returns>A PimSearch object containing the search record for Grid Hosted Voice - ePOTS.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMSearchRecord_GridVoicePackageDevice(System.String,System.String,System.Int32)">
+            <summary>
+            Retrieves a PIM search record for a grid voice package device based on the given parameters.
+            </summary>
+            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
+            <param name="routerPartNumber">The router part number.</param>
+            <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
+            <returns>A PimSearch object containing the search record for the specified grid voice package device.</returns>
+            <remarks>
+            This method checks the router part number and creates a PimSearch object with the appropriate product family and details.
+            If the router part number is "HT812", "HT814", or "HT818", the product family is set to "VOIP" and product detail is set to "DEVICE".
+            Otherwise, the product family is set to "ACCESS" and product detail is set to "DEVICE".
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMSearchRecord_GridNetvantaVoicePackageDevice(System.String,System.Int32)">
+            <summary>
+            Generates a PimSearch object with specific properties for a GridNetvantaVoicePackageDevice.
+            </summary>
+            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
+            <param name="countPimCallId">The count of PIM call IDs (optional, default is 0).</param>
+            <returns>A PimSearch object with the specified properties.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForGRID_GetPIMSearchRecord(Domain.Model.Connected2FiberResponseDto,DomainQE.Models.Product_DB)">
+            <summary>
+            Returns Pim Search records in list
+            </summary>
+            <param name="item"></param>
+            <param name="product"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForGRID(EventBus.Messages.Events.IBBRequest,System.Int32,DomainQE.Models.Product_DB)">
+            <summary>
+            Queries the PIM API for GRID information and updates the quote detail status accordingly.
+            </summary>
+            <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing the connected to fiber broadband event information.</param>
+            <param name="quoteRequestLocationProductId">An integer representing the quote request location product ID.</param>
+            <param name="product">A Product_DB object containing the product information.</param>
+            <returns>A Task&lt;PimResponse&gt; object containing the PIM response for the GRID query.</returns>
+            <remarks>
+            This function performs the following steps:
+            1. Logs the information about the query.
+            2. Updates the quote detail status to ProductandPricingPending.
+            3. Retrieves the connected to fiber response list for the given quote request location product ID.
+            4. If the response list is not empty, iterates through the list and queries the PIM API for GRID information.
+            5. If the response list is empty, updates the quote detail status to NoCarrierFound.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForGRID_ProcessResponse(System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch})">
+            <summary>
+            Queries the PIM API for GRID data and processes the response.
+            </summary>
+            <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
+            <param name="quoteRequestLocationProductID">The location product ID associated with the quote request.</param>
+            <param name="connectedResponse">The Connected2Fiber response data.</param>
+            <param name="_pimSearchList">A list of PimSearch objects to be used in the PIM API query.</param>
+            <returns>A PimResponse object containing the processed PIM API response data.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Get A4 Speeds and IP Quantity from the Connected2Fiber response.
+            2. Save the internal service request to the database.
+            3. Connect to the PIM API and retrieve the response.
+            4. Process the PIM API response, applying various rules and filters.
+            5. Save the internal service response to the database.
+            6. Update the quote detail status based on the success or failure of the PIM API query.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForEquipment(System.Int32,DomainQE.Models.Product_DB,System.String)">
+            <summary>
+            Queries the PIM API for equipment information based on the given quoteRequestLocationProductId and product details.
+            </summary>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="product">The product details to be used for querying the PIM API.</param>
+            <returns>A PimResponse object containing the equipment information from the PIM API, or null if an error occurs or no matching equipment is found.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Updates the quote detail status to ProductandPricingPending.
+            2. Constructs a PimSearch object based on the product details.
+            3. Saves the internal service request to the database.
+            4. Connects to the PIM API and retrieves the equipment information.
+            5. Processes the PIM API response, filtering and selecting the appropriate equipment.
+            6. Saves the internal service response to the database.
+            7. Updates the quote detail status based on the PIM API response.
+            8. If no errors are found in the PIM API response, continues with CMS invocation.
+            9. Handles any exceptions that may occur during the process.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForGuardian(System.Int32,DomainQE.Models.Product_DB,System.String)">
+            <summary>
+            Queries the PIM API for Guardian products and optional services based on the given quoteRequestLocationProductId and product.
+            </summary>
+            <param name="quoteRequestLocationProductId">The QuoteRequestLocationProductId used to identify the product request.</param>
+            <param name="product">The Product_DB object containing product information to be used in the PIM API query.</param>
+            <returns>A PimResponse object containing the PIM API response data or null if an error occurs or no valid product is found.</returns>
+            <remarks>
+            This function performs the following steps:
+            1. Updates the quote detail status to ProductandPricingPending.
+            2. Constructs a list of PimSearch objects based on the input product and optional services.
+            3. Saves the internal service request to the database.
+            4. Calls the ConnectPIMApi function to query the PIM API.
+            5. Processes the PIM API response, filtering and selecting the appropriate products and optional services.
+            6. Saves the internal service response to the database.
+            7. Updates the quote detail status based on the PIM API response.
+            8. If a valid product is found, continues with CMS invocation.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForEpik(System.Int32,System.String,System.String,System.String)">
+            <summary>
+            Queries the PIM API for EPIK product information and updates the quote detail status accordingly.
+            </summary>
+            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
+            <param name="term">The term string for the product.</param>
+            <param name="quoteBusinessUnit">The quote business unit.</param>
+            <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Updates the quote detail status to ProductandPricingPending.
+            2. Constructs a list of PimSearch objects for the EPIK product.
+            3. Saves the internal service request to the database.
+            4. Connects to the PIM API and retrieves the response.
+            5. Processes the PIM API response and updates the quote detail status accordingly.
+            6. If the response is successful and has no errors, continues with CMS invocation.
+            7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForEpikBB(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.Collections.Generic.List{ServiceAvailabilityAPI.Models.VendorMappingDto},DomainQE.Models.Shared.QuoteType)">
+            <summary>
+            Queries the PIM API for EPIK product information and updates the quote detail status accordingly.
+            </summary>
+            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
+            <param name="term">The term string for the product.</param>
+            <param name="quoteBusinessUnit">The quote business unit.</param>
+            <param name="quoteCurrencyType">The currency of the Quote, USD OR CAD</param>
+            <param name="carrier">The carrier, comcast etc</param>
+            <param name="stateCode">The State of the quote</param>
+            <param name="country">The Country requested, US or Canada</param>
+            <param name="epikVendors">Epik Vendors list that prequal</param>
+            <param name="quoteType">Adding Quote Type for OneIntake Quotes</param>
+            <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Updates the quote detail status to ProductandPricingPending.
+            2. Constructs a list of PimSearch objects for the EPIK product.
+            3. Saves the internal service request to the database.
+            4. Connects to the PIM API and retrieves the response.
+            5. Processes the PIM API response and updates the quote detail status accordingly.
+            6. If the response is successful and has no errors, continues with CMS invocation.
+            7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForEpikGrid(System.Int32,System.String,System.String,System.String,System.String,System.Single)">
+            <summary>
+            Asynchronously queries the PIM API for EpikGrid data based on the provided parameters, updates quote detail status, and processes the response.
+            </summary>
+            <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+            <param name="term">The contract term for the product. If the term contains "mtm", it is converted to uppercase; otherwise, " YR" is appended to the term.</param>
+            <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
+            <param name="quoteCurrencyType">The currency type of the quote (e.g., USD, CAD).</param>
+            <param name="ipType">Static or Dynamic</param>
+            <param name="ipQuantity">When the IP Type is Static, then a number is required for the number of Static IPs</param>
+            <returns>A <see cref="T:System.Threading.Tasks.Task`1"/> representing the asynchronous operation, with a PIM response containing the queried data.</returns>
+            <remarks>
+            This method performs several key operations:
+            - Updates the quote detail status to <c>ProductandPricingPending</c>.
+            - Constructs a search query for the PIM API based on the provided parameters.
+            - Submits the query to the PIM API and processes the response.
+            - Updates the quote detail status based on the response (to either <c>CompletedPIM</c>, <c>ErrorPIM</c>, or <c>ProductandPricingPending</c>).
+            - Converts currency from CAD to USD if necessary, based on the response data.
+            - Saves the request and response data to the database.
+            This method handles <see cref="T:System.NullReferenceException"/> and <see cref="T:System.Exception"/> by logging the error and updating the quote detail status to <c>ErrorPIM</c>.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during the operation.</exception>
+            <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the operation.</exception>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryPIMApiForPOTS(System.String,System.String,System.Int32,EventBus.Messages.Events.PotsResponse,System.String)">
+            <summary>
+            Queries the PIM API for POTS (Plain Old Telephone Service) information and updates the quote detail status accordingly.
+            </summary>
+            <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
+            <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
+            <param name="quoteCurrencyType">The Currency Type, CAD or USD, that the Quote requested</param>
+            <param name="pots">The POTS response object containing information about the POTS service.</param>
+            <returns>A PimResponse object containing the PIM API response data or null if an error occurs.</returns>
+            <remarks>
+            This method performs the following tasks:
+            1. Updates the quote detail status to ProductandPricingPending.
+            2. Constructs a PimSearch object with the necessary information from the POTS response.
+            3. Saves the internal service request to the database.
+            4. Connects to the PIM API and retrieves the response.
+            5. Processes the PIM API response, updating the quote detail status and saving the internal service response to the database.
+            6. Handles any exceptions that may occur during the process, logging the errors and updating the quote detail status accordingly.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryPIMApiForEPots(System.Int32,DomainQE.Models.Product_DB,System.String)">
+            <summary>
+            Queries the PIM API for ePots products and updates the quote request location product status accordingly.
+            </summary>
+            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
+            <param name="product">The product details from the database.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains the PimResponse object with the PIM API response data.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Updates the quote detail status to ProductandPricingPending.
+            2. Constructs a list of PimSearch objects based on the product details.
+            3. Connects to the PIM API and retrieves the response.
+            4. Processes the PIM API response and updates the quote detail status accordingly.
+            5. If there are no errors in the PIM API response, continues with the CMS invocation.
+            6. If there are errors in the PIM API response or an exception occurs, updates the quote detail status to ErrorPIM.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.IsProductCodeAvailable(System.Collections.Generic.List{System.String},System.String)">
+            <summary>
+            Determines if the given searchCode is available in the list of product descriptions.
+            </summary>
+            <param name="productDesc">A list of product descriptions, each containing product codes separated by "||".</param>
+            <param name="searchCode">The product code to search for in the list of product descriptions.</param>
+            <returns>Returns true if the searchCode is found in any of the product descriptions, otherwise returns false.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetServiceLevelTierForVOIP(System.Collections.Generic.List{System.String})">
+            <summary>
+            Returns Service Level Tier based on Product Description
+            </summary>
+            <param name="A3productDescpList">A list of product descriptions, each containing product codes separated by "||".</param>
+            <returns>Returns string - Service Level Tier based on Product Description</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetExternalIdForProductCodeDescAvailable(System.Collections.Generic.List{System.String},System.String)">
+            <summary>
+            Gets the external ID for a product based on the provided search code and product descriptions.
+            </summary>
+            <param name="productDesc">A list of product descriptions, each containing the product code and external ID separated by "||".</param>
+            <param name="searchCode">The product code to search for in the list of product descriptions.</param>
+            <returns>Returns the external ID (A3ID) associated with the search code if found, otherwise returns an empty string.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryPIMApiForHPBX(System.Int32,DomainQE.Models.Product_DB,System.String)">
+            <summary>
+            Queries the PIM API for HPBX products and returns a PimResponse object containing the results.
+            </summary>
+            <param name="quoteRequestLocationProductId">The QuoteRequestLocationProductId used to identify the quote request location product.</param>
+            <param name="product">The Product_DB object containing the product details to be queried.</param>
+            <returns>A Task that represents the asynchronous operation, containing a PimResponse object with the results of the PIM API query.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Updates the quote detail status to ProductandPricingPending.
+            2. Constructs a list of PimSearch objects based on the product details.
+            3. Connects to the PIM API and retrieves the PIM response.
+            4. Processes the PIM response and updates the quote detail status accordingly.
+            5. If there are no errors in the PIM response, continues with the CMS invocation.
+            6. If there are errors in the PIM response, updates the quote detail status to ErrorPIM and logs the error.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryPIMApiFor_OCMSTEAMS(System.String,System.Int32,DomainQE.Models.Product_DB)">
+            <summary>
+            Queries the PIM API for VoIP Operator Connect for Microsoft Teams and updates the quote detail status accordingly.
+            </summary>
+            <param name="quoteBusinessUnit">BusinessUnit of Quote.</param>
+            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
+            <param name="product">The product details from the database.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains the PIM response for the VoIP Standalone products.</returns>
+            <remarks>
+            This function performs the following steps:
+            1. Logs the quote request location product ID.
+            2. Updates the quote detail status to ProductandPricingPending.
+            3. Creates a list of PimSearch objects based on the product details.
+            4. Saves the internal service request to the database.
+            5. Connects to the PIM API and retrieves the response.
+            6. Processes the PIM response and updates the quote detail status accordingly.
+            7. If successful, saves the internal service response to the database.
+            8. If unsuccessful, updates the quote detail status to ErrorPIM and logs the error.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryPIMApiForVoip_Standalones(System.Int32,DomainQE.Models.Product_DB)">
+            <summary>
+            Queries the PIM API for VoIP Standalone products and updates the quote detail status accordingly.
+            </summary>
+            <param name="quoteRequestLocationProductId">The quote request location product ID.</param>
+            <param name="product">The product details from the database.</param>
+            <returns>A task that represents the asynchronous operation. The task result contains the PIM response for the VoIP Standalone products.</returns>
+            <remarks>
+            This function performs the following steps:
+            1. Logs the quote request location product ID.
+            2. Updates the quote detail status to ProductandPricingPending.
+            3. Creates a list of PimSearch objects based on the product details.
+            4. Saves the internal service request to the database.
+            5. Connects to the PIM API and retrieves the response.
+            6. Processes the PIM response and updates the quote detail status accordingly.
+            7. If successful, saves the internal service response to the database.
+            8. If unsuccessful, updates the quote detail status to ErrorPIM and logs the error.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMSearchRecordForVoip_VoiceMail(System.String,System.Int32)">
+            <summary>
+            For Feature Voicemail
+            </summary>
+            <param name="PartnerResponseLocationProductID"></param>
+            <param name="countPimCallId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMSearchRecordForVoip_PAA(System.String,System.Int32)">
+            <summary>
+            For Premium Auto Attendant
+            </summary>
+            <param name="PartnerResponseLocationProductID"></param>
+            <param name="countPimCallId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMSearchRecordForVoip_EAA(System.String,System.Int32)">
+            <summary>
+            For Easy Auto Attendanto
+            </summary>
+            <param name="PartnerResponseLocationProductID"></param>
+            <param name="countPimCallId"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMSearchRecordForVoip_ACD(System.String,System.Int32,System.String)">
+            <summary>
+            Cloud Contact
+            </summary>
+            <param name="PartnerResponseLocationProductID"></param>
+            <param name="countPimCallId"></param>
+            <param name="_term"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMSearchRecordForVoip_GraniteConnector(System.String,System.Int32,System.String)">
+            <summary>
+            Granite Connector: Feature
+            </summary>
+            <param name="PartnerResponseLocationProductID"></param>
+            <param name="countPimCallId"></param>
+            <param name="_term"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMSearchRecordForVoip_CallRecording(System.String,System.Int32,System.String)">
+            <summary>
+            Call Recording : feature
+            </summary>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.GetPIMSearchRecordForVoip_MultiHunt(System.String,System.Int32)">
+            <summary>
+            Generates a PimSearch object for a VoIP Multi-Line Hunt Group Pilot product.
+            </summary>
+            <param name="PartnerResponseLocationProductID">The partner response location product ID.</param>
+            <param name="countPimCallId">The count of PIM call IDs.</param>
+            <returns>A PimSearch object with the specified product details.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryPIMApiForBusinessSIP(System.Int32,DomainQE.Models.Product_DB,System.String)">
+            <summary>
+            Queries the PIM API for Business SIP products and returns a PimResponse object containing the results.
+            </summary>
+            <param name="quoteRequestLocationProductId">The QuoteRequestLocationProductId used to identify the quote request location product.</param>
+            <param name="product">The Product_DB object containing the product details to be queried.</param>
+            <returns>A PimResponse object containing the results of the PIM API query for Business SIP products.</returns>
+            <remarks>
+            This function performs the following steps:
+            1. Updates the quote detail status to ProductandPricingPending.
+            2. Constructs a list of PimSearch objects based on the product details provided.
+            3. Saves the internal service request to the database.
+            4. Connects to the PIM API and retrieves the PIM response.
+            5. Processes the PIM response and updates the quote detail status accordingly.
+            6. If there are no errors in the PIM response, continues with the CMS invocation.
+            7. If there are errors in the PIM response, updates the quote detail status to ErrorPIM and logs the error.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForVOC(EventBus.Messages.Events.IBBRequest,System.Int32,DomainQE.Models.Product_DB,System.String)">
+            <summary>
+            Queries the PIM API for VOC (Voice Over Cable) information based on the provided IBBRequest, quoteRequestLocationProductId, and Product_DB.
+            </summary>
+            <param name="connectedToFiberBroadbandEvent">An IBBRequest object containing information about the connected fiber broadband event.</param>
+            <param name="quoteRequestLocationProductId">An integer representing the quote request location product ID.</param>
+            <param name="product">A Product_DB object containing information about the product.</param>
+            <returns>A Task that represents the asynchronous operation, with a PimResponse object containing the PIM API response for the VOC query.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Logs the start of the QueryPIMApiForVOC operation for the given quoteRequestLocationProductId.
+            2. Updates the quote detail status to ProductandPricingPending.
+            3. Retrieves the list of Connected2FiberResponseDto objects for the given quoteRequestLocationProductId.
+            4. If the list is not empty, iterates through the Connected2FiberResponseDto objects and performs the following steps for each:
+               a. Calls QueryForVOC_GetSearchRecord to get a list of PimSearch records.
+               b. Calls QueryForVOC_ProcessResponse to process the response and returns a PimResponse object.
+            5. If the list is empty, updates the quote detail status to NoCarrierFound.
+            6. Returns the PimResponse object.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForVOC_GetSearchRecord(Domain.Model.Connected2FiberResponseDto,DomainQE.Models.Product_DB)">
+            <summary>
+            Queries for Voice Over Cable (VOC) search records based on the provided Connected2FiberResponseDto item and Product_DB product.
+            </summary>
+            <param name="item">A Connected2FiberResponseDto object containing information about the product and its terms.</param>
+            <param name="product">A Product_DB object containing information about the product's details.</param>
+            <returns>A Task that represents the asynchronous operation, containing a list of PimSearch objects with the VOC search records.</returns>
+            <remarks>
+            This method creates a list of PimSearch objects for each vendor in the GraniteVendor property of the Connected2FiberResponseDto item.
+            The PimSearch objects are populated with information from the Connected2FiberResponseDto item and the Product_DB product.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForVOC_ProcessResponse(System.String,System.Int32,Domain.Model.Connected2FiberResponseDto,System.Collections.Generic.List{Domain.Model.PimSearch},DomainQE.Models.Product_DB)">
+            <summary>
+            Queries the PIM API for a list of PimSearch objects and processes the response.
+            </summary>
+            <param name="quoteBusinessUnit">The business unit associated with the quote.</param>
+            <param name="quoteRequestLocationProductID">The location product ID associated with the quote request.</param>
+            <param name="connectedResponse">The Connected2Fiber response data transfer object.</param>
+            <param name="_pimSearchList">A list of PimSearch objects to be queried.</param>
+            <param name="product">The VoC Product to be quoted</param>
+            <returns>A PimResponse object containing the results of the PIM API query, or null if the query was unsuccessful.</returns>
+            <remarks>
+            This method performs the following steps:
+            1. Saves the internal service request to the database.
+            2. Connects to the PIM API and retrieves the response.
+            3. Processes the PIM API response, removing duplicates and saving the response to the database.
+            4. VOC: only one vendor exists. But Rule created for Spectrum - if Timewarner and Charter both retuned from PIM then always pick Timewarner.
+            5. Updates the quote detail status based on the success or failure of the PIM API query.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryPIMApiForEdgeboot(System.Int32,DomainQE.Models.Product_DB,System.String)">
+            <summary>
+            This method is used to query the PIM API for Edgeboot. It updates the status of the quote, prepares the PIM requests, gets the RequestID, connects to the PIM API, processes the response, and handles any exceptions that may occur during the process.
+            </summary>
+            <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
+            <param name="product">The product details.</param>
+            <returns>Returns a PimResponse object containing the response from the PIM API.</returns>
+            <remarks>
+            This method performs several operations. First, it updates the status of the quote to 'ProductandPricingPending'. Then, it prepares a list of PIM requests based on the product details. The method also handles special cases where the ServiceLevelTier is 'Yes' or the ProdDesc is 'Add On'. After preparing the requests, it saves the internal service request to the database and gets the RequestID. The method then connects to the PIM API and logs the response. Finally, it processes the response from the PIM API, updates the status of the quote based on the response, and saves the internal service response to the database. If any exceptions occur during the process, the method catches them, logs the error, updates the status of the quote to 'ErrorPIM', and returns null.
+            </remarks>
+            <exception cref="T:System.NullReferenceException">Thrown when a null reference exception occurs during the process.</exception>
+            <exception cref="T:System.Exception">Thrown when a general exception occurs during the process.</exception>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.IsValidMNSService(System.Object)">
+            <summary>
+            Determines whether the provided string represents a valid Managed Network Services (MNS) service type. The method checks if the input string matches
+            specific valid MNS service types while ensuring it does not include the corresponding "false" variants.
+            </summary>
+            <param name="mainString">The object to be evaluated, which is expected to be a string representing the MNS service type.</param>
+            <returns>
+            A <see cref="T:System.Boolean"/> indicating whether the passed string contains a valid MNS service type and does not include the false variant. Returns <c>true</c> if valid, otherwise <c>false</c>.
+            </returns>
+            <remarks>
+            This method cleans the input string by removing spaces and then checks if it contains one of the valid MNS service types without including the false variant.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.AddEdgebootPlus(System.String)">
+            <summary>
+            Checks if the provided product description array meets the conditions for Edgeboot+.
+            </summary>
+            <param name="productDescription">A string containing the product description and IP quantity.</param>
+            <returns>True if the product is a valid Managed Network Service and meet the IP quantity; otherwise, false.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryPIMApiForManagedStarlink(System.String,System.Int32,DomainQE.Models.Product_DB,System.String)">
+            <summary>
+            Used for Managed Starlink
+            </summary>
+            <param name="quoteBusinessUnit">Standard or Wholesale</param>
+            <param name="quoteRequestLocationProductId">The location product ID associated with the quote request.</param>
+            <param name="product">Contains the Product information for the given location</param>
+            <returns></returns>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Services.POTSService">
             <summary>
             The POTSService class provides methods to interact with the POTS (Plain Old Telephone Service) system.
@@ -29672,7 +29672,7 @@
             Timer to schedule tasks.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.POTSService.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Services.POTSService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Repositories.POTSRepository,ServiceAvailabilityAPI.Services.PimService)">
+        <member name="M:ServiceAvailabilityAPI.Services.POTSService.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Services.POTSService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Repositories.POTSRepository,ServiceAvailabilityAPI.Services.PIM.PimService)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Services.POTSService"/> class.
             </summary>
@@ -35354,7 +35354,7 @@
             Configuration for Building Silver - Connection Limits
             </summary>
         </member>
-        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.#ctor(Microsoft.Extensions.Logging.ILogger{NetworkIntelligence.Services.NetworkIntelligenceService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Services.PimService,ServiceAvailabilityAPI.Services.CarriersService,ServiceAvailabilityAPI.Services.BBProductRankingService)">
+        <member name="M:NetworkIntelligence.Services.NetworkIntelligenceService.#ctor(Microsoft.Extensions.Logging.ILogger{NetworkIntelligence.Services.NetworkIntelligenceService},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,ServiceAvailabilityAPI.Repositories.BroadbandRepository,ServiceAvailabilityAPI.Services.CmsService,ServiceAvailabilityAPI.Services.PIM.PimService,ServiceAvailabilityAPI.Services.CarriersService,ServiceAvailabilityAPI.Services.BBProductRankingService)">
             <summary>
             Initializes a new instance of the <see cref="T:NetworkIntelligence.Services.NetworkIntelligenceService"/> class.
             </summary>
