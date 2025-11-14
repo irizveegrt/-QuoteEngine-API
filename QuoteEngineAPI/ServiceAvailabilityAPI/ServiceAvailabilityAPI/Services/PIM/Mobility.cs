@@ -1387,47 +1387,40 @@ namespace ServiceAvailabilityAPI.Services.PIM
 
                             var _DataPlansGroupList = pimResponseData
                                 .Where(p => p.productDesc == "Data" && p.productType == "Service")
-                                .GroupBy(s => s.callerQueryId)
                                 .ToList();
                             List<PimProduct> selectedDataPlan = new();
-
                             if (_DataPlansGroupList?.Count > 0 && _simCarrierSelected?.Count > 0)
                             {
                                 for (int i = 0; i < _DataPlansGroupList.Count; i++)
                                 {
                                     bool secondaryDataPlanIndicatorFlag = false;
 
-                                    if (i > 0)
-                                        secondaryDataPlanIndicatorFlag = true;
-
-                                    try
-                                    {
-                                        var simcarrierItem = _simCarrierSelected.ElementAt(i);
-                                        if (simcarrierItem == null)
-                                            break;
-                                    }
-                                    catch (Exception)
+                                    var simcarrierItem = _simCarrierSelected.Where(x => StringHelper.CompareString(x.compatibleServiceProviderName, _DataPlansGroupList[i].compatibleServiceProviderName, StringHelper.ComparisonType.Equals)).FirstOrDefault();
+                                    if (simcarrierItem == null)
                                     {
                                         break;
                                     }
+                                    else
+                                    {
+                                        if (StringHelper.CompareString(product.SecondarySIMCarrierName, simcarrierItem.compatibleServiceProviderName, StringHelper.ComparisonType.Equals))
+                                        {
+                                            secondaryDataPlanIndicatorFlag = true;
+                                        }
+                                    }
+
                                     // Prefer POD19 for ATT
                                     var DataPlanGroupInd = pimResponseData
                                         .Where(p =>
                                             p.productDesc == "Data"
                                             && p.productType == "Service"
                                             && p.hasErrors == false
-                                            && p.callerQueryId
-                                                == _DataPlansGroupList[i]
-                                                    .FirstOrDefault()
-                                                    .callerQueryId
+                                            && p.callerQueryId  == _DataPlansGroupList[i].callerQueryId
                                         )
                                         .Where(s =>
-                                            s.compatibleServiceProviderName.ToUpper()
-                                                == _simCarrierSelected[i]
-                                                    .compatibleServiceProviderName.ToUpper()
+                                            s.compatibleServiceProviderName.ToUpper() == simcarrierItem.compatibleServiceProviderName.ToUpper()
                                             && (
                                                 !StringHelper.CompareString(
-                                                    _simCarrierSelected[i],
+                                                    simcarrierItem.compatibleServiceProviderName,
                                                     "ATT",
                                                     StringHelper.ComparisonType.Equals
                                                 )
@@ -1452,10 +1445,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                             .Where(p =>
                                                 p.productDesc == "Data"
                                                 && p.productType == "Service"
-                                                && p.callerQueryId
-                                                    == _DataPlansGroupList[i]
-                                                        .FirstOrDefault()
-                                                        .callerQueryId
+                                                && p.callerQueryId == _DataPlansGroupList[i].callerQueryId
                                             )
                                             .FirstOrDefault()
                                             .secondarySimiIndicator =
@@ -1491,28 +1481,26 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                     p.productDesc == "WIRELESS BROADBAND"
                                     && p.productType == "Service"
                                 )
-                                .GroupBy(s => s.callerQueryId)
                                 .ToList();
                             List<PimProduct> selectedWirelessBroadbandPlan = new();
 
                             if (_WirelessBroadbandList?.Count > 0 && _simCarrierSelected?.Count > 0)
                             {
-                                for (int i = 0; i < _WirelessBroadbandList.Count; i++)
+                                for (int z = 0; z < _WirelessBroadbandList.Count; z++)
                                 {
                                     bool secondaryDataPlanIndicatorFlag = false;
 
-                                    if (i > 0)
-                                        secondaryDataPlanIndicatorFlag = true;
-
-                                    try
-                                    {
-                                        var simcarrierItem = _simCarrierSelected.ElementAt(i);
-                                        if (simcarrierItem == null)
-                                            break;
-                                    }
-                                    catch (Exception)
+                                    var simcarrierItem = _simCarrierSelected.Where(x => StringHelper.CompareString(x.compatibleServiceProviderName, _WirelessBroadbandList[z].compatibleServiceProviderName, StringHelper.ComparisonType.Equals)).FirstOrDefault();
+                                    if (simcarrierItem == null)
                                     {
                                         break;
+                                    }
+                                    else
+                                    {
+                                        if (StringHelper.CompareString(product.SecondarySIMCarrierName, simcarrierItem.compatibleServiceProviderName, StringHelper.ComparisonType.Equals))
+                                        {
+                                            secondaryDataPlanIndicatorFlag = true;
+                                        }
                                     }
 
                                     var WirelessBroadbandPlanGroupInd = pimResponseData
@@ -1520,17 +1508,11 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                             p.productDesc == "WIRELESS BROADBAND"
                                             && p.productType == "Service"
                                             && p.hasErrors == false
-                                            && p.callerQueryId
-                                                == _WirelessBroadbandList[i]
-                                                    .FirstOrDefault()
-                                                    .callerQueryId
+                                            && p.callerQueryId == _WirelessBroadbandList[z].callerQueryId
                                         )
                                         .Where(s =>
-                                            s.vendorName.ToUpper()
-                                            == this.MobilityTranslateVendor(
-                                                _simCarrierSelected[
-                                                    i
-                                                ].compatibleServiceProviderName,
+                                            s.vendorName.ToUpper() == this.MobilityTranslateVendor(
+                                                simcarrierItem.compatibleServiceProviderName,
                                                 !secondaryDataPlanIndicatorFlag ? product.MobilityPrimaryProductDesc : product.MobilitySecondaryProductDesc
                                             )
                                         )
@@ -1550,10 +1532,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                             .Where(p =>
                                                 p.productDesc == "WIRELESS BROADBAND"
                                                 && p.productType == "Service"
-                                                && p.callerQueryId
-                                                    == _WirelessBroadbandList[i]
-                                                        .FirstOrDefault()
-                                                        .callerQueryId
+                                                && p.callerQueryId == _WirelessBroadbandList[z].callerQueryId
                                             )
                                             .FirstOrDefault()
                                             .secondarySimiIndicator =
@@ -1625,7 +1604,6 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                 && p.productType == "Service"
                                 && p.hasErrors == false
                             )
-                            .GroupBy(s => s.callerQueryId)
                             .ToList();
                         List<PimProduct> selectedDataPlan = new();
 
@@ -1635,20 +1613,29 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             {
                                 bool secondaryDataPlanIndicatorFlag = false;
 
-                                if (i > 0)
-                                    secondaryDataPlanIndicatorFlag = true;
+                                var simCarrierName = _simCarrierVendorList.Where(z => StringHelper.CompareString(z, _DataPlansGroupList[i].compatibleServiceProviderName, StringHelper.ComparisonType.Equals)).FirstOrDefault();
+
+                                if (simCarrierName == null || string.IsNullOrEmpty(simCarrierName))
+                                {
+                                    break;
+                                }
+                                else
+                                {
+                                    if (StringHelper.CompareString(simCarrierName, product.SecondarySIMCarrierName, StringHelper.ComparisonType.Equals))
+                                    {
+                                        secondaryDataPlanIndicatorFlag = true;
+                                    }
+                                }
 
                                 // Prefer POD19 for ATT
                                 var DataPlanGroupInd = pimResponseData
                                     .Where(p =>
                                         p.productDesc == "Data"
                                         && p.productType == "Service"
-                                        && p.callerQueryId
-                                            == _DataPlansGroupList[i].FirstOrDefault().callerQueryId
+                                        && p.callerQueryId == _DataPlansGroupList[i].callerQueryId
                                     )
                                     .Where(s =>
-                                        s.compatibleServiceProviderName.ToUpper()
-                                            == _simCarrierVendorList[i].ToString()
+                                        s.compatibleServiceProviderName.ToUpper() == simCarrierName.ToUpper()
                                         && (
                                             !StringHelper.CompareString(
                                                 _simCarrierVendorList[i],
@@ -1701,31 +1688,37 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                 && p.productType == "Service"
                                 && p.hasErrors == false
                             )
-                            .GroupBy(s => s.callerQueryId)
                             .ToList();
                         List<PimProduct> selectedWirelessBroadbandPlan = new();
 
                         if (_WirelessBroadbandList?.Count > 0 && _simCarrierVendorList?.Count > 0)
                         {
-                            for (int i = 0; i < _WirelessBroadbandList.Count; i++)
+                            for (int k = 0; k < _WirelessBroadbandList.Count; k++)
                             {
                                 bool secondaryDataPlanIndicatorFlag = false;
 
-                                if (i > 0)
-                                    secondaryDataPlanIndicatorFlag = true;
+                                var simCarrierName = _simCarrierVendorList.Where(x => StringHelper.CompareString(x, _WirelessBroadbandList[k].compatibleServiceProviderName, StringHelper.ComparisonType.Equals)).FirstOrDefault();
+
+                                if (simCarrierName == null || string.IsNullOrEmpty(simCarrierName))
+                                {
+                                    break;
+                                }
+                                else 
+                                {
+                                    if (StringHelper.CompareString(simCarrierName, product.SecondarySIMCarrierName, StringHelper.ComparisonType.Equals))
+                                    {
+                                        secondaryDataPlanIndicatorFlag = true;
+                                    }
+                                }
 
                                 var WirelessBroadbandPlanGroupInd = pimResponseData
                                     .Where(p =>
                                         p.productDesc == "WIRELESS BROADBAND"
                                         && p.productType == "Service"
-                                        && p.callerQueryId
-                                            == _WirelessBroadbandList[i]
-                                                .FirstOrDefault()
-                                                .callerQueryId
+                                        && p.callerQueryId == _WirelessBroadbandList[k].callerQueryId
                                     )
                                     .Where(s =>
-                                        s.vendorName.ToUpper()
-                                        == _simCarrierVendorList[i].ToString()
+                                        s.vendorName.ToUpper() == simCarrierName.ToUpper()
                                     )
                                     .FirstOrDefault();
 
