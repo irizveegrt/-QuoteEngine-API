@@ -22,6 +22,7 @@ using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using ServiceAvailabilityAPI.Services.PIM;
 using StackExchange.Redis;
 using static Domain.Model.RedisEnums;
 using static DomainQE.Models.Shared;
@@ -52,6 +53,7 @@ namespace NetworkIntelligence.Services
         private readonly CmsService _cmsService;
         private readonly PimService _pimService;
         private readonly CarriersService _carriersService;
+        private readonly BBProductRankingService _bbProductRankingService;
 
         /// <summary>
         /// The configuration to connect to Redis
@@ -73,6 +75,7 @@ namespace NetworkIntelligence.Services
         /// <param name="cmsService">The client used to interact with the CMS API.</param>
         /// <param name="pimService">The service used to interact with the PIM.</param>
         /// <param name="carriersService">Used for calling Ebonded Carriers</param>
+        /// <param name="bbProductRankingService"></param>
         /// <remarks>
         /// This constructor is used to initialize the NetworkIntelligenceService with necessary dependencies.
         /// </remarks>
@@ -83,7 +86,8 @@ namespace NetworkIntelligence.Services
             BroadbandRepository broadbandRepository,
             CmsService cmsService,
             PimService pimService,
-            CarriersService carriersService
+            CarriersService carriersService,
+            BBProductRankingService bbProductRankingService
         )
         {
             _logger = logger;
@@ -93,6 +97,7 @@ namespace NetworkIntelligence.Services
             _cmsService = cmsService;
             _pimService = pimService;
             _carriersService = carriersService;
+            _bbProductRankingService = bbProductRankingService;
 
             redisConfig = new ConfigurationOptions
             {
@@ -1042,11 +1047,11 @@ namespace NetworkIntelligence.Services
             {
                 PreferredProductDtos selectedItem = await FindPreferredProduct(
                     quoteRequestLocationProductId
-                );
+                );  
                 if (selectedItem != null)
                 {
                     await _broadbandRepository.UpdateDefaultFlag(
-                        selectedItem.PartnerResponseLocationProductID
+                        selectedItem.PartnerResponseLocationProductID                        
                     );
                 }
                 else
@@ -1424,6 +1429,7 @@ namespace NetworkIntelligence.Services
             return listProduct.OrderBy(z => z.Price).FirstOrDefault();
         }
 
+
         #region Helpers
         /// <summary>
         /// Converts a street address to a URL by appending the address components to the base URL.
@@ -1536,7 +1542,7 @@ namespace NetworkIntelligence.Services
 
                     if (_pimResponse != null)
                     {
-                        await FindCheapestProduct(productId);
+                         await _bbProductRankingService.UpdateProductRankings(productId);
 
                         if (
                             !_pimResponse.data.Any(x =>
@@ -1573,12 +1579,14 @@ namespace NetworkIntelligence.Services
         /// <param name="quoteRequestLocationId"></param>
         /// <param name="quoteRequestLocationProductIds"></param>
         /// <param name="location"></param>
+        /// <param name="product">Optional param namely for Epik</param>
         /// <returns></returns>
         public async Task<bool> QueryConnectBaseParallel(
             int quoteRequestId,
             int quoteRequestLocationId,
             List<int> quoteRequestLocationProductIds,
-            NetworkIntelligenceApiV6Location location
+            NetworkIntelligenceApiV6Location location,
+            string product = "Broadband"
         )
         {
             bool result = false;
@@ -1587,7 +1595,7 @@ namespace NetworkIntelligence.Services
                 quoteRequestLocationId,
                 quoteRequestLocationProductIds,
                 location,
-                "Broadband",
+                product,
                 true
             );
             Task<BuildingSilverResponseDto> bsTask = QueryBuildingSilverApi(
@@ -1595,7 +1603,7 @@ namespace NetworkIntelligence.Services
                 quoteRequestLocationId,
                 quoteRequestLocationProductIds,
                 location,
-                "Broadband",
+                product,
                 true
             );
 

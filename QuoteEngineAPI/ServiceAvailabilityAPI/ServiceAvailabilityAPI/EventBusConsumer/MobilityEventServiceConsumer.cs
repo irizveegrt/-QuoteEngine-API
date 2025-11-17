@@ -19,6 +19,7 @@ using RestSharp;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using ServiceAvailabilityAPI.Services.PIM;
 using static DomainQE.Models.Shared;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -39,7 +40,8 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         private readonly ILogger<MobilityEventServiceConsumer> _logger;
         private readonly ServerConfiguration _config;
         private readonly ISendEndpointProvider _sendEndpointProvider;
-        private readonly PimService _pimService;
+        //private readonly PimService _pimService;
+        private readonly Mobility _pimMobility;
         private readonly CmsService _cmsService;
         private readonly EbondedCarrierService _ebondedCarrierService;
         private readonly EbondedCarrierRepository _ebondedCarrierRepository;
@@ -65,7 +67,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
             IOptionsMonitor<ServerConfiguration> config,
             ISendEndpointProvider sendEndpointProvider,
             ILogger<MobilityEventServiceConsumer> logger,
-            PimService pimService,
+            Mobility pimMobility,
             CmsService cmsService,
             EbondedCarrierService ebondedCarrierService,
             EbondedCarrierRepository ebondedCarrierRepository,
@@ -74,7 +76,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
         {
             _config = config.CurrentValue;
             _logger = logger;
-            _pimService = pimService;
+            _pimMobility = pimMobility;
             _cmsService = cmsService;
             _ebondedCarrierService = ebondedCarrierService;
             _ebondedCarrierRepository = ebondedCarrierRepository;
@@ -153,18 +155,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         )
                     );
 
-                /*if (
-                    (
-                        StringHelper.CompareString(context.Message.Product.SimCarrierName, "Verizon", StringHelper.ComparisonType.Contains) ||
-                        StringHelper.CompareString(context.Message.Product.SecondarySIMCarrierName, "Verizon", StringHelper.ComparisonType.Contains)
-                    )
-                    &&
-                    StringHelper.CompareString(context.Message.Product.AccessType, "Wireless Broadband", StringHelper.ComparisonType.Contains)
-                )
-                {
-                    isQualified = await QueryMobilityPrequal(context.Message.QuoteRequestLocationProductId, "VZW");
-                }*/
-
                 _logger.LogInformation("Calling PIM for Mobility");
                 PimResponse _pimResponse = null;
 
@@ -172,43 +162,24 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 {
                     if (isGraniteUnmatched)
                     {
-                        _pimResponse = await _pimService.QueryPIMApiForMobility_PlanOnly(
+                        _pimResponse = await _pimMobility.QueryPIMApiForMobility_GraniteUnmatched(
                             context.Message.QuoteRequestLocationProductId,
                             context.Message.Product
                         );
                     }
                     else if (
-                        context
-                            .Message.Product.ProductDesc.Replace(" ", "")
-                            .Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase)
-                        || context
-                            .Message.Product.ProductDesc.Replace(" ", "")
-                            .Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase)
-                        || context.Message.Product.ProductDesc.Equals(
-                            "AIR CARD",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
-                        || context.Message.Product.ProductDesc.Contains(
-                            "ROUTER",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
-                        || context.Message.Product.ProductDesc.Equals(
-                            "MODEM",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
-                        || context.Message.Product.ProductDesc.Equals(
-                            "TABLET",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
-                        || context
-                            .Message.Product.ProductDesc.Replace(" ", "")
-                            .Equals("HOTSPOT", StringComparison.InvariantCultureIgnoreCase)
-                        || context
-                            .Message.Product.ProductDesc.Replace(" ", "")
-                            .Equals("NONE", StringComparison.InvariantCultureIgnoreCase)
+                        StringHelper.CompareString(context.Message.Product.ProductDesc, "Basic Cell Phone", StringHelper.ComparisonType.Equals)
+                        || StringHelper.CompareString(context.Message.Product.ProductDesc, "SMART PHONE",StringHelper.ComparisonType.Equals)
+                        || StringHelper.CompareString(context.Message.Product.ProductDesc, "AIR CARD", StringHelper.ComparisonType.Equals)
+                        || StringHelper.CompareString(context.Message.Product.ProductDesc, "ROUTER", StringHelper.ComparisonType.Contains)
+                        || StringHelper.CompareString(context.Message.Product.ProductDesc, "MODEM", StringHelper.ComparisonType.Equals)
+                        || StringHelper.CompareString(context.Message.Product.ProductDesc, "TABLET", StringHelper.ComparisonType.Equals)
+                        || StringHelper.CompareString(context.Message.Product.AccessType, "Wireless Network Devices", StringHelper.ComparisonType.Equals)
+                        || StringHelper.CompareString(context.Message.Product.ProductDesc.Replace(" ", ""), "HOTSPOT", StringHelper.ComparisonType.Equals) 
+                        || StringHelper.CompareString(context.Message.Product.ProductDesc, "NONE", StringHelper.ComparisonType.Equals)
                     )
                     {
-                        _pimResponse = await _pimService.QueryPIMApiForMobility(
+                        _pimResponse = await _pimMobility.QueryPIMApiForMobility(
                             context.Message.QuoteBusinessUnit,
                             context.Message.QuoteRequestLocationProductId,
                             context.Message.Product,
@@ -216,13 +187,13 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         );
                     }
                     else if (
-                        context.Message.Product.ProductDesc.Equals(
-                            "SIM CARD",
+                        context.Message.Product.AccessType.Equals(
+                            "SIMs",
                             StringComparison.InvariantCultureIgnoreCase
                         )
                     )
                     {
-                        _pimResponse = await _pimService.QueryPIMApiForMobility_Accessory(
+                        _pimResponse = await _pimMobility.QueryPIMApiForMobility_SimOnly(
                             context.Message.QuoteRequestLocationProductId,
                             context.Message.Product
                         );

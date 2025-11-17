@@ -680,6 +680,11 @@
             The mobility option services.
             </value>
         </member>
+        <member name="P:DomainQE.Models.MobilityProduct.MobilityAccessories">
+            <summary>
+            The list of requested Mobility Accessories
+            </summary>
+        </member>
         <member name="T:DomainQE.Models.MobilityOptionService">
             <summary>
             The MobilityOptionService class is a model class that represents a mobility option service with its quote option ID and service description.
@@ -703,6 +708,29 @@
             <value>
             A string representing the service description.
             </value>
+        </member>
+        <member name="T:DomainQE.Models.MobilityAccessory">
+            <summary>
+            Additional Mobility Accessories like Otter Boxes and additional Antennas etc.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.MobilityAccessory.quoteOptionId">
+            <summary>
+            Gets or sets the quote option ID of the mobility accessory.
+            </summary>
+            <value>
+            A string representing the quote option ID.
+            </value>
+        </member>
+        <member name="P:DomainQE.Models.MobilityAccessory.productCode">
+            <summary>
+            The Product Code or Part #
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.MobilityAccessory.productGroup">
+            <summary>
+            Wether it is Purchased or Financed
+            </summary>
         </member>
         <member name="T:DomainQE.Models.QuoteRequestResult">
             <summary>
@@ -755,6 +783,11 @@
         <member name="P:DomainQE.Models.QuoteRequest.CompanyID">
             <summary>
             Gets or sets the Company ID associated with the quote request.
+            </summary>
+        </member>
+        <member name="P:DomainQE.Models.QuoteRequest.SalesforceCompanyID">
+            <summary>
+            Gets or sets the Salesforce Company ID associated with the quote request.
             </summary>
         </member>
         <member name="P:DomainQE.Models.QuoteRequest.quoteRequestStatus">
@@ -1654,19 +1687,9 @@
             Gets or sets the model of the router for the product.
             </summary>
         </member>
-        <member name="P:DomainQE.Models.Product_DB.SimCarrierName">
-            <summary>
-            Gets or sets the name of the SIM carrier for the product.
-            </summary>
-        </member>
         <member name="P:DomainQE.Models.Product_DB.ConversionType">
             <summary>
             Gets or sets the conversion type for the product.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.Product_DB.MobilityPlan">
-            <summary>
-            Gets or sets the mobility plan for the product.
             </summary>
         </member>
         <member name="P:DomainQE.Models.Product_DB.MobilityDevice">
@@ -1674,14 +1697,14 @@
             Gets or sets the mobility device for the product.
             </summary>
         </member>
+        <member name="P:DomainQE.Models.Product_DB.SimCarrierName">
+            <summary>
+            Gets or sets the name of the SIM carrier for the product.
+            </summary>
+        </member>
         <member name="P:DomainQE.Models.Product_DB.SecondarySIM">
             <summary>
             Gets or sets the information if a secondary SIM is available for the product.
-            </summary>
-        </member>
-        <member name="P:DomainQE.Models.Product_DB.SecondarySIMCarrierName">
-            <summary>
-            Gets or sets the name of the secondary SIM carrier for the product.
             </summary>
         </member>
         <member name="P:DomainQE.Models.Product_DB.OptionalServices">

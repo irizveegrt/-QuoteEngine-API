@@ -9,44 +9,73 @@ namespace DomainQE.Models.SpecialPricing
 {
     public class CPSRequest
     {
-        [JsonProperty("grandparent_macnum")]
-        public string GrandparentMacnum { get; set; }
+        [JsonProperty("sfcompanyid")]
+        public string SalesforceCompanyID { get; set; }
 
-        [JsonProperty("parent_macnum")]
-        public string ParentMacnum { get; set; }
-
-        [JsonProperty("child_macnum")]
-        public string ChildMacnum { get; set; }
-
-        [JsonProperty("utilities_id")]
-        public int UtilitiesID { get; set; }
+        [JsonProperty("macnum")]
+        public string Macnum { get; set; }
 
         [JsonProperty("term")]
-        public string Term {  get; set; }
+        public string Term { get; set; }
     }
 
-    public class CPSResponse
+    public class CPSCircuitRequest : CPSRequest
+    {
+        [JsonProperty("carrier")]
+        public string Carrier { get; set; }
+
+        [JsonProperty("circuit_speed")]
+        public float CircuitSpeed { get; set; }
+
+        [JsonProperty("circuit_speed_unit")]
+        public string CircuitSpeedUnit { get; set; }
+
+        [JsonProperty("service_type")]
+        public string ServiceType { get; set; }
+
+        [Newtonsoft.Json.JsonIgnore]
+        public string PimProductPricingID { get; set; }
+    }
+
+    public class CPSUtilitiesRequest : CPSRequest
+    {
+        [JsonProperty("utilities_id")]
+        public int UtilitiesID { get; set; }
+    }
+
+    public abstract class CPSResponse
     {
         public int index { get; set; }
 
         public string status { get; set; }
 
         public string? message { get; set; }
+    }
 
-        public SpecialItemPrice? data { get; set; }
+    public class CPSUtilitiesResponse : CPSResponse 
+    {
+        public UtilitySpecialItemPrice data { get; set; }
+    }
+
+    public class CPSCircuitResponse : CPSResponse
+    {
+        [Newtonsoft.Json.JsonIgnore]
+        public string PimProductPricingID { get; set; }
+
+        public CircuitSpecialItemPrice data { get; set; }
     }
 
     public class SpecialItemPrice
     {
         public int id { get; set; }
 
+        public string sfcompanyid { get; set; }
+
         public int term_id { get; set; }
 
         public int parent { get; set; }
 
-        public int? macnum { get; set; }
-
-        public int utilities_id { get; set; }
+        public int? macnum { get; set; }        
 
         public string term { get; set; }
 
@@ -55,6 +84,26 @@ namespace DomainQE.Models.SpecialPricing
         public int term_weight { get; set; }
 
         public string effective_start_date { get; set; }
+
+        public bool has_multiple_prices { get; set; }
+    }
+
+    public class UtilitySpecialItemPrice : SpecialItemPrice 
+    {
+        public int utilities_id { get; set; }
+    }
+
+    public class CircuitSpecialItemPrice : SpecialItemPrice 
+    {
+        public string service_type { get; set; }
+
+        public string carrier {  get; set; }
+
+        public string access_type { get; set; }
+
+        public int circuit_speed { get; set; }
+
+        public string circuit_speed_unit { get; set; }
     }
 
     public class CPSDatabaseRecord
@@ -70,6 +119,8 @@ namespace DomainQE.Models.SpecialPricing
         public int UtilitiesID { get; set; }
 
         public int SPItemID { get; set; }
+
+        public string SalesforceCompanyID { get; set; }
 
         public string SPParentMacnum { get; set; }
 

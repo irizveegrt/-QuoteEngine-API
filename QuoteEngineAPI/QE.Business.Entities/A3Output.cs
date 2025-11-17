@@ -24,13 +24,19 @@ namespace QE.Business.Entities
         public A3Attributes attributes { get; set; }
 
         [Newtonsoft.Json.JsonIgnore]
-        public string GrandparentMacnum { get; set; }
+        public string? ProductAlias { get; set; }
 
         [Newtonsoft.Json.JsonIgnore]
-        public string ParentMacnum { get; set; }
+        public string SalesforceCompanyID { get; set; }
 
         [Newtonsoft.Json.JsonIgnore]
-        public string ChildMacnum { get; set; }
+        public string? GrandparentMacnum { get; set; }
+
+        [Newtonsoft.Json.JsonIgnore]
+        public string? ParentMacnum { get; set; }
+
+        [Newtonsoft.Json.JsonIgnore]
+        public string? ChildMacnum { get; set; }
 
         /// <summary>
         /// Gets or sets the Quote Location Option.
@@ -141,6 +147,18 @@ namespace QE.Business.Entities
         public Boolean CheapestProduct { get; set; }
 
         /// <summary>
+        /// Gets or sets the FastestPreferredReadFlag.
+        /// </summary>
+        [JsonProperty("Fastest_Preferred__c")]
+        public Boolean FastestPreferredReadFlag { get; set; }
+
+        /// <summary>
+        /// Gets or sets the AccessPreferredReadFlag.
+        /// </summary>
+        [JsonProperty("Access_Preferred__c")]
+        public Boolean AccessPreferredReadFlag { get; set; }
+
+        /// <summary>
         /// Gets or sets the RFQ Number.
         /// </summary>
         [JsonProperty("RFQ_Number__c")]
@@ -206,13 +224,22 @@ namespace QE.Business.Entities
         [JsonProperty("QE_Cost__c")]
         public string QECost { get; set; }
 
-        [Newtonsoft.Json.JsonIgnore]
+        /// <summary>
+        /// The status for if the Special Rate applied or Manual Review is required
+        /// </summary>
+        [JsonProperty("SPStatus__c")]
         public string SpecialRateStatus { get; set; }
 
-        [Newtonsoft.Json.JsonIgnore]
+        /// <summary>
+        /// Boolean flag if a Special Rate was applied
+        /// </summary>
+        [JsonProperty("SPEnabledFlag__c")]
         public bool SpecialRateApplied { get; set; }
 
-        [Newtonsoft.Json.JsonIgnore]
+        /// <summary>
+        /// The actual SP Rate if applied
+        /// </summary>
+        [JsonProperty("ProductSPRate__c")]
         public string SpecialRate { get; set; }
 
         /// <summary>

@@ -249,7 +249,9 @@ namespace DomainQE.Configuration
         {
             public string BaseUrl { get; set; }
 
-            public string SpecialPricingRoute { get; set; }
+            public string UtilitiesRoute { get; set; }
+
+            public string CircuitSpeedRoute { get; set; }
 
             public bool SaveRequestResponse { get; set; }
         }

@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Domain.Configuration;
+﻿using Domain.Configuration;
 using Domain.Model;
+using DomainQE.Models;
 using EbondedCarrier.Services;
 using Elastic.Apm.Api;
 using EventBus.Messages.Events;
@@ -15,7 +12,10 @@ using QE.Business.Entities;
 using ServiceAvailabilityAPI.Model;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
-using static DomainQE.Models.Shared;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -162,7 +162,8 @@ namespace ServiceAvailabilityAPI.Services
         public async Task<bool> QueryEbondedVendors(
             int quoteRequestLocationId,
             NetworkIntelligenceApiV6Location location,
-            string SourceType
+            string SourceType,
+            int quoteRequestLocationProductId = 0
         )
         {
             _logger.LogInformation(
@@ -177,7 +178,8 @@ namespace ServiceAvailabilityAPI.Services
                 location.Zip = location.Zip.Split('-')[0]; //StandardZipcode truncate
 
                 var VendorMapping = await _quoteRepository.GetBroadbandVendorsByLocation(
-                    quoteRequestLocationId
+                    Shared.StringHelper.CompareString(SourceType, "Epik", Shared.StringHelper.ComparisonType.Equals) ? quoteRequestLocationProductId : quoteRequestLocationId,
+                    SourceType
                 );
                 var standardizedAddress = await _quoteRepository.GetStandardizedAddressByLocationID(
                     quoteRequestLocationId

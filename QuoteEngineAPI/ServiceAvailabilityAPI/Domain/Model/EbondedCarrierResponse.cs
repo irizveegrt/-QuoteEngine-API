@@ -1647,20 +1647,8 @@ namespace ServiceAvailabilityAPI.Models
         /// <summary>
         /// The WindstreamPrequalResponse class represents the pre-qualification response from the Windstream carrier.
         /// </summary>
-        public class WindstreamPrequalResponse
+        public class SuccessWindstreamResponse : BaseWindstreamResponse
         {
-            /// <summary>
-            /// Gets or sets the status of the pre-qualification response.
-            /// </summary>
-            [JsonProperty("status")]
-            public string Status { get; set; }
-
-            /// <summary>
-            /// Gets or sets the message of the pre-qualification response.
-            /// </summary>
-            [JsonProperty("message")]
-            public string Message { get; set; }
-
             /// <summary>
             /// Gets or sets the qualification details of the pre-qualification response.
             /// </summary>
@@ -1673,11 +1661,29 @@ namespace ServiceAvailabilityAPI.Models
             [JsonProperty("addressInfo")]
             public AddressInfo[] AddressInfo { get; set; }
 
+            //[JsonProperty("addressInfo")]
+            //public System.Text.Json.JsonElement[][] AddressInfo { get; set; }
+
             /// <summary>
             /// Gets or sets the price details of the pre-qualification response.
             /// </summary>
             [JsonProperty("price")]
             public Price Price { get; set; }
+        }
+
+        public class BaseWindstreamResponse
+        {
+            /// <summary>
+            /// Gets or sets the status of the pre-qualification response.
+            /// </summary>
+            [JsonProperty("status")]
+            public string Status { get; set; }
+
+            /// <summary>
+            /// Gets or sets the message of the pre-qualification response.
+            /// </summary>
+            [JsonProperty("message")]
+            public string Message { get; set; }
         }
 
         /// <summary>

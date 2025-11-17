@@ -104,6 +104,7 @@ namespace QE.Business.Entities
         /// </summary>
         public virtual Boolean ReadFlag { get; set; }
 
+       
         /// <summary>
         /// Gets or sets the RFQ Number.
         /// </summary>

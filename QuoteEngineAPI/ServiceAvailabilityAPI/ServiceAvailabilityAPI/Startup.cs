@@ -27,6 +27,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection.Metadata;
 using System.Threading.Tasks;
+using ServiceAvailabilityAPI.Services.PIM;
 
 #endregion
 
@@ -606,9 +607,11 @@ namespace ServiceAvailabilityAPI
             services.AddScoped<CurrencyRespository>();
             services.AddScoped<QuoteRepository>();
             services.AddScoped<PimService>();
+            services.AddScoped<Mobility>();
             services.AddScoped<CmsApiClient>();
             services.AddScoped<CmsService>();
             services.AddScoped<CarriersService>();
+            services.AddScoped<BBProductRankingService>();
 
             services.AddScoped<NAPServicePort, NAPServicePortClient>();
             services.AddScoped<EbondedCarrierRepository>();

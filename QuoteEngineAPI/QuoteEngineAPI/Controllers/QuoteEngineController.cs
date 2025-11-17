@@ -279,7 +279,7 @@ namespace QuoteEngineAPI.Controllers
                 }
 
                 // SaveQuote in DB
-                var result = _quoteRepository.SaveQuoteRequest(request).Result;
+                var result = await _quoteRepository.SaveQuoteRequest(request);
 
                 if (result.Item3 == 7)
                 {
@@ -1140,6 +1140,8 @@ namespace QuoteEngineAPI.Controllers
                         RecordErrorInfo = o.RecordErrorInfo,
                         ReadFlag = (o.ReadFlag == "t" ? true : false),
                         CheapestProduct = (o.ReadFlag == "t" ? true : false),
+                        FastestPreferredReadFlag = (o.FastestPreferredReadFlag == "t" ? true : false),
+                        AccessPreferredReadFlag = (o.AccessPreferredReadFlag == "t" ? true : false),
                         RFQNumber = o.RFQNumber,
                         PimProductPricingID =
                             o.PimProductPricingID == null ? null : o.PimProductPricingID.ToString(),

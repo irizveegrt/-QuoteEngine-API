@@ -2979,9 +2979,9 @@ namespace EbondedCarrier.Services
                     );
                 }
 
-                //Save Lumen Response
+                //Save Brightspeed Response
                 if (
-                    await _ebondedCarrierRepository.SaveLumenRepsonse(
+                    await _ebondedCarrierRepository.SaveBrightspeedResponse(
                         BrightspeedResponseMapper(
                             BrightspeedResponse,
                             requestId,
@@ -3600,7 +3600,7 @@ namespace EbondedCarrier.Services
                     RedisEnums.Databases.FRONTIER,
                     quoteRequestLocationProductId,
                     standardizedAddress
-                );
+                );                
 
                 var soapInspector = new SoapInspectorBehavior();
                 string result = string.Empty;
@@ -4068,8 +4068,8 @@ namespace EbondedCarrier.Services
 
                 string responseWS = string.Empty;
                 string windstreamRequestForLogging = string.Empty;
-                WindstreamResponse.WindstreamPrequalResponse windstreamResponse =
-                    new WindstreamResponse.WindstreamPrequalResponse();
+                WindstreamResponse.SuccessWindstreamResponse windstreamResponse =
+                    new WindstreamResponse.SuccessWindstreamResponse();
                 bool isSuccess = false;
 
                 string cachedWindstreamResponse = GetCarrierAPIResponse(
@@ -4206,13 +4206,24 @@ namespace EbondedCarrier.Services
 
                 if (isSuccess && HelperClass.IsValidJson(responseWS))
                 {
-                    responseWS = responseWS
-                        .Replace("[]", "{}")
-                        .Replace("\"addressInfo\":{}", "\"addressInfo\":[]");
-                    windstreamResponse =
-                        JsonConvert.DeserializeObject<WindstreamResponse.WindstreamPrequalResponse>(
-                            responseWS
-                        );
+                    var verifyResponse = JsonConvert.DeserializeObject<WindstreamResponse.BaseWindstreamResponse>(responseWS);
+                    if (StringHelper.CompareString(verifyResponse.Status, "SUCCESS", StringHelper.ComparisonType.Equals))
+                    {
+                        windstreamResponse =
+                            JsonConvert.DeserializeObject<WindstreamResponse.SuccessWindstreamResponse>(
+                                responseWS
+                            );
+                    }
+                    else
+                    {
+                        responseWS = responseWS
+                            .Replace("[]", "{}")
+                            .Replace("\"addressInfo\":{}", "\"addressInfo\":[]");
+                        windstreamResponse =
+                            JsonConvert.DeserializeObject<WindstreamResponse.SuccessWindstreamResponse>(
+                                responseWS
+                            );
+                    }
                 }
 
                 bool saveResponseToCache = false;
@@ -5073,12 +5084,15 @@ namespace EbondedCarrier.Services
             dr["City"] = comcastResponse.orderDetails.siteDetails.city;
             dr["State"] = comcastResponse.orderDetails.siteDetails.state;
             dr["ZipCode"] = comcastResponse.orderDetails.siteDetails.zipCode;
+            dr["ProductName"] = "Coax/HFC";
+            dr["ProductType"] = "Broadband";
+            dr["LocationServiceStatus"] = comcastMappedLocationServiceStatus(comcastResponse.orderDetails.siteDetails.prequalResults); // Add column. Logic to be added
 
             dr["PrequalResults"] = comcastResponse.orderDetails.siteDetails.prequalResults;
             dr["PrequalMappedStatus"] = comcastMappedStatus(
                 comcastResponse.orderDetails.siteDetails.prequalResults,
                 sourceType
-            );
+            );           
 
             dr["GraniteProductFamily"] = "Broadband";
             dr["GraniteProductType"] = "";
@@ -5159,6 +5173,32 @@ namespace EbondedCarrier.Services
                 };
             }
         }
+
+        /// <summary>
+        /// Maps the given prequalResponse to a corresponding status, either "On Net" or "Off Net".
+        /// </summary>
+        /// <param name="prequalResponse">A string representing the requalification response.</param>
+        /// <returns>A string representing the mapped status, either "On Net" or "Off Net".</returns>
+        /// <remarks>  
+        /// Any other requalResponse will also result in a "N/A" status.
+        /// </remarks>
+        public string comcastMappedLocationServiceStatus(string prequalResponse)
+        {     
+                return prequalResponse switch
+                {
+                    "Existing Comcast Network at Address" => "On Net",
+                    "Comcast Network in Close Proximity" => "Near Net",
+                    "Comcast Service Nearby" => "Near Net",
+                    "Comcast Services Identified at address" => "On Net",
+                    "In Comcast Territory" => "Near Net",
+                    "Invalid Address - Zip Code in Comcast Territory" => "Off Net",
+                    "Invalid Address - Zip Code not in Comcast Territory" => "Off Net",
+                    "Not In Comcast Territory" => "Off Net",
+                    "Invalid Address - ZIP code in Comcast Territory" => "N/A",
+                    _ => "N/A",
+                };            
+        }
+
         #endregion
         #region Verzion
 
@@ -7391,10 +7431,6 @@ namespace EbondedCarrier.Services
                     var client = new HttpClient();
                     client.DefaultRequestHeaders.Accept.Clear();
 
-                    prequalRequest.requestId = !isCallFromController
-                        ? requestId.ToString()
-                        : quoteLocationProductId.ToString();
-
                     var addressRequest = await ATTV2RequestMapper(
                         quoteLocationProductId,
                         standardizedAddress
@@ -9449,7 +9485,7 @@ namespace EbondedCarrier.Services
                 dslRow["DownloadSpeed"] = dslFastestDownload.input;
                 dslRow["UploadSpeed"] = dslFastestUpload.input;
                 dslRow["ServiceType"] = dslServiceType;
-                dslRow["GraniteProductAlias"] = "";
+                dslRow["GraniteProductAlias"] = ""; // In PIM, ATT records with an empty GraniteProductAlias are treated as DSL speeds.
             }
             else
             {
@@ -9458,7 +9494,7 @@ namespace EbondedCarrier.Services
                 dslRow["DownloadSpeed"] = null;
                 dslRow["UploadSpeed"] = null;
                 dslRow["ServiceType"] = null;
-                dslRow["GraniteProductAlias"] = "";
+                dslRow["GraniteProductAlias"] = ""; // In PIM, ATT records with an empty GraniteProductAlias are treated as DSL speeds.
             }
 
             if (
@@ -9473,7 +9509,7 @@ namespace EbondedCarrier.Services
                 fttbRow["DownloadSpeed"] = fttbFastestDownload.input;
                 fttbRow["UploadSpeed"] = fttbFastestUpload.input;
                 fttbRow["ServiceType"] = fttbServiceType;
-                fttbRow["GraniteProductAlias"] = "FTTB";
+                fttbRow["GraniteProductAlias"] = "FTTB"; // In PIM, ATT records with FTTB GraniteProductAlias are treated as Fiber speeds.
             }
             else
             {
@@ -9482,7 +9518,7 @@ namespace EbondedCarrier.Services
                 fttbRow["DownloadSpeed"] = null;
                 fttbRow["UploadSpeed"] = null;
                 fttbRow["ServiceType"] = null;
-                fttbRow["GraniteProductAlias"] = "FTTB";
+                fttbRow["GraniteProductAlias"] = "FTTB"; // In PIM, ATT records with FTTB GraniteProductAlias are treated as Fiber speeds.
             }
 
             responseTable.Rows.Add(dslRow);
@@ -9526,6 +9562,33 @@ namespace EbondedCarrier.Services
 
                 alternateAddressTable.Rows.Add(altRow);
             }
+
+            // US # 156409 - Mapping for ATT Fiber FTTB, DSL responses:
+            foreach (DataRow row in responseTable.Rows)
+            {
+                string status = row["LocationServiceStatus"]?.ToString();
+                string productAlias = row["GraniteProductAlias"]?.ToString();
+                bool prequalStatus = row.Field<bool>("PrequalStatus");
+                if (prequalStatus)
+                {
+                    if (string.Equals(productAlias, "FTTB", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (string.Equals(status, "Green", StringComparison.OrdinalIgnoreCase))
+                        {
+                            row["LocationServiceStatus"] = "On Net";
+                        }
+                        else if (string.Equals(status, "Light Green", StringComparison.OrdinalIgnoreCase))
+                        {
+                            row["LocationServiceStatus"] = "Near Net";
+                        }
+                    }
+                    else if (string.IsNullOrWhiteSpace(productAlias))
+                    {
+                        row["LocationServiceStatus"] = "On Net";
+                    }
+                }
+            }
+
             #endregion
 
             if (responseTable?.Rows?.Count > 0)
@@ -9678,14 +9741,31 @@ namespace EbondedCarrier.Services
             dr["GraniteProductDescription"] = "INTERNET ACCESS";
             dr["GraniteProductGroup"] = "COAX";
             dr["GraniteProductDetail1"] = "";
-            dr["GraniteProductDetail2"] = "";
+            dr["GraniteProductDetail2"] = "Monthly Service";
             dr["GraniteProductDetail3"] = "";
             dr["GraniteAccessType"] = "CABLE";
-            dr["GraniteVendor"] =
-                "Spectrum - "
-                + spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.cableprovider?.ToString();
+            dr["Latitude"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut?.gislatitude ?? "";
+            dr["Longitude"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut?.gislongitude ?? "";
+
+            string graniteVendor = string.Empty;
+
+            if(StringHelper.CompareString(spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.cableprovider, "Charter", StringHelper.ComparisonType.Contains))
+            {
+                graniteVendor = "Spectrum - Charter";
+            }
+            else if(StringHelper.CompareString(spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.cableprovider, "TIME WARNER", StringHelper.ComparisonType.Contains))
+            {
+                graniteVendor = "Spectrum - Time Warner";
+            }
+            else
+            {
+                graniteVendor = "Spectrum - Time Warner/Spectrum - Charter";
+            }
+
+            dr["GraniteVendor"] = graniteVendor;
             dr["GraniteSpeed"] = "";
             dr["GraniteSpeedUnit"] = "";
+            dr["LocationServiceStatus"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut.locationdesc ?? "";
 
             dt.Rows.Add(dr);
 
@@ -9768,7 +9848,7 @@ namespace EbondedCarrier.Services
             string currProduct = "";
             string copperFastestDownload = "0";
             string currentDownload = "";
-            saveResponseToCache = false;
+            saveResponseToCache = true;
 
             if (LumenPrequalReponse.LOOP_QUAL_RESP.LOOP_QUAL_MAKEUP != null)
             {
@@ -10921,9 +11001,10 @@ namespace EbondedCarrier.Services
                                         .Split('/')[1]
                                         .ToString();
                                     dr["PrequalStatus"] = "Passed";
+                                    dr["LocationServiceStatus"] = "OnNet";
                                     dr["GraniteProductFamily"] = "Broadband";
                                     dr["GraniteProductType"] = "";
-                                    dr["GraniteProductDescription"] = "INTERNET ACCESS";
+                                    dr["GraniteProductDescription"] = "INTERNET ACCESS";                                    
                                     dr["GraniteProductGroup"] = "Copper";
                                     dr["GraniteProductDetail1"] = "";
                                     dr["GraniteProductDetail2"] = "";
@@ -10931,7 +11012,7 @@ namespace EbondedCarrier.Services
                                     dr["GraniteAccessType"] = "Line Share";
                                     dr["GraniteVendor"] = Carrier;
                                     dr["GraniteSpeed"] = "";
-                                    dr["GraniteSpeedUnit"] = "";
+                                    dr["GraniteSpeedUnit"] = "";                                    
                                 }
                                 else
                                 {
@@ -10953,6 +11034,7 @@ namespace EbondedCarrier.Services
                                         .Split('/')[1]
                                         .ToString();
                                     dr["PrequalStatus"] = "Passed";
+                                    dr["LocationServiceStatus"] = "OnNet";
                                     dr["GraniteProductFamily"] = "Broadband";
                                     dr["GraniteProductType"] = "";
                                     dr["GraniteProductDescription"] = "INTERNET ACCESS";
@@ -10963,7 +11045,7 @@ namespace EbondedCarrier.Services
                                     dr["GraniteAccessType"] = "Dry Loop";
                                     dr["GraniteVendor"] = Carrier;
                                     dr["GraniteSpeed"] = "";
-                                    dr["GraniteSpeedUnit"] = "";
+                                    dr["GraniteSpeedUnit"] = "";                                    
                                 }
                             }
                             else
@@ -10996,7 +11078,7 @@ namespace EbondedCarrier.Services
                                 dr["GraniteAccessType"] = "Dry Loop";
                                 dr["GraniteVendor"] = Carrier;
                                 dr["GraniteSpeed"] = "";
-                                dr["GraniteSpeedUnit"] = "";
+                                dr["GraniteSpeedUnit"] = "";                                
                             }
                         }
                         else
@@ -11013,6 +11095,7 @@ namespace EbondedCarrier.Services
                                 .Split('/')[1]
                                 .ToString();
                             dr["PrequalStatus"] = "Passed";
+                            dr["LocationServiceStatus"] = "OnNet";
                             dr["GraniteProductFamily"] = "Broadband";
                             dr["GraniteProductType"] = "";
                             dr["GraniteProductDescription"] = "INTERNET ACCESS";
@@ -11023,7 +11106,7 @@ namespace EbondedCarrier.Services
                             dr["GraniteAccessType"] = "Dry Loop";
                             dr["GraniteVendor"] = Carrier;
                             dr["GraniteSpeed"] = "";
-                            dr["GraniteSpeedUnit"] = "";
+                            dr["GraniteSpeedUnit"] = "";                            
                         }
                         dt.Rows.Add(dr);
                     }
@@ -11358,7 +11441,7 @@ namespace EbondedCarrier.Services
         /// The function returns the populated DataTable.
         /// </remarks>
         DataTable WindstreamResponseMapper(
-            WindstreamResponse.WindstreamPrequalResponse Response,
+            WindstreamResponse.SuccessWindstreamResponse Response,
             int requestID,
             int locationProductID,
             out bool saveResponseToCache

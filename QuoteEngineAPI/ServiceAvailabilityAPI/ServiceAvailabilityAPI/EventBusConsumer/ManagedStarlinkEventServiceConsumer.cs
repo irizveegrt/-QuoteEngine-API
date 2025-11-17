@@ -15,6 +15,7 @@ using QE.Business.Entities;
 using RestSharp;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using ServiceAvailabilityAPI.Services.PIM;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
 {

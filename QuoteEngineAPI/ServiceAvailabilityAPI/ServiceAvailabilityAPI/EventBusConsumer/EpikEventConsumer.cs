@@ -21,6 +21,7 @@ using RestSharp;
 using ServiceAvailabilityAPI.Models;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
+using ServiceAvailabilityAPI.Services.PIM;
 using static NetworkIntelligence.Services.NetworkIntelligenceService;
 
 namespace ServiceAvailabilityAPI.EventBusConsumer
@@ -197,32 +198,25 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     )
                 )
                 {
-                    var networkIntelResponse =
-                        await _networkIntelligenceService.QueryNetworkIntelligenceApi(
-                            context.Message.QuoteRequestId,
-                            context.Message.QuoteRequestLocationId,
-                            new List<int>(context.Message.QuoteRequestLocationProductId),
-                            context.Message.Locations,
-                            productType: "Epik"
-                        );
-
-                    await _networkIntelligenceService.QueryBuildingSilverApi(
+                    await _networkIntelligenceService.QueryConnectBaseParallel(
                         context.Message.QuoteRequestId,
                         context.Message.QuoteRequestLocationId,
                         new List<int>(context.Message.QuoteRequestLocationProductId),
-                        context.Message.Locations,
-                        "Epik"
+                        context.Message.Locations
                     );
 
                     await _carriersService.QueryEbondedVendors(
                         context.Message.QuoteRequestLocationId,
                         context.Message.Locations,
-                        "EPIK"
+                        "EPIK",
+                        context.Message.QuoteRequestLocationProductId
                     );
 
                     var bbVendors = await _quoteRepository.GetBroadbandVendorsByLocation(
-                        context.Message.QuoteRequestLocationId
+                        context.Message.QuoteRequestLocationProductId,
+                        "EPIK"
                     );
+
                     bool isGrid = bbVendors.Any(x =>
                         x.GraniteVendor.Equals(
                             "Granite",

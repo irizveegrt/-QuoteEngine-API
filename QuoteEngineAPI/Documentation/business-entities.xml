@@ -109,6 +109,16 @@
             Gets or sets the Cheapest Product.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.A3Record.FastestPreferredReadFlag">
+            <summary>
+            Gets or sets the FastestPreferredReadFlag.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.AccessPreferredReadFlag">
+            <summary>
+            Gets or sets the AccessPreferredReadFlag.
+            </summary>
+        </member>
         <member name="P:QE.Business.Entities.A3Record.RFQNumber">
             <summary>
             Gets or sets the RFQ Number.
@@ -162,6 +172,21 @@
         <member name="P:QE.Business.Entities.A3Record.QECost">
             <summary>
             Gets or sets the QE Cost.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.SpecialRateStatus">
+            <summary>
+            The status for if the Special Rate applied or Manual Review is required
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.SpecialRateApplied">
+            <summary>
+            Boolean flag if a Special Rate was applied
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.A3Record.SpecialRate">
+            <summary>
+            The actual SP Rate if applied
             </summary>
         </member>
         <member name="P:QE.Business.Entities.A3Record.Rate">
@@ -1376,14 +1401,14 @@
             Gets or sets the number of remaining calls.
             </summary>
         </member>
-        <member name="T:QE.Business.Entities.MSResponse">
-            <summary>
-            Represents the response from the Melissa Data service after a get request.
-            </summary>
-        </member>
-        <member name="P:QE.Business.Entities.MSResponse.rfqStatus">
+        <member name="P:QE.Business.Entities.MSBase.rfqStatus">
             <summary>
             Gets or sets the RFQ status.
+            </summary>
+        </member>
+        <member name="T:QE.Business.Entities.MSResponse">
+            <summary>
+            Represents the response from the Masterstream DIA prequal after a get request.
             </summary>
         </member>
         <member name="P:QE.Business.Entities.MSResponse.rfqNotes">

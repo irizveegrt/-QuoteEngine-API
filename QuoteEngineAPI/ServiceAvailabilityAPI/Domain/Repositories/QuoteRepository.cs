@@ -1228,7 +1228,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <summary>
         /// Asynchronously retrieves a list of broadband vendors by location using the provided quote request location ID.
         /// </summary>
-        /// <param name="quoteRequestLocationId">The ID of the quote request location to filter the broadband vendors by.</param>
+        /// <param name="id">The ID of the quote request location to filter the broadband vendors by.</param>
         /// <returns>
         /// A task that represents the asynchronous operation. The task result contains an enumerable collection of VendorMappingDto objects.
         /// </returns>
@@ -1237,7 +1237,8 @@ namespace ServiceAvailabilityAPI.Repositories
         /// If no vendors are found or an error occurs, an exception is logged and an empty list is returned.
         /// </remarks>
         public async Task<IEnumerable<VendorMappingDto>> GetBroadbandVendorsByLocation(
-            int quoteRequestLocationId
+            int id,
+            string product = "Broadband"
         )
         {
             var dtos = new List<VendorMappingDto>();
@@ -1253,7 +1254,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
                     using (
                         SqlCommand sqlCommand = new SqlCommand(
-                            "[Serviceability].[GetBroadbandResponseVendors]",
+                            Shared.StringHelper.CompareString(product, "Epik", Shared.StringHelper.ComparisonType.Equals) ? "[Serviceability].[GetEpikResponseVendors]" : "[Serviceability].[GetBroadbandResponseVendors]",
                             sqlConnection
                         )
                         {
@@ -1263,7 +1264,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     {
                         SqlParameter errInfoOut = AppendParameters(
                             sqlCommand,
-                            quoteRequestLocationId
+                            id
                         );
 
                         using (SqlDataReader sqlDataReader = await sqlCommand.ExecuteReaderAsync())
