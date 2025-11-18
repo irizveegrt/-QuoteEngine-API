@@ -746,8 +746,8 @@ namespace QuoteEngineAPI.Controllers
                                 $"Connected to Redis to GET Quote Output: {quoteId}"
                             );
                             APM.endSpan(connectingSpan);
-                            var niCache = redis.GetDatabase(15);
-                            var redisValue = niCache.StringGet(quoteId.ToString());
+                            var outputCache = redis.GetDatabase(15);
+                            var redisValue = outputCache.StringGet(quoteId.ToString());
 
                             if (redisValue.HasValue)
                             {
