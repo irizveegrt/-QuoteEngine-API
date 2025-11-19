@@ -9,9 +9,13 @@ using Dapper;
 using Domain.Model;
 using DomainQE.Models;
 using Elastic.Apm.Api;
+using Elastic.Apm.StackExchange.Redis;
+using EventBus.Messages.Events;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 using QuoteEngineMonitor.Model;
+using ServiceAvailabilityAPI.Models;
 using StackExchange.Redis;
 using static DomainQE.Models.Shared;
 
@@ -50,8 +54,8 @@ namespace QuoteEngineMonitor.Repository
             {
                 AbortOnConnectFail = false,
                 ConnectRetry = 30,
-                ConnectTimeout = 1500,
-                SyncTimeout = 1500,
+                ConnectTimeout = 10000,
+                SyncTimeout = 10000,
                 EndPoints = { _configOptions.RedisConnection.Url },
                 User = _configOptions.RedisConnection.User,
                 Password = _configOptions.RedisConnection.Password,
@@ -146,6 +150,88 @@ namespace QuoteEngineMonitor.Repository
             }
 
             return result;
+        }
+
+        public async Task<List<CarrierDatabaseCacheRecord>> RetrieveNIAndBSCache(string RedisCacheSource)
+        {
+            var connectingSpan = APM.getChildSpan("RedisConnecting", "Redis");
+            var dbIndex = StringHelper.CompareString(RedisCacheSource, "NetworkIntelligence", StringHelper.ComparisonType.Equals) ? 10 : 11;
+
+            using var redis = await ConnectionMultiplexer.ConnectAsync(redisConfig);
+            redis.UseElasticApm();
+
+            var niCache = redis.GetDatabase(dbIndex);
+            var server = redis.GetServer(redis.GetEndPoints().First());
+
+            // Fetch all keys
+            var allKeys = server.Keys(database: dbIndex).ToArray();
+
+            // Fetch all values
+            var redisValues = await niCache.StringGetAsync(allKeys);
+
+            var serializerSettings = new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore };
+
+            var tasks = allKeys.Select((key, index) => Task.Run(async () =>
+            {
+                var zipCode = string.Empty;
+                var country = string.Empty;
+                if (redisValues[index].HasValue)
+                {
+                    if (StringHelper.CompareString(RedisCacheSource, "NetworkIntelligence", StringHelper.ComparisonType.Equals))
+                    {
+                        var dto = JsonConvert.DeserializeObject<NetworkIntelligenceResponseDto>(redisValues[index], serializerSettings);
+                        zipCode = dto?.Body?.Location?.Postal ?? string.Empty;
+                        country = StringHelper.CompareString(dto?.Body?.Location?.Country , "USA",StringHelper.ComparisonType.Equals) ||
+                                  StringHelper.CompareString(dto?.Body?.Location?.Country, "United States", StringHelper.ComparisonType.Equals) ||
+                                  StringHelper.CompareString(dto?.Body?.Location?.Country, "US of America", StringHelper.ComparisonType.Equals) ? "US" : country ?? string.Empty;
+                    }
+                    else
+                    {
+                        var dto = JsonConvert.DeserializeObject<BuildingSilverApiResponseBody>(redisValues[index], serializerSettings);
+                        zipCode = dto?.results[0].postal ?? string.Empty;
+                        country = StringHelper.CompareString(dto?.results[0].country, "USA", StringHelper.ComparisonType.Equals) ||
+                                  StringHelper.CompareString(dto?.results[0].country, "United States", StringHelper.ComparisonType.Equals) ||
+                                  StringHelper.CompareString(dto?.results[0].country, "US of America", StringHelper.ComparisonType.Equals) ? "US" : country ?? string.Empty;
+                    }
+                }
+
+                TimeSpan? expiry = await niCache.KeyTimeToLiveAsync(key);
+
+                var addressParts = key.ToString().Split(',');
+                return new CarrierDatabaseCacheRecord
+                {
+                    Address1 = addressParts.ElementAtOrDefault(0) ?? string.Empty,
+                    City = addressParts.ElementAtOrDefault(1) ?? string.Empty,
+                    State = addressParts.ElementAtOrDefault(2) ?? string.Empty,
+                    ZipCode = zipCode,
+                    Country = country,
+                    CountryName = StringHelper.CompareString(country, "US",StringHelper.ComparisonType.Equals) ? "United States of America" : country,
+                    API = StringHelper.CompareString(RedisCacheSource, "NetworkIntelligence", StringHelper.ComparisonType.Equals) ?  "NetworkIntelligence" : "BuildingSilver",
+                    CreateDate = expiry.Value != null ? DateTime.Now.Add(expiry.Value.Negate()) : DateTime.Now
+
+                };
+            }));
+
+            var result = (await Task.WhenAll(tasks)).ToList();
+
+            result = result
+                .Where(x =>
+                {
+                    var difference = DateTime.Now - x.CreateDate;
+
+                    if ((int)difference.TotalDays < 100)
+                    {
+                        return true;
+                    }
+                    else
+                    {
+                        return false;
+                    }
+                })
+                .ToList();
+
+            return result;
+
         }
 
         /// <summary>
@@ -1107,6 +1193,10 @@ namespace QuoteEngineMonitor.Repository
             var dbWindstreamRecords = GetDatabaseCacheUpdateTable();
             List<RedisKey> redisWindstreamUpdates = new List<RedisKey>();
 
+            List<RedisKey> redisBuildingSilverUpdates = new List<RedisKey>();
+
+            List<RedisKey> redisNetworkIntelligenceUpdates = new List<RedisKey>();
+
             foreach (var entry in updates)
             {
                 if (
@@ -1213,6 +1303,91 @@ namespace QuoteEngineMonitor.Repository
                     dbWindstreamRecords.Rows.Add(dbRow);
                     redisWindstreamUpdates.Add(new RedisKey(redisModel.GetAddressHaskKey(entry)));
                 }
+                else if (
+                   Shared.StringHelper.CompareString(
+                       entry.API,
+                       "BUILDINGSILVER",
+                       Shared.StringHelper.ComparisonType.Contains
+                   )
+               )
+                {
+                   NetworkIntelligenceApiV6Location niLocation = new NetworkIntelligenceApiV6Location
+                    {
+                        Street = entry.Address1,
+                        Street2 = entry.Address2,
+                        City = entry.City,
+                        State = entry.State,
+                        Country = entry.Country.Replace("United States", "US").Replace("US of America", "US").Replace("United States of America", "US")
+                    };
+                    redisBuildingSilverUpdates.Add(new RedisKey(BuildAddressKey(niLocation)));
+                }
+                else if (
+                   Shared.StringHelper.CompareString(
+                       entry.API,
+                       "NETWORKINTELLIGENCE",
+                       Shared.StringHelper.ComparisonType.Contains
+                   )
+               )
+                {
+                    NetworkIntelligenceApiV6Location niLocation = new NetworkIntelligenceApiV6Location
+                    {
+                        Street = entry.Address1,
+                        Street2 = entry.Address2,
+                        City = entry.City,
+                        State = entry.State,
+                        Country = entry.Country.Replace("United States", "US").Replace("US of America", "US").Replace("United States of America", "US")
+                    };
+                    redisNetworkIntelligenceUpdates.Add(new RedisKey(BuildAddressKey(niLocation)));
+                }
+            }
+
+            static string BuildAddressKey(NetworkIntelligenceApiV6Location niLocation) {
+               string result = string.Empty;
+
+                if (niLocation != null)
+                {
+                    result = niLocation.Street + (string.IsNullOrEmpty(niLocation.Street2) ? ""  : " " + niLocation.Street2)
+                                               + "," + niLocation.City 
+                                               + "," + niLocation.State 
+                                               + "," + niLocation.Country;                    
+                }
+
+                return result;
+            }
+
+            ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(
+                                    redisConfig
+                                );
+
+            try
+            {
+                if (redisBuildingSilverUpdates.Count > 0 || redisNetworkIntelligenceUpdates.Count > 0)
+                {
+                    if (redisBuildingSilverUpdates.Count > 0)
+                    {
+                        var apiCache = redis.GetDatabase(
+                            (int)RedisEnums.Databases.BUILDINGSILVER
+                        );
+                        apiCache.KeyDelete(redisBuildingSilverUpdates.ToArray());
+                    }
+
+                    if (redisNetworkIntelligenceUpdates.Count > 0)
+                    {
+                        var apiCache = redis.GetDatabase(
+                            (int)RedisEnums.Databases.NETWORKINTELLIGENCE
+                        );
+                        apiCache.KeyDelete(redisNetworkIntelligenceUpdates.ToArray());
+                    }
+
+                    result = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                result = false;
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (a5feda6c-b6b9-4813-a03c-a83c0588ef77) Exception: ${ex.Message}"
+                );
             }
 
             if (
@@ -1223,7 +1398,7 @@ namespace QuoteEngineMonitor.Repository
                 || dbLumenRecords.Rows.Count > 0
                 || dbSpectrumRecords.Rows.Count > 0
                 || dbVerizonRecords.Rows.Count > 0
-                || dbWindstreamRecords.Rows.Count > 0
+                || dbWindstreamRecords.Rows.Count > 0  
             )
             {
                 try
@@ -1305,9 +1480,6 @@ namespace QuoteEngineMonitor.Repository
                             }
                             else
                             {
-                                ConnectionMultiplexer redis = ConnectionMultiplexer.Connect(
-                                    redisConfig
-                                );
                                 // Redis removal?
                                 if (redisAttUpdates.Count > 0)
                                 {
@@ -1371,7 +1543,7 @@ namespace QuoteEngineMonitor.Repository
                                         (int)RedisEnums.Databases.WINDSTREAM
                                     );
                                     apiCache.KeyDelete(redisWindstreamUpdates.ToArray());
-                                }
+                                }                         
 
                                 result = true;
                             }
