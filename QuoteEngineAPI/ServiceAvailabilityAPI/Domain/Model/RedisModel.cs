@@ -259,6 +259,8 @@ namespace Domain.Model
             VERIZONV2, //Redis DB Index - 7
             WINDSTREAM, //Redis DB Index - 8
             ATTV2, //Redis DB Index - 9
+            NETWORKINTELLIGENCE, //Redis DB Index - 10
+            BUILDINGSILVER, //Redis DB Index - 11            
             NoCarrier,
         }
     }
