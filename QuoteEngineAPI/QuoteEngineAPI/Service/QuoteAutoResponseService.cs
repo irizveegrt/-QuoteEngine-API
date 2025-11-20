@@ -340,22 +340,22 @@ namespace QuoteEngineAPI.Service
                             else
                             {
                                 var termSplit = a3Record?.ContractTerm.Split(" ");
-                                decimal dowloadSpeed = 0.0M;
+                                var splitDownload = a3Record?.DownloadSpeedInKbps?.Split(" ", StringSplitOptions.TrimEntries);
+                                float downloadSpeed = 0;
 
-                                if (a3Record?.DownloadSpeedInKbps != null && !string.IsNullOrEmpty(a3Record.DownloadSpeedInKbps) && decimal.TryParse(a3Record.DownloadSpeedInKbps, out dowloadSpeed)) ;
+                                if (splitDownload != null && splitDownload?.Length == 2 && float.TryParse(splitDownload[0], out downloadSpeed)) ;
 
                                 if (
                                     Shared.StringHelper.CompareString(a3Record.ProductFamily, "Access", Shared.StringHelper.ComparisonType.Equals)
-                                    && dowloadSpeed > 0
+                                    && downloadSpeed > 0
                                     && !Shared.StringHelper.CompareString(a3Record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
                                     && !Shared.StringHelper.CompareString(a3Record.ProductType, "Software", Shared.StringHelper.ComparisonType.Equals)
                                 )
                                 {
                                     // Circuit Speed Request
                                     CPSCircuitRequest circuitRequest = new CPSCircuitRequest();
-                                    var splitDownload = a3Record.DownloadSpeedInKbps.Split(" ", StringSplitOptions.TrimEntries);
 
-                                    if (termSplit.Length > 0 && splitDownload.Length == 2 && float.TryParse(splitDownload[0], out float downloadSpeed))
+                                    if (termSplit.Length > 0)
                                     {
                                         if (!string.IsNullOrEmpty(a3Record.SalesforceCompanyID))
                                         {

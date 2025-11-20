@@ -30,9 +30,23 @@ namespace QuoteEngineMonitor.Controllers
         [HttpGet("getCache")]
         public async Task<string> GetCache()
         {
-            // TODO
-            var dbCache = await _broadbandRepository.RetrieveDatabaseCache();
-            var distinctAddress = dbCache.DistinctBy(x => 
+            var dbCacheTask = _broadbandRepository.RetrieveDatabaseCache();
+            
+            var niCacheTask = _broadbandRepository.RetrieveNIAndBSCache("NetworkIntelligence");
+            var bsCacheTask = _broadbandRepository.RetrieveNIAndBSCache("BuildingSilver");
+
+            // Await all in parallel
+            await Task.WhenAll(dbCacheTask, niCacheTask, bsCacheTask);
+
+            // Retrieve results
+            var dbCache = dbCacheTask.Result;
+            var niCache = niCacheTask.Result;
+            var bsCache = bsCacheTask.Result;
+
+            dbCache.AddRange(niCache);
+            dbCache.AddRange(bsCache);            
+
+            var distinctAddress = dbCache.DistinctBy(x =>
                 (
                     x.Address1,
                     x.Address2,
@@ -51,7 +65,7 @@ namespace QuoteEngineMonitor.Controllers
                 )
             ).ToList();
 
-            distinctAddress.ForEach(address => {
+            distinctAddress.ForEach(address => { 
                 var cacheRecords = dbCache.Where(z =>
                     address.Address1 == z.Address1 &&
                     address.Address2 == z.Address2 &&
@@ -100,7 +114,7 @@ namespace QuoteEngineMonitor.Controllers
                     }
 
                     address.API = address.API.Remove(address.API.Length - 2, 2);
-                }                    
+                }
             });
 
             return JsonSerializer.Serialize(distinctAddress);

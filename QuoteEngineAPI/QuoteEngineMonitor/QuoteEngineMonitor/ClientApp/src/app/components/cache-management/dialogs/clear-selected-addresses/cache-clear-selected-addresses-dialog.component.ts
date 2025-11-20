@@ -44,7 +44,17 @@ export class CacheClearSelectedAddressesDialogComponent {
     else {
       //this.dialogRef.close();
       var purgeRecords: IDBCacheRecord[] = [];
-      purgeRecords = this.dbRecords.filter((v) => this.carriers.find((x: IDialogClearCache) => x.IsChecked === true && x.Carrier === v.API));
+      purgeRecords = this.dbRecords.filter((v) => this.carriers.find((x: IDialogClearCache) => x.IsChecked === true && v.API?.includes(x.Carrier)));
+      
+      purgeRecords.forEach((v) => {
+        this.carriers.forEach((x: IDialogClearCache) => {
+          if (!x.IsChecked && v.API.includes(x.Carrier)) {
+            const apis = v.API.split(',').map(api => api.trim());
+            v.API = apis.filter(api => api !== x.Carrier).join(', ');
+          }
+        });
+      });
+
       console.log(purgeRecords);
 
       this.cacheManagementSerivce
