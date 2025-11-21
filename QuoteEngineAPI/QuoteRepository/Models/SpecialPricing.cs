@@ -17,6 +17,9 @@ namespace DomainQE.Models.SpecialPricing
 
         [JsonProperty("term")]
         public string Term { get; set; }
+
+        [JsonProperty("state_code")]
+        public string StateCode { get; set; }
     }
 
     public class CPSCircuitRequest : CPSRequest
@@ -65,6 +68,27 @@ namespace DomainQE.Models.SpecialPricing
         public CircuitSpecialItemPrice data { get; set; }
     }
 
+    public class Surcharge
+    {
+        public string sfcompanyid { get; set; }
+
+        public string term_type_desc { get; set; }
+
+        public int term_id { get; set; }
+
+        public int parent {  get; set; }
+
+        public string effective_start_date { get; set; }
+
+        public decimal fixed_discount_amount { get; set; }
+
+        public string state_code { get; set; }
+
+        public string carrier {  get; set; }
+
+        public string term_status_desc { get; set; }
+    }
+
     public class SpecialItemPrice
     {
         public int id { get; set; }
@@ -86,6 +110,10 @@ namespace DomainQE.Models.SpecialPricing
         public string effective_start_date { get; set; }
 
         public bool has_multiple_prices { get; set; }
+
+        #nullable enable
+        public List<Surcharge>? surcharges { get; set; }
+        #nullable disable
     }
 
     public class UtilitySpecialItemPrice : SpecialItemPrice 
