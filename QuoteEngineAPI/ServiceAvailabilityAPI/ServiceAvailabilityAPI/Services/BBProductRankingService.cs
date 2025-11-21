@@ -625,7 +625,7 @@ namespace ServiceAvailabilityAPI.Services
                             // STEP 4: Select Cheapest then Alhpabeticallly sorted as per Vendor Name from selected Building Status  
 
                             if (productsListForRanking.Count > 1)
-                                return Task.FromResult(productsListForRanking.OrderBy(p => p.Price).OrderBy(p => p.VendorName).First());
+                                return Task.FromResult(productsListForRanking.OrderBy(p => p.Price).ThenBy(p => p.VendorName).First());
                         }
 
                     }
@@ -728,7 +728,7 @@ namespace ServiceAvailabilityAPI.Services
 
                             var matchingSpeed = GraniteList
                                                 .Where(p => p.DownloadSpeedInKbps >= requestedDownspeed)
-                                                .OrderBy(p => p.DownloadSpeedInKbps).OrderBy(p => p.Price)
+                                                .OrderBy(p => p.DownloadSpeedInKbps).ThenBy(p => p.Price)
                                                 .FirstOrDefault();
 
                             var fallbackItem = GraniteList
