@@ -1372,9 +1372,8 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                     if (_simCarrier2 != null && !_selectedSimCards.Contains(_simCarrier2))
                                     {
                                         _simCarrier2.secondarySimiIndicator = true;
-                                        _selectedSimCards.Add(_simCarrier2);                                        
-                                    }
-                                        
+                                        _selectedSimCards.Add(_simCarrier2);
+                                    }                                        
                                 }
                                 //Remove other SimCarrier that not match to _simCarrier1 and _simCarrier2
                                 var _SimCarrierSelectedWithNoMatchVendor = _SIMCardList.Except(
