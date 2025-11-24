@@ -1258,7 +1258,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         )
                     );
 
-                    List<PimProduct> _simCarrierSelected = new();
+                    List<PimProduct> _selectedSimCards = new();
 
                     #region Response Filter
 
@@ -1352,7 +1352,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                         .FirstOrDefault();
                                     if (_simCarrier1 != null)
                                     {
-                                        _simCarrierSelected.Add(_simCarrier1);
+                                        _selectedSimCards.Add(_simCarrier1);
                                     }
                                         
                                 }
@@ -1369,16 +1369,16 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                             )
                                         )
                                         .FirstOrDefault();
-                                    if (_simCarrier2 != null && !_simCarrierSelected.Contains(_simCarrier2))
+                                    if (_simCarrier2 != null && !_selectedSimCards.Contains(_simCarrier2))
                                     {
                                         _simCarrier2.secondarySimiIndicator = true;
-                                        _simCarrierSelected.Add(_simCarrier2);                                        
+                                        _selectedSimCards.Add(_simCarrier2);                                        
                                     }
                                         
                                 }
                                 //Remove other SimCarrier that not match to _simCarrier1 and _simCarrier2
                                 var _SimCarrierSelectedWithNoMatchVendor = _SIMCardList.Except(
-                                    _simCarrierSelected
+                                    _selectedSimCards
                                 );
 
                                 foreach (var item in _SimCarrierSelectedWithNoMatchVendor)
@@ -1392,11 +1392,11 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                 .Where(p => p.productDesc == "Data" && p.productType == "Service")
                                 .ToList();
                             List<PimProduct> selectedDataPlans = new();
-                            if (_DataPlansGroupList?.Count > 0 && _simCarrierSelected?.Count > 0)
+                            if (_DataPlansGroupList?.Count > 0 && _selectedSimCards?.Count > 0)
                             {
                                 for (int i = 0; i < _DataPlansGroupList.Count; i++)
                                 {
-                                    var simcarrierItem = _simCarrierSelected.Where(x => StringHelper.CompareString(x.compatibleServiceProviderName, _DataPlansGroupList[i].compatibleServiceProviderName, StringHelper.ComparisonType.Equals)).FirstOrDefault();
+                                    var simcarrierItem = _selectedSimCards.Where(x => StringHelper.CompareString(x.compatibleServiceProviderName, _DataPlansGroupList[i].compatibleServiceProviderName, StringHelper.ComparisonType.Equals)).FirstOrDefault();
                                     if (simcarrierItem == null)
                                     {
                                         break;
@@ -1455,13 +1455,13 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                     && p.productType == "Service"
                                 )
                                 .ToList();
-                            List<PimProduct> selectedWirelessBroadbandPlan = new();
+                            List<PimProduct> _selectedWirelessBroadbandPlans = new();
 
-                            if (_WirelessBroadbandList?.Count > 0 && _simCarrierSelected?.Count > 0)
+                            if (_WirelessBroadbandList?.Count > 0 && _selectedSimCards?.Count > 0)
                             {
                                 for (int z = 0; z < _WirelessBroadbandList.Count; z++)
                                 {
-                                    var simcarrierItem = _simCarrierSelected.Where(x => StringHelper.CompareString(x.compatibleServiceProviderName, _WirelessBroadbandList[z].compatibleServiceProviderName, StringHelper.ComparisonType.Equals)).FirstOrDefault();
+                                    var simcarrierItem = _selectedSimCards.Where(x => StringHelper.CompareString(x.compatibleServiceProviderName, _WirelessBroadbandList[z].compatibleServiceProviderName, StringHelper.ComparisonType.Equals)).FirstOrDefault();
                                     if (simcarrierItem == null)
                                     {
                                         break;
@@ -1481,7 +1481,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
 
                                     if (WirelessBroadbandPlanGroupInd != null)
                                     {
-                                        selectedWirelessBroadbandPlan.Add(
+                                        _selectedWirelessBroadbandPlans.Add(
                                             WirelessBroadbandPlanGroupInd
                                         );
 
@@ -1503,7 +1503,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                         && p.productType == "Service"
                                         && p.hasErrors == false
                                     )
-                                    .Except(selectedWirelessBroadbandPlan)
+                                    .Except(_selectedWirelessBroadbandPlans)
                                     .ToList();
 
                                 foreach (var item in _WirelessBroadbandPlanSelectedWithNoMatch)
@@ -1561,7 +1561,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                 && p.hasErrors == false
                             )
                             .ToList();
-                        List<PimProduct> selectedDataPlan = new();
+                        List<PimProduct> _selectedDataPlans = new();
 
                         if (_DataPlansGroupList?.Count > 0)
                         {
@@ -1593,7 +1593,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                         DataPlanGroupInd.secondarySimiIndicator = true;
                                     }
 
-                                    selectedDataPlan.Add(DataPlanGroupInd);
+                                    _selectedDataPlans.Add(DataPlanGroupInd);
                                 }
                             }
 
@@ -1604,7 +1604,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                     && p.productType == "Service"
                                     && p.hasErrors == false
                                 )
-                                .Except(selectedDataPlan)
+                                .Except(_selectedDataPlans)
                                 .ToList();
 
                             foreach (var item in _DataPlanSelectedWithNoMatch)
@@ -1627,7 +1627,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                 && p.hasErrors == false
                             )
                             .ToList();
-                        List<PimProduct> selectedWirelessBroadbandPlan = new();
+                        List<PimProduct> _selectedWirelessBroadbandPlans = new();
 
                         if (_WirelessBroadbandList?.Count > 0 && _simCarrierVendorList?.Count > 0)
                         {
@@ -1659,7 +1659,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                         WirelessBroadbandPlanGroupInd.secondarySimiIndicator = true;
                                     }
 
-                                    selectedWirelessBroadbandPlan.Add(
+                                    _selectedWirelessBroadbandPlans.Add(
                                         WirelessBroadbandPlanGroupInd
                                     );
                                 }
@@ -1672,7 +1672,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                     && p.productType == "Service"
                                     && p.hasErrors == false
                                 )
-                                .Except(selectedWirelessBroadbandPlan)
+                                .Except(_selectedWirelessBroadbandPlans)
                                 .ToList();
 
                             foreach (var item in _WirelessBroadbandPlanSelectedWithNoMatch)
