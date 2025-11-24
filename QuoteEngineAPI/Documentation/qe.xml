@@ -972,6 +972,14 @@
             </remarks>
             <exception cref="T:System.Exception">Thrown when an error occurs during the process of checking the quote status and sending a response.</exception>
         </member>
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.GetSpecialPricingSurcharge(DomainQE.Models.SpecialPricing.SpecialItemPrice,QE.Business.Entities.A3Record)">
+            <summary>
+            Gets the Special Surcharge Amount if Applicable and Available
+            </summary>
+            <param name="spItem">The Special Pricing Item, which has a list of Surcharges</param>
+            <param name="record">The A3 Record with all info, price, etc</param>
+            <returns>The decimal tuple of (surcharge percentage, surcharge value)</returns>
+        </member>
         <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.GetQuoteA3Response(System.Int32,System.Boolean)">
             <summary>
             This asynchronous method is used to get the A3 response for a given quote. It first logs the request, then attempts to retrieve the quote output from the repository.

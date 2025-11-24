@@ -379,6 +379,11 @@ namespace QuoteEngineAPI.Service
                                         )
                                         {
                                             circuitRequest.ServiceType = a3Record.ProductAlias;
+
+                                            if (!string.IsNullOrEmpty(a3Record.StandardizedState))
+                                            {
+                                                circuitRequest.StateCode = a3Record.StandardizedState;
+                                            }
                                         }
                                         else if (Shared.StringHelper.CompareString(a3Record.ProductGroup, "GSE", Shared.StringHelper.ComparisonType.Equals))
                                         {
@@ -400,6 +405,11 @@ namespace QuoteEngineAPI.Service
                                         else
                                         {
                                             circuitRequest.ServiceType = "DIA";
+
+                                            if (!string.IsNullOrEmpty(a3Record.StandardizedState))
+                                            {
+                                                circuitRequest.StateCode = a3Record.StandardizedState;
+                                            }
                                         }
                                     }
 
@@ -441,6 +451,11 @@ namespace QuoteEngineAPI.Service
                                     }
 
                                     utilitiesRequest.UtilitiesID = int.Parse(a3Record?.MCU_Utilities_ID);
+
+                                    if (Shared.StringHelper.CompareString(a3Record.ProductFamily, "Broadband", Shared.StringHelper.ComparisonType.Equals) && !string.IsNullOrEmpty(a3Record.StandardizedState))
+                                    {
+                                        utilitiesRequest.StateCode = a3Record.StandardizedState;
+                                    }
 
                                     if (
                                         !string.IsNullOrEmpty(utilitiesRequest.SalesforceCompanyID)
@@ -670,6 +685,15 @@ namespace QuoteEngineAPI.Service
                                     record.SpecialRateApplied = true;
                                     record.SpecialRateStatus = !spItem.has_multiple_prices ? SpecialPriceStatus.SpecialPriceApplied.ToString() : SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
 
+                                    if (
+                                        Shared.StringHelper.CompareString(spItem.service_type, "DIA", Shared.StringHelper.ComparisonType.Equals)
+                                        || Shared.StringHelper.CompareString(spItem.service_type, "Grid", Shared.StringHelper.ComparisonType.Contains)
+                                        || Shared.StringHelper.CompareString(spItem.service_type, "Tenant", Shared.StringHelper.ComparisonType.Contains)
+                                    )
+                                    {
+                                        (record.SurchargePercentage, record.SurchargeValue) = GetSpecialPricingSurcharge(spItem, record);
+                                    }
+
                                     recordsToSave.Add(
                                         new CPSDatabaseRecord()
                                         {
@@ -704,6 +728,15 @@ namespace QuoteEngineAPI.Service
                                     record.SpecialRateApplied = true;
                                     record.SpecialRateStatus = !spItem.has_multiple_prices ? SpecialPriceStatus.SpecialPriceApplied.ToString() : SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
 
+                                    if (
+                                        Shared.StringHelper.CompareString(spItem.service_type, "DIA", Shared.StringHelper.ComparisonType.Equals)
+                                        || Shared.StringHelper.CompareString(spItem.service_type, "Grid", Shared.StringHelper.ComparisonType.Contains)
+                                        || Shared.StringHelper.CompareString(spItem.service_type, "Tenant", Shared.StringHelper.ComparisonType.Contains)
+                                    )
+                                    {
+                                        (record.SurchargePercentage, record.SurchargeValue) = GetSpecialPricingSurcharge(spItem, record);
+                                    }
+
                                     recordsToSave.Add(
                                         new CPSDatabaseRecord()
                                         {
@@ -732,6 +765,49 @@ namespace QuoteEngineAPI.Service
             }
 
             return recordsToSave;
+        }
+
+        /// <summary>
+        /// Gets the Special Surcharge Amount if Applicable and Available
+        /// </summary>
+        /// <param name="spItem">The Special Pricing Item, which has a list of Surcharges</param>
+        /// <param name="record">The A3 Record with all info, price, etc</param>
+        /// <returns>The decimal tuple of (surcharge percentage, surcharge value)</returns>
+        protected (decimal?, decimal?) GetSpecialPricingSurcharge(SpecialItemPrice spItem, A3Record record)
+        {
+            if (
+                !string.IsNullOrEmpty(record?.StandardizedState)
+                &&
+                (
+                    (record?.SurchargeValue != null && record.SurchargeValue > 0)
+                    ||
+                    (record?.SurchargePercentage != null && record.SurchargePercentage > 0)
+                )
+                && spItem?.surcharges != null
+                && spItem?.surcharges?.Count > 0
+            )
+            {
+                var standardizedState = record.StandardizedState;
+                var stateSurchargeRecord = spItem.surcharges.Where(x => Shared.StringHelper.CompareString(x.state_code, standardizedState, Shared.StringHelper.ComparisonType.Equals)).FirstOrDefault();
+
+                if (stateSurchargeRecord != null)
+                {
+                    record.SurchargePercentage = null;
+                    record.SurchargeValue = stateSurchargeRecord.fixed_discount_amount;
+                }
+                else
+                {
+                    var allSurchargeRecord = spItem.surcharges.Where(x => Shared.StringHelper.CompareString(x.state_code, "all", Shared.StringHelper.ComparisonType.Equals)).FirstOrDefault();
+
+                    if (allSurchargeRecord != null)
+                    {
+                        record.SurchargePercentage = null;
+                        record.SurchargeValue = allSurchargeRecord.fixed_discount_amount;
+                    }
+                }
+            }
+
+            return (record.SurchargePercentage, record.SurchargeValue);
         }
 
         protected List<CPSDatabaseRecord> ProcessUtilitiesResponse(ref List<A3Output> outputBatch, List<CPSUtilitiesResponse> cpsUtilitiesResponse, int quoteRequestID)
@@ -772,6 +848,11 @@ namespace QuoteEngineAPI.Service
                                     record.SpecialRateApplied = true;
                                     record.SpecialRateStatus = !spItem.has_multiple_prices ? SpecialPriceStatus.SpecialPriceApplied.ToString() : SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
 
+                                    if (Shared.StringHelper.CompareString(record.ProductFamily, "Broadband", Shared.StringHelper.ComparisonType.Equals))
+                                    {
+                                        (record.SurchargePercentage, record.SurchargeValue) = GetSpecialPricingSurcharge(spItem, record);
+                                    }
+
                                     recordsToSave.Add(
                                         new CPSDatabaseRecord()
                                         {
@@ -805,6 +886,11 @@ namespace QuoteEngineAPI.Service
                                     record.SpecialRate = spItem.rate.ToString();
                                     record.SpecialRateApplied = true;
                                     record.SpecialRateStatus = !spItem.has_multiple_prices ? SpecialPriceStatus.SpecialPriceApplied.ToString() : SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
+
+                                    if (Shared.StringHelper.CompareString(record.ProductFamily, "Broadband", Shared.StringHelper.ComparisonType.Equals))
+                                    {
+                                        (record.SurchargePercentage, record.SurchargeValue) = GetSpecialPricingSurcharge(spItem, record);
+                                    }
 
                                     recordsToSave.Add(
                                         new CPSDatabaseRecord()
