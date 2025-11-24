@@ -331,146 +331,138 @@ namespace QuoteEngineAPI.Service
                             )
                         )
                         {
+                            var termSplit = a3Record?.ContractTerm.Split(" ");
+                            var splitDownload = a3Record?.DownloadSpeedInKbps?.Split(" ", StringSplitOptions.TrimEntries);
+                            float downloadSpeed = 0;
+
+                            if (splitDownload != null && splitDownload?.Length == 2 && float.TryParse(splitDownload[0], out downloadSpeed)) ;
+
                             if (
-                                Shared.StringHelper.CompareString(a3Record.ChildMacnum, "multiple", Shared.StringHelper.ComparisonType.Equals)
+                                Shared.StringHelper.CompareString(a3Record.ProductFamily, "Access", Shared.StringHelper.ComparisonType.Equals)
+                                && downloadSpeed > 0
+                                && !Shared.StringHelper.CompareString(a3Record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
+                                && !Shared.StringHelper.CompareString(a3Record.ProductType, "Software", Shared.StringHelper.ComparisonType.Equals)
                             )
                             {
-                                a3Record.SpecialRateStatus = SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
-                            }
-                            else
-                            {
-                                var termSplit = a3Record?.ContractTerm.Split(" ");
-                                var splitDownload = a3Record?.DownloadSpeedInKbps?.Split(" ", StringSplitOptions.TrimEntries);
-                                float downloadSpeed = 0;
+                                // Circuit Speed Request
+                                CPSCircuitRequest circuitRequest = new CPSCircuitRequest();
 
-                                if (splitDownload != null && splitDownload?.Length == 2 && float.TryParse(splitDownload[0], out downloadSpeed)) ;
-
-                                if (
-                                    Shared.StringHelper.CompareString(a3Record.ProductFamily, "Access", Shared.StringHelper.ComparisonType.Equals)
-                                    && downloadSpeed > 0
-                                    && !Shared.StringHelper.CompareString(a3Record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
-                                    && !Shared.StringHelper.CompareString(a3Record.ProductType, "Software", Shared.StringHelper.ComparisonType.Equals)
-                                )
+                                if (termSplit.Length > 0)
                                 {
-                                    // Circuit Speed Request
-                                    CPSCircuitRequest circuitRequest = new CPSCircuitRequest();
-
-                                    if (termSplit.Length > 0)
+                                    if (!string.IsNullOrEmpty(a3Record.SalesforceCompanyID))
                                     {
-                                        if (!string.IsNullOrEmpty(a3Record.SalesforceCompanyID))
+                                        circuitRequest.SalesforceCompanyID = a3Record.SalesforceCompanyID;
+
+                                        if (!string.IsNullOrEmpty(a3Record.ChildMacnum) && !Shared.StringHelper.CompareString(a3Record.ChildMacnum, "multiple", Shared.StringHelper.ComparisonType.Equals))
                                         {
-                                            circuitRequest.SalesforceCompanyID = a3Record.SalesforceCompanyID;
-
-                                            if (!string.IsNullOrEmpty(a3Record.ChildMacnum))
-                                            {
-                                                circuitRequest.Macnum = a3Record.ChildMacnum;
-                                            }
+                                            circuitRequest.Macnum = a3Record.ChildMacnum;
                                         }
+                                    }
 
-                                        circuitRequest.PimProductPricingID = a3Record.PimProductPricingID;
-                                        circuitRequest.CircuitSpeed = downloadSpeed;
-                                        circuitRequest.CircuitSpeedUnit = splitDownload[1];
-                                        circuitRequest.Carrier = a3Record.VendorName;
-                                        circuitRequest.Term = termSplit[0];
+                                    circuitRequest.PimProductPricingID = a3Record.PimProductPricingID;
+                                    circuitRequest.CircuitSpeed = downloadSpeed;
+                                    circuitRequest.CircuitSpeedUnit = splitDownload[1];
+                                    circuitRequest.Carrier = a3Record.VendorName;
+                                    circuitRequest.Term = termSplit[0];
 
-                                        if ( 
-                                            Shared.StringHelper.CompareString(a3Record.ProductAlias, "Grid", Shared.StringHelper.ComparisonType.Contains)
-                                            || Shared.StringHelper.CompareString(a3Record.ProductAlias, "Tenant", Shared.StringHelper.ComparisonType.Contains)
+                                    if ( 
+                                        Shared.StringHelper.CompareString(a3Record.ProductAlias, "Grid", Shared.StringHelper.ComparisonType.Contains)
+                                        || Shared.StringHelper.CompareString(a3Record.ProductAlias, "Tenant", Shared.StringHelper.ComparisonType.Contains)
+                                    )
+                                    {
+                                        circuitRequest.ServiceType = a3Record.ProductAlias;
+
+                                        if (!string.IsNullOrEmpty(a3Record.StandardizedState))
+                                        {
+                                            circuitRequest.StateCode = a3Record.StandardizedState;
+                                        }
+                                    }
+                                    else if (Shared.StringHelper.CompareString(a3Record.ProductGroup, "GSE", Shared.StringHelper.ComparisonType.Equals))
+                                    {
+                                        if (
+                                            Shared.StringHelper.CompareString(a3Record.ProductDesc, "POINT", Shared.StringHelper.ComparisonType.Contains)
                                         )
                                         {
-                                            circuitRequest.ServiceType = a3Record.ProductAlias;
-
-                                            if (!string.IsNullOrEmpty(a3Record.StandardizedState))
-                                            {
-                                                circuitRequest.StateCode = a3Record.StandardizedState;
-                                            }
-                                        }
-                                        else if (Shared.StringHelper.CompareString(a3Record.ProductGroup, "GSE", Shared.StringHelper.ComparisonType.Equals))
-                                        {
-                                            if (
-                                                Shared.StringHelper.CompareString(a3Record.ProductDesc, "POINT", Shared.StringHelper.ComparisonType.Contains)
-                                            )
-                                            {
-                                                circuitRequest.ServiceType = a3Record.ProductDesc;
-                                            }
-                                            else
-                                            {
-                                                circuitRequest.ServiceType = a3Record.ProductGroup;
-                                            }                                                
-                                        }
-                                        else if (Shared.StringHelper.CompareString(a3Record.ProductDesc, "PIP", Shared.StringHelper.ComparisonType.Contains))
-                                        {
-                                            circuitRequest.ServiceType = a3Record.ProductGroup;
+                                            circuitRequest.ServiceType = a3Record.ProductDesc;
                                         }
                                         else
                                         {
-                                            circuitRequest.ServiceType = "DIA";
-
-                                            if (!string.IsNullOrEmpty(a3Record.StandardizedState))
-                                            {
-                                                circuitRequest.StateCode = a3Record.StandardizedState;
-                                            }
-                                        }
+                                            circuitRequest.ServiceType = a3Record.ProductGroup;
+                                        }                                                
                                     }
-
-                                    if (!listOfCircuitRequests.Any(x =>
-                                        Shared.StringHelper.CompareString(x.SalesforceCompanyID, circuitRequest.SalesforceCompanyID, Shared.StringHelper.ComparisonType.Equals)
-                                        && (!string.IsNullOrEmpty(x.Macnum) && !string.IsNullOrEmpty(circuitRequest.Macnum) ? Shared.StringHelper.CompareString(x.Macnum, circuitRequest.Macnum, Shared.StringHelper.ComparisonType.Equals) : true)
-                                        && Shared.StringHelper.CompareString(x.PimProductPricingID, circuitRequest.PimProductPricingID, Shared.StringHelper.ComparisonType.Equals)
-                                        && Shared.StringHelper.CompareString(x.CircuitSpeed, circuitRequest.CircuitSpeed, Shared.StringHelper.ComparisonType.Equals)                                        
-                                        && Shared.StringHelper.CompareString(x.CircuitSpeedUnit, circuitRequest.CircuitSpeedUnit, Shared.StringHelper.ComparisonType.Equals)
-                                        && Shared.StringHelper.CompareString(x.Term, circuitRequest.Term, Shared.StringHelper.ComparisonType.Equals)
-                                    ))
+                                    else if (Shared.StringHelper.CompareString(a3Record.ProductDesc, "PIP", Shared.StringHelper.ComparisonType.Contains))
                                     {
-                                        listOfCircuitRequests.Add(circuitRequest);
+                                        circuitRequest.ServiceType = a3Record.ProductGroup;
+                                    }
+                                    else
+                                    {
+                                        circuitRequest.ServiceType = "DIA";
+
+                                        if (!string.IsNullOrEmpty(a3Record.StandardizedState))
+                                        {
+                                            circuitRequest.StateCode = a3Record.StandardizedState;
+                                        }
                                     }
                                 }
-                                else
+
+                                if (!listOfCircuitRequests.Any(x =>
+                                    Shared.StringHelper.CompareString(x.SalesforceCompanyID, circuitRequest.SalesforceCompanyID, Shared.StringHelper.ComparisonType.Equals)
+                                    && (!string.IsNullOrEmpty(x.Macnum) && !string.IsNullOrEmpty(circuitRequest.Macnum) ? Shared.StringHelper.CompareString(x.Macnum, circuitRequest.Macnum, Shared.StringHelper.ComparisonType.Equals) : true)
+                                    && Shared.StringHelper.CompareString(x.PimProductPricingID, circuitRequest.PimProductPricingID, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(x.CircuitSpeed, circuitRequest.CircuitSpeed, Shared.StringHelper.ComparisonType.Equals)                                        
+                                    && Shared.StringHelper.CompareString(x.CircuitSpeedUnit, circuitRequest.CircuitSpeedUnit, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(x.Term, circuitRequest.Term, Shared.StringHelper.ComparisonType.Equals)
+                                ))
                                 {
-                                    // Utilities ID Request
-                                    CPSUtilitiesRequest utilitiesRequest = new CPSUtilitiesRequest();
-                                    
-                                    if (
-                                        !Shared.StringHelper.CompareString(a3Record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
-                                        && !Shared.StringHelper.CompareString(a3Record.ProductType, "Software", Shared.StringHelper.ComparisonType.Equals)
-                                        && !Shared.StringHelper.CompareString(a3Record.ContractTerm, "N/A", Shared.StringHelper.ComparisonType.Equals)
-                                        && termSplit.Length > 0
-                                    )
-                                    {
-                                        utilitiesRequest.Term = termSplit[0];
-                                    }
-
-                                    if (!string.IsNullOrEmpty(a3Record.SalesforceCompanyID))
-                                    {
-                                        utilitiesRequest.SalesforceCompanyID = a3Record.SalesforceCompanyID;
-
-                                        if (!string.IsNullOrEmpty(a3Record.ChildMacnum))
-                                        {
-                                            utilitiesRequest.Macnum = a3Record.ChildMacnum;
-                                        }
-                                    }
-
-                                    utilitiesRequest.UtilitiesID = int.Parse(a3Record?.MCU_Utilities_ID);
-
-                                    if (Shared.StringHelper.CompareString(a3Record.ProductFamily, "Broadband", Shared.StringHelper.ComparisonType.Equals) && !string.IsNullOrEmpty(a3Record.StandardizedState))
-                                    {
-                                        utilitiesRequest.StateCode = a3Record.StandardizedState;
-                                    }
-
-                                    if (
-                                        !string.IsNullOrEmpty(utilitiesRequest.SalesforceCompanyID)
-                                        && utilitiesRequest.UtilitiesID != 0
-                                        && !listOfUtilitiesRequests.Any(x =>
-                                        Shared.StringHelper.CompareString(x.SalesforceCompanyID, utilitiesRequest.SalesforceCompanyID, Shared.StringHelper.ComparisonType.Equals)
-                                        && (!string.IsNullOrEmpty(x.Macnum) && !string.IsNullOrEmpty(utilitiesRequest.Macnum) ? Shared.StringHelper.CompareString(x.Macnum, utilitiesRequest.Macnum, Shared.StringHelper.ComparisonType.Equals) : true)
-                                        && Shared.StringHelper.CompareString(x.UtilitiesID, utilitiesRequest.UtilitiesID, Shared.StringHelper.ComparisonType.Equals)
-                                        && Shared.StringHelper.CompareString(x.Term, utilitiesRequest.Term, Shared.StringHelper.ComparisonType.Equals)
-                                    ))
-                                    {
-                                        listOfUtilitiesRequests.Add(utilitiesRequest);
-                                    }
-                                }                                
+                                    listOfCircuitRequests.Add(circuitRequest);
+                                }
                             }
+                            else
+                            {
+                                // Utilities ID Request
+                                CPSUtilitiesRequest utilitiesRequest = new CPSUtilitiesRequest();
+                                    
+                                if (
+                                    !Shared.StringHelper.CompareString(a3Record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
+                                    && !Shared.StringHelper.CompareString(a3Record.ProductType, "Software", Shared.StringHelper.ComparisonType.Equals)
+                                    && !Shared.StringHelper.CompareString(a3Record.ContractTerm, "N/A", Shared.StringHelper.ComparisonType.Equals)
+                                    && termSplit.Length > 0
+                                )
+                                {
+                                    utilitiesRequest.Term = termSplit[0];
+                                }
+
+                                if (!string.IsNullOrEmpty(a3Record.SalesforceCompanyID))
+                                {
+                                    utilitiesRequest.SalesforceCompanyID = a3Record.SalesforceCompanyID;
+
+                                    if (!string.IsNullOrEmpty(a3Record.ChildMacnum) && !Shared.StringHelper.CompareString(a3Record.ChildMacnum, "multiple", Shared.StringHelper.ComparisonType.Equals))
+                                    {
+                                        utilitiesRequest.Macnum = a3Record.ChildMacnum;
+                                    }
+                                }
+
+                                utilitiesRequest.UtilitiesID = int.Parse(a3Record?.MCU_Utilities_ID);
+
+                                if (Shared.StringHelper.CompareString(a3Record.ProductFamily, "Broadband", Shared.StringHelper.ComparisonType.Equals) && !string.IsNullOrEmpty(a3Record.StandardizedState))
+                                {
+                                    utilitiesRequest.StateCode = a3Record.StandardizedState;
+                                }
+
+                                if (
+                                    !string.IsNullOrEmpty(utilitiesRequest.SalesforceCompanyID)
+                                    && utilitiesRequest.UtilitiesID != 0
+                                    && !listOfUtilitiesRequests.Any(x =>
+                                    Shared.StringHelper.CompareString(x.SalesforceCompanyID, utilitiesRequest.SalesforceCompanyID, Shared.StringHelper.ComparisonType.Equals)
+                                    && (!string.IsNullOrEmpty(x.Macnum) && !string.IsNullOrEmpty(utilitiesRequest.Macnum) ? Shared.StringHelper.CompareString(x.Macnum, utilitiesRequest.Macnum, Shared.StringHelper.ComparisonType.Equals) : true)
+                                    && Shared.StringHelper.CompareString(x.UtilitiesID, utilitiesRequest.UtilitiesID, Shared.StringHelper.ComparisonType.Equals)
+                                    && Shared.StringHelper.CompareString(x.Term, utilitiesRequest.Term, Shared.StringHelper.ComparisonType.Equals)
+                                ))
+                                {
+                                    listOfUtilitiesRequests.Add(utilitiesRequest);
+                                }
+                            }                                
+                            
                         }
                     }
                 }
