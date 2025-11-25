@@ -28777,7 +28777,7 @@
             to the most relevant products based on external identifiers and criteria like vendor name and fixed attributes.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.MobilityTranslateVendor(System.String,System.String,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.TranslateVendor(System.String,System.String,System.Boolean)">
             <summary>
             Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
             </summary>
