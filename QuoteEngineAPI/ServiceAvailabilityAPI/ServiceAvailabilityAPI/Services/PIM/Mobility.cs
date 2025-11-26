@@ -851,7 +851,13 @@ namespace ServiceAvailabilityAPI.Services.PIM
             return _vendor;
         }
 
-        protected bool GetSimBySimCarrierName(PimProduct sim, string quotedSimCarrierName)
+        /// <summary>
+        /// Determines if the given Sim Card is the passed in Carrier Name. Supports Comma Seperated Values for the SIM.CompatibleServiceProviderName field.
+        /// </summary>
+        /// <param name="sim">The Sim Card from PIM</param>
+        /// <param name="searchSimCarrierName">The Carrier Name to search the Sim Card for.</param>
+        /// <returns></returns>
+        protected bool GetSimBySimCarrierName(PimProduct sim, string searchSimCarrierName)
         {
             {
                 var listOfSims = sim.compatibleServiceProviderName.Split(",", StringSplitOptions.TrimEntries);
@@ -860,12 +866,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                 {
                     if (listOfSims.Length == 1)
                     {
-                        if (
-                            listOfSims[0].Equals(
-                                quotedSimCarrierName,
-                                StringComparison.InvariantCultureIgnoreCase
-                            )
-                        )
+                        if (StringHelper.CompareString(listOfSims[0], searchSimCarrierName, StringHelper.ComparisonType.Equals))
                         {
                             return true;
                         }
@@ -876,7 +877,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                     }
                     else
                     {
-                        var foundSim = listOfSims.Where(name => StringHelper.CompareString(name, quotedSimCarrierName, StringHelper.ComparisonType.Equals)).FirstOrDefault();
+                        var foundSim = listOfSims.Where(name => StringHelper.CompareString(name, searchSimCarrierName, StringHelper.ComparisonType.Equals)).FirstOrDefault();
 
                         if (foundSim != null)
                         {
