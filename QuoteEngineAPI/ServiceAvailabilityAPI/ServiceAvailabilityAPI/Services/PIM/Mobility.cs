@@ -529,7 +529,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                 var selectedIndex = pimResponseData
                     .Where(c =>
                         c.productDetail1 == "Static IP"
-                        && c.vendorName == MobilityTranslateVendor(simCarrierName, accessType, true)
+                        && c.vendorName == TranslateVendor(simCarrierName, accessType, true)
                         && c.Fixed == "YES"
                     )
                     .FirstOrDefault();
@@ -553,7 +553,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                 var selectedIndex = pimResponseData
                     .Where(c =>
                         c.productDetail1 == "Dynamic IP"
-                        && c.vendorName == MobilityTranslateVendor(simCarrierName, accessType, true)
+                        && c.vendorName == TranslateVendor(simCarrierName, accessType, true)
                         && c.Fixed == "YES"
                     )
                     .FirstOrDefault();
@@ -800,7 +800,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
         /// Vendor identifiers are specific to certain SIM carrier names and may be different if the service is an optional feature.
         /// The method uses a series of conditional checks to determine the correct vendor identifier to return.
         /// </remarks>
-        protected string MobilityTranslateVendor(
+        protected string TranslateVendor(
             string _simCarrierName,
             string type,
             bool IsOptionalService = false
@@ -849,6 +849,51 @@ namespace ServiceAvailabilityAPI.Services.PIM
             }
 
             return _vendor;
+        }
+
+        /// <summary>
+        /// Determines if the given Sim Card is the passed in Carrier Name. Supports Comma Seperated Values for the SIM.CompatibleServiceProviderName field.
+        /// </summary>
+        /// <param name="sim">The Sim Card from PIM</param>
+        /// <param name="searchSimCarrierName">The Carrier Name to search the Sim Card for.</param>
+        /// <returns></returns>
+        protected bool GetSimBySimCarrierName(PimProduct sim, string searchSimCarrierName)
+        {
+            {
+                var listOfSims = sim.compatibleServiceProviderName.Split(",", StringSplitOptions.TrimEntries);
+
+                if (listOfSims != null)
+                {
+                    if (listOfSims.Length == 1)
+                    {
+                        if (StringHelper.CompareString(listOfSims[0], searchSimCarrierName, StringHelper.ComparisonType.Equals))
+                        {
+                            return true;
+                        }
+                        else
+                        {
+                            return false;
+                        }
+                    }
+                    else
+                    {
+                        var foundSim = listOfSims.Where(name => StringHelper.CompareString(name, searchSimCarrierName, StringHelper.ComparisonType.Equals)).FirstOrDefault();
+
+                        if (foundSim != null)
+                        {
+                            return true;
+                        }
+                        else
+                        {
+                            return false;
+                        }
+                    }
+                }
+                else
+                {
+                    return false;
+                }
+            }
         }
 
         /// <summary>
@@ -1342,14 +1387,8 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                     !string.IsNullOrEmpty(product.SimCarrierName)
                                 )
                                 {
-                                    var _simCarrier1 = filteredSimCard
-                                        .Where(sim1 =>
-                                            sim1.compatibleServiceProviderName.Equals(
-                                                product.SimCarrierName,
-                                                StringComparison.InvariantCultureIgnoreCase
-                                            )
-                                        )
-                                        .FirstOrDefault();
+                                    var _simCarrier1 = filteredSimCard.Where(sim1 => GetSimBySimCarrierName(sim1, product.SimCarrierName)).FirstOrDefault();
+
                                     if (_simCarrier1 != null)
                                     {
                                         _selectedSimCards.Add(_simCarrier1);
@@ -1361,14 +1400,8 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                     !string.IsNullOrEmpty(product.SecondarySIMCarrierName)
                                 )
                                 {
-                                    var _simCarrier2 = filteredSimCard
-                                        .Where(sim2 =>
-                                            sim2.compatibleServiceProviderName.Equals(
-                                                product.SecondarySIMCarrierName,
-                                                StringComparison.InvariantCultureIgnoreCase
-                                            )
-                                        )
-                                        .FirstOrDefault();
+                                    var _simCarrier2 = filteredSimCard.Where(sim2 => GetSimBySimCarrierName(sim2, product.SecondarySIMCarrierName)).FirstOrDefault();
+
                                     if (_simCarrier2 != null && !_selectedSimCards.Contains(_simCarrier2))
                                     {
                                         _simCarrier2.secondarySimiIndicator = true;
@@ -1395,11 +1428,14 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             {
                                 for (int i = 0; i < _DataPlansGroupList.Count; i++)
                                 {
-                                    var simcarrierItem = _selectedSimCards.Where(x => StringHelper.CompareString(x.compatibleServiceProviderName, _DataPlansGroupList[i].compatibleServiceProviderName, StringHelper.ComparisonType.Equals)).FirstOrDefault();
+                                    var simcarrierItem = _selectedSimCards.Where(x => GetSimBySimCarrierName(x, _DataPlansGroupList[i].compatibleServiceProviderName)).FirstOrDefault();
+
                                     if (simcarrierItem == null)
                                     {
-                                        break;
+                                        continue;
                                     }
+
+                                    var listOfSimNames = simcarrierItem.compatibleServiceProviderName.Split(",", StringSplitOptions.TrimEntries);
 
                                     var DataPlanGroupInd = pimResponseData
                                         .Where(p =>
@@ -1407,7 +1443,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                             && p.productType == "Service"
                                             && p.hasErrors == false
                                             && p.callerQueryId  == _DataPlansGroupList[i].callerQueryId
-                                            && p.compatibleServiceProviderName.ToUpper() == simcarrierItem.compatibleServiceProviderName.ToUpper()
+                                            && listOfSimNames.Contains(p.compatibleServiceProviderName, StringComparer.InvariantCultureIgnoreCase)
                                         ).FirstOrDefault();
 
                                     if (DataPlanGroupInd != null)
@@ -1460,10 +1496,18 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             {
                                 for (int z = 0; z < _WirelessBroadbandList.Count; z++)
                                 {
-                                    var simcarrierItem = _selectedSimCards.Where(x => StringHelper.CompareString(x.compatibleServiceProviderName, _WirelessBroadbandList[z].compatibleServiceProviderName, StringHelper.ComparisonType.Equals)).FirstOrDefault();
+                                    var simcarrierItem = _selectedSimCards.Where(x => GetSimBySimCarrierName(x, _WirelessBroadbandList[z].compatibleServiceProviderName)).FirstOrDefault();
+
                                     if (simcarrierItem == null)
                                     {
-                                        break;
+                                        continue;
+                                    }
+
+                                    var listOfSimNames = simcarrierItem.compatibleServiceProviderName.Split(",", StringSplitOptions.TrimEntries);
+
+                                    for (int j = 0; j < listOfSimNames.Length; j++)
+                                    {
+                                        listOfSimNames[j] = TranslateVendor(listOfSimNames[j], "Wireless Broadband");
                                     }
 
                                     var WirelessBroadbandPlanGroupInd = pimResponseData
@@ -1472,10 +1516,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                             && p.productType == "Service"
                                             && p.hasErrors == false
                                             && p.callerQueryId == _WirelessBroadbandList[z].callerQueryId
-                                            && p.vendorName.ToUpper() == this.MobilityTranslateVendor(
-                                                simcarrierItem.compatibleServiceProviderName,
-                                                "Wireless Broadband"
-                                            )
+                                            && listOfSimNames.Contains(p.vendorName, StringComparer.InvariantCultureIgnoreCase)
                                         ).FirstOrDefault();
 
                                     if (WirelessBroadbandPlanGroupInd != null)
@@ -1531,7 +1572,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             && !string.IsNullOrEmpty(product?.MobilityPrimaryProductDesc)
                         )
                         {
-                            string _carrierVendor = MobilityTranslateVendor(
+                            string _carrierVendor = TranslateVendor(
                                 product.SimCarrierName,
                                 product.MobilityPrimaryProductDesc
                             );
@@ -1543,7 +1584,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             && !string.IsNullOrEmpty(product?.MobilitySecondaryProductDesc)
                         )
                         {
-                            string _carrierVendor = MobilityTranslateVendor(
+                            string _carrierVendor = TranslateVendor(
                                 product.SecondarySIMCarrierName,
                                 product.MobilitySecondaryProductDesc
                             );

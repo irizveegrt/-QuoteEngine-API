@@ -28777,7 +28777,7 @@
             to the most relevant products based on external identifiers and criteria like vendor name and fixed attributes.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.MobilityTranslateVendor(System.String,System.String,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.TranslateVendor(System.String,System.String,System.Boolean)">
             <summary>
             Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
             </summary>
@@ -28789,6 +28789,14 @@
             Vendor identifiers are specific to certain SIM carrier names and may be different if the service is an optional feature.
             The method uses a series of conditional checks to determine the correct vendor identifier to return.
             </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.GetSimBySimCarrierName(QE.Business.Entities.PimProduct,System.String)">
+            <summary>
+            Determines if the given Sim Card is the passed in Carrier Name. Supports Comma Seperated Values for the SIM.CompatibleServiceProviderName field.
+            </summary>
+            <param name="sim">The Sim Card from PIM</param>
+            <param name="searchSimCarrierName">The Carrier Name to search the Sim Card for.</param>
+            <returns></returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.QueryPIMApiForMobility(System.String,System.Int32,DomainQE.Models.Product_DB,System.String,System.String)">
             <summary>
