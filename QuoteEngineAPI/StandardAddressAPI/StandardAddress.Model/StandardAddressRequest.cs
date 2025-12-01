@@ -101,7 +101,7 @@ namespace StandardAddress.Model
         /// <param name="addressEvent"></param>
         public Address (AddressStandardizeEvent addressEvent)
         {
-            this.RecordID = addressEvent.RecordID;
+            this.RecordID = addressEvent.QuoteRequestLocationID;
             this.AddressLine1 = addressEvent.AddressLine1;
             this.AddressLine2 = addressEvent.AddressLine2;
             this.City = addressEvent.City;

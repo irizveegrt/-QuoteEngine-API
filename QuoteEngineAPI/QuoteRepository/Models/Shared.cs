@@ -18,7 +18,8 @@ namespace DomainQE.Models
         /// <returns></returns>
         public static bool IsA3OrDev(string companyId) =>
             string.IsNullOrEmpty(companyId)
-            || StringHelper.CompareString(companyId, "Dev", StringHelper.ComparisonType.Equals);
+            || StringHelper.CompareString(companyId, "Dev", StringHelper.ComparisonType.Equals)
+            || StringHelper.CompareString(companyId, "A3", StringHelper.ComparisonType.Equals);
 
         /// <summary>
         /// Provides helper methods for string operations.

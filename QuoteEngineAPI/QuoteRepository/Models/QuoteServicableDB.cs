@@ -150,6 +150,8 @@ namespace DomainQE.Models
         /// </summary>
         public string countryName { get; set; }
 
+        public string MelissaDataKey { get; set; }
+
         /// <summary>
         /// Gets or sets GridConfirmed boolean flag for Standalone Grid
         /// </summary>

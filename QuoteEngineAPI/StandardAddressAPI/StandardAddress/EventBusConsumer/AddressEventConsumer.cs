@@ -145,12 +145,14 @@ namespace StandardAddressAPI.EventBusConsumer
 
                 var _list = context.Message.eventlist;
                 string companyID = string.Empty;
+                string salesforceCompanyID = string.Empty;
 
                 transaction.SetLabel("QE-ID", context.Message.QuoteRequestID);
 
-                if (string.IsNullOrEmpty(context.Message.CompanyID))
+                if (Shared.IsA3OrDev(context.Message.CompanyID))//if (string.IsNullOrEmpty(context.Message.CompanyID))
                 {
                     companyID = "A3";
+                    salesforceCompanyID = context.Message.SalesforceCompanyID;
 
                     transaction.SetLabel("Company", companyID);
                 }
@@ -314,6 +316,9 @@ namespace StandardAddressAPI.EventBusConsumer
                                 add.PostalCode,
                                 add.CountryCode,
                                 add.CountryName,
+                                add.MelissaAddressKey,
+                                companyID,
+                                salesforceCompanyID,
                                 add.Results
                             )
                         );
@@ -358,7 +363,7 @@ namespace StandardAddressAPI.EventBusConsumer
                     foreach (var add in _listRequestAdd)
                     {
                         var addressEvent = new AddressStandardizeResponseEvent(
-                            add.RecordID,
+                            add.QuoteRequestLocationID,
                             add.AddressLine1,
                             add.AddressLine2,
                             add.City,

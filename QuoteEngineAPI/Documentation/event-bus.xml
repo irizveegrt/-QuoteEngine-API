@@ -192,7 +192,7 @@
             Represents an event that contains information about an address that needs to be standardized.
             </summary>
         </member>
-        <member name="P:EventBus.Messages.Events.AddressStandardizeEvent.RecordID">
+        <member name="P:EventBus.Messages.Events.AddressStandardizeEvent.QuoteRequestLocationID">
             <summary>
             Gets or sets the record ID of the address.
             </summary>
@@ -274,7 +274,7 @@
             Empty default constructor
             </summary>
         </member>
-        <member name="M:EventBus.Messages.Events.AddressStandardizeResponseEvent.#ctor(System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String)">
+        <member name="M:EventBus.Messages.Events.AddressStandardizeResponseEvent.#ctor(System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String)">
             <summary>
             Constructor for Melissa Data successful Response constructor
             </summary>
@@ -286,6 +286,9 @@
             <param name="PostalCode"></param>
             <param name="CountryCode"></param>
             <param name="CountryName"></param>
+            <param name="melissaDataKey"></param>
+            <param name="companyID"></param>
+            <param name="salesforceCompanyID"></param>
             <param name="Results"></param>
         </member>
         <member name="M:EventBus.Messages.Events.AddressStandardizeResponseEvent.#ctor(System.String,System.String,System.String,System.String,System.String,System.String)">
@@ -299,7 +302,7 @@
             <param name="State"></param>
             <param name="PostalCode"></param>
         </member>
-        <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.RecordID">
+        <member name="P:EventBus.Messages.Events.AddressStandardizeResponseEvent.QuoteRequestLocationID">
             <summary>
             Gets or sets the record ID.
             </summary>

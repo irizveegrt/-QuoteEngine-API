@@ -51,6 +51,9 @@ namespace EventBus.Messages.Events
         /// <param name="PostalCode"></param>
         /// <param name="CountryCode"></param>
         /// <param name="CountryName"></param>
+        /// <param name="melissaDataKey"></param>
+        /// <param name="companyID"></param>
+        /// <param name="salesforceCompanyID"></param>
         /// <param name="Results"></param>
         public AddressStandardizeResponseEvent(
             string RecordID,
@@ -61,10 +64,13 @@ namespace EventBus.Messages.Events
             string PostalCode,
             string CountryCode,
             string CountryName,
+            string melissaDataKey,
+            string companyID,
+            string salesforceCompanyID,
             string Results
         )
         {
-            this.RecordID = RecordID;
+            this.QuoteRequestLocationID = RecordID;
             this.AddressLine1 = AddressLine1;
             this.AddressLine2 = AddressLine2;
             this.City = City;
@@ -72,6 +78,9 @@ namespace EventBus.Messages.Events
             this.PostalCode = PostalCode;
             this.CountryCode = CountryCode;
             this.CountryName = CountryName;
+            this.MelissaDataKey = melissaDataKey;
+            this.CompanyID = companyID;
+            this.SalesforceCompanyID = salesforceCompanyID;
             this.Results = Results;
         }
 
@@ -93,7 +102,7 @@ namespace EventBus.Messages.Events
             string PostalCode
         )
         {
-            this.RecordID = RecordID;
+            this.QuoteRequestLocationID = RecordID;
             this.AddressLine1 = AddressLine1;
             this.AddressLine2 = AddressLine2;
             this.City = City;
@@ -104,7 +113,7 @@ namespace EventBus.Messages.Events
         /// <summary>
         /// Gets or sets the record ID.
         /// </summary>
-        public string RecordID { get; set; }
+        public string QuoteRequestLocationID { get; set; }
 
         /// <summary>
         /// Gets or sets the first line of the address.
@@ -140,6 +149,12 @@ namespace EventBus.Messages.Events
         /// Gets or sets the Country Name of the address, IE: United States of America, Canada
         /// </summary>
         public string CountryName { get; set; }
+
+        public string MelissaDataKey { get; set; }
+
+        public string CompanyID { get; set; }
+
+        public string SalesforceCompanyID { get; set; }
 
         /// <summary>
         /// Gets or sets the results of the address standardization operation.

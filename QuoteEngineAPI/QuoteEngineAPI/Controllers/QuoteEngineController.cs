@@ -293,7 +293,7 @@ namespace QuoteEngineAPI.Controllers
                             batch.Add(
                                 new AddressStandardizeEvent()
                                 {
-                                    RecordID = location.QuoteRequestLocationID.ToString(),
+                                    QuoteRequestLocationID = location.QuoteRequestLocationID.ToString(),
                                     AddressLine1 = location.LocationAddress,
                                     AddressLine2 = string.Concat(
                                         location.BuildingApt == null
@@ -317,6 +317,7 @@ namespace QuoteEngineAPI.Controllers
                                     {
                                         eventlist = new List<AddressStandardizeEvent>(),
                                         CompanyID = resultMessage.CompanyID,
+                                        SalesforceCompanyID = Shared.IsA3OrDev(resultMessage.CompanyID) ? request.SalesforceCompanyID : string.Empty,
                                         QuoteRequestID = qId
                                     };
 
@@ -338,7 +339,9 @@ namespace QuoteEngineAPI.Controllers
                                 new AddressStandardizeEventList()
                                 {
                                     eventlist = new List<AddressStandardizeEvent>(),
-                                    CompanyID = resultMessage.CompanyID
+                                    CompanyID = resultMessage.CompanyID,
+                                    SalesforceCompanyID = Shared.IsA3OrDev(resultMessage.CompanyID) ? request.SalesforceCompanyID : string.Empty,
+                                    QuoteRequestID = qId
                                 };
 
                             _objPublish.eventlist = batch;

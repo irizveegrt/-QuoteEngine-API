@@ -1985,6 +1985,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                             zip = item.StandardizedZipCode, //item.ZipCode
                             country = item.StandardizedCountry,
                             countryName = item.StandardizedCountryName,
+                            MelissaDataKey = item.MelissaDataKey,
                             GridConfirmed = Convert.ToBoolean(item.GridConfirmed),
                         },
                         product = new Models.Product_DB()

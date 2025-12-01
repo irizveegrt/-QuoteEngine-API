@@ -20,6 +20,8 @@ namespace EventBus.Messages.Events
         /// </summary>
         public string CompanyID { get; set; }
 
+        public string SalesforceCompanyID { get; set; }
+
         /// <summary>
         /// For Elastic APM Tracking of Quote ID
         /// </summary>
@@ -45,7 +47,7 @@ namespace EventBus.Messages.Events
         /// <returns>
         /// The record ID of the address.
         /// </returns>
-        public string RecordID { get; set; }
+        public string QuoteRequestLocationID { get; set; }
 
         /// <summary>
         /// Gets or sets the first line of the address.

@@ -191,6 +191,37 @@ namespace QuoteEngineAPI.EventBusConsumer
             }
         }
 
+        protected async Task<bool> GetChildMacnumsForLocation(List<AddressStandardizeResponseEvent> addresses)
+        {
+            bool result = false;
+
+            //if (addresses.All(x => Shared.IsA3OrDev(x.CompanyID)))
+            if (addresses.All(x => Shared.IsA3OrDev(x.CompanyID) && x?.SalesforceCompanyID != null && !string.IsNullOrEmpty(x.SalesforceCompanyID)))
+            {
+                List<(string salesforceCompanyId, string melissaDataKey)> uniqueIds = new List<(string salesforceCompanyId, string melissaDataKey)>();
+
+                foreach (var address in addresses) 
+                {
+                    if (
+                        !string.IsNullOrEmpty(address?.SalesforceCompanyID)
+                        && !string.IsNullOrEmpty(address?.MelissaDataKey)
+                        && !uniqueIds.Contains((address.SalesforceCompanyID, address.MelissaDataKey))
+                    )
+                    {
+                        uniqueIds.Add((salesforceCompanyId: address.SalesforceCompanyID, melissaDataKey: address.MelissaDataKey));
+                    }
+                }
+
+                if (uniqueIds.Count > 0) 
+                {
+                    //todo
+                    _logger.LogInformation($"Comp: {uniqueIds[0].salesforceCompanyId} | MD Key: {uniqueIds[0].melissaDataKey}");
+                }
+            }
+
+            return result;
+        }
+
         /// <summary>
         /// This asynchronous method is used to consume the AddressStandardizeResponseEventList from the context. It processes the list of events, updates the status of quotes and products, and sends appropriate messages to various queues for further processing.
         /// </summary>
@@ -248,17 +279,21 @@ namespace QuoteEngineAPI.EventBusConsumer
 
                 var _list = context.Message.eventlist;
 
+                await GetChildMacnumsForLocation(_list);
+
                 foreach (var e in _list)
                 {
                     _logger.LogInformation(
-                        $"Address Event Data: {e.AddressLine1}, {e.RecordID}, {e.Results}"
+                        $"Address Event Data: {e.AddressLine1}, {e.QuoteRequestLocationID}, {e.Results}"
                     );
 
                     //1. Get LocationQuotes
                     var quoteServicableDbContext = _repository
-                        .GetQuoteServiceByLocation(Convert.ToInt32(e.RecordID))
+                        .GetQuoteServiceByLocation(Convert.ToInt32(e.QuoteRequestLocationID))
                         .Result.ToList();
                     quoteRequestID = quoteServicableDbContext[0].QuoteRequestID;
+
+                    //await GetChildMacnumsForLocation(quoteServicableDbContext);
 
                     // get products for quote -
                     // SKIP ae09 ERROR OTHERWISE IT IS AN ERROR.
