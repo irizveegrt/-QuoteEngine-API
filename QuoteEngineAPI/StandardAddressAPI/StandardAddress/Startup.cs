@@ -49,9 +49,8 @@ namespace StandardAddressAPI
                 options.MelissaDataClientBaseUrl = Configuration.GetSection("Server")[
                     "MelissaDataClientLink"
                 ];
-                options.MelissaDataCustomerID = Configuration.GetSection("Server")[
-                    "MelissaDataCustomerID"
-                ];
+                options.MelissaDataCustomerID = Configuration[EnvironmentVariables.MELISSA_DATA_CUSTOMER_ID];
+
                 options.QEUrl = Configuration.GetSection("Server:QE_Service")["Url"];
                 options.ServiceAvailabilityUrl = Configuration.GetSection(
                     "Server:Service_Availability_Service"
