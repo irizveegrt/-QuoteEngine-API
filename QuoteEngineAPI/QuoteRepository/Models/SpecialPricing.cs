@@ -165,5 +165,9 @@ namespace DomainQE.Models.SpecialPricing
         public string SPEffectiveStartDate { get; set; }
 
         public string SPStatus { get; set; }
+
+        public decimal? Surcharge { get; set; }
+
+        public string SurchargeDesc { get; set; }
     }
 }

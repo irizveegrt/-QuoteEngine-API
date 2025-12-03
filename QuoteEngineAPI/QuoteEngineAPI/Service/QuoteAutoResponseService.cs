@@ -676,6 +676,8 @@ namespace QuoteEngineAPI.Service
                                     record.SpecialRate = spItem.rate.ToString();
                                     record.SpecialRateApplied = true;
                                     record.SpecialRateStatus = !spItem.has_multiple_prices ? SpecialPriceStatus.SpecialPriceApplied.ToString() : SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
+                                    bool foundSurchargeSP = false;
+                                    string surchargeDesc = string.Empty;
 
                                     if (
                                         Shared.StringHelper.CompareString(spItem.service_type, "DIA", Shared.StringHelper.ComparisonType.Equals)
@@ -683,7 +685,7 @@ namespace QuoteEngineAPI.Service
                                         || Shared.StringHelper.CompareString(spItem.service_type, "Tenant", Shared.StringHelper.ComparisonType.Contains)
                                     )
                                     {
-                                        (record.SurchargePercentage, record.SurchargeValue) = GetSpecialPricingSurcharge(spItem, record);
+                                        (record.SurchargePercentage, record.SurchargeValue, foundSurchargeSP, surchargeDesc) = GetSpecialPricingSurcharge(spItem, record);
                                     }
 
                                     recordsToSave.Add(
@@ -703,7 +705,9 @@ namespace QuoteEngineAPI.Service
                                             SPTermWeight = spItem.term_weight,
                                             SPRate = spItem.rate,
                                             SPEffectiveStartDate = spItem.effective_start_date,
-                                            SPStatus = record.SpecialRateStatus
+                                            SPStatus = record.SpecialRateStatus,
+                                            Surcharge = foundSurchargeSP ? record.SurchargeValue : null,
+                                            SurchargeDesc = surchargeDesc
                                         }
                                     );
                                 }
@@ -719,6 +723,8 @@ namespace QuoteEngineAPI.Service
                                     record.SpecialRate = spItem.rate.ToString();
                                     record.SpecialRateApplied = true;
                                     record.SpecialRateStatus = !spItem.has_multiple_prices ? SpecialPriceStatus.SpecialPriceApplied.ToString() : SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
+                                    bool foundSurchargeSP = false;
+                                    string surchargeDesc = string.Empty;
 
                                     if (
                                         Shared.StringHelper.CompareString(spItem.service_type, "DIA", Shared.StringHelper.ComparisonType.Equals)
@@ -726,7 +732,7 @@ namespace QuoteEngineAPI.Service
                                         || Shared.StringHelper.CompareString(spItem.service_type, "Tenant", Shared.StringHelper.ComparisonType.Contains)
                                     )
                                     {
-                                        (record.SurchargePercentage, record.SurchargeValue) = GetSpecialPricingSurcharge(spItem, record);
+                                        (record.SurchargePercentage, record.SurchargeValue, foundSurchargeSP, surchargeDesc) = GetSpecialPricingSurcharge(spItem, record);
                                     }
 
                                     recordsToSave.Add(
@@ -746,7 +752,9 @@ namespace QuoteEngineAPI.Service
                                             SPTermWeight = spItem.term_weight,
                                             SPRate = spItem.rate,
                                             SPEffectiveStartDate = spItem.effective_start_date,
-                                            SPStatus = record.SpecialRateStatus
+                                            SPStatus = record.SpecialRateStatus,
+                                            Surcharge = foundSurchargeSP ? record.SurchargeValue : null,
+                                            SurchargeDesc = surchargeDesc
                                         }
                                     );
                                 }
@@ -765,8 +773,11 @@ namespace QuoteEngineAPI.Service
         /// <param name="spItem">The Special Pricing Item, which has a list of Surcharges</param>
         /// <param name="record">The A3 Record with all info, price, etc</param>
         /// <returns>The decimal tuple of (surcharge percentage, surcharge value)</returns>
-        protected (decimal?, decimal?) GetSpecialPricingSurcharge(SpecialItemPrice spItem, A3Record record)
+        protected (decimal?, decimal?, bool, string) GetSpecialPricingSurcharge(SpecialItemPrice spItem, A3Record record)
         {
+            bool foundSurchargeSP = false;
+            string surchargeDesc = string.Empty;
+
             if (
                 !string.IsNullOrEmpty(record?.StandardizedState)
                 &&
@@ -786,6 +797,8 @@ namespace QuoteEngineAPI.Service
                 {
                     record.SurchargePercentage = null;
                     record.SurchargeValue = stateSurchargeRecord.fixed_discount_amount;
+                    foundSurchargeSP = true;
+                    surchargeDesc = stateSurchargeRecord.term_type_desc;
                 }
                 else
                 {
@@ -795,11 +808,13 @@ namespace QuoteEngineAPI.Service
                     {
                         record.SurchargePercentage = null;
                         record.SurchargeValue = allSurchargeRecord.fixed_discount_amount;
+                        foundSurchargeSP = true;
+                        surchargeDesc = allSurchargeRecord.term_type_desc;
                     }
                 }
             }
 
-            return (record.SurchargePercentage, record.SurchargeValue);
+            return (record.SurchargePercentage, record.SurchargeValue, foundSurchargeSP, surchargeDesc);
         }
 
         protected List<CPSDatabaseRecord> ProcessUtilitiesResponse(ref List<A3Output> outputBatch, List<CPSUtilitiesResponse> cpsUtilitiesResponse, int quoteRequestID)
@@ -839,10 +854,12 @@ namespace QuoteEngineAPI.Service
                                     record.SpecialRate = spItem.rate.ToString();
                                     record.SpecialRateApplied = true;
                                     record.SpecialRateStatus = !spItem.has_multiple_prices ? SpecialPriceStatus.SpecialPriceApplied.ToString() : SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
+                                    bool foundSurchargeSP = false;
+                                    string surchargeDesc = string.Empty;
 
                                     if (Shared.StringHelper.CompareString(record.ProductFamily, "Broadband", Shared.StringHelper.ComparisonType.Equals))
                                     {
-                                        (record.SurchargePercentage, record.SurchargeValue) = GetSpecialPricingSurcharge(spItem, record);
+                                        (record.SurchargePercentage, record.SurchargeValue, foundSurchargeSP, surchargeDesc) = GetSpecialPricingSurcharge(spItem, record);
                                     }
 
                                     recordsToSave.Add(
@@ -862,7 +879,9 @@ namespace QuoteEngineAPI.Service
                                             SPTermWeight = spItem.term_weight,
                                             SPRate = spItem.rate,
                                             SPEffectiveStartDate = spItem.effective_start_date,
-                                            SPStatus = record.SpecialRateStatus
+                                            SPStatus = record.SpecialRateStatus,
+                                            Surcharge = foundSurchargeSP ? record.SurchargeValue : null,
+                                            SurchargeDesc = surchargeDesc
                                         }
                                     );
                                 }
@@ -878,10 +897,12 @@ namespace QuoteEngineAPI.Service
                                     record.SpecialRate = spItem.rate.ToString();
                                     record.SpecialRateApplied = true;
                                     record.SpecialRateStatus = !spItem.has_multiple_prices ? SpecialPriceStatus.SpecialPriceApplied.ToString() : SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
+                                    bool foundSurchargeSP = false;
+                                    string surchargeDesc = string.Empty;
 
                                     if (Shared.StringHelper.CompareString(record.ProductFamily, "Broadband", Shared.StringHelper.ComparisonType.Equals))
                                     {
-                                        (record.SurchargePercentage, record.SurchargeValue) = GetSpecialPricingSurcharge(spItem, record);
+                                        (record.SurchargePercentage, record.SurchargeValue, foundSurchargeSP, surchargeDesc) = GetSpecialPricingSurcharge(spItem, record);
                                     }
 
                                     recordsToSave.Add(
@@ -901,7 +922,9 @@ namespace QuoteEngineAPI.Service
                                             SPTermWeight = spItem.term_weight,
                                             SPRate = spItem.rate,
                                             SPEffectiveStartDate = spItem.effective_start_date,
-                                            SPStatus = record.SpecialRateStatus
+                                            SPStatus = record.SpecialRateStatus,
+                                            Surcharge = foundSurchargeSP ? record.SurchargeValue : null,
+                                            SurchargeDesc = surchargeDesc
                                         }
                                     );
                                 }
