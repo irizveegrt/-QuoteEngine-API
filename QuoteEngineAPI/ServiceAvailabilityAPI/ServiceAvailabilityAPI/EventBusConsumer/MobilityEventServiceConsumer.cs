@@ -136,38 +136,12 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 bool isQualified = true;
 
-                bool isGraniteUnmatched = context.Message.Product.AccessType.Equals(
-                    "Granite Unmatched",
-                    StringComparison.InvariantCultureIgnoreCase
-                );
-                bool isGraniteUnmatchedRouterOrTablet =
-                    isGraniteUnmatched
-                    && (
-                        StringHelper.CompareString(
-                            context.Message.Product.ProductDesc,
-                            "Router",
-                            StringHelper.ComparisonType.Contains
-                        )
-                        || StringHelper.CompareString(
-                            context.Message.Product.ProductDesc,
-                            "Tablet",
-                            StringHelper.ComparisonType.Contains
-                        )
-                    );
-
                 _logger.LogInformation("Calling PIM for Mobility");
                 PimResponse _pimResponse = null;
 
                 if (isQualified)
                 {
-                    if (isGraniteUnmatched)
-                    {
-                        _pimResponse = await _pimMobility.QueryPIMApiForMobility_GraniteUnmatched(
-                            context.Message.QuoteRequestLocationProductId,
-                            context.Message.Product
-                        );
-                    }
-                    else if (
+                    if (
                         StringHelper.CompareString(context.Message.Product.ProductDesc, "Basic Cell Phone", StringHelper.ComparisonType.Equals)
                         || StringHelper.CompareString(context.Message.Product.ProductDesc, "SMART PHONE",StringHelper.ComparisonType.Equals)
                         || StringHelper.CompareString(context.Message.Product.ProductDesc, "AIR CARD", StringHelper.ComparisonType.Equals)
@@ -203,7 +177,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 if (
                     _pimResponse != null
                     && Shared.IsA3OrDev(context.Message.CompanyID)
-                    && (!isGraniteUnmatched || isGraniteUnmatchedRouterOrTablet)
                 )
                 {
                     var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility(

@@ -2060,7 +2060,7 @@
             Gets or sets the whether ebonded carrier is enabled/disabled.
             </summary>
         </member>
-        <!-- Badly formed XML comment ignored for member "M:Domain.Model.MobilityShared.GraniteUnmatched.AddRouter(System.String,System.Int32,System.Int32)" -->
+        <!-- Badly formed XML comment ignored for member "M:Domain.Model.MobilityShared.GraniteUnmatched.AddRouterPlan(System.String,System.Int32,System.Int32)" -->
         <member name="M:Domain.Model.MobilityShared.GraniteUnmatched.AddDevice(System.String,System.Int32,System.Int32,System.String,System.Boolean)">
             <summary>
             Creates a new PimSearch object for a Granite Unmatched Device.
@@ -2072,7 +2072,7 @@
             <param name="isRouter">Wether it is a router, which affects the term we use.</param>
             <returns>The result contains the PimSearch object for the Granite Unmatched Device.</returns>
         </member>
-        <member name="M:Domain.Model.MobilityShared.GraniteUnmatched.AddTablet(System.String,System.Int32,System.Int32)">
+        <member name="M:Domain.Model.MobilityShared.GraniteUnmatched.AddTabletPlan(System.String,System.Int32,System.Int32)">
             <summary>
             Creates a new PimSearch object for a Granite Unmatched Tablet.
             </summary>
