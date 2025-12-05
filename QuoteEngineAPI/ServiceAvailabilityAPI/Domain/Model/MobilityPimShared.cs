@@ -15,7 +15,7 @@ namespace Domain.Model.MobilityShared
         /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
         /// <param name="pimCallCount">The call count for the PIM search.</param>
         /// <returns>The result contains the PimSearch object for the Granite Unmatched Router.</returns>
-        public static PimSearch AddRouter(
+        public static PimSearch AddRouterPlan(
             string term,
             int quoteRequestLocationProductId,
             int pimCallCount
@@ -76,7 +76,7 @@ namespace Domain.Model.MobilityShared
         /// <param name="quoteRequestLocationProductId">The ID of the quote request location product.</param>
         /// <param name="pimCallCount">The call count for the PIM search.</param>
         /// <returns>The result contains the PimSearch object for the Granite Unmatched Tablet.</returns>
-        public static PimSearch AddTablet(
+        public static PimSearch AddTabletPlan(
             string term,
             int quoteRequestLocationProductId,
             int pimCallCount

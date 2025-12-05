@@ -671,11 +671,14 @@ namespace QuoteEngineAPI.Service
                     {
                         foreach (var a3Update in outputBatch)
                         {
+                            decimal parsedRate;
                             if (string.IsNullOrEmpty(cpsChildMacnum))
                             {
                                 foreach (var record in a3Update.records.Where(x =>
                                     Shared.StringHelper.CompareString(x.SalesforceCompanyID, spItem.sfcompanyid, Shared.StringHelper.ComparisonType.Equals)
                                     && Shared.StringHelper.CompareString(x.PimProductPricingID, response.PimProductPricingID, Shared.StringHelper.ComparisonType.Equals)
+                                    && decimal.TryParse(x.Rate, out parsedRate) 
+                                    && parsedRate != spItem.rate
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
@@ -723,6 +726,8 @@ namespace QuoteEngineAPI.Service
                                     Shared.StringHelper.CompareString(x.SalesforceCompanyID, spItem.sfcompanyid, Shared.StringHelper.ComparisonType.Equals)
                                     && Shared.StringHelper.CompareString(x.ChildMacnum, cpsChildMacnum, Shared.StringHelper.ComparisonType.Equals)
                                     && Shared.StringHelper.CompareString(x.PimProductPricingID, response.PimProductPricingID, Shared.StringHelper.ComparisonType.Equals)
+                                    && decimal.TryParse(x.Rate, out parsedRate)
+                                    && parsedRate != spItem.rate
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
@@ -849,11 +854,14 @@ namespace QuoteEngineAPI.Service
                     {
                         foreach (var a3Update in outputBatch)
                         {
+                            decimal parsedRate;
                             if (string.IsNullOrEmpty(cpsChildMacnum))
                             {
                                 foreach (var record in a3Update.records.Where(x =>
                                     Shared.StringHelper.CompareString(x.SalesforceCompanyID, spItem.sfcompanyid, Shared.StringHelper.ComparisonType.Equals)
                                     && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
+                                    && decimal.TryParse(x.Rate, out parsedRate)
+                                    && parsedRate != spItem.rate
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
@@ -897,6 +905,8 @@ namespace QuoteEngineAPI.Service
                                     Shared.StringHelper.CompareString(x.SalesforceCompanyID, spItem.sfcompanyid, Shared.StringHelper.ComparisonType.Equals)
                                     && Shared.StringHelper.CompareString(x.ChildMacnum, cpsChildMacnum, Shared.StringHelper.ComparisonType.Equals)
                                     && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
+                                    && decimal.TryParse(x.Rate, out parsedRate)
+                                    && parsedRate != spItem.rate
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();

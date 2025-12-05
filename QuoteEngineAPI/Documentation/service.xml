@@ -28829,24 +28829,6 @@
             9. Handles any exceptions that may occur during the process.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.QueryPIMApiForMobility_GraniteUnmatched(System.Int32,DomainQE.Models.Product_DB)">
-            <summary>
-            Queries the PIM API for a mobility plan based on the specified location and product details. This method performs several operations like standardizing product descriptions,
-            determining product access types, building PIM search filters, invoking the PIM API, and processing the API response. It also handles updating quote detail statuses and logging.
-            </summary>
-            <param name="quoteRequestLocationProductId">The identifier of the quote request location product.</param>
-            <param name="product">The product details that include description, access type, term, optional services, etc.</param>
-            <returns>
-            A <see cref="T:QE.Business.Entities.PimResponse"/> object which contains the mobility plan data from the PIM API or <c>null</c> if an error occurs.
-            </returns>
-            <remarks>
-            This method is part of the middleware that interfaces with the PIM API to provide mobile plan quotes. It utilises helper methods to add router,
-            tablet, and device details to the search query. It also processes optional services for the quote. If an exception occurs, the status of the quote
-            is updated to an error state, and an error log is recorded.
-            </remarks>
-            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during operations. Logs and updates quote details accordingly.</exception>
-            <exception cref="T:System.Exception">Thrown when an unspecified exception occurs. Logs and updates quote details accordingly.</exception>
-        </member>
         <member name="T:ServiceAvailabilityAPI.Services.PIM.PimService">
             <summary>
             The PimService class provides methods to query the PIM (Product Information Management) API for various product types and process the responses.

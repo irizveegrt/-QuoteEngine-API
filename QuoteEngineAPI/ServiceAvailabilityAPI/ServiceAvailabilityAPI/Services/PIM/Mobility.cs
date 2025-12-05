@@ -926,13 +926,13 @@ namespace ServiceAvailabilityAPI.Services.PIM
             {
                 string _ProductAccessType = string.Empty;
 
-                if (StringHelper.CompareString(product.AccessType, "Wireless Network Devices", StringHelper.ComparisonType.Equals))
+                if (StringHelper.CompareString(product.ProductDesc, "Phone", StringHelper.ComparisonType.Contains))
                 {
-                    _ProductAccessType = "M2M/Iot";
+                    _ProductAccessType = "Cellular";
                 }
                 else
                 {
-                    _ProductAccessType = "Cellular";
+                    _ProductAccessType = "M2M/Iot";
                 }
 
                 var _term =
@@ -1096,73 +1096,75 @@ namespace ServiceAvailabilityAPI.Services.PIM
                     }
 
                     string pattern = @"(\d+)\s?M/(\d+)\s?M";
-
-                    Match match = Regex.Match(mobilityPlan, pattern);
-
                     decimal downloadSpeedKbps = 0;
                     decimal uploadSpeedKbps = 0;
 
-                    if (match.Success)
+                    if (mobilityPlan != null && !string.IsNullOrEmpty(mobilityPlan))
                     {
-                        string downloadSpeed = match.Groups[1].Value;
-                        string uploadSpeed = match.Groups[2].Value;
+                        Match match = Regex.Match(mobilityPlan, pattern);
 
-                        if (prequalCheck == true && wirelessBBPrequalDetails != null && wirelessBBPrequalDetails.Count > 0)
+                        if (match.Success)
                         {
-                            // Find by exact speed first
-                            var exactSpeedRecord = wirelessBBPrequalDetails
-                                .Where(s =>
-                                    StringHelper.CompareString(
-                                        downloadSpeed,
-                                        s.GraniteSpeed,
-                                        StringHelper.ComparisonType.Equals
-                                    )
-                                    && StringHelper.CompareString(
-                                        uploadSpeed,
-                                        s.GraniteSpeed,
-                                        StringHelper.ComparisonType.Equals
-                                    )
-                                )
-                                .FirstOrDefault();
+                            string downloadSpeed = match.Groups[1].Value;
+                            string uploadSpeed = match.Groups[2].Value;
 
-                            if (exactSpeedRecord != null)
+                            if (prequalCheck == true && wirelessBBPrequalDetails != null && wirelessBBPrequalDetails.Count > 0)
                             {
-                                downloadSpeedKbps = Convert.ToDecimal(
-                                    _pimService.ConvertToKBPS(exactSpeedRecord.GraniteSpeed)
-                                );
-                                uploadSpeedKbps = Convert.ToDecimal(
-                                    _pimService.ConvertToKBPS(exactSpeedRecord.GraniteSpeed)
-                                );
-                            }
-                            else
-                            {
-                                // If the exact speed isn't available, select the highest closest speed.
-                                var recordsBySpeed = wirelessBBPrequalDetails
+                                // Find by exact speed first
+                                var exactSpeedRecord = wirelessBBPrequalDetails
                                     .Where(s =>
-                                        int.Parse(downloadSpeed) >= int.Parse(s.GraniteSpeed)
+                                        StringHelper.CompareString(
+                                            downloadSpeed,
+                                            s.GraniteSpeed,
+                                            StringHelper.ComparisonType.Equals
+                                        )
+                                        && StringHelper.CompareString(
+                                            uploadSpeed,
+                                            s.GraniteSpeed,
+                                            StringHelper.ComparisonType.Equals
+                                        )
                                     )
-                                    .OrderByDescending(x => x.GraniteSpeed)
-                                    .ToList();
+                                    .FirstOrDefault();
 
-                                var closestWirelessBBSpeed = recordsBySpeed.FirstOrDefault();
-
-                                if (closestWirelessBBSpeed != null)
+                                if (exactSpeedRecord != null)
                                 {
                                     downloadSpeedKbps = Convert.ToDecimal(
-                                        _pimService.ConvertToKBPS(closestWirelessBBSpeed.GraniteSpeed)
+                                        _pimService.ConvertToKBPS(exactSpeedRecord.GraniteSpeed)
                                     );
                                     uploadSpeedKbps = Convert.ToDecimal(
-                                        _pimService.ConvertToKBPS(closestWirelessBBSpeed.GraniteSpeed)
+                                        _pimService.ConvertToKBPS(exactSpeedRecord.GraniteSpeed)
                                     );
                                 }
+                                else
+                                {
+                                    // If the exact speed isn't available, select the highest closest speed.
+                                    var recordsBySpeed = wirelessBBPrequalDetails
+                                        .Where(s =>
+                                            int.Parse(downloadSpeed) >= int.Parse(s.GraniteSpeed)
+                                        )
+                                        .OrderByDescending(x => x.GraniteSpeed)
+                                        .ToList();
+
+                                    var closestWirelessBBSpeed = recordsBySpeed.FirstOrDefault();
+
+                                    if (closestWirelessBBSpeed != null)
+                                    {
+                                        downloadSpeedKbps = Convert.ToDecimal(
+                                            _pimService.ConvertToKBPS(closestWirelessBBSpeed.GraniteSpeed)
+                                        );
+                                        uploadSpeedKbps = Convert.ToDecimal(
+                                            _pimService.ConvertToKBPS(closestWirelessBBSpeed.GraniteSpeed)
+                                        );
+                                    }
+                                }
+                            }
+                            else if (prequalCheck == false && !StringHelper.CompareString(compatibleServiceProviderName, "Granite Multi Carrier SIM", StringHelper.ComparisonType.Contains))
+                            {
+                                downloadSpeedKbps = Convert.ToDecimal(_pimService.ConvertToKBPS(downloadSpeed));
+                                uploadSpeedKbps = Convert.ToDecimal(_pimService.ConvertToKBPS(uploadSpeed));
                             }
                         }
-                        else if (prequalCheck == false && !StringHelper.CompareString(compatibleServiceProviderName, "Granite Multi Carrier SIM", StringHelper.ComparisonType.Contains))
-                        {
-                            downloadSpeedKbps = Convert.ToDecimal(_pimService.ConvertToKBPS(downloadSpeed));
-                            uploadSpeedKbps = Convert.ToDecimal(_pimService.ConvertToKBPS(uploadSpeed));
-                        }
-                    }
+                    }                    
 
                     _pimSearchList.Add(
                         new PimSearch()
@@ -1194,7 +1196,15 @@ namespace ServiceAvailabilityAPI.Services.PIM
                 )
                 {
                     bool prequalCheck = false;
-                    if (!string.IsNullOrEmpty(product.MobilityPrimaryDataPlan) && !string.IsNullOrEmpty(product.MobilityPlan) && !string.IsNullOrEmpty(product.MobilityPrimaryCompatibleServiceProviderName))
+                    if (
+                        !string.IsNullOrEmpty(product.MobilityPrimaryDataPlan) 
+                        && !string.IsNullOrEmpty(product.MobilityPrimaryCompatibleServiceProviderName)
+                        && 
+                        (
+                            !string.IsNullOrEmpty(product.MobilityPlan)
+                            || StringHelper.CompareString(product.MobilityPrimaryDataPlanProductCodeDesc, "Granite Unmatched Router", StringHelper.ComparisonType.Equals)
+                        )
+                    )
                     {
                         await AddWirelessBBPlan(product.MobilityPrimaryDataPlan, product.MobilityPlan, product.MobilityPrimaryCompatibleServiceProviderName, product.MobilityPrimaryDataPlanProductCodeDesc, product.MobilityPrimaryDataPlanAlias, prequalCheck);
                     }
@@ -1203,7 +1213,11 @@ namespace ServiceAvailabilityAPI.Services.PIM
                     StringHelper.CompareString(product.MobilityPrimaryProductDesc, "Data", StringHelper.ComparisonType.Equals)
                 )
                 {
-                    if (!string.IsNullOrEmpty(product?.MobilityPrimaryPlanType) && !string.IsNullOrEmpty(product?.MobilityPrimaryCompatibleServiceProviderName) && !string.IsNullOrEmpty(product?.MobilityPrimaryDataPlan))
+                    if (
+                        !string.IsNullOrEmpty(product?.MobilityPrimaryPlanType) 
+                        && !string.IsNullOrEmpty(product?.MobilityPrimaryCompatibleServiceProviderName) 
+                        && !string.IsNullOrEmpty(product?.MobilityPrimaryDataPlan)
+                    )
                     {
                         AddMobilityPlan(product.MobilityPrimaryPlanType, product.MobilityPrimaryCompatibleServiceProviderName, product.MobilityPrimaryDataPlan, product.MobilityPrimaryDataPlanProductCodeDesc, product.MobilityPrimaryDataPlanAlias);
                     }
@@ -1214,7 +1228,15 @@ namespace ServiceAvailabilityAPI.Services.PIM
                 )
                 {
                     bool prequalCheck = false;
-                    if (!string.IsNullOrEmpty(product.MobilitySecondaryDataPlan) && !string.IsNullOrEmpty(product.MobilityPlan2) && !string.IsNullOrEmpty(product.MobilitySecondaryCompatibleServiceProviderName))
+                    if (
+                        !string.IsNullOrEmpty(product.MobilitySecondaryDataPlan) 
+                        && !string.IsNullOrEmpty(product.MobilitySecondaryCompatibleServiceProviderName)
+                        &&
+                        (
+                            !string.IsNullOrEmpty(product.MobilityPlan2)
+                            || StringHelper.CompareString(product.MobilitySecondaryDataPlanProductCodeDesc, "Granite Unmatched Router", StringHelper.ComparisonType.Equals)
+                        )
+                    )
                     {
                         await AddWirelessBBPlan(product.MobilitySecondaryDataPlan, product.MobilityPlan2, product.MobilitySecondaryCompatibleServiceProviderName, product.MobilitySecondaryDataPlanProductCodeDesc, product.MobilitySecondaryDataPlanAlias, prequalCheck);
                     }
@@ -1223,7 +1245,11 @@ namespace ServiceAvailabilityAPI.Services.PIM
                     StringHelper.CompareString(product.MobilitySecondaryProductDesc, "Data", StringHelper.ComparisonType.Equals)
                 )
                 {
-                    if (!string.IsNullOrEmpty(product?.MobilitySecondaryPlanType) && !string.IsNullOrEmpty(product?.MobilitySecondaryCompatibleServiceProviderName) && !string.IsNullOrEmpty(product?.MobilitySecondaryDataPlan))
+                    if (
+                        !string.IsNullOrEmpty(product?.MobilitySecondaryPlanType) 
+                        && !string.IsNullOrEmpty(product?.MobilitySecondaryCompatibleServiceProviderName) 
+                        && !string.IsNullOrEmpty(product?.MobilitySecondaryDataPlan)
+                    )
                     {
                         AddMobilityPlan(product.MobilitySecondaryPlanType, product.MobilitySecondaryCompatibleServiceProviderName, product.MobilitySecondaryDataPlan, product.MobilitySecondaryDataPlanProductCodeDesc, product.MobilitySecondaryDataPlanAlias);
                     }
@@ -1516,7 +1542,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                             && p.productType == "Service"
                                             && p.hasErrors == false
                                             && p.callerQueryId == _WirelessBroadbandList[z].callerQueryId
-                                            && listOfSimNames.Contains(p.vendorName, StringComparer.InvariantCultureIgnoreCase)
+                                            && listOfSimNames.Contains(StringHelper.CompareString(p.productCodeDesc, "Granite Unmatched", StringHelper.ComparisonType.Contains) ? p.compatibleServiceProviderName : p.vendorName, StringComparer.InvariantCultureIgnoreCase)
                                         ).FirstOrDefault();
 
                                     if (WirelessBroadbandPlanGroupInd != null)
@@ -2054,347 +2080,6 @@ namespace ServiceAvailabilityAPI.Services.PIM
                 );
                 _logger.LogError(
                     $"{LoggingUtils.GetCallerName()} (e8e895de-2513-4996-98ab-04752e90359f) Exception: {ex.Message}"
-                );
-            }
-            finally
-            {
-                APM.endSpan(span);
-            }
-
-            return _pimResponse;
-        }
-
-        
-
-        /// <summary>
-        /// Queries the PIM API for a mobility plan based on the specified location and product details. This method performs several operations like standardizing product descriptions,
-        /// determining product access types, building PIM search filters, invoking the PIM API, and processing the API response. It also handles updating quote detail statuses and logging.
-        /// </summary>
-        /// <param name="quoteRequestLocationProductId">The identifier of the quote request location product.</param>
-        /// <param name="product">The product details that include description, access type, term, optional services, etc.</param>
-        /// <returns>
-        /// A <see cref="PimResponse"/> object which contains the mobility plan data from the PIM API or <c>null</c> if an error occurs.
-        /// </returns>
-        /// <remarks>
-        /// This method is part of the middleware that interfaces with the PIM API to provide mobile plan quotes. It utilises helper methods to add router,
-        /// tablet, and device details to the search query. It also processes optional services for the quote. If an exception occurs, the status of the quote
-        /// is updated to an error state, and an error log is recorded.
-        /// </remarks>
-        /// <exception cref="NullReferenceException">Thrown when a null reference is encountered during operations. Logs and updates quote details accordingly.</exception>
-        /// <exception cref="Exception">Thrown when an unspecified exception occurs. Logs and updates quote details accordingly.</exception>
-        public async Task<PimResponse> QueryPIMApiForMobility_GraniteUnmatched(
-            int quoteRequestLocationProductId,
-            Product_DB product
-        )
-        {
-            _logger.LogInformation(
-                "PimService.QueryPIMApiForMobility {0} QuoteRequestLocationProductId - {1}",
-                product.ProductDesc,
-                quoteRequestLocationProductId
-            );
-            ISpan span = APM.getSpan("Mobility-PlanOnly-PIM", "PIM");
-            PimResponse _pimResponse = null;
-            int countPimCall = 0;
-
-            try
-            {
-                string _ProductDescription =
-                    product
-                        .ProductDesc.Replace(" ", "")
-                        .Equals("SMARTPHONE", StringComparison.InvariantCultureIgnoreCase)
-                        ? "Smart Phone"
-                    : product
-                        .ProductDesc.Replace(" ", "")
-                        .Equals("BASICPHONE", StringComparison.InvariantCultureIgnoreCase)
-                        ? "Basic Cell Phone"
-                    : product.ProductDesc.Equals(
-                        "AIR CARD",
-                        StringComparison.InvariantCultureIgnoreCase
-                    )
-                        ? "DATA"
-                    : product.ProductDesc.Contains(
-                        "Router",
-                        StringComparison.InvariantCultureIgnoreCase
-                    )
-                        ? "Wireless Router"
-                    : product.ProductDesc.ToUpper();
-
-                string _ProductAccessType =
-                    product
-                        .AccessType.Replace(" ", "")
-                        .Equals("VOICE", StringComparison.InvariantCultureIgnoreCase)
-                        ? "Cellular"
-                    : product
-                        .AccessType.Replace(" ", "")
-                        .Contains("Data", StringComparison.InvariantCultureIgnoreCase)
-                    || product.AccessType.Contains(
-                        "Wireless Broadband",
-                        StringComparison.InvariantCultureIgnoreCase
-                    )
-                        ? "M2M/Iot"
-                    : string.Empty;
-
-                var _term =
-                    product.Term == null || String.IsNullOrEmpty(product.Term) ? null
-                    : product.Term.Trim().Equals("MTM", StringComparison.InvariantCultureIgnoreCase)
-                        ? "MTM"
-                    : string.Concat(product.Term.Trim(), " YR");
-
-                string _ProductGroup = _term == null ? "PURCHASED" : "FINANCED";
-
-                //Update status: ProductandPricingPending
-                await _quoteRepository.UpdateQuoteDetailStatus(
-                    quoteRequestLocationProductId,
-                    QuoteDetailStatus.ProductandPricingPending.ToString()
-                );
-
-                List<PimSearch> _pimSearchList = new();
-
-                #region Add PimSearch
-
-                if (
-                    product.ProductDesc.Equals(
-                        "Plan Only",
-                        StringComparison.InvariantCultureIgnoreCase
-                    )
-                )
-                {
-                    if (
-                        product.MobilityDevice.Contains(
-                            "Router",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
-                    )
-                    {
-                        var graniteRouter = GraniteUnmatched.AddRouter(
-                            _term,
-                            product.QuoteRequestLocationProductId,
-                            ++countPimCall
-                        );
-
-                        if (graniteRouter != null)
-                        {
-                            _pimSearchList.Add(graniteRouter);
-                        }
-                    }
-                    else if (
-                        product.MobilityDevice.Contains(
-                            "Tablet",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
-                    )
-                    {
-                        var graniteTablet = GraniteUnmatched.AddTablet(
-                            _term,
-                            product.QuoteRequestLocationProductId,
-                            ++countPimCall
-                        );
-
-                        if (graniteTablet != null)
-                        {
-                            _pimSearchList.Add(graniteTablet);
-                        }
-                    }
-                }
-                else if (
-                    product.ProductDesc.Contains(
-                        "Router",
-                        StringComparison.InvariantCultureIgnoreCase
-                    )
-                )
-                {
-                    var graniteRouter = GraniteUnmatched.AddRouter(
-                        _term,
-                        product.QuoteRequestLocationProductId,
-                        ++countPimCall
-                    );
-
-                    if (graniteRouter != null)
-                    {
-                        _pimSearchList.Add(graniteRouter);
-                    }
-
-                    var graniteDevice = GraniteUnmatched.AddDevice(
-                        _term,
-                        product.QuoteRequestLocationProductId,
-                        ++countPimCall,
-                        product.MobilityDevice,
-                        product.ProductDesc.Contains(
-                            "Router",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
-                    );
-
-                    if (graniteDevice != null)
-                    {
-                        _pimSearchList.Add(graniteDevice);
-                    }
-                }
-                else if (
-                    product.ProductDesc.Contains(
-                        "Tablet",
-                        StringComparison.InvariantCultureIgnoreCase
-                    )
-                )
-                {
-                    var graniteTablet = GraniteUnmatched.AddTablet(
-                        _term,
-                        product.QuoteRequestLocationProductId,
-                        ++countPimCall
-                    );
-
-                    if (graniteTablet != null)
-                    {
-                        _pimSearchList.Add(graniteTablet);
-                    }
-
-                    var graniteDevice = GraniteUnmatched.AddDevice(
-                        _term,
-                        product.QuoteRequestLocationProductId,
-                        ++countPimCall,
-                        product.MobilityDevice,
-                        product.ProductDesc.Contains(
-                            "Router",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
-                    );
-
-                    if (graniteDevice != null)
-                    {
-                        _pimSearchList.Add(graniteDevice);
-                    }
-                }
-
-                // Optional Services
-                List<string> OptionalServices = product
-                    .OptionalServices?.Split(",", StringSplitOptions.TrimEntries)
-                    .ToList();
-
-                if (OptionalServices != null && OptionalServices.Count() > 0)
-                {
-                    _pimSearchList.AddRange(
-                        BuildMobilityOptionalPIMSearch(
-                            ref countPimCall,
-                            OptionalServices,
-                            _ProductAccessType,
-                            product.QuoteRequestLocationProductId
-                        )
-                    );
-                }
-
-                #endregion
-
-                #region Get RequestID
-                List<int> _quoteRequestLocationProductIDs = _pimSearchList
-                    .Select(i => int.Parse(i.CallerQueryId.Split('-')[0]))
-                    .ToList();
-
-                int RequestDbId = await _quoteRepository.SaveInternalServiceRequestDB(
-                    _quoteRequestLocationProductIDs,
-                    Convert.ToInt32(InternalSourceType.PIM)
-                );
-                #endregion
-
-                _pimResponse = await _pimService.ConnectPIMApi(_pimSearchList);
-                _logger.LogInformation("Received PIM Response Mobility Plan");
-
-                #region Process For Response
-
-                if (_pimResponse.status == "success")
-                {
-                    List<PimProduct> pimResponseData = _pimResponse.data.ToList();
-
-                    #region Response Filter
-
-                    pimResponseData.RemoveAll(x =>
-                        !string.IsNullOrEmpty(x.productCodeDesc)
-                        && !string.IsNullOrEmpty(x.compatibleServiceProviderName)
-                        && (
-                            x.productCodeDesc.Equals(
-                                "Granite Unmatched Tablet",
-                                StringComparison.InvariantCultureIgnoreCase
-                            )
-                            || x.productCodeDesc.Equals(
-                                "Granite Unmatched Router",
-                                StringComparison.InvariantCultureIgnoreCase
-                            )
-                        )
-                        && !x.compatibleServiceProviderName.Equals(
-                            "VERIZON WIRELESS",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
-                    );
-
-                    if (OptionalServices != null && OptionalServices.Count() > 0)
-                    {
-                        FilterMobilityOptionalPIMResponse(
-                            OptionalServices,
-                            ref pimResponseData,
-                            product.SimCarrierName,
-                            _ProductAccessType
-                        );
-                    }
-
-                    #endregion
-
-
-                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                        RequestDbId,
-                        _pimService.GetPIMDetailResponseParameter(
-                            quoteBusinessUnit: string.Empty,
-                            quoteRequestLocationProductId,
-                            pimResponseData.ToList(),
-                            null,
-                            HasPartnerResponse: false
-                        )
-                    );
-
-                    //Update status
-                    await _quoteRepository.UpdateQuoteDetailStatus(
-                        quoteRequestLocationProductId,
-                        QuoteDetailStatus.CompletedPIM.ToString()
-                    );
-                }
-                else
-                {
-                    //Update status
-                    await _quoteRepository.UpdateQuoteDetailStatus(
-                        quoteRequestLocationProductId,
-                        QuoteDetailStatus.ErrorPIM.ToString()
-                    );
-
-                    _pimResponse = null;
-                    //comment = "PIM " + "Failed";
-                    int ResponseDbId = await _quoteRepository.SaveInternalServiceResponseDB(
-                        RequestDbId,
-                        null,
-                        "Bad Request Error : " + product.ProductDesc
-                    );
-                }
-                #endregion
-            }
-            catch (NullReferenceException ex)
-            {
-                //Update status
-                APM.spanCaptureException(span, ex);
-                await _quoteRepository.UpdateQuoteDetailStatus(
-                    quoteRequestLocationProductId,
-                    QuoteDetailStatus.ErrorPIM.ToString()
-                );
-                _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()} (6220333f-d4ad-483b-ac9b-29042f657406) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
-                );
-            }
-            catch (Exception ex)
-            {
-                //Update status
-                APM.spanCaptureException(span, ex);
-                await _quoteRepository.UpdateQuoteDetailStatus(
-                    quoteRequestLocationProductId,
-                    QuoteDetailStatus.ErrorPIM.ToString()
-                );
-                _logger.LogError(
-                    $"{LoggingUtils.GetCallerName()} (2d531fd6-b101-44eb-953f-1dcaadcc3428) Exception: {ex.Message}"
                 );
             }
             finally
