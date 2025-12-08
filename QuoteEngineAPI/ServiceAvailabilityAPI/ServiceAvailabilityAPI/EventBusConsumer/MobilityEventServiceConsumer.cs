@@ -134,45 +134,46 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     .Message
                     .QuoteRequestLocationProductId;
 
-                bool isQualified = true;
-
                 _logger.LogInformation("Calling PIM for Mobility");
                 PimResponse _pimResponse = null;
 
-                if (isQualified)
+                if (
+                    StringHelper.CompareString(context.Message.Product?.ProductDesc, "Basic Cell Phone", StringHelper.ComparisonType.Equals)
+                    || StringHelper.CompareString(context.Message.Product?.ProductDesc, "SMART PHONE",StringHelper.ComparisonType.Equals)
+                    || StringHelper.CompareString(context.Message.Product?.ProductDesc, "AIR CARD", StringHelper.ComparisonType.Equals)
+                    || StringHelper.CompareString(context.Message.Product?.ProductDesc, "ROUTER", StringHelper.ComparisonType.Contains)
+                    || StringHelper.CompareString(context.Message.Product?.ProductDesc, "MODEM", StringHelper.ComparisonType.Equals)
+                    || StringHelper.CompareString(context.Message.Product?.ProductDesc, "TABLET", StringHelper.ComparisonType.Equals)
+                    || StringHelper.CompareString(context.Message.Product.AccessType, "Wireless Network Devices", StringHelper.ComparisonType.Equals)
+                    || StringHelper.CompareString(context.Message.Product?.ProductDesc?.Replace(" ", ""), "HOTSPOT", StringHelper.ComparisonType.Equals) 
+                    || StringHelper.CompareString(context.Message.Product?.ProductDesc, "NONE", StringHelper.ComparisonType.Equals)
+                    || 
+                    (
+                        StringHelper.CompareString(context.Message.Product.AccessType, "SIMS", StringHelper.ComparisonType.Equals)
+                        && !string.IsNullOrEmpty(context.Message.Product?.MobilityPrimaryPlanType)
+                        && !string.IsNullOrEmpty(context.Message.Product?.MobilityPrimaryDataPlanVendor)
+                        && !string.IsNullOrEmpty(context.Message.Product?.MobilityPrimaryDataPlanProductCodeDesc)
+                        && !string.IsNullOrEmpty(context.Message.Product?.MobilityPrimaryProductDesc)
+                    )
+                )
                 {
-                    if (
-                        StringHelper.CompareString(context.Message.Product.ProductDesc, "Basic Cell Phone", StringHelper.ComparisonType.Equals)
-                        || StringHelper.CompareString(context.Message.Product.ProductDesc, "SMART PHONE",StringHelper.ComparisonType.Equals)
-                        || StringHelper.CompareString(context.Message.Product.ProductDesc, "AIR CARD", StringHelper.ComparisonType.Equals)
-                        || StringHelper.CompareString(context.Message.Product.ProductDesc, "ROUTER", StringHelper.ComparisonType.Contains)
-                        || StringHelper.CompareString(context.Message.Product.ProductDesc, "MODEM", StringHelper.ComparisonType.Equals)
-                        || StringHelper.CompareString(context.Message.Product.ProductDesc, "TABLET", StringHelper.ComparisonType.Equals)
-                        || StringHelper.CompareString(context.Message.Product.AccessType, "Wireless Network Devices", StringHelper.ComparisonType.Equals)
-                        || StringHelper.CompareString(context.Message.Product.ProductDesc.Replace(" ", ""), "HOTSPOT", StringHelper.ComparisonType.Equals) 
-                        || StringHelper.CompareString(context.Message.Product.ProductDesc, "NONE", StringHelper.ComparisonType.Equals)
-                    )
-                    {
-                        _pimResponse = await _pimMobility.QueryPIMApiForMobility(
-                            context.Message.QuoteBusinessUnit,
-                            context.Message.QuoteRequestLocationProductId,
-                            context.Message.Product,
-                            companyId: context.Message.CompanyID
-                        );
-                    }
-                    else if (
-                        context.Message.Product.AccessType.Equals(
-                            "SIMs",
-                            StringComparison.InvariantCultureIgnoreCase
-                        )
-                    )
-                    {
-                        _pimResponse = await _pimMobility.QueryPIMApiForMobility_SimOnly(
-                            context.Message.QuoteRequestLocationProductId,
-                            context.Message.Product
-                        );
-                    }
+                    _pimResponse = await _pimMobility.QueryPIMApiForMobility(
+                        context.Message.QuoteBusinessUnit,
+                        context.Message.QuoteRequestLocationProductId,
+                        context.Message.Product,
+                        companyId: context.Message.CompanyID
+                    );
                 }
+                else if (
+                    StringHelper.CompareString(context.Message.Product.AccessType, "SIMS", StringHelper.ComparisonType.Equals)
+                    && StringHelper.CompareString(context.Message.Product.SimCarrierName, "None", StringHelper.ComparisonType.Equals)
+                )
+                {
+                    _pimResponse = await _pimMobility.QueryPIMApiForMobility_SimOnly(
+                        context.Message.QuoteRequestLocationProductId,
+                        context.Message.Product
+                    );
+                }                
 
                 if (
                     _pimResponse != null
@@ -180,12 +181,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                 )
                 {
                     var cmsApiResponseWrapper = await _cmsService.QueryCmsApiForMobility(
-                        quoteRequestLocationProductId: context
-                            .Message
-                            .QuoteRequestLocationProductId,
-                        productDesc: context.Message.Product.ProductDesc.ToUpper(),
+                        quoteRequestLocationProductId: context.Message.QuoteRequestLocationProductId,
+                        productDesc: context.Message.Product.ProductDesc ?? null,
                         conversionType: context.Message.Product.ConversionType ?? null,
-                        accessType: context.Message.Product.AccessType
+                        accessType: context.Message.Product.AccessType ?? null
                     );
                 }
             }
