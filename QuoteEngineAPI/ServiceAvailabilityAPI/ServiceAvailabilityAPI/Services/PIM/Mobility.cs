@@ -1605,6 +1605,10 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         }
                         #endregion
                     }
+                    else
+                    {
+                        pimResponseData.Clear();
+                    }
 
                     #region Optional Services and Accessories : Updated externalQuoteLocationProductID
                     if (!string.IsNullOrEmpty(product.OptionalServices))
