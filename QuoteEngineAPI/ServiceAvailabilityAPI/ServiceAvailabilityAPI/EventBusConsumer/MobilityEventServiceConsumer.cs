@@ -139,15 +139,15 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
                 if (
                     StringHelper.CompareString(context.Message.Product?.ProductDesc, "Basic Cell Phone", StringHelper.ComparisonType.Equals)
-                    || StringHelper.CompareString(context.Message.Product?.ProductDesc, "SMART PHONE",StringHelper.ComparisonType.Equals)
+                    || StringHelper.CompareString(context.Message.Product?.ProductDesc, "SMART PHONE", StringHelper.ComparisonType.Equals)
                     || StringHelper.CompareString(context.Message.Product?.ProductDesc, "AIR CARD", StringHelper.ComparisonType.Equals)
                     || StringHelper.CompareString(context.Message.Product?.ProductDesc, "ROUTER", StringHelper.ComparisonType.Contains)
                     || StringHelper.CompareString(context.Message.Product?.ProductDesc, "MODEM", StringHelper.ComparisonType.Equals)
                     || StringHelper.CompareString(context.Message.Product?.ProductDesc, "TABLET", StringHelper.ComparisonType.Equals)
                     || StringHelper.CompareString(context.Message.Product.AccessType, "Wireless Network Devices", StringHelper.ComparisonType.Equals)
-                    || StringHelper.CompareString(context.Message.Product?.ProductDesc?.Replace(" ", ""), "HOTSPOT", StringHelper.ComparisonType.Equals) 
+                    || StringHelper.CompareString(context.Message.Product?.ProductDesc?.Replace(" ", ""), "HOTSPOT", StringHelper.ComparisonType.Equals)
                     || StringHelper.CompareString(context.Message.Product?.ProductDesc, "NONE", StringHelper.ComparisonType.Equals)
-                    || 
+                    ||
                     (
                         StringHelper.CompareString(context.Message.Product.AccessType, "SIMS", StringHelper.ComparisonType.Equals)
                         && !string.IsNullOrEmpty(context.Message.Product?.MobilityPrimaryPlanType)
@@ -173,7 +173,11 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         context.Message.QuoteRequestLocationProductId,
                         context.Message.Product
                     );
-                }                
+                }
+                else
+                {
+                    await _quoteRepository.UpdateQuoteDetailStatus(context.Message.QuoteRequestLocationProductId, QuoteDetailStatus.NoPIMProductFound.ToString());
+                }
 
                 if (
                     _pimResponse != null
