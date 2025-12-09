@@ -405,14 +405,17 @@ namespace QuoteEngineAPI.Service
                                     }
                                 }
 
-                                if (!listOfCircuitRequests.Any(x =>
-                                    Shared.StringHelper.CompareString(x.SalesforceCompanyID, circuitRequest.SalesforceCompanyID, Shared.StringHelper.ComparisonType.Equals)
-                                    && (!string.IsNullOrEmpty(x.Macnum) && !string.IsNullOrEmpty(circuitRequest.Macnum) ? Shared.StringHelper.CompareString(x.Macnum, circuitRequest.Macnum, Shared.StringHelper.ComparisonType.Equals) : true)
-                                    && Shared.StringHelper.CompareString(x.PimProductPricingID, circuitRequest.PimProductPricingID, Shared.StringHelper.ComparisonType.Equals)
-                                    && Shared.StringHelper.CompareString(x.CircuitSpeed, circuitRequest.CircuitSpeed, Shared.StringHelper.ComparisonType.Equals)                                        
-                                    && Shared.StringHelper.CompareString(x.CircuitSpeedUnit, circuitRequest.CircuitSpeedUnit, Shared.StringHelper.ComparisonType.Equals)
-                                    && Shared.StringHelper.CompareString(x.Term, circuitRequest.Term, Shared.StringHelper.ComparisonType.Equals)
-                                ))
+                                if (
+                                    !listOfCircuitRequests.Any(x =>
+                                        Shared.StringHelper.CompareString(x.SalesforceCompanyID, circuitRequest.SalesforceCompanyID, Shared.StringHelper.ComparisonType.Equals)
+                                        && (!string.IsNullOrEmpty(x.Macnum) && !string.IsNullOrEmpty(circuitRequest.Macnum) ? Shared.StringHelper.CompareString(x.Macnum, circuitRequest.Macnum, Shared.StringHelper.ComparisonType.Equals) : true)
+                                        && (!string.IsNullOrEmpty(x.StateCode) && !string.IsNullOrEmpty(circuitRequest.StateCode) ? Shared.StringHelper.CompareString(x.StateCode, circuitRequest.StateCode, Shared.StringHelper.ComparisonType.Equals) : true)
+                                        && Shared.StringHelper.CompareString(x.PimProductPricingID, circuitRequest.PimProductPricingID, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(x.CircuitSpeed, circuitRequest.CircuitSpeed, Shared.StringHelper.ComparisonType.Equals)                                        
+                                        && Shared.StringHelper.CompareString(x.CircuitSpeedUnit, circuitRequest.CircuitSpeedUnit, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(x.Term, circuitRequest.Term, Shared.StringHelper.ComparisonType.Equals)
+                                    )
+                                )
                                 {
                                     listOfCircuitRequests.Add(circuitRequest);
                                 }
@@ -453,11 +456,13 @@ namespace QuoteEngineAPI.Service
                                     !string.IsNullOrEmpty(utilitiesRequest.SalesforceCompanyID)
                                     && utilitiesRequest.UtilitiesID != 0
                                     && !listOfUtilitiesRequests.Any(x =>
-                                    Shared.StringHelper.CompareString(x.SalesforceCompanyID, utilitiesRequest.SalesforceCompanyID, Shared.StringHelper.ComparisonType.Equals)
-                                    && (!string.IsNullOrEmpty(x.Macnum) && !string.IsNullOrEmpty(utilitiesRequest.Macnum) ? Shared.StringHelper.CompareString(x.Macnum, utilitiesRequest.Macnum, Shared.StringHelper.ComparisonType.Equals) : true)
-                                    && Shared.StringHelper.CompareString(x.UtilitiesID, utilitiesRequest.UtilitiesID, Shared.StringHelper.ComparisonType.Equals)
-                                    && Shared.StringHelper.CompareString(x.Term, utilitiesRequest.Term, Shared.StringHelper.ComparisonType.Equals)
-                                ))
+                                        Shared.StringHelper.CompareString(x.SalesforceCompanyID, utilitiesRequest.SalesforceCompanyID, Shared.StringHelper.ComparisonType.Equals)
+                                        && (!string.IsNullOrEmpty(x.Macnum) && !string.IsNullOrEmpty(utilitiesRequest.Macnum) ? Shared.StringHelper.CompareString(x.Macnum, utilitiesRequest.Macnum, Shared.StringHelper.ComparisonType.Equals) : true)
+                                        && (!string.IsNullOrEmpty(x.StateCode) && !string.IsNullOrEmpty(utilitiesRequest.StateCode) ? Shared.StringHelper.CompareString(x.StateCode, utilitiesRequest.StateCode, Shared.StringHelper.ComparisonType.Equals) : true)
+                                        && Shared.StringHelper.CompareString(x.UtilitiesID, utilitiesRequest.UtilitiesID, Shared.StringHelper.ComparisonType.Equals)
+                                        && Shared.StringHelper.CompareString(x.Term, utilitiesRequest.Term, Shared.StringHelper.ComparisonType.Equals)
+                                    )
+                                )
                                 {
                                     listOfUtilitiesRequests.Add(utilitiesRequest);
                                 }
@@ -666,16 +671,21 @@ namespace QuoteEngineAPI.Service
                     {
                         foreach (var a3Update in outputBatch)
                         {
+                            decimal parsedRate;
                             if (string.IsNullOrEmpty(cpsChildMacnum))
                             {
                                 foreach (var record in a3Update.records.Where(x =>
                                     Shared.StringHelper.CompareString(x.SalesforceCompanyID, spItem.sfcompanyid, Shared.StringHelper.ComparisonType.Equals)
                                     && Shared.StringHelper.CompareString(x.PimProductPricingID, response.PimProductPricingID, Shared.StringHelper.ComparisonType.Equals)
+                                    && decimal.TryParse(x.Rate, out parsedRate) 
+                                    && parsedRate != spItem.rate
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
                                     record.SpecialRateApplied = true;
                                     record.SpecialRateStatus = !spItem.has_multiple_prices ? SpecialPriceStatus.SpecialPriceApplied.ToString() : SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
+                                    bool foundSurchargeSP = false;
+                                    string surchargeDesc = string.Empty;
 
                                     if (
                                         Shared.StringHelper.CompareString(spItem.service_type, "DIA", Shared.StringHelper.ComparisonType.Equals)
@@ -683,7 +693,7 @@ namespace QuoteEngineAPI.Service
                                         || Shared.StringHelper.CompareString(spItem.service_type, "Tenant", Shared.StringHelper.ComparisonType.Contains)
                                     )
                                     {
-                                        (record.SurchargePercentage, record.SurchargeValue) = GetSpecialPricingSurcharge(spItem, record);
+                                        (record.SurchargePercentage, record.SurchargeValue, foundSurchargeSP, surchargeDesc) = GetSpecialPricingSurcharge(spItem, record);
                                     }
 
                                     recordsToSave.Add(
@@ -703,7 +713,9 @@ namespace QuoteEngineAPI.Service
                                             SPTermWeight = spItem.term_weight,
                                             SPRate = spItem.rate,
                                             SPEffectiveStartDate = spItem.effective_start_date,
-                                            SPStatus = record.SpecialRateStatus
+                                            SPStatus = record.SpecialRateStatus,
+                                            Surcharge = foundSurchargeSP ? record.SurchargeValue : null,
+                                            SurchargeDesc = surchargeDesc
                                         }
                                     );
                                 }
@@ -714,11 +726,15 @@ namespace QuoteEngineAPI.Service
                                     Shared.StringHelper.CompareString(x.SalesforceCompanyID, spItem.sfcompanyid, Shared.StringHelper.ComparisonType.Equals)
                                     && Shared.StringHelper.CompareString(x.ChildMacnum, cpsChildMacnum, Shared.StringHelper.ComparisonType.Equals)
                                     && Shared.StringHelper.CompareString(x.PimProductPricingID, response.PimProductPricingID, Shared.StringHelper.ComparisonType.Equals)
+                                    && decimal.TryParse(x.Rate, out parsedRate)
+                                    && parsedRate != spItem.rate
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
                                     record.SpecialRateApplied = true;
                                     record.SpecialRateStatus = !spItem.has_multiple_prices ? SpecialPriceStatus.SpecialPriceApplied.ToString() : SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
+                                    bool foundSurchargeSP = false;
+                                    string surchargeDesc = string.Empty;
 
                                     if (
                                         Shared.StringHelper.CompareString(spItem.service_type, "DIA", Shared.StringHelper.ComparisonType.Equals)
@@ -726,7 +742,7 @@ namespace QuoteEngineAPI.Service
                                         || Shared.StringHelper.CompareString(spItem.service_type, "Tenant", Shared.StringHelper.ComparisonType.Contains)
                                     )
                                     {
-                                        (record.SurchargePercentage, record.SurchargeValue) = GetSpecialPricingSurcharge(spItem, record);
+                                        (record.SurchargePercentage, record.SurchargeValue, foundSurchargeSP, surchargeDesc) = GetSpecialPricingSurcharge(spItem, record);
                                     }
 
                                     recordsToSave.Add(
@@ -746,7 +762,9 @@ namespace QuoteEngineAPI.Service
                                             SPTermWeight = spItem.term_weight,
                                             SPRate = spItem.rate,
                                             SPEffectiveStartDate = spItem.effective_start_date,
-                                            SPStatus = record.SpecialRateStatus
+                                            SPStatus = record.SpecialRateStatus,
+                                            Surcharge = foundSurchargeSP ? record.SurchargeValue : null,
+                                            SurchargeDesc = surchargeDesc
                                         }
                                     );
                                 }
@@ -765,8 +783,11 @@ namespace QuoteEngineAPI.Service
         /// <param name="spItem">The Special Pricing Item, which has a list of Surcharges</param>
         /// <param name="record">The A3 Record with all info, price, etc</param>
         /// <returns>The decimal tuple of (surcharge percentage, surcharge value)</returns>
-        protected (decimal?, decimal?) GetSpecialPricingSurcharge(SpecialItemPrice spItem, A3Record record)
+        protected (decimal?, decimal?, bool, string) GetSpecialPricingSurcharge(SpecialItemPrice spItem, A3Record record)
         {
+            bool foundSurchargeSP = false;
+            string surchargeDesc = string.Empty;
+
             if (
                 !string.IsNullOrEmpty(record?.StandardizedState)
                 &&
@@ -786,6 +807,8 @@ namespace QuoteEngineAPI.Service
                 {
                     record.SurchargePercentage = null;
                     record.SurchargeValue = stateSurchargeRecord.fixed_discount_amount;
+                    foundSurchargeSP = true;
+                    surchargeDesc = stateSurchargeRecord.term_type_desc;
                 }
                 else
                 {
@@ -795,11 +818,13 @@ namespace QuoteEngineAPI.Service
                     {
                         record.SurchargePercentage = null;
                         record.SurchargeValue = allSurchargeRecord.fixed_discount_amount;
+                        foundSurchargeSP = true;
+                        surchargeDesc = allSurchargeRecord.term_type_desc;
                     }
                 }
             }
 
-            return (record.SurchargePercentage, record.SurchargeValue);
+            return (record.SurchargePercentage, record.SurchargeValue, foundSurchargeSP, surchargeDesc);
         }
 
         protected List<CPSDatabaseRecord> ProcessUtilitiesResponse(ref List<A3Output> outputBatch, List<CPSUtilitiesResponse> cpsUtilitiesResponse, int quoteRequestID)
@@ -829,20 +854,25 @@ namespace QuoteEngineAPI.Service
                     {
                         foreach (var a3Update in outputBatch)
                         {
+                            decimal parsedRate;
                             if (string.IsNullOrEmpty(cpsChildMacnum))
                             {
                                 foreach (var record in a3Update.records.Where(x =>
                                     Shared.StringHelper.CompareString(x.SalesforceCompanyID, spItem.sfcompanyid, Shared.StringHelper.ComparisonType.Equals)
                                     && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
+                                    && decimal.TryParse(x.Rate, out parsedRate)
+                                    && parsedRate != spItem.rate
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
                                     record.SpecialRateApplied = true;
                                     record.SpecialRateStatus = !spItem.has_multiple_prices ? SpecialPriceStatus.SpecialPriceApplied.ToString() : SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
+                                    bool foundSurchargeSP = false;
+                                    string surchargeDesc = string.Empty;
 
                                     if (Shared.StringHelper.CompareString(record.ProductFamily, "Broadband", Shared.StringHelper.ComparisonType.Equals))
                                     {
-                                        (record.SurchargePercentage, record.SurchargeValue) = GetSpecialPricingSurcharge(spItem, record);
+                                        (record.SurchargePercentage, record.SurchargeValue, foundSurchargeSP, surchargeDesc) = GetSpecialPricingSurcharge(spItem, record);
                                     }
 
                                     recordsToSave.Add(
@@ -862,7 +892,9 @@ namespace QuoteEngineAPI.Service
                                             SPTermWeight = spItem.term_weight,
                                             SPRate = spItem.rate,
                                             SPEffectiveStartDate = spItem.effective_start_date,
-                                            SPStatus = record.SpecialRateStatus
+                                            SPStatus = record.SpecialRateStatus,
+                                            Surcharge = foundSurchargeSP ? record.SurchargeValue : null,
+                                            SurchargeDesc = surchargeDesc
                                         }
                                     );
                                 }
@@ -873,15 +905,19 @@ namespace QuoteEngineAPI.Service
                                     Shared.StringHelper.CompareString(x.SalesforceCompanyID, spItem.sfcompanyid, Shared.StringHelper.ComparisonType.Equals)
                                     && Shared.StringHelper.CompareString(x.ChildMacnum, cpsChildMacnum, Shared.StringHelper.ComparisonType.Equals)
                                     && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
+                                    && decimal.TryParse(x.Rate, out parsedRate)
+                                    && parsedRate != spItem.rate
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
                                     record.SpecialRateApplied = true;
                                     record.SpecialRateStatus = !spItem.has_multiple_prices ? SpecialPriceStatus.SpecialPriceApplied.ToString() : SpecialPriceStatus.ManualSpecialPricingReviewRequired.ToString();
+                                    bool foundSurchargeSP = false;
+                                    string surchargeDesc = string.Empty;
 
                                     if (Shared.StringHelper.CompareString(record.ProductFamily, "Broadband", Shared.StringHelper.ComparisonType.Equals))
                                     {
-                                        (record.SurchargePercentage, record.SurchargeValue) = GetSpecialPricingSurcharge(spItem, record);
+                                        (record.SurchargePercentage, record.SurchargeValue, foundSurchargeSP, surchargeDesc) = GetSpecialPricingSurcharge(spItem, record);
                                     }
 
                                     recordsToSave.Add(
@@ -901,7 +937,9 @@ namespace QuoteEngineAPI.Service
                                             SPTermWeight = spItem.term_weight,
                                             SPRate = spItem.rate,
                                             SPEffectiveStartDate = spItem.effective_start_date,
-                                            SPStatus = record.SpecialRateStatus
+                                            SPStatus = record.SpecialRateStatus,
+                                            Surcharge = foundSurchargeSP ? record.SurchargeValue : null,
+                                            SurchargeDesc = surchargeDesc
                                         }
                                     );
                                 }

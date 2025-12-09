@@ -2414,7 +2414,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                 {
                     List<PimSearch> graniteUnmatchedSearch = new List<PimSearch>();
 
-                    var graniteUnmatchedRouterSearch = GraniteUnmatched.AddRouter(
+                    var graniteUnmatchedRouterSearch = GraniteUnmatched.AddRouterPlan(
                         "3 YR",
                         quoteRequestLocationProductId,
                         1
