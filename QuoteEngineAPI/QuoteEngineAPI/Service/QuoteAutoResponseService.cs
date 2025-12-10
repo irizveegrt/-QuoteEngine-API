@@ -982,7 +982,7 @@ namespace QuoteEngineAPI.Service
                     List<string> contentReturned = new();
                     List<A3Output> a3RequestBatch = BuildQuoteResponseList(result, isUpdateQuote);
                     var totalRecords = 0;
-                    a3RequestBatch =  await ApplySpecialPricing(quoteId, a3RequestBatch);
+                    //a3RequestBatch =  await ApplySpecialPricing(quoteId, a3RequestBatch);
                     string baseUrl = SetDataSubmissionURL(
                         ((dynamic)result.FirstOrDefault()).Environment?.ToString(),
                         quoteId
