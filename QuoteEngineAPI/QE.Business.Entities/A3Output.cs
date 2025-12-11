@@ -227,22 +227,19 @@ namespace QE.Business.Entities
         /// <summary>
         /// The status for if the Special Rate applied or Manual Review is required
         /// </summary>
-        //[JsonProperty("SPStatus__c")]
-        [Newtonsoft.Json.JsonIgnore]
+        [JsonProperty("SPStatus__c")]
         public string SpecialRateStatus { get; set; }
 
         /// <summary>
         /// Boolean flag if a Special Rate was applied
         /// </summary>
-        //[JsonProperty("SPEnabledFlag__c")]
-        [Newtonsoft.Json.JsonIgnore]
+        [JsonProperty("SPEnabledFlag__c")]
         public bool SpecialRateApplied { get; set; }
 
         /// <summary>
         /// The actual SP Rate if applied
         /// </summary>
-        //[JsonProperty("ProductSPRate__c")]
-        [Newtonsoft.Json.JsonIgnore]
+        [JsonProperty("ProductSPRate__c")]
         public string SpecialRate { get; set; }
 
         /// <summary>
