@@ -530,7 +530,7 @@ namespace QuoteEngineAPI.Service
                     var client = new RestClient(restOptions);
                     var cpsRestRequest = new RestRequest(_config.CPSAPIConfig.CircuitSpeedRoute, Method.Post)
                         .AddHeader("Content-Type", "application/json")
-                        .AddHeader("Authorization", "Bearer ezsGc1LX4aEw7iPG")
+                        .AddHeader("Authorization", "Bearer Vo8<B1gLQKz0")
                         .AddJsonBody(_cpsRequestJsonDoc);
 
                     var httpCpsResponseObj = await client.PostAsync(cpsRestRequest);
@@ -982,7 +982,7 @@ namespace QuoteEngineAPI.Service
                     List<string> contentReturned = new();
                     List<A3Output> a3RequestBatch = BuildQuoteResponseList(result, isUpdateQuote);
                     var totalRecords = 0;
-                    //a3RequestBatch =  await ApplySpecialPricing(quoteId, a3RequestBatch);
+                    a3RequestBatch =  await ApplySpecialPricing(quoteId, a3RequestBatch);
                     string baseUrl = SetDataSubmissionURL(
                         ((dynamic)result.FirstOrDefault()).Environment?.ToString(),
                         quoteId
