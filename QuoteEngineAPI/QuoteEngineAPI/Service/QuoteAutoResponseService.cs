@@ -606,7 +606,7 @@ namespace QuoteEngineAPI.Service
                     var client = new RestClient(restOptions);
                     var cpsRestRequest = new RestRequest(_config.CPSAPIConfig.UtilitiesRoute, Method.Post)
                         .AddHeader("Content-Type", "application/json")
-                        .AddHeader("Authorization", "Bearer ezsGc1LX4aEw7iPG")
+                        .AddHeader("Authorization", "Bearer Vo8<B1gLQKz0")
                         .AddJsonBody(_cpsRequestJsonDoc);
 
                     var httpCpsResponseObj = await client.PostAsync(cpsRestRequest);
