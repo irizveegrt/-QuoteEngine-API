@@ -1523,14 +1523,14 @@ where qr.QuoteRequestID = @QuoteRequestID"
                 dr["PimProductPricingID"] = record.PIMProductPricingID;
                 dr["PimProductPricingID"] = record.PIMProductPricingID;
                 dr["UtilitiesID"] = record.UtilitiesID;
-                dr["SpecialPricingID"] = record.SPItemID;
+                dr["SpecialPricingID"] = record.SPItemID != null ? record.SPItemID : DBNull.Value;
                 dr["SpecialPricingSalesforceCompanyID"] = record.SalesforceCompanyID;
                 dr["SpecialPricingParentMacnum"] = record.SPParentMacnum;
                 dr["SpecialPricingChildMacnum"] = record.SPChildMacnum;
                 dr["SpecialPricingTerm"] = record.SPTerm;
                 dr["SpecialPricingTermID"] = record.SPTermID;
-                dr["SpecialPricingTermWeight"] = record.SPTermWeight;
-                dr["SpecialPricingPrice"] = record.SPRate;
+                dr["SpecialPricingTermWeight"] = record.SPTermWeight != null ? record.SPTermWeight : DBNull.Value;
+                dr["SpecialPricingPrice"] = record.SPRate != null ? record.SPRate : DBNull.Value;
                 dr["SpecialPricingEffectiveStartDate"] = record.SPEffectiveStartDate ?? "";
                 dr["SpecialPricingStatus"] = record.SPStatus;
 
