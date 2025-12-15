@@ -36,6 +36,9 @@ namespace QuoteEngineAPI.Service
         /// </summary>
         private readonly ILogger<QuoteAutoResponseService> _logger;
 
+        /// <summary>
+        /// The Special Pricing service for Auto SP
+        /// </summary>
         private readonly SpecialPricingService _specialPricingService;
 
         /// <summary>
@@ -105,6 +108,7 @@ namespace QuoteEngineAPI.Service
         /// <param name="config">The configuration to be used by the service.</param>
         /// <param name="quoteRepository">The quote repository to be used by the service.</param>
         /// <param name="memoryCache">The memory cache used for caching data.</param>
+        /// <param name="specialPricingService">SP Service for Auto SP</param>
         public QuoteAutoResponseService(
             ILogger<QuoteAutoResponseService> logger,
             IOptionsMonitor<ServerConfiguration> config,
