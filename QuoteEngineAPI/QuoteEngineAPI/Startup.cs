@@ -166,6 +166,7 @@ namespace QuoteEngineAPI
             services.AddScoped<ServiceAvailabilityPOTSResponseEventConsumer>();
             services.AddScoped<QuoteRepository>();
             services.AddScoped<QuoteAutoResponseService>();
+            services.AddScoped<SpecialPricingService>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {
