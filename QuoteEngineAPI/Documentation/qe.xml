@@ -940,7 +940,7 @@
             An instance of IMemoryCache used for caching data.
             </summary>
         </member>
-        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.#ctor(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Service.QuoteAutoResponseService},Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},DomainQE.Repositories.QuoteRepository,Microsoft.Extensions.Caching.Memory.IMemoryCache)">
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.#ctor(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Service.QuoteAutoResponseService},Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},DomainQE.Repositories.QuoteRepository,Microsoft.Extensions.Caching.Memory.IMemoryCache,QuoteEngineAPI.Service.SpecialPricingService)">
             <summary>
             Initializes a new instance of the QuoteAutoResponseService class with the specified logger, configuration, and quote repository.
             </summary>
@@ -971,14 +971,6 @@
             If no response is received, "SendingtoA3Error" is returned. If an error occurs at any point during this process, "ReadyButError" is returned. If the quote is not ready to be added to the QuoteEngineAPI service, "NotReadyYet" is returned.
             </remarks>
             <exception cref="T:System.Exception">Thrown when an error occurs during the process of checking the quote status and sending a response.</exception>
-        </member>
-        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.GetSpecialPricingSurcharge(DomainQE.Models.SpecialPricing.SpecialItemPrice,QE.Business.Entities.A3Record)">
-            <summary>
-            Gets the Special Surcharge Amount if Applicable and Available
-            </summary>
-            <param name="spItem">The Special Pricing Item, which has a list of Surcharges</param>
-            <param name="record">The A3 Record with all info, price, etc</param>
-            <returns>The decimal tuple of (surcharge percentage, surcharge value)</returns>
         </member>
         <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.GetQuoteA3Response(System.Int32,System.Boolean)">
             <summary>
@@ -1073,6 +1065,29 @@
             <remarks>
             This method first checks if the quote ID already exists in the list. If it does, it returns false. If it doesn't, it adds the quote ID to the list and returns true.
             </remarks>
+        </member>
+        <member name="F:QuoteEngineAPI.Service.SpecialPricingService._quoteRepository">
+            <summary>
+            An instance of the QuoteRepository class used to interact with the quote database.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Service.SpecialPricingService._logger">
+            <summary>
+            A logger instance used to log events or issues at different levels of the application.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Service.SpecialPricingService._config">
+            <summary>
+            An instance of the ServerConfiguration class used to get the server configuration settings.
+            </summary>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.SpecialPricingService.GetSpecialPricingSurcharge(System.Collections.Generic.List{DomainQE.Models.SpecialPricing.Surcharge},QE.Business.Entities.A3Record)">
+            <summary>
+            Gets the Special Surcharge Amount if Applicable and Available
+            </summary>
+            <param name="spItem">The Special Pricing Item, which has a list of Surcharges</param>
+            <param name="record">The A3 Record with all info, price, etc</param>
+            <returns>The decimal tuple of (surcharge percentage, surcharge value)</returns>
         </member>
     </members>
 </doc>
