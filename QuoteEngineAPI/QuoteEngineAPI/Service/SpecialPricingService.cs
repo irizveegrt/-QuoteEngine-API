@@ -18,6 +18,9 @@ using System.Threading.Tasks;
 
 namespace QuoteEngineAPI.Service
 {
+    /// <summary>
+    /// Service for Special Pricing that applys Auto SP. Interacts with the CPS API receive SP Information.
+    /// </summary>
     public class SpecialPricingService
     {
         /// <summary>
@@ -35,6 +38,12 @@ namespace QuoteEngineAPI.Service
         /// </summary>
         private readonly ServerConfiguration _config;
 
+        /// <summary>
+        /// Constructor to setup repo, config and logger
+        /// </summary>
+        /// <param name="quoteRepository">Repo for saving Special Pricing details to the Database</param>
+        /// <param name="config">For the CPS API url etc</param>
+        /// <param name="logger">Basic logging</param>
         public SpecialPricingService(
             QuoteRepository quoteRepository,
             IOptionsMonitor<ServerConfiguration> config,
@@ -46,6 +55,12 @@ namespace QuoteEngineAPI.Service
             _logger = logger;
         }
 
+        /// <summary>
+        /// Main Special Pricing Function and only public call available. Orchestrator for applying Auto SP.
+        /// </summary>
+        /// <param name="quoteRequestID">The QE ID</param>
+        /// <param name="outputBatch">The A3 Output Batch and records</param>
+        /// <returns>The modified A3 Output batch with Auto SP applied were appropriate</returns>
         public async Task<List<A3Output>> ApplySpecialPricing(int quoteRequestID, List<A3Output> outputBatch)
         {
             ISpan childSpan = APM.getChildSpan("SpecialPricing", "CPS");
@@ -253,7 +268,14 @@ namespace QuoteEngineAPI.Service
             return outputBatch;
         }
 
-        public async Task<List<CPSCircuitResponse>> QueryCpsByCircuitSpeed(List<CPSCircuitRequest> circuitRequests, int quoteRequestID, ISpan childSpan)
+        /// <summary>
+        /// Responsible for Query the CPS Circuit Speed Endpoint
+        /// </summary>
+        /// <param name="circuitRequests">List of Requests to the Endpoint</param>
+        /// <param name="quoteRequestID">The QE ID</param>
+        /// <param name="childSpan">Elastic APM Child Span for Performance tracking</param>
+        /// <returns>List of CPS Circuit Responses</returns>
+        protected async Task<List<CPSCircuitResponse>> QueryCpsByCircuitSpeed(List<CPSCircuitRequest> circuitRequests, int quoteRequestID, ISpan childSpan)
         {
             List<CPSCircuitResponse> cpsCircuitResponse = null;
             string cpsCircuitRawRequestData = string.Empty;
@@ -307,6 +329,11 @@ namespace QuoteEngineAPI.Service
                                 if (circuitRequest != null)
                                 {
                                     cpsCircuitResponse[i].PimProductPricingID = circuitRequest.PimProductPricingID;
+
+                                    if (circuitRequest?.StateCode != null && !string.IsNullOrEmpty(circuitRequest.StateCode))
+                                    {
+                                        cpsCircuitResponse[i].StateCode = circuitRequest.StateCode;
+                                    }
                                 }
                             }
                         }
@@ -329,7 +356,14 @@ namespace QuoteEngineAPI.Service
             return cpsCircuitResponse;
         }
 
-        public async Task<List<CPSUtilitiesResponse>> QueryCpsByUtilityID(List<CPSUtilitiesRequest> utilitiesRequests, int quoteRequestID, ISpan childSpan)
+        /// <summary>
+        /// Responsible for Query the CPS Utility ID Endpoint
+        /// </summary>
+        /// <param name="utilitiesRequests">List of Requests to the Endpoint</param>
+        /// <param name="quoteRequestID">The QE ID</param>
+        /// <param name="childSpan">Elastic APM Child Span for Performance tracking</param>
+        /// <returns>List of CPS Utility ID Responses</returns>
+        protected async Task<List<CPSUtilitiesResponse>> QueryCpsByUtilityID(List<CPSUtilitiesRequest> utilitiesRequests, int quoteRequestID, ISpan childSpan)
         {
             List<CPSUtilitiesResponse> cpsUtilitiesResponse = null;
             string cpsUtilitiesRawRequestData = string.Empty;
@@ -383,6 +417,11 @@ namespace QuoteEngineAPI.Service
                                 if (utilityRequest != null)
                                 {
                                     cpsUtilitiesResponse[i].UtilityID = utilityRequest.UtilitiesID.ToString();
+
+                                    if (utilityRequest?.StateCode != null && !string.IsNullOrEmpty(utilityRequest.StateCode))
+                                    {
+                                        cpsUtilitiesResponse[i].StateCode = utilityRequest.StateCode;
+                                    }
                                 }
                             }
                         }
@@ -405,7 +444,14 @@ namespace QuoteEngineAPI.Service
             return cpsUtilitiesResponse;
         }
 
-        public List<CPSDatabaseRecord> ProcessCircuitResponse(ref List<A3Output> outputBatch, List<CPSCircuitResponse> cpsCircuitResponse, int quoteRequestID)
+        /// <summary>
+        /// Process the Circuit Speed response and applies to the Special Pricing were required
+        /// </summary>
+        /// <param name="outputBatch">The A3 Output Batch</param>
+        /// <param name="cpsCircuitResponse">The CPS Circuit endpoint response to process</param>
+        /// <param name="quoteRequestID">The QE ID</param>
+        /// <returns>The modified A3 Output batch with SP applied were appropriate</returns>
+        protected List<CPSDatabaseRecord> ProcessCircuitResponse(ref List<A3Output> outputBatch, List<CPSCircuitResponse> cpsCircuitResponse, int quoteRequestID)
         {
             List<CPSDatabaseRecord> recordsToSave = new List<CPSDatabaseRecord>();
 
@@ -440,6 +486,12 @@ namespace QuoteEngineAPI.Service
                                     && Shared.StringHelper.CompareString(x.PimProductPricingID, response.PimProductPricingID, Shared.StringHelper.ComparisonType.Equals)
                                     && decimal.TryParse(x.Rate, out parsedRate)
                                     && parsedRate != spItem.rate
+                                    && string.IsNullOrEmpty(x.SpecialRateStatus)
+                                    && (
+                                        response?.StateCode != null && !string.IsNullOrEmpty(response.StateCode) ? (
+                                            Shared.StringHelper.CompareString(x.StandardizedState, response.StateCode, Shared.StringHelper.ComparisonType.Equals)
+                                        ) : true
+                                    )
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
@@ -499,6 +551,12 @@ namespace QuoteEngineAPI.Service
                                     && Shared.StringHelper.CompareString(x.PimProductPricingID, response.PimProductPricingID, Shared.StringHelper.ComparisonType.Equals)
                                     && decimal.TryParse(x.Rate, out parsedRate)
                                     && parsedRate != spItem.rate
+                                    && string.IsNullOrEmpty(x.SpecialRateStatus)
+                                    && (
+                                        response?.StateCode != null && !string.IsNullOrEmpty(response.StateCode) ? (
+                                            Shared.StringHelper.CompareString(x.StandardizedState, response.StateCode, Shared.StringHelper.ComparisonType.Equals)
+                                        ) : true
+                                    )
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
@@ -560,6 +618,11 @@ namespace QuoteEngineAPI.Service
                     {
                         foreach (var record in a3Update.records.Where(x =>
                             Shared.StringHelper.CompareString(x.PimProductPricingID, response.PimProductPricingID, Shared.StringHelper.ComparisonType.Equals)
+                            && (
+                                response?.StateCode != null && !string.IsNullOrEmpty(response.StateCode) ? (
+                                    Shared.StringHelper.CompareString(x.StandardizedState, response.StateCode, Shared.StringHelper.ComparisonType.Equals)
+                                ) : true
+                            )
                         ))
                         {
                             Surcharge foundSurcharge = null;
@@ -663,7 +726,14 @@ namespace QuoteEngineAPI.Service
             return (record.SurchargePercentage, record.SurchargeValue, foundSurcharge);
         }
 
-        public List<CPSDatabaseRecord> ProcessUtilitiesResponse(ref List<A3Output> outputBatch, List<CPSUtilitiesResponse> cpsUtilitiesResponse, int quoteRequestID)
+        /// <summary>
+        /// Process the Utility ID response and applies to the Special Pricing were required
+        /// </summary>
+        /// <param name="outputBatch">The A3 Output Batch</param>
+        /// <param name="cpsUtilitiesResponse">The CPS Utility ID endpoint response to process</param>
+        /// <param name="quoteRequestID">The QE ID</param>
+        /// <returns>The modified A3 Output batch with SP applied were appropriate</returns>
+        protected List<CPSDatabaseRecord> ProcessUtilitiesResponse(ref List<A3Output> outputBatch, List<CPSUtilitiesResponse> cpsUtilitiesResponse, int quoteRequestID)
         {
             List<CPSDatabaseRecord> recordsToSave = new List<CPSDatabaseRecord>();
 
@@ -698,6 +768,12 @@ namespace QuoteEngineAPI.Service
                                     && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
                                     && decimal.TryParse(x.Rate, out parsedRate)
                                     && parsedRate != spItem.rate
+                                    && string.IsNullOrEmpty(x.SpecialRateStatus)
+                                    && (
+                                        response?.StateCode != null && !string.IsNullOrEmpty(response.StateCode) ? (
+                                            Shared.StringHelper.CompareString(x.StandardizedState, response.StateCode, Shared.StringHelper.ComparisonType.Equals)
+                                        ) : true
+                                    )
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
@@ -753,6 +829,12 @@ namespace QuoteEngineAPI.Service
                                     && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
                                     && decimal.TryParse(x.Rate, out parsedRate)
                                     && parsedRate != spItem.rate
+                                    && string.IsNullOrEmpty(x.SpecialRateStatus)
+                                    && (
+                                        response?.StateCode != null && !string.IsNullOrEmpty(response.StateCode) ? (
+                                            Shared.StringHelper.CompareString(x.StandardizedState, response.StateCode, Shared.StringHelper.ComparisonType.Equals)
+                                        ) : true
+                                    )
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
@@ -810,6 +892,11 @@ namespace QuoteEngineAPI.Service
                     {
                         foreach (var record in a3Update.records.Where(x =>
                             Shared.StringHelper.CompareString(x.MCU_Utilities_ID, response.UtilityID, Shared.StringHelper.ComparisonType.Equals)
+                            && (
+                                response?.StateCode != null && !string.IsNullOrEmpty(response.StateCode) ? (
+                                    Shared.StringHelper.CompareString(x.StandardizedState, response.StateCode, Shared.StringHelper.ComparisonType.Equals)
+                                ) : true
+                            )
                         ))
                         {
                             Surcharge foundSurcharge = null;
