@@ -329,6 +329,11 @@ namespace QuoteEngineAPI.Service
                                 if (circuitRequest != null)
                                 {
                                     cpsCircuitResponse[i].PimProductPricingID = circuitRequest.PimProductPricingID;
+
+                                    if (circuitRequest?.StateCode != null && !string.IsNullOrEmpty(circuitRequest.StateCode))
+                                    {
+                                        cpsCircuitResponse[i].StateCode = circuitRequest.StateCode;
+                                    }
                                 }
                             }
                         }
@@ -412,6 +417,11 @@ namespace QuoteEngineAPI.Service
                                 if (utilityRequest != null)
                                 {
                                     cpsUtilitiesResponse[i].UtilityID = utilityRequest.UtilitiesID.ToString();
+
+                                    if (utilityRequest?.StateCode != null && !string.IsNullOrEmpty(utilityRequest.StateCode))
+                                    {
+                                        cpsUtilitiesResponse[i].StateCode = utilityRequest.StateCode;
+                                    }
                                 }
                             }
                         }
@@ -476,6 +486,12 @@ namespace QuoteEngineAPI.Service
                                     && Shared.StringHelper.CompareString(x.PimProductPricingID, response.PimProductPricingID, Shared.StringHelper.ComparisonType.Equals)
                                     && decimal.TryParse(x.Rate, out parsedRate)
                                     && parsedRate != spItem.rate
+                                    && string.IsNullOrEmpty(x.SpecialRateStatus)
+                                    && (
+                                        response?.StateCode != null && !string.IsNullOrEmpty(response.StateCode) ? (
+                                            Shared.StringHelper.CompareString(x.StandardizedState, response.StateCode, Shared.StringHelper.ComparisonType.Equals)
+                                        ) : true
+                                    )
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
@@ -535,6 +551,12 @@ namespace QuoteEngineAPI.Service
                                     && Shared.StringHelper.CompareString(x.PimProductPricingID, response.PimProductPricingID, Shared.StringHelper.ComparisonType.Equals)
                                     && decimal.TryParse(x.Rate, out parsedRate)
                                     && parsedRate != spItem.rate
+                                    && string.IsNullOrEmpty(x.SpecialRateStatus)
+                                    && (
+                                        response?.StateCode != null && !string.IsNullOrEmpty(response.StateCode) ? (
+                                            Shared.StringHelper.CompareString(x.StandardizedState, response.StateCode, Shared.StringHelper.ComparisonType.Equals)
+                                        ) : true
+                                    )
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
@@ -596,6 +618,11 @@ namespace QuoteEngineAPI.Service
                     {
                         foreach (var record in a3Update.records.Where(x =>
                             Shared.StringHelper.CompareString(x.PimProductPricingID, response.PimProductPricingID, Shared.StringHelper.ComparisonType.Equals)
+                            && (
+                                response?.StateCode != null && !string.IsNullOrEmpty(response.StateCode) ? (
+                                    Shared.StringHelper.CompareString(x.StandardizedState, response.StateCode, Shared.StringHelper.ComparisonType.Equals)
+                                ) : true
+                            )
                         ))
                         {
                             Surcharge foundSurcharge = null;
@@ -741,6 +768,12 @@ namespace QuoteEngineAPI.Service
                                     && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
                                     && decimal.TryParse(x.Rate, out parsedRate)
                                     && parsedRate != spItem.rate
+                                    && string.IsNullOrEmpty(x.SpecialRateStatus)
+                                    && (
+                                        response?.StateCode != null && !string.IsNullOrEmpty(response.StateCode) ? (
+                                            Shared.StringHelper.CompareString(x.StandardizedState, response.StateCode, Shared.StringHelper.ComparisonType.Equals)
+                                        ) : true
+                                    )
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
@@ -796,6 +829,12 @@ namespace QuoteEngineAPI.Service
                                     && Shared.StringHelper.CompareString(x.MCU_Utilities_ID, spItem.utilities_id, Shared.StringHelper.ComparisonType.Equals)
                                     && decimal.TryParse(x.Rate, out parsedRate)
                                     && parsedRate != spItem.rate
+                                    && string.IsNullOrEmpty(x.SpecialRateStatus)
+                                    && (
+                                        response?.StateCode != null && !string.IsNullOrEmpty(response.StateCode) ? (
+                                            Shared.StringHelper.CompareString(x.StandardizedState, response.StateCode, Shared.StringHelper.ComparisonType.Equals)
+                                        ) : true
+                                    )
                                 ))
                                 {
                                     record.SpecialRate = spItem.rate.ToString();
@@ -853,6 +892,11 @@ namespace QuoteEngineAPI.Service
                     {
                         foreach (var record in a3Update.records.Where(x =>
                             Shared.StringHelper.CompareString(x.MCU_Utilities_ID, response.UtilityID, Shared.StringHelper.ComparisonType.Equals)
+                            && (
+                                response?.StateCode != null && !string.IsNullOrEmpty(response.StateCode) ? (
+                                    Shared.StringHelper.CompareString(x.StandardizedState, response.StateCode, Shared.StringHelper.ComparisonType.Equals)
+                                ) : true
+                            )
                         ))
                         {
                             Surcharge foundSurcharge = null;

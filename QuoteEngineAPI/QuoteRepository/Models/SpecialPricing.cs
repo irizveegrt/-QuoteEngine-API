@@ -54,6 +54,9 @@ namespace DomainQE.Models.SpecialPricing
 
         public string? message { get; set; }
 
+        [Newtonsoft.Json.JsonIgnore]
+        public string StateCode { get; set; }
+
         #nullable enable
         public List<Surcharge>? surcharges { get; set; }
         #nullable disable
