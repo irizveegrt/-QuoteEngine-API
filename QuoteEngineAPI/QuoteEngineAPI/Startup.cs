@@ -56,10 +56,10 @@ namespace QuoteEngineAPI
                 // Elastic APM
                 options.ElastAPMConfig = new ServerConfiguration.ElasticAPM
                 {
-                    ServiceName = Configuration.GetSection("Server:ElasticAPM")["ServiceName"],
-                    SecretToken = Configuration.GetSection("Server:ElasticAPM")["SecretToken"],
-                    ServerUrl = Configuration.GetSection("Server:ElasticAPM")["ServerUrl"],
-                    Environment = Configuration.GetSection("Server:ElasticAPM")["Environment"],
+                    ServiceName = Configuration.GetSection("ElasticAPM")["ServiceName"],
+                    SecretToken = Configuration.GetSection("ElasticAPM")["SecretToken"],
+                    ServerUrl = Configuration.GetSection("ElasticAPM")["ServerUrl"],
+                    Environment = Configuration.GetSection("ElasticAPM")["Environment"],
                 };
 
                 options.CPSAPIConfig = new ServerConfiguration.CPSConfig

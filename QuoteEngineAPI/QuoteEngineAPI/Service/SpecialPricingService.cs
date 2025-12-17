@@ -33,6 +33,8 @@ namespace QuoteEngineAPI.Service
         /// </summary>
         private readonly ILogger<SpecialPricingService> _logger;
 
+        private string _configString;
+
         /// <summary>
         /// An instance of the ServerConfiguration class used to get the server configuration settings.
         /// </summary>
@@ -52,6 +54,23 @@ namespace QuoteEngineAPI.Service
         {
             _quoteRepository = quoteRepository;
             _config = config.CurrentValue;
+
+            if (Shared.StringHelper.CompareString(_config.ElastAPMConfig?.Environment, "PROD", Shared.StringHelper.ComparisonType.Equals))
+            {
+                _configString = "f7YFKkjwN05WCkCu";
+            }
+            else if (
+                Shared.StringHelper.CompareString(_config.ElastAPMConfig?.Environment, "UAT", Shared.StringHelper.ComparisonType.Equals)
+                || Shared.StringHelper.CompareString(_config.ElastAPMConfig?.Environment, "SIT", Shared.StringHelper.ComparisonType.Equals)
+            )
+            {
+                _configString = "Vo8<B1gLQKz0";
+            }
+            else if (Shared.StringHelper.CompareString(_config.ElastAPMConfig?.Environment, "DEV", Shared.StringHelper.ComparisonType.Equals))
+            {
+                _configString = "ezsGc1LX4aEw7iPG";
+            }
+
             _logger = logger;
         }
 
@@ -303,7 +322,7 @@ namespace QuoteEngineAPI.Service
                     var client = new RestClient(restOptions);
                     var cpsRestRequest = new RestRequest(_config.CPSAPIConfig.CircuitSpeedRoute, Method.Post)
                         .AddHeader("Content-Type", "application/json")
-                        .AddHeader("Authorization", "Bearer Vo8<B1gLQKz0")
+                        .AddHeader("Authorization", $"Bearer {_configString}")
                         .AddJsonBody(_cpsRequestJsonDoc);
 
                     var httpCpsResponseObj = await client.PostAsync(cpsRestRequest);
@@ -391,7 +410,7 @@ namespace QuoteEngineAPI.Service
                     var client = new RestClient(restOptions);
                     var cpsRestRequest = new RestRequest(_config.CPSAPIConfig.UtilitiesRoute, Method.Post)
                         .AddHeader("Content-Type", "application/json")
-                        .AddHeader("Authorization", "Bearer Vo8<B1gLQKz0")
+                        .AddHeader("Authorization", $"Bearer {_configString}")
                         .AddJsonBody(_cpsRequestJsonDoc);
 
                     var httpCpsResponseObj = await client.PostAsync(cpsRestRequest);
