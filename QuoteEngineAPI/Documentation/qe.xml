@@ -1117,6 +1117,15 @@
             <param name="childSpan">Elastic APM Child Span for Performance tracking</param>
             <returns>List of CPS Circuit Responses</returns>
         </member>
+        <member name="M:QuoteEngineAPI.Service.SpecialPricingService.QueryCpsForVoC(System.Collections.Generic.List{DomainQE.Models.SpecialPricing.CPSVocRequest},System.Int32,Elastic.Apm.Api.ISpan)">
+            <summary>
+            Responsible for Query the CPS VoC Endpoint
+            </summary>
+            <param name="vocRequests">List of Requests to the Endpoint</param>
+            <param name="quoteRequestID">The QE ID</param>
+            <param name="childSpan">Elastic APM Child Span for Performance tracking</param>
+            <returns>List of CPS Circuit Responses</returns>
+        </member>
         <member name="M:QuoteEngineAPI.Service.SpecialPricingService.QueryCpsByUtilityID(System.Collections.Generic.List{DomainQE.Models.SpecialPricing.CPSUtilitiesRequest},System.Int32,Elastic.Apm.Api.ISpan)">
             <summary>
             Responsible for Query the CPS Utility ID Endpoint
