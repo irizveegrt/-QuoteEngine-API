@@ -1013,8 +1013,19 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             StringHelper.CompareString(product.AccessType, "Cellular", StringHelper.ComparisonType.Equals)
                             &&
                             (
-                                StringHelper.CompareString(product.SimCarrierName, "ATT", StringHelper.ComparisonType.Equals)
-                                || StringHelper.CompareString(product.SecondarySIMCarrierName, "ATT", StringHelper.ComparisonType.Equals)
+                                (
+                                    StringHelper.CompareString(product.SimCarrierName, "ATT", StringHelper.ComparisonType.Equals)
+                                    && !string.IsNullOrEmpty(product?.MobilityPrimaryPlanType)
+                                    && !string.IsNullOrEmpty(product?.MobilityPrimaryCompatibleServiceProviderName)
+                                    && !string.IsNullOrEmpty(product?.MobilityPrimaryDataPlan)
+                                )
+                                ||
+                                (
+                                    StringHelper.CompareString(product.SecondarySIMCarrierName, "ATT", StringHelper.ComparisonType.Equals)
+                                    && !string.IsNullOrEmpty(product?.MobilitySecondaryPlanType)
+                                    && !string.IsNullOrEmpty(product?.MobilitySecondaryCompatibleServiceProviderName)
+                                    && !string.IsNullOrEmpty(product?.MobilitySecondaryDataPlan)
+                                )
                             )
                         )
                     {
@@ -1604,6 +1615,10 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             );
                         }
                         #endregion
+                    }
+                    else
+                    {
+                        pimResponseData.Clear();
                     }
 
                     #region Optional Services and Accessories : Updated externalQuoteLocationProductID

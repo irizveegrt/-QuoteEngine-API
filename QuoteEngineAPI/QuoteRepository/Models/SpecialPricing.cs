@@ -53,10 +53,20 @@ namespace DomainQE.Models.SpecialPricing
         public string status { get; set; }
 
         public string? message { get; set; }
+
+        [Newtonsoft.Json.JsonIgnore]
+        public string StateCode { get; set; }
+
+        #nullable enable
+        public List<Surcharge>? surcharges { get; set; }
+        #nullable disable
     }
 
     public class CPSUtilitiesResponse : CPSResponse 
     {
+        [Newtonsoft.Json.JsonIgnore]
+        public string UtilityID { get; set; }
+
         public UtilitySpecialItemPrice data { get; set; }
     }
 
@@ -78,7 +88,7 @@ namespace DomainQE.Models.SpecialPricing
 
         public int parent {  get; set; }
 
-        public string effective_start_date { get; set; }
+        public DateTime effective_start_date { get; set; }
 
         public decimal fixed_discount_amount { get; set; }
 
@@ -87,6 +97,8 @@ namespace DomainQE.Models.SpecialPricing
         public string carrier {  get; set; }
 
         public string term_status_desc { get; set; }
+
+        public bool has_multiple_prices { get; set; }
     }
 
     public class SpecialItemPrice
@@ -110,10 +122,6 @@ namespace DomainQE.Models.SpecialPricing
         public string effective_start_date { get; set; }
 
         public bool has_multiple_prices { get; set; }
-
-        #nullable enable
-        public List<Surcharge>? surcharges { get; set; }
-        #nullable disable
     }
 
     public class UtilitySpecialItemPrice : SpecialItemPrice 
@@ -146,7 +154,7 @@ namespace DomainQE.Models.SpecialPricing
 
         public int UtilitiesID { get; set; }
 
-        public int SPItemID { get; set; }
+        public int? SPItemID { get; set; }
 
         public string SalesforceCompanyID { get; set; }
 
@@ -158,9 +166,9 @@ namespace DomainQE.Models.SpecialPricing
 
         public int SPTermID { get; set; }        
 
-        public int SPTermWeight { get; set; }
+        public int? SPTermWeight { get; set; }
 
-        public decimal SPRate { get; set; }
+        public decimal? SPRate { get; set; }
 
         public string SPEffectiveStartDate { get; set; }
 
