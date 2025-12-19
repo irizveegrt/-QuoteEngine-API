@@ -216,7 +216,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             context.Message,
                             productId,
                             product_voc,
-                            companyId: context.Message.CompanyID
+                            companyId: context.Message?.CompanyID
                         );
                         if (_pimResponse != null)
                         {
