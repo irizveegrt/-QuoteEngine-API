@@ -13298,6 +13298,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         case "STANDARD KIT":
                             return "STARLINK-STANDARD-BUNDLE";
 
+                        case "HIGH PERFORMANCE KIT":
                         case "PERFORMANCE GEN 2 KIT":
                             return "STARLINK-HPERF-BUNDLE";
 
