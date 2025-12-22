@@ -75,7 +75,7 @@ namespace StandardAddressAPI
                 else
                 {
                     myLogger.LogInformation("Attempting to get ENV MD");
-                    options.MelissaDataCustomerID = Environment.GetEnvironmentVariable(EnvironmentVariables.MELISSA_DATA_CUSTOMER_ID);
+                    options.MelissaDataCustomerID = Environment.GetEnvironmentVariable($"{EnvironmentVariables.MELISSA_DATA_CUSTOMER_ID}_{options.ElasticAPMConfig.Environment}");
                 }
 
                 if (!string.IsNullOrEmpty(options?.MelissaDataCustomerID))
