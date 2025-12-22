@@ -13293,16 +13293,20 @@ namespace ServiceAvailabilityAPI.Services.PIM
 
                 static string GetKitDetails(string productDesc)
                 {
-                    switch (productDesc.ToUpper())
+                    switch (productDesc.ToUpper().Trim())
                     {
-                        case "ENTERPRISE KIT":
-                            return "STARLINK-ENT-BUNDLE";
+                        case "STANDARD KIT":
+                            return "STARLINK-STANDARD-BUNDLE";
 
                         case "HIGH PERFORMANCE KIT":
+                        case "PERFORMANCE GEN 2 KIT":
                             return "STARLINK-HPERF-BUNDLE";
 
+                        case "PERFORMANCE GEN 3 KIT":
+                            return "STARLINK-G3HPERF-BUNDLE";
+
                         case "MINI KIT":
-                            return "STARLINK-MINI-KIT";
+                            return "STARLINK-MINI-KIT";                       
 
                         default:
                             return "";
@@ -13458,8 +13462,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             ProductFamily = "ACCESS",
                             ProductType = "EQUIPMENT",
                             ProductGroup = "PURCHASED",
-                            AccessType = "N/A",
-                            ProductDetail1 = "DEVICE",
+                            AccessType = "N/A",                            
                             ProductCode = GetKitDetails(product.ProductDesc),
                         }
                     );

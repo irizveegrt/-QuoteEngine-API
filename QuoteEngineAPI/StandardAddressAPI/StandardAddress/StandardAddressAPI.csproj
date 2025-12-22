@@ -5,6 +5,7 @@
     <DockerDefaultTargetOS>Windows</DockerDefaultTargetOS>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <DocumentationFile>..\..\Documentation\address.xml</DocumentationFile>
+    <UserSecretsId>b12da69f-3505-4be6-b000-ca7f7b5935c8</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
