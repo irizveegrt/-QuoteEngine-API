@@ -133,6 +133,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             try
             {
+                SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
+                SAresponse.CompanyID = context.Message.CompanyID;
+                SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
+
                 StringBuilder sb = new StringBuilder();
                 foreach (int item in context.Message.QuoteRequestLocationProductIds)
                 {
@@ -152,11 +156,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     "BroadbandServiceConsumer.Consume ENTER {0}",
                     JsonConvert.SerializeObject(context)
                 );
-
-                SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
-                SAresponse.CompanyID = context.Message.CompanyID;
-                SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
-
+                
                 await _networkIntelligenceService.ProcessBroadBand(context.Message);
             }
             catch (NullReferenceException ex)
@@ -212,6 +212,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             try
             {
+                SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
+                SAresponse.CompanyID = context.Message.CompanyID;
+                SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
+
                 StringBuilder sb = new StringBuilder();
                 foreach (int item in context.Message.QuoteRequestLocationProductIds)
                 {
@@ -234,10 +238,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     "BroadbandServiceConsumer.Consume ENTER {0}",
                     JsonConvert.SerializeObject(context)
                 );
-
-                SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
-                SAresponse.CompanyID = context.Message.CompanyID;
-                SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
                 await _networkIntelligenceService.ProcessBroadBand(context.Message);
             }
@@ -300,6 +300,10 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
 
             try
             {
+                SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
+                SAresponse.CompanyID = context.Message.CompanyID;
+                SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
+
                 StringBuilder sb = new StringBuilder();
                 foreach (int item in context.Message.QuoteRequestLocationProductIds)
                 {
@@ -322,10 +326,6 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                     "BroadbandServiceConsumer.Consume ENTER {0}",
                     JsonConvert.SerializeObject(context)
                 );
-
-                SAresponse.QuoteRequestId = context.Message.QuoteRequestId;
-                SAresponse.CompanyID = context.Message.CompanyID;
-                SAresponse.QuoteRequestLocationID = context.Message.QuoteRequestLocationId;
 
                 await _networkIntelligenceService.ProcessBroadBand(context.Message);
             }

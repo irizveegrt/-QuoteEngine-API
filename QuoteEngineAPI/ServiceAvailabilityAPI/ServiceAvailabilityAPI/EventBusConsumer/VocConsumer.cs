@@ -223,7 +223,7 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             await _networkIntelligenceService.FindCheapestProduct(productId);
                             if (Shared.IsA3OrDev(context.Message.CompanyID))
                             {
-                                await _cmsService.QueryCmsApiForVOC(productId);
+                                var cmsWrapper = await _cmsService.QueryCmsApiForVOC(productId);
                             }
                         }
                     }
