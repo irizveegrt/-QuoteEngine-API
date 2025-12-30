@@ -12930,6 +12930,28 @@ namespace ServiceAvailabilityAPI.Services.PIM
                 else
                 {
                     // SIM Card
+                    string productCode = string.Empty;
+
+                    if (
+                        StringHelper.CompareString(product.SimCarrierName, "ATT", StringHelper.ComparisonType.Equals)
+                        || StringHelper.CompareString(product.SimCarrierName, "AT&T", StringHelper.ComparisonType.Equals)
+                    )
+                    {
+                        productCode = "6491C-POD19";
+                    }
+                    else if (StringHelper.CompareString(product.SimCarrierName, "TMOBILE", StringHelper.ComparisonType.Equals))
+                    {
+                        productCode = "ZZZ260RM2MV7";
+                    }
+                    else if (StringHelper.CompareString(product.SimCarrierName, "VERIZON WIRELESS", StringHelper.ComparisonType.Equals))
+                    {
+                        productCode = "DFILLSIM-TRI-A";
+                    }
+                    else if (StringHelper.CompareString(product.SimCarrierName, "Granite Multi Carrier SIM", StringHelper.ComparisonType.Equals))
+                    {
+                        productCode = "GRT-SIM";
+                    }
+
                     _pimSearchList.Add(
                         new PimSearch()
                         {
@@ -12945,7 +12967,8 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             ProductDetail1 = "ACCESSORY",
                             ProductDetail2 = "GENERAL",
                             Country = "US",
-                            VendorName = product.MobilityPrimaryDataPlanVendor
+                            VendorName = product.MobilityPrimaryDataPlanVendor,
+                            ProductCode = productCode
                         }
                     );
 
