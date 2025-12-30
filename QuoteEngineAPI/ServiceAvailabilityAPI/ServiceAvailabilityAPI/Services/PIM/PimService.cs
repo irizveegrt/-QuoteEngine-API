@@ -12851,7 +12851,6 @@ namespace ServiceAvailabilityAPI.Services.PIM
         )
         {
             PimResponse _pimResponse = null;
-            var _dataPlan = "";
             ISpan span = APM.getSpan("Edgeboot-PIM", "PIM");
             
             try
@@ -12864,7 +12863,39 @@ namespace ServiceAvailabilityAPI.Services.PIM
 
                 List<PimSearch> _pimSearchList = new();
                 int countPimCall = 0;
+                int term = 0;
+                if (
+                    !StringHelper.CompareString(product.Term, "yr", StringHelper.ComparisonType.Contains)
+                    && !StringHelper.CompareString(product.Term, "mo", StringHelper.ComparisonType.Contains)
+                    && int.TryParse(product.Term, out term)
+                )
+                {
+                    if (term > 0 && term <= 5)
+                    {
+                        product.Term = $"{term} YR";
+                    }
+                    else if (term >= 12)
+                    {
+                        int convTermYear = term / 12;
 
+                        if (convTermYear > 0 && convTermYear <= 5)
+                        {
+                            product.Term = $"{convTermYear} YR";
+                        }
+                    }
+                }
+                else if (
+                    StringHelper.CompareString(product.Term, "mo", StringHelper.ComparisonType.Contains)
+                    && int.TryParse(product.Term, out term)
+                )
+                {
+                    int convTermYear = term / 12;
+
+                    if (convTermYear > 0 && convTermYear <= 5)
+                    {
+                        product.Term = $"{convTermYear} YR";
+                    }
+                }
                 #region PIM Requests
 
                 var isProductEdgebootPRO =
@@ -12874,65 +12905,71 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         StringComparison.InvariantCultureIgnoreCase
                     );
 
-                // Main Service (Default)
-                _pimSearchList.Add(
-                    new PimSearch()
-                    {
-                        CallerQueryId = string.Format(
-                            "{0}-{1}",
-                            product.QuoteRequestLocationProductId.ToString(),
-                            000
-                        ), //e.g xxxxx-000
-                        ProductFamily = "Access",
-                        ProductType = "Professional Service",
-                        ProductGroup = "MANAGED SERVICE",
-                        AccessType = "ACCESS REMEDIATION",
-                        ProductDesc = "Managed PDU",
-                        ProductDetail1 = "MANAGED SERVICES",
-                        ProductCodeDesc = isProductEdgebootPRO ? "edgebootPro" : "EDGEBOOT",
-                        ContractTerm = "3 YR",
-                    }
-                );
-
-                // Mobility Plan
-                if (isProductEdgebootPRO)
+                if (!isProductEdgebootPRO)
                 {
-                    // Default Mobility Plan - "500MB T-Mobile Data Plan"
-                    string _MobilityPlan = !string.IsNullOrEmpty(product.MobilityPlan)
-                        ? product.MobilityPlan
-                        : "500MB T-Mobile Data Plan";
+                    // Edgeboot default service
+                    _pimSearchList.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format(
+                                "{0}-{1}",
+                                product.QuoteRequestLocationProductId.ToString(),
+                                ++countPimCall
+                            ), //e.g xxxxx-000
+                            ProductFamily = "Access",
+                            ProductType = "Professional Service",
+                            ProductGroup = "MANAGED SERVICE",
+                            AccessType = "ACCESS REMEDIATION",
+                            ProductDesc = "Managed PDU",
+                            ProductDetail1 = "MANAGED SERVICES",
+                            ProductCodeDesc = "EDGEBOOT",
+                            ContractTerm = "3 YR",
+                        }
+                    );
+                } 
+                else
+                {
+                    // SIM Card
+                    _pimSearchList.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format(
+                                "{0}-{1}",
+                                product.QuoteRequestLocationProductId.ToString(),
+                                ++countPimCall
+                            ), //e.g xxxxx-000
+                            ProductFamily = "Wireless Mobility",
+                            ProductType = "Equipment",
+                            ProductGroup = "PURCHASED",
+                            ProductDesc = "SIM CARD",
+                            ProductDetail1 = "ACCESSORY",
+                            ProductDetail2 = "GENERAL",
+                            Country = "US",
+                            VendorName = product.MobilityPrimaryDataPlanVendor
+                        }
+                    );
 
-                    int indexGB1 = _MobilityPlan
-                        .Split(' ')
-                        .ToList()
-                        .FindIndex(s =>
-                            s.Contains("GB", StringComparison.OrdinalIgnoreCase)
-                            || s.Contains("MB", StringComparison.OrdinalIgnoreCase)
-                        );
-
-                    if (indexGB1 > -1)
-                    {
-                        Tuple<decimal, string> speedAndUnit = HelperClass.GetSpeedAndUnit(
-                            _MobilityPlan.Split(' ')[indexGB1].ToString()
-                        ); // 3GB :converts to 3 GB
-                        _dataPlan = string.Format(
-                            speedAndUnit.Item1.ToString() + " " + speedAndUnit.Item2
-                        );
-                    }
-
-                    var edgeBootRequest = _pimSearchList
-                        .Where(s =>
-                            s.ProductCodeDesc.Equals(
-                                "edgebootPro",
-                                StringComparison.InvariantCultureIgnoreCase
-                            )
-                        )
-                        .FirstOrDefault();
-
-                    if (edgeBootRequest != null)
-                    {
-                        edgeBootRequest.DataPlan = _dataPlan;
-                    }
+                    // Data Plan - Data & M2M/IoT only
+                    _pimSearchList.Add(
+                        new PimSearch()
+                        {
+                            CallerQueryId = string.Format(
+                                "{0}-{1}",
+                                product.QuoteRequestLocationProductId.ToString(),
+                                ++countPimCall
+                            ),
+                            ProductFamily = "Wireless Mobility",
+                            ProductType = "Service",
+                            AccessType = "M2M/IoT",
+                            ProductDesc = "Data",
+                            ProductDetail1 = product.MobilityPrimaryPlanType,
+                            ProductDetail2 = "Monthly Service",
+                            DataPlan = product.MobilityPrimaryDataPlan,
+                            ProductCodeDesc = product.MobilityPrimaryDataPlanProductCodeDesc,
+                            ProductAlias = product.MobilityPrimaryDataPlanAlias,
+                            ContractTerm = product.Term
+                        }
+                    );
                 }
 
                 // Port Service (condidition Qty)
@@ -13078,6 +13115,36 @@ namespace ServiceAvailabilityAPI.Services.PIM
                 if (_pimResponse.status == "success")
                 {
                     List<PimProduct> pimResponseData = _pimResponse.data.ToList();
+
+                    if (isProductEdgebootPRO)
+                    {
+                        // SIM Card mapping
+                        var availableSimCards = pimResponseData.Where(s =>
+                            StringHelper.CompareString(s.productFamily, "Wireless Mobility", StringHelper.ComparisonType.Equals)
+                            && StringHelper.CompareString(s.productDesc, "SIM Card", StringHelper.ComparisonType.Equals)
+                        ).ToList();
+
+                        if (availableSimCards != null && availableSimCards.Count > 1)
+                        {
+                            availableSimCards.RemoveAll(p => p.hasErrors);
+
+                            if (availableSimCards.Count > 1)
+                            {
+                                availableSimCards = availableSimCards.OrderBy(s => s.price).ToList();
+
+                                var firstSimCard = availableSimCards.FirstOrDefault();
+
+                                if (firstSimCard != null)
+                                {
+                                    pimResponseData.RemoveAll(item =>
+                                        StringHelper.CompareString(item.productFamily, "Wireless Mobility", StringHelper.ComparisonType.Equals)
+                                        && StringHelper.CompareString(item.productDesc, "SIM Card", StringHelper.ComparisonType.Equals)
+                                        && !StringHelper.CompareString(item.pricingId, firstSimCard.pricingId, StringHelper.ComparisonType.Equals)
+                                    );
+                                }
+                            }
+                        }
+                    }                    
 
                     pimResponseData.Where(x => StringHelper.CompareString(x.productFamily, "Wireless Mobility", StringHelper.ComparisonType.Contains) && StringHelper.CompareString(x.productType, "Feature", StringHelper.ComparisonType.Contains)).ForEach(v => {
                         var splitCallerQueryId = v.callerQueryId.Split("-", StringSplitOptions.TrimEntries);
