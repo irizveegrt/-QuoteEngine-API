@@ -69,13 +69,11 @@ namespace StandardAddressAPI
 
                 if (Shared.StringHelper.CompareString(options.ElasticAPMConfig?.Environment, "DEV", Shared.StringHelper.ComparisonType.Equals))
                 {
-                    myLogger.LogInformation("Attempting to get Dev MD");
                     options.MelissaDataCustomerID = Configuration[EnvironmentVariables.MELISSA_DATA_CUSTOMER_ID];
                 }
                 else
                 {
-                    myLogger.LogInformation("Attempting to get ENV MD");
-                    options.MelissaDataCustomerID = Environment.GetEnvironmentVariable($"{EnvironmentVariables.MELISSA_DATA_CUSTOMER_ID}_{options.ElasticAPMConfig.Environment}");
+                    options.MelissaDataCustomerID = Environment.GetEnvironmentVariable(EnvironmentVariables.MELISSA_DATA_CUSTOMER_ID);
                 }
 
                 if (!string.IsNullOrEmpty(options?.MelissaDataCustomerID))
