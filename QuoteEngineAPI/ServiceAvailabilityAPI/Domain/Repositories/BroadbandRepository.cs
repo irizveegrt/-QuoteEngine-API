@@ -2025,6 +2025,10 @@ namespace ServiceAvailabilityAPI.Repositories
                         BuildingSilverResponse = "NearNet";
                     }
                 }
+                else if (StringHelper.CompareString(providerMap?.GraniteProvider, "Granite Rural Broadband", StringHelper.ComparisonType.Equals))
+                {
+                    BuildingSilverResponse = "NearNet";
+                }
 
                 return BuildingSilverResponse switch
                 {
