@@ -1533,11 +1533,11 @@ namespace NetworkIntelligence.Services
                 )
                 {
                     var _pimResponse = await _pimService.QueryForBB(
-                        connectedToFiberBroadbandEvent.QuoteBusinessUnit,
-                        connectedToFiberBroadbandEvent.QuoteCurrencyType,
+                        connectedToFiberBroadbandEvent?.QuoteBusinessUnit,
+                        connectedToFiberBroadbandEvent?.QuoteCurrencyType,
                         productId,
-                        marketType,
-                        companyId: connectedToFiberBroadbandEvent.CompanyID
+                        marketType ?? null,
+                        companyId: connectedToFiberBroadbandEvent?.CompanyID
                     );
 
                     if (_pimResponse != null)
