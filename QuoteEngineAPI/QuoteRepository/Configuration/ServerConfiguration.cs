@@ -246,6 +246,8 @@ namespace DomainQE.Configuration
 
             public string UtilitiesRoute { get; set; }
 
+            public string VoCRoute { get; set; }
+
             public string CircuitSpeedRoute { get; set; }
 
             public bool SaveRequestResponse { get; set; }

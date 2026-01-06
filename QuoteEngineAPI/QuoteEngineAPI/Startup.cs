@@ -66,6 +66,7 @@ namespace QuoteEngineAPI
                 {
                     BaseUrl = Configuration.GetSection("Server:CentralPricingService")["baseUrl"],
                     UtilitiesRoute = Configuration.GetSection("Server:CentralPricingService")["utilitiesRoute"],
+                    VoCRoute = Configuration.GetSection("Server:CentralPricingService")["vocRoute"],
                     CircuitSpeedRoute = Configuration.GetSection("Server:CentralPricingService")["circuitSpeedRoute"],
                     SaveRequestResponse = Convert.ToBoolean(Configuration.GetSection("Server:CentralPricingService")["saveRequestResponse"]),
                 };
