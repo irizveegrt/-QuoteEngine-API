@@ -182,7 +182,7 @@ namespace ServiceAvailabilityAPI.Services
                 }
 
                 // Step 2: Sort by MRC (Price), cheapest first
-                speedQualifiedProducts = speedQualifiedProducts.OrderBy(p => p.Price).ToList();
+                speedQualifiedProducts = speedQualifiedProducts.OrderBy(p => p.Price).ThenBy(p => p.VendorName).ThenBy(p => p.DownloadSpeedInKbps).ThenBy(p => p.UploadSpeedInKbps).ToList();
                 if (!speedQualifiedProducts.Any())
                     return Task.FromResult<PreferredProductDtos>(null);
 
@@ -260,7 +260,7 @@ namespace ServiceAvailabilityAPI.Services
                                 return Task.FromResult(preferred.FirstOrDefault());
 
                             if (preferred.Count > 1)
-                                return Task.FromResult(preferred.OrderBy(p => p.VendorName).FirstOrDefault());
+                                return Task.FromResult(preferred.OrderBy(p => p.VendorName).ThenBy(p => p.DownloadSpeedInKbps).ThenBy(p => p.UploadSpeedInKbps).FirstOrDefault());
                         }
                     }
                 }
@@ -444,7 +444,7 @@ namespace ServiceAvailabilityAPI.Services
                             return Task.FromResult(preferred.First());
 
                         if (preferred.Count > 1)
-                            return Task.FromResult(preferred.OrderBy(p => p.VendorName).First());
+                            return Task.FromResult(preferred.OrderBy(p => p.VendorName).ThenBy(p => p.DownloadSpeedInKbps).ThenBy(p => p.UploadSpeedInKbps).First());
                     }
                 }
                 
@@ -585,7 +585,7 @@ namespace ServiceAvailabilityAPI.Services
                                 if (status.Contains("NEARNET")) return 2;
                                 return 1; // OFFNET or others
                             };
-
+                             
                             // STEP 3: Rank Products by Location Service Status
                             var onNetList = qualifiedAccessTypeCircuits.Where(p => netRank(p) == 3).ToList();
                             var nearNetList = qualifiedAccessTypeCircuits.Where(p => netRank(p) == 2).ToList();
@@ -625,7 +625,7 @@ namespace ServiceAvailabilityAPI.Services
                             // STEP 4: Select Cheapest then Alhpabeticallly sorted as per Vendor Name from selected Building Status  
 
                             if (productsListForRanking.Count > 1)
-                                return Task.FromResult(productsListForRanking.OrderBy(p => p.Price).OrderBy(p => p.VendorName).First());
+                                return Task.FromResult(productsListForRanking.OrderBy(p => p.Price).ThenBy(p => p.VendorName).ThenBy(p => p.DownloadSpeedInKbps).ThenBy(p => p.UploadSpeedInKbps).First());
                         }
 
                     }
@@ -728,7 +728,7 @@ namespace ServiceAvailabilityAPI.Services
 
                             var matchingSpeed = GraniteList
                                                 .Where(p => p.DownloadSpeedInKbps >= requestedDownspeed)
-                                                .OrderBy(p => p.DownloadSpeedInKbps).OrderBy(p => p.Price)
+                                                .OrderBy(p => p.DownloadSpeedInKbps).ThenBy(p => p.Price)
                                                 .FirstOrDefault();
 
                             var fallbackItem = GraniteList

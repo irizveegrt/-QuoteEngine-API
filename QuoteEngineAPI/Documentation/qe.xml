@@ -919,6 +919,11 @@
             A logger instance used to log events or issues at different levels of the application.
             </summary>
         </member>
+        <member name="F:QuoteEngineAPI.Service.QuoteAutoResponseService._specialPricingService">
+            <summary>
+            The Special Pricing service for Auto SP
+            </summary>
+        </member>
         <member name="F:QuoteEngineAPI.Service.QuoteAutoResponseService._quoteRepository">
             <summary>
             An instance of the QuoteRepository class used to interact with the quote database.
@@ -979,7 +984,7 @@
             An instance of IMemoryCache used for caching data.
             </summary>
         </member>
-        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.#ctor(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Service.QuoteAutoResponseService},Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},DomainQE.Repositories.QuoteRepository,Microsoft.Extensions.Caching.Memory.IMemoryCache)">
+        <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.#ctor(Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Service.QuoteAutoResponseService},Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},DomainQE.Repositories.QuoteRepository,Microsoft.Extensions.Caching.Memory.IMemoryCache,QuoteEngineAPI.Service.SpecialPricingService)">
             <summary>
             Initializes a new instance of the QuoteAutoResponseService class with the specified logger, configuration, and quote repository.
             </summary>
@@ -987,6 +992,7 @@
             <param name="config">The configuration to be used by the service.</param>
             <param name="quoteRepository">The quote repository to be used by the service.</param>
             <param name="memoryCache">The memory cache used for caching data.</param>
+            <param name="specialPricingService">SP Service for Auto SP</param>
         </member>
         <member name="M:QuoteEngineAPI.Service.QuoteAutoResponseService.CheckAndSendQuoteResponse(System.Int32,System.Boolean)">
             <summary>
@@ -1104,6 +1110,95 @@
             <remarks>
             This method first checks if the quote ID already exists in the list. If it does, it returns false. If it doesn't, it adds the quote ID to the list and returns true.
             </remarks>
+        </member>
+        <member name="T:QuoteEngineAPI.Service.SpecialPricingService">
+            <summary>
+            Service for Special Pricing that applys Auto SP. Interacts with the CPS API receive SP Information.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Service.SpecialPricingService._quoteRepository">
+            <summary>
+            An instance of the QuoteRepository class used to interact with the quote database.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Service.SpecialPricingService._logger">
+            <summary>
+            A logger instance used to log events or issues at different levels of the application.
+            </summary>
+        </member>
+        <member name="F:QuoteEngineAPI.Service.SpecialPricingService._config">
+            <summary>
+            An instance of the ServerConfiguration class used to get the server configuration settings.
+            </summary>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.SpecialPricingService.#ctor(DomainQE.Repositories.QuoteRepository,Microsoft.Extensions.Options.IOptionsMonitor{DomainQE.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{QuoteEngineAPI.Service.SpecialPricingService})">
+            <summary>
+            Constructor to setup repo, config and logger
+            </summary>
+            <param name="quoteRepository">Repo for saving Special Pricing details to the Database</param>
+            <param name="config">For the CPS API url etc</param>
+            <param name="logger">Basic logging</param>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.SpecialPricingService.ApplySpecialPricing(System.Int32,System.Collections.Generic.List{QE.Business.Entities.A3Output})">
+            <summary>
+            Main Special Pricing Function and only public call available. Orchestrator for applying Auto SP.
+            </summary>
+            <param name="quoteRequestID">The QE ID</param>
+            <param name="outputBatch">The A3 Output Batch and records</param>
+            <returns>The modified A3 Output batch with Auto SP applied were appropriate</returns>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.SpecialPricingService.QueryCpsByCircuitSpeed(System.Collections.Generic.List{DomainQE.Models.SpecialPricing.CPSCircuitRequest},System.Int32,Elastic.Apm.Api.ISpan)">
+            <summary>
+            Responsible for Query the CPS Circuit Speed Endpoint
+            </summary>
+            <param name="circuitRequests">List of Requests to the Endpoint</param>
+            <param name="quoteRequestID">The QE ID</param>
+            <param name="childSpan">Elastic APM Child Span for Performance tracking</param>
+            <returns>List of CPS Circuit Responses</returns>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.SpecialPricingService.QueryCpsForVoC(System.Collections.Generic.List{DomainQE.Models.SpecialPricing.CPSVocRequest},System.Int32,Elastic.Apm.Api.ISpan)">
+            <summary>
+            Responsible for Query the CPS VoC Endpoint
+            </summary>
+            <param name="vocRequests">List of Requests to the Endpoint</param>
+            <param name="quoteRequestID">The QE ID</param>
+            <param name="childSpan">Elastic APM Child Span for Performance tracking</param>
+            <returns>List of CPS Circuit Responses</returns>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.SpecialPricingService.QueryCpsByUtilityID(System.Collections.Generic.List{DomainQE.Models.SpecialPricing.CPSUtilitiesRequest},System.Int32,Elastic.Apm.Api.ISpan)">
+            <summary>
+            Responsible for Query the CPS Utility ID Endpoint
+            </summary>
+            <param name="utilitiesRequests">List of Requests to the Endpoint</param>
+            <param name="quoteRequestID">The QE ID</param>
+            <param name="childSpan">Elastic APM Child Span for Performance tracking</param>
+            <returns>List of CPS Utility ID Responses</returns>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.SpecialPricingService.ProcessCircuitResponse(System.Collections.Generic.List{QE.Business.Entities.A3Output}@,System.Collections.Generic.List{DomainQE.Models.SpecialPricing.CPSCircuitResponse},System.Int32)">
+            <summary>
+            Process the Circuit Speed response and applies to the Special Pricing were required
+            </summary>
+            <param name="outputBatch">The A3 Output Batch</param>
+            <param name="cpsCircuitResponse">The CPS Circuit endpoint response to process</param>
+            <param name="quoteRequestID">The QE ID</param>
+            <returns>The modified A3 Output batch with SP applied were appropriate</returns>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.SpecialPricingService.GetSpecialPricingSurcharge(System.Collections.Generic.List{DomainQE.Models.SpecialPricing.Surcharge},QE.Business.Entities.A3Record)">
+            <summary>
+            Gets the Special Surcharge Amount if Applicable and Available
+            </summary>
+            <param name="spItem">The Special Pricing Item, which has a list of Surcharges</param>
+            <param name="record">The A3 Record with all info, price, etc</param>
+            <returns>The decimal tuple of (surcharge percentage, surcharge value)</returns>
+        </member>
+        <member name="M:QuoteEngineAPI.Service.SpecialPricingService.ProcessUtilitiesResponse(System.Collections.Generic.List{QE.Business.Entities.A3Output}@,System.Collections.Generic.List{DomainQE.Models.SpecialPricing.CPSUtilitiesResponse},System.Int32)">
+            <summary>
+            Process the Utility ID response and applies to the Special Pricing were required
+            </summary>
+            <param name="outputBatch">The A3 Output Batch</param>
+            <param name="cpsUtilitiesResponse">The CPS Utility ID endpoint response to process</param>
+            <param name="quoteRequestID">The QE ID</param>
+            <returns>The modified A3 Output batch with SP applied were appropriate</returns>
         </member>
     </members>
 </doc>

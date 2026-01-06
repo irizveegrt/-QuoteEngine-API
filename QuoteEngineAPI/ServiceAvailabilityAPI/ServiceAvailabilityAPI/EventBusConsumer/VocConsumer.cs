@@ -216,14 +216,14 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                             context.Message,
                             productId,
                             product_voc,
-                            companyId: context.Message.CompanyID
+                            companyId: context.Message?.CompanyID
                         );
                         if (_pimResponse != null)
                         {
                             await _networkIntelligenceService.FindCheapestProduct(productId);
                             if (Shared.IsA3OrDev(context.Message.CompanyID))
                             {
-                                await _cmsService.QueryCmsApiForVOC(productId);
+                                var cmsWrapper = await _cmsService.QueryCmsApiForVOC(productId);
                             }
                         }
                     }

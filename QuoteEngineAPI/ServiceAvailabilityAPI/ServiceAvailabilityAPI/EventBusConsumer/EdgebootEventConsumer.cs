@@ -171,6 +171,16 @@ namespace ServiceAvailabilityAPI.EventBusConsumer
                         context.Message.QuoteRequestLocationProductId,
                         false
                     );
+
+                    if (Shared.StringHelper.CompareString(context.Message.Product.AccessType, "pro", Shared.StringHelper.ComparisonType.Contains))
+                    {
+                        var cmsMobility = await _cmsService.QueryCmsApiForMobility(
+                            context.Message.QuoteRequestLocationProductId,
+                            "Data",
+                            "New",
+                            "M2M/IoT"
+                        );
+                    }
                 }
             }
             catch (NullReferenceException ex)

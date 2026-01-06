@@ -28777,7 +28777,7 @@
             to the most relevant products based on external identifiers and criteria like vendor name and fixed attributes.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.MobilityTranslateVendor(System.String,System.String,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.TranslateVendor(System.String,System.String,System.Boolean)">
             <summary>
             Translates a SIM carrier name to a vendor-specific identifier based on the access type and whether the service is optional.
             </summary>
@@ -28789,6 +28789,14 @@
             Vendor identifiers are specific to certain SIM carrier names and may be different if the service is an optional feature.
             The method uses a series of conditional checks to determine the correct vendor identifier to return.
             </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.GetSimBySimCarrierName(QE.Business.Entities.PimProduct,System.String)">
+            <summary>
+            Determines if the given Sim Card is the passed in Carrier Name. Supports Comma Seperated Values for the SIM.CompatibleServiceProviderName field.
+            </summary>
+            <param name="sim">The Sim Card from PIM</param>
+            <param name="searchSimCarrierName">The Carrier Name to search the Sim Card for.</param>
+            <returns></returns>
         </member>
         <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.QueryPIMApiForMobility(System.String,System.Int32,DomainQE.Models.Product_DB,System.String,System.String)">
             <summary>
@@ -28820,24 +28828,6 @@
             8. Saves the response to the database and updates the quote detail status accordingly.
             9. Handles any exceptions that may occur during the process.
             </remarks>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PIM.Mobility.QueryPIMApiForMobility_GraniteUnmatched(System.Int32,DomainQE.Models.Product_DB)">
-            <summary>
-            Queries the PIM API for a mobility plan based on the specified location and product details. This method performs several operations like standardizing product descriptions,
-            determining product access types, building PIM search filters, invoking the PIM API, and processing the API response. It also handles updating quote detail statuses and logging.
-            </summary>
-            <param name="quoteRequestLocationProductId">The identifier of the quote request location product.</param>
-            <param name="product">The product details that include description, access type, term, optional services, etc.</param>
-            <returns>
-            A <see cref="T:QE.Business.Entities.PimResponse"/> object which contains the mobility plan data from the PIM API or <c>null</c> if an error occurs.
-            </returns>
-            <remarks>
-            This method is part of the middleware that interfaces with the PIM API to provide mobile plan quotes. It utilises helper methods to add router,
-            tablet, and device details to the search query. It also processes optional services for the quote. If an exception occurs, the status of the quote
-            is updated to an error state, and an error log is recorded.
-            </remarks>
-            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during operations. Logs and updates quote details accordingly.</exception>
-            <exception cref="T:System.Exception">Thrown when an unspecified exception occurs. Logs and updates quote details accordingly.</exception>
         </member>
         <member name="T:ServiceAvailabilityAPI.Services.PIM.PimService">
             <summary>

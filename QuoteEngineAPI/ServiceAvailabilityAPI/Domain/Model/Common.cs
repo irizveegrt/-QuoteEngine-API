@@ -374,7 +374,7 @@ namespace Domain.Model
         {
             if (span != null)
             {
-                span.End();
+                span?.End();
             }
         }
 

@@ -56,16 +56,17 @@ namespace QuoteEngineAPI
                 // Elastic APM
                 options.ElastAPMConfig = new ServerConfiguration.ElasticAPM
                 {
-                    ServiceName = Configuration.GetSection("Server:ElasticAPM")["ServiceName"],
-                    SecretToken = Configuration.GetSection("Server:ElasticAPM")["SecretToken"],
-                    ServerUrl = Configuration.GetSection("Server:ElasticAPM")["ServerUrl"],
-                    Environment = Configuration.GetSection("Server:ElasticAPM")["Environment"],
+                    ServiceName = Configuration.GetSection("ElasticAPM")["ServiceName"],
+                    SecretToken = Configuration.GetSection("ElasticAPM")["SecretToken"],
+                    ServerUrl = Configuration.GetSection("ElasticAPM")["ServerUrl"],
+                    Environment = Configuration.GetSection("ElasticAPM")["Environment"],
                 };
 
                 options.CPSAPIConfig = new ServerConfiguration.CPSConfig
                 {
                     BaseUrl = Configuration.GetSection("Server:CentralPricingService")["baseUrl"],
                     UtilitiesRoute = Configuration.GetSection("Server:CentralPricingService")["utilitiesRoute"],
+                    VoCRoute = Configuration.GetSection("Server:CentralPricingService")["vocRoute"],
                     CircuitSpeedRoute = Configuration.GetSection("Server:CentralPricingService")["circuitSpeedRoute"],
                     SaveRequestResponse = Convert.ToBoolean(Configuration.GetSection("Server:CentralPricingService")["saveRequestResponse"]),
                 };
@@ -174,6 +175,7 @@ namespace QuoteEngineAPI
             services.AddScoped<ServiceAvailabilityPOTSResponseEventConsumer>();
             services.AddScoped<QuoteRepository>();
             services.AddScoped<QuoteAutoResponseService>();
+            services.AddScoped<SpecialPricingService>();
             services.AddControllers();
             services.AddSwaggerGen(c =>
             {
