@@ -105,7 +105,7 @@ namespace DomainQE.Models.SpecialPricing
 
         public int parent {  get; set; }
 
-        public DateTime effective_start_date { get; set; }
+        public DateTime? effective_start_date { get; set; }
 
         public decimal fixed_discount_amount { get; set; }
 
