@@ -22,9 +22,9 @@ namespace ServiceAvailabilityAPI.Repositories
     public class DIARepository
     {
         /// <summary>
-        /// Private instance of DatabaseOptions used to configure the database connection.
+        /// Private instance of ServerConfiguration used to configure the database connection.
         /// </summary>
-        private DatabaseOptions _databaseOptions;
+        private ServerConfiguration _databaseOptions;
 
         /// <summary>
         /// Private instance of ILogger used for logging any events or errors that occur within the DIARepository class.
@@ -37,7 +37,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <param name="databaseOptions">An IOptions&lt;DatabaseOptions&gt; object that contains the configuration for the database connection.</param>
         /// <param name="loggerFactory">An ILoggerFactory object that will be used to create a logger for the DIARepository class.</param>
         public DIARepository(
-            IOptions<DatabaseOptions> databaseOptions,
+            IOptions<ServerConfiguration> databaseOptions,
             ILoggerFactory loggerFactory
         )
         {

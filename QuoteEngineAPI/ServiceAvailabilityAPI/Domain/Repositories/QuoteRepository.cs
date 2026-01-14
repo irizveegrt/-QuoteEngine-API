@@ -34,7 +34,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <summary>
         /// The options for the database connection, including connection strings and other related settings.
         /// </summary>
-        private DatabaseOptions _databaseOptions;
+        private ServerConfiguration _databaseOptions;
         #endregion
 
         /// <summary>
@@ -44,7 +44,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <param name="databaseOptions">The options for the database connection.</param>
         public QuoteRepository(
             ILogger<QuoteRepository> logger,
-            IOptions<DatabaseOptions> databaseOptions
+            IOptions<ServerConfiguration> databaseOptions
         )
         {
             _logger = logger;

@@ -4,12 +4,12 @@
         <name>Domain</name>
     </assembly>
     <members>
-        <member name="T:Domain.Configuration.DatabaseOptions">
+        <member name="T:Domain.Configuration.ServerConfiguration">
             <summary>
-            The DatabaseOptions class is used to set and get the database connection strings and application details for the Quoting Engine.
+            The ServerConfiguration class is used to set and get the server configuration details for the Quoting Engine.
             </summary>
         </member>
-        <member name="P:Domain.Configuration.DatabaseOptions.ApplicationName">
+        <member name="P:Domain.Configuration.ServerConfiguration.ApplicationName">
             <summary>
             Gets or sets the name of the application.
             </summary>
@@ -17,7 +17,7 @@
             A string representing the application name.
             </value>
         </member>
-        <member name="P:Domain.Configuration.DatabaseOptions.ApplicationCode">
+        <member name="P:Domain.Configuration.ServerConfiguration.ApplicationCode">
             <summary>
             Gets or sets the code of the application.
             </summary>
@@ -25,7 +25,7 @@
             A string representing the application code.
             </value>
         </member>
-        <member name="P:Domain.Configuration.DatabaseOptions.QuotingConnectionString">
+        <member name="P:Domain.Configuration.ServerConfiguration.QuotingConnectionString">
             <summary>
             Gets or sets the connection string for the Quoting Engine.
             </summary>
@@ -33,7 +33,7 @@
             A string representing the connection string for the Quoting Engine.
             </value>
         </member>
-        <member name="P:Domain.Configuration.DatabaseOptions.CornerstoneConnectionString">
+        <member name="P:Domain.Configuration.ServerConfiguration.CornerstoneConnectionString">
             <summary>
             Gets or sets the connection string for the Cornerstone database.
             </summary>
@@ -41,7 +41,7 @@
             A string representing the connection string for the Cornerstone database.
             </value>
         </member>
-        <member name="P:Domain.Configuration.DatabaseOptions.CornerstoneServerConnectionString">
+        <member name="P:Domain.Configuration.ServerConfiguration.CornerstoneServerConnectionString">
             <summary>
             Gets or sets the server connection string for the Cornerstone database.
             </summary>
@@ -49,14 +49,9 @@
             A string representing the server connection string for the Cornerstone database.
             </value>
         </member>
-        <member name="P:Domain.Configuration.DatabaseOptions.CanadaCornerstoneServerConnectionString">
+        <member name="P:Domain.Configuration.ServerConfiguration.CanadaCornerstoneServerConnectionString">
             <summary>
             Gets or sets the server connection string for the Cornerstone database for Canada
-            </summary>
-        </member>
-        <member name="T:Domain.Configuration.ServerConfiguration">
-            <summary>
-            The ServerConfiguration class is used to set and get the server configuration details for the Quoting Engine.
             </summary>
         </member>
         <member name="P:Domain.Configuration.ServerConfiguration.QEUrl">
@@ -65,46 +60,6 @@
             </summary>
             <value>
             A string representing the URL of the Quoting Engine.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.MasterStreamAPIUrl">
-            <summary>
-            Gets or sets the URL of the MasterStream API.
-            </summary>
-            <value>
-            A string representing the URL of the MasterStream API.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.token1">
-            <summary>
-            Gets or sets the first token for authentication.
-            </summary>
-            <value>
-            A string representing the first token for authentication.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.tokenSecret1">
-            <summary>
-            Gets or sets the secret of the first token for authentication.
-            </summary>
-            <value>
-            A string representing the secret of the first token for authentication.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.token2">
-            <summary>
-            Gets or sets the second token for authentication.
-            </summary>
-            <value>
-            A string representing the second token for authentication.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.tokenSecret2">
-            <summary>
-            Gets or sets the secret of the second token for authentication.
-            </summary>
-            <value>
-            A string representing the secret of the second token for authentication.
             </value>
         </member>
         <member name="P:Domain.Configuration.ServerConfiguration.ExchangeAPIConfig">
@@ -120,7 +75,7 @@
             The configuration for the Redis connection
             </summary>
         </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.ElastAPMConfig">
+        <member name="P:Domain.Configuration.ServerConfiguration.ElasticAPMConfig">
             <summary>
             Config class for Elastic APM
             </summary>
@@ -226,14 +181,6 @@
             </summary>
             <value>
             A string representing the primary key for the Network Intelligence API V6.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.NetworkIntelligenceApiV6.SecondaryKey">
-            <summary>
-            Gets or sets the secondary key for the Network Intelligence API V6.
-            </summary>
-            <value>
-            A string representing the secondary key for the Network Intelligence API V6.
             </value>
         </member>
         <member name="P:Domain.Configuration.ServerConfiguration.PIMAPIConfig">
@@ -462,14 +409,6 @@
             <summary>
             Telus Service Qualification API url
             </summary>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.AttAPIConfig">
-            <summary>
-            Gets or sets the configuration for the AT&amp;T API.
-            </summary>
-            <value>
-            An object of type AttAPI representing the configuration for the AT&amp;T API.
-            </value>
         </member>
         <member name="P:Domain.Configuration.ServerConfiguration.ATTV2APIConfig">
             <summary>
@@ -2727,7 +2666,7 @@
             An instance of IMemoryCache used for caching data.
             </summary>
         </member>
-        <member name="M:Domain.Repositories.BroadbandRepositoryExtCaching.#ctor(Microsoft.Extensions.Logging.ILogger{Domain.Repositories.BroadbandRepositoryExtCaching},Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions},Microsoft.Extensions.Caching.Memory.IMemoryCache)">
+        <member name="M:Domain.Repositories.BroadbandRepositoryExtCaching.#ctor(Microsoft.Extensions.Logging.ILogger{Domain.Repositories.BroadbandRepositoryExtCaching},Microsoft.Extensions.Options.IOptions{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Caching.Memory.IMemoryCache)">
             <summary>
             Initializes a new instance of the BroadbandRepositoryExtCaching class.
             </summary>
@@ -2793,12 +2732,7 @@
             The ServerConfiguration instance used for accessing the server configuration.
             </summary>
         </member>
-        <member name="F:Domain.Repositories.CarrierCachingRepository._databaseOptions">
-            <summary>
-            An instance of DatabaseOptions used for database connection settings.
-            </summary>
-        </member>
-        <member name="M:Domain.Repositories.CarrierCachingRepository.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{Domain.Repositories.CarrierCachingRepository},Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions})">
+        <member name="M:Domain.Repositories.CarrierCachingRepository.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILogger{Domain.Repositories.CarrierCachingRepository})">
             <summary>
             Repository in charge of loading and setting the Carrier API Responses
             </summary>
@@ -2839,11 +2773,6 @@
             An instance of ServerConfiguration used to access the server configuration settings.
             </summary>
         </member>
-        <member name="F:Domain.Repositories.CurrencyRespository._databaseOptions">
-            <summary>
-            An instance of DatabaseOptions used for database connection settings.
-            </summary>
-        </member>
         <member name="F:Domain.Repositories.CurrencyRespository._cacheSemaphore">
             <summary>
             A SemaphoreSlim object used to limit the number of threads that can access a resource or pool of resources concurrently.
@@ -2854,12 +2783,11 @@
             An instance of IMemoryCache used for caching data.
             </summary>
         </member>
-        <member name="M:Domain.Repositories.CurrencyRespository.#ctor(Microsoft.Extensions.Logging.ILogger{Domain.Repositories.CurrencyRespository},Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions},Microsoft.Extensions.Caching.Memory.IMemoryCache,Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration})">
+        <member name="M:Domain.Repositories.CurrencyRespository.#ctor(Microsoft.Extensions.Logging.ILogger{Domain.Repositories.CurrencyRespository},Microsoft.Extensions.Caching.Memory.IMemoryCache,Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration})">
             <summary>
             Initializes a new instance of the <see cref="T:Domain.Repositories.CurrencyRespository"/> class.
             </summary>
             <param name="logger">The logger used for logging events in the application.</param>
-            <param name="databaseOptions">The options for the database connection.</param>
             <param name="memoryCache">The memory cache used for caching data.</param>
             <param name="config">The server configuration options.</param>
         </member>
@@ -6472,7 +6400,7 @@
             The BroadbandRepository class is responsible for managing the broadband data in the Quoting Engine. It interacts with the database and other repositories to provide the necessary data for the Quoting Engine.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Repositories.BroadbandRepository},Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions},ServiceAvailabilityAPI.Repositories.QuoteRepository,Domain.Repositories.BroadbandRepositoryExtCaching)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.BroadbandRepository.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Repositories.BroadbandRepository},Microsoft.Extensions.Options.IOptions{Domain.Configuration.ServerConfiguration},ServiceAvailabilityAPI.Repositories.QuoteRepository,Domain.Repositories.BroadbandRepositoryExtCaching)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Repositories.BroadbandRepository"/> class.
             </summary>
@@ -6808,7 +6736,7 @@
         </member>
         <member name="F:ServiceAvailabilityAPI.Repositories.DIARepository._databaseOptions">
             <summary>
-            Private instance of DatabaseOptions used to configure the database connection.
+            Private instance of ServerConfiguration used to configure the database connection.
             </summary>
         </member>
         <member name="F:ServiceAvailabilityAPI.Repositories.DIARepository._logger">
@@ -6816,7 +6744,7 @@
             Private instance of ILogger used for logging any events or errors that occur within the DIARepository class.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.#ctor(Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions},Microsoft.Extensions.Logging.ILoggerFactory)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.#ctor(Microsoft.Extensions.Options.IOptions{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILoggerFactory)">
             <summary>
             Constructor for the DIARepository class. Initializes a new instance of the DIARepository class with the specified database options and logger factory.
             </summary>
@@ -6985,11 +6913,6 @@
             Represents a repository for saving eBonded carrier information to the QE DB.
             </summary>
         </member>
-        <member name="F:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository._databaseOptions">
-            <summary>
-            Private field to hold the database options.
-            </summary>
-        </member>
         <member name="F:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository._config">
             <summary>
             The ServerConfiguration instance used for accessing the server configuration.
@@ -7005,11 +6928,11 @@
             The configuration to connect to Redis
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.#ctor(Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions},Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILoggerFactory)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.#ctor(Microsoft.Extensions.Options.IOptionsMonitor{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILoggerFactory)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository"/> class.
             </summary>
-            <param name="databaseOptions">The options to be used by the database context.</param>
+            <param name="config">The options to be used by the database context.</param>
             <param name="loggerFactory">The factory that creates instances of <see cref="T:Microsoft.Extensions.Logging.ILogger"/>.</param>
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveComcastRepsonse(System.Data.DataTable)">
@@ -7022,7 +6945,7 @@
             This method performs the following steps:
             1. Checks if the comcastPrequalResponse parameter is null. If it is, logs an error and returns false.
             2. Creates a new DynamicParameters object and adds the required parameters for the stored procedure.
-            3. Opens a new SqlConnection using the QuotingConnectionString from the _databaseOptions.
+            3. Opens a new SqlConnection using the QuotingConnectionString from the _config.
             4. Executes the "Serviceability.SaveComcastPrequalResponse" stored procedure asynchronously with the specified parameters and a command timeout of 600 seconds.
             5. Checks if the "@ErrInfo" output parameter has a value. If it does, logs an error and returns false.
             6. If no errors occurred, returns true.
@@ -7627,7 +7550,7 @@
             Represents the logger used by the repository for logging events.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.POTSRepository.#ctor(Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions},Microsoft.Extensions.Logging.ILoggerFactory)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.POTSRepository.#ctor(Microsoft.Extensions.Options.IOptions{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILoggerFactory)">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Repositories.POTSRepository"/> class.
             </summary>
@@ -7730,7 +7653,7 @@
             The options for the database connection, including connection strings and other related settings.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Repositories.QuoteRepository},Microsoft.Extensions.Options.IOptions{Domain.Configuration.DatabaseOptions})">
+        <member name="M:ServiceAvailabilityAPI.Repositories.QuoteRepository.#ctor(Microsoft.Extensions.Logging.ILogger{ServiceAvailabilityAPI.Repositories.QuoteRepository},Microsoft.Extensions.Options.IOptions{Domain.Configuration.ServerConfiguration})">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.Repositories.QuoteRepository"/> class.
             </summary>

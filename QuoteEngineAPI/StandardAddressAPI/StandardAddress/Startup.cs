@@ -46,13 +46,7 @@ namespace StandardAddressAPI
                 builder.AddNLog();
             });
             Logger<Startup> myLogger = new Logger<Startup>(fac);
-            services.Configure<DatabaseOptions>(options =>
-            {
-                options.QuotingSqlServerConnectionString = Configuration.GetConnectionString(
-                    "QuotingSqlServer"
-                );
-            });
-
+            
             services.Configure<ServerConfiguration>((options) =>
             {
                 options.ElasticAPMConfig = new ElasticAPM
@@ -70,19 +64,14 @@ namespace StandardAddressAPI
                 if (Shared.StringHelper.CompareString(options.ElasticAPMConfig?.Environment, "DEV", Shared.StringHelper.ComparisonType.Equals))
                 {
                     options.MelissaDataCustomerID = Configuration[EnvironmentVariables.MELISSA_DATA_CUSTOMER_ID];
+                    options.QuotingSqlServerConnectionString = Configuration[EnvironmentVariables.QUOTING_DB];
+                    //options.ElasticAPMConfig.SecretToken = Configuration[EnvironmentVariables.APM_TOKEN];
                 }
                 else
                 {
                     options.MelissaDataCustomerID = Environment.GetEnvironmentVariable(EnvironmentVariables.MELISSA_DATA_CUSTOMER_ID);
-                }
-
-                if (!string.IsNullOrEmpty(options?.MelissaDataCustomerID))
-                {
-                    myLogger.LogInformation("Found MD");
-                }
-                else
-                {
-                    myLogger.LogInformation("NOT Found MD");
+                    options.QuotingSqlServerConnectionString = Environment.GetEnvironmentVariable(EnvironmentVariables.QUOTING_DB);
+                    //options.ElasticAPMConfig.SecretToken = Environment.GetEnvironmentVariable(EnvironmentVariables.APM_TOKEN);
                 }
 
                 options.QEUrl = Configuration.GetSection("Server:QE_Service")["Url"];
@@ -125,9 +114,9 @@ namespace StandardAddressAPI
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "StandardAddress", Version = "v1" });
             });
 
-            services
+            /*services
                 .AddHealthChecks()
-                .AddSqlServer(Configuration.GetConnectionString("QuotingSqlServer"));
+                .AddSqlServer(Configuration.GetConnectionString("QuotingSqlServer"));*/
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

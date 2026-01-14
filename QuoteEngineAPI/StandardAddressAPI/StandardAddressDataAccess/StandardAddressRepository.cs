@@ -10,8 +10,9 @@ using Dapper;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
-using StandardAddressDataAccess.Configuration;
+using StandardAddressDataAccess;
 using Elastic.Apm.Api;
+using StandardAddressAPI.Models;
 using Domain.Model;
 
 namespace StandardAddressDataAccess
@@ -24,7 +25,7 @@ namespace StandardAddressDataAccess
         /// <summary>
         /// Private instance of DatabaseOptions used to configure the database connection.
         /// </summary>
-        private DatabaseOptions _databaseOptions;
+        private ServerConfiguration _databaseOptions;
 
         /// <summary>
         /// Private instance of ILogger used for logging.
@@ -36,7 +37,7 @@ namespace StandardAddressDataAccess
         /// </summary>
         /// <param name="databaseOptions">Provides the configurations for the database connection.</param>
         /// <param name="loggerFactory">Provides the logging mechanism for the repository.</param>
-        public StandardAddressRepository(IOptions<DatabaseOptions> databaseOptions, ILoggerFactory loggerFactory)
+        public StandardAddressRepository(IOptions<ServerConfiguration> databaseOptions, ILoggerFactory loggerFactory)
         {
             _databaseOptions = databaseOptions.Value;
             _logger = loggerFactory.CreateLogger<StandardAddressRepository>();

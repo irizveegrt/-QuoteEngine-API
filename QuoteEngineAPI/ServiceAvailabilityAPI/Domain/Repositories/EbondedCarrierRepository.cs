@@ -21,11 +21,6 @@ namespace ServiceAvailabilityAPI.Repositories
     public class EbondedCarrierRepository
     {
         /// <summary>
-        /// Private field to hold the database options.
-        /// </summary>
-        private DatabaseOptions _databaseOptions;
-
-        /// <summary>
         /// The ServerConfiguration instance used for accessing the server configuration.
         /// </summary>
         private readonly ServerConfiguration _config;
@@ -43,15 +38,13 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <summary>
         /// Initializes a new instance of the <see cref="EbondedCarrierRepository"/> class.
         /// </summary>
-        /// <param name="databaseOptions">The options to be used by the database context.</param>
+        /// <param name="config">The options to be used by the database context.</param>
         /// <param name="loggerFactory">The factory that creates instances of <see cref="ILogger"/>.</param>
         public EbondedCarrierRepository(
-            IOptions<DatabaseOptions> databaseOptions,
             IOptionsMonitor<ServerConfiguration> config,
             ILoggerFactory loggerFactory
         )
         {
-            _databaseOptions = databaseOptions.Value;
             _config = config.CurrentValue;
             _logger = loggerFactory.CreateLogger<EbondedCarrierRepository>();
 
@@ -80,7 +73,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// This method performs the following steps:
         /// 1. Checks if the comcastPrequalResponse parameter is null. If it is, logs an error and returns false.
         /// 2. Creates a new DynamicParameters object and adds the required parameters for the stored procedure.
-        /// 3. Opens a new SqlConnection using the QuotingConnectionString from the _databaseOptions.
+        /// 3. Opens a new SqlConnection using the QuotingConnectionString from the _config.
         /// 4. Executes the "Serviceability.SaveComcastPrequalResponse" stored procedure asynchronously with the specified parameters and a command timeout of 600 seconds.
         /// 5. Checks if the "@ErrInfo" output parameter has a value. If it does, logs an error and returns false.
         /// 6. If no errors occurred, returns true.
@@ -135,7 +128,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            using var cnn = new SqlConnection(_config.QuotingConnectionString);
             await cnn.QueryAsync(
                 "Serviceability.SaveComcastPrequalResponse",
                 param: p,
@@ -238,7 +231,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            using var cnn = new SqlConnection(_config.QuotingConnectionString);
             await cnn.QueryAsync(
                 sprocName,
                 param: p,
@@ -339,7 +332,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            using var cnn = new SqlConnection(_config.QuotingConnectionString);
             await cnn.QueryAsync(
                 sprocName,
                 param: p,
@@ -425,7 +418,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            using var cnn = new SqlConnection(_config.QuotingConnectionString);
             await cnn.QueryAsync(
                 "Serviceability.SaveSpectrumPrequalResponse",
                 param: p,
@@ -511,7 +504,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            using var cnn = new SqlConnection(_config.QuotingConnectionString);
             await cnn.QueryAsync(
                 "Serviceability.SaveLumenPrequalResponse",
                 param: p,
@@ -598,7 +591,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            using var cnn = new SqlConnection(_config.QuotingConnectionString);
             await cnn.QueryAsync(
                 "Serviceability.SaveBrightspeedPrequalResponse",
                 param: p,
@@ -686,7 +679,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            using var cnn = new SqlConnection(_config.QuotingConnectionString);
             await cnn.QueryAsync(
                 "Serviceability.SaveFrontierPrequalResponse",
                 param: p,
@@ -775,7 +768,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            using var cnn = new SqlConnection(_config.QuotingConnectionString);
             await cnn.QueryAsync(
                 "Serviceability.SaveWindstreamPrequalResponse",
                 param: p,
@@ -857,7 +850,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            using var cnn = new SqlConnection(_config.QuotingConnectionString);
             await cnn.QueryAsync(
                 "Serviceability.SaveTelusPrequalResponse",
                 param: p,
@@ -934,7 +927,7 @@ namespace ServiceAvailabilityAPI.Repositories
             );
             p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-            using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+            using var cnn = new SqlConnection(_config.QuotingConnectionString);
             await cnn.QueryAsync(
                 "Serviceability.SaveVerizonFWAPrequalResponse",
                 param: p,
@@ -1790,7 +1783,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// </remarks>
         public List<string> GetCommonStreetTypeList()
         {
-            SqlConnection sqlConn = new SqlConnection(_databaseOptions.CornerstoneConnectionString);
+            SqlConnection sqlConn = new SqlConnection(_config.CornerstoneConnectionString);
             SqlCommand cmdSQL = new SqlCommand("Broadband.Get_BB_PostalServiceStreetType", sqlConn);
             List<string> stList = new List<string>();
 
@@ -1928,7 +1921,7 @@ namespace ServiceAvailabilityAPI.Repositories
                         direction: ParameterDirection.Output
                     );
 
-                    using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+                    using var cnn = new SqlConnection(_config.QuotingConnectionString);
                     await cnn.ExecuteAsync(
                         "Cache.SaveApiResponseToCache",
                         param: p,
@@ -1990,7 +1983,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
                 using (
                     SqlConnection sqlConnection = new SqlConnection(
-                        _databaseOptions.QuotingConnectionString
+                        _config.QuotingConnectionString
                     )
                 )
                 {

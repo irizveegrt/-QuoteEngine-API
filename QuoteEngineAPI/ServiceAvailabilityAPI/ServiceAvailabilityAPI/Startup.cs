@@ -1,7 +1,14 @@
 #region Using
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection.Metadata;
+using System.Threading.Tasks;
 using Domain.Configuration;
+using Domain.Model;
 using Domain.Repositories;
 using Domain.SARepositories;
+using DomainQE.Models;
 using EbondedCarrier.Services;
 using Elastic.Apm.AspNetCore;
 using EventBus.Messages.Core;
@@ -14,19 +21,14 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi.Models;
-using ServiceAvailabilityAPI.NAPService;
 using NetworkIntelligence.Services;
 using RabbitMQ.Client;
 using ServiceAvailabilityAPI.EventBusConsumer;
 using ServiceAvailabilityAPI.Handlers;
+using ServiceAvailabilityAPI.NAPService;
 using ServiceAvailabilityAPI.Repositories;
 using ServiceAvailabilityAPI.Services;
 using ServiceAvailabilityAPI.Services.HostedServices;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.Metadata;
-using System.Threading.Tasks;
 using ServiceAvailabilityAPI.Services.PIM;
 
 #endregion
@@ -45,10 +47,25 @@ namespace ServiceAvailabilityAPI
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            services.Configure<DatabaseOptions>(options =>
+            services.AddMemoryCache();
+            services.Configure<ServerConfiguration>(options =>
             {
-                options.ApplicationName = "QuoteEngine";
-                options.ApplicationCode = "QE";
+                options.ElasticAPMConfig = new ServerConfiguration.ElasticAPM
+                {
+                    ServiceName = Configuration.GetSection("ElasticAPM")["ServiceName"],
+                    SecretToken = Configuration.GetSection("ElasticAPM")["SecretToken"],
+                    ServerUrl = Configuration.GetSection("ElasticAPM")["ServerUrl"],
+                    Environment = Configuration.GetSection("ElasticAPM")["Environment"],
+                };
+
+                bool isDev = Shared.StringHelper.CompareString(
+                    options.ElasticAPMConfig.Environment,
+                    "DEV",
+                    Shared.StringHelper.ComparisonType.Equals
+                );
+
+                options.QuotingConnectionString = "QuoteEngine";
+                options.QuotingConnectionString = "QE";
                 options.QuotingConnectionString = Configuration.GetConnectionString(
                     "ServiceAvailabilitySqlServerConnectionString"
                 );
@@ -61,40 +78,46 @@ namespace ServiceAvailabilityAPI
                 options.CanadaCornerstoneServerConnectionString = Configuration.GetConnectionString(
                     "CanadaCornerstoneServerConnectionString"
                 );
-            });
-            services.AddMemoryCache();
-            services.Configure<ServerConfiguration>(options =>
-            {
-                options.QEUrl = Configuration.GetSection("Server:QE_Service")["Url"];
-                options.MasterStreamAPIUrl = Configuration.GetSection("Server")[
-                    "MasterStreamAPIUrl"
-                ];
-                options.token1 = Configuration.GetSection("Server:rfqeasyquote")["Token"];
-                options.tokenSecret1 = Configuration.GetSection("Server:rfqeasyquote")["Secret"];
 
-                options.token2 = Configuration.GetSection("Server:rfqgetquote")["Token"];
-                options.tokenSecret2 = Configuration.GetSection("Server:rfqgetquote")["Secret"];
+                options.QEUrl = Configuration.GetSection("Server:QE_Service")["Url"];
+
+                options.MasterstreamConfig = new ServerConfiguration.MasterstreamAPIConfig
+                {
+                    MasterStreamAPIUrl = Configuration.GetSection("Server")[
+                        "MasterStreamAPIUrl"
+                    ],
+                    EasyQuoteToken = isDev ?
+                        Configuration[EnvironmentVariables.MASTERSTREAM_EASY_TOKEN]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.MASTERSTREAM_EASY_TOKEN),
+                    EasyQuoteSecret = isDev ?
+                        Configuration[EnvironmentVariables.MASTERSTREAM_EASY_SECRET]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.MASTERSTREAM_EASY_SECRET),
+                    GetQuoteToken = isDev ?
+                        Configuration[EnvironmentVariables.MASTERSTREAM_GET_TOKEN]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.MASTERSTREAM_GET_TOKEN),
+                    GetQuoteSecret = isDev ?
+                        Configuration[EnvironmentVariables.MASTERSTREAM_GET_SECRET]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.MASTERSTREAM_GET_SECRET),
+                };
 
                 options.RedisConfig = new ServerConfiguration.RedisAPIConfig
                 {
                     Url = Configuration.GetSection("Server:Redis")["Url"],
                     User = Configuration.GetSection("Server:Redis")["User"],
-                    Password = Configuration.GetSection("Server:Redis")["Password"],
-                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:Redis")["Enabled"]),
+                    Password = isDev ?
+                        Configuration[EnvironmentVariables.REDIS_PASS]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.REDIS_PASS),
+                    Enabled = Convert.ToBoolean(
+                        Configuration.GetSection("Server:Redis")["Enabled"]
+                    ),
                 };
 
                 options.ExchangeAPIConfig = new ServerConfiguration.ExchangeAPI
                 {
                     BaseUrl = Configuration.GetSection("Server:ExchangeAPI")["BaseUrl"],
-                    APIKey = Configuration.GetSection("Server:ExchangeAPI")["APIKey"],
-                };
-
-                options.ElastAPMConfig = new ServerConfiguration.ElasticAPM
-                {
-                    ServiceName = Configuration.GetSection("Server:ElasticAPM")["ServiceName"],
-                    SecretToken = Configuration.GetSection("Server:ElasticAPM")["SecretToken"],
-                    ServerUrl = Configuration.GetSection("Server:ElasticAPM")["ServerUrl"],
-                    Environment = Configuration.GetSection("Server:ElasticAPM")["Environment"],
+                    APIKey = isDev ?
+                        Configuration[EnvironmentVariables.EXCHANGE_API_KEY]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.EXCHANGE_API_KEY),
                 };
 
                 options.NetworkIntelligenceApiV6Config =
@@ -103,12 +126,11 @@ namespace ServiceAvailabilityAPI
                         BaseUrl = Configuration.GetSection("Server:NetworkIntelligenceApiV6")[
                             "BaseUrl"
                         ],
-                        PrimaryKey = Configuration.GetSection("Server:NetworkIntelligenceApiV6")[
-                            "PrimaryKey"
-                        ],
-                        SecondaryKey = Configuration.GetSection("Server:NetworkIntelligenceApiV6")[
-                            "SecondaryKey"
-                        ],
+                        PrimaryKey = isDev
+                            ? Configuration[EnvironmentVariables.NETWORK_INTELLIGENCE_KEY]
+                            : Environment.GetEnvironmentVariable(
+                                EnvironmentVariables.NETWORK_INTELLIGENCE_KEY
+                            ),
                     };
 
                 options.ConnectedWorldBuildingSilverConfig =
@@ -117,45 +139,54 @@ namespace ServiceAvailabilityAPI
                         BaseUrl = Configuration.GetSection("Server:ConnectedWorldBuildingSilver")[
                             "BaseUrl"
                         ],
-                        PrimaryKey = Configuration.GetSection(
-                            "Server:ConnectedWorldBuildingSilver"
-                        )["PrimaryKey"],
-                        SecondaryKey = Configuration.GetSection(
-                            "Server:ConnectedWorldBuildingSilver"
-                        )["SecondaryKey"],
+                        PrimaryKey = isDev
+                            ? Configuration[EnvironmentVariables.BUILDING_SILVER_KEY]
+                            : Environment.GetEnvironmentVariable(
+                                EnvironmentVariables.BUILDING_SILVER_KEY
+                            ),
                     };
 
                 options.CmsApiConfig = new ServerConfiguration.CmsApi
                 {
                     CmsAuthUrl = Configuration.GetSection("Server:CMSAPIConfig")["AuthUrl"],
                     CmsBaseUrl = Configuration.GetSection("Server:CMSAPIConfig")["BaseUrl"],
-                    CmsClientId = Configuration.GetSection("Server:CMSAPIConfig")["ClientId"],
-                    CmsClientSecret = Configuration.GetSection("Server:CMSAPIConfig")[
-                        "ClientSecret"
-                    ],
+                    CmsClientId = isDev ?
+                        Configuration[EnvironmentVariables.CMS_CLIENT_ID]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.CMS_CLIENT_ID),
+                    CmsClientSecret = isDev ?
+                        Configuration[EnvironmentVariables.CMS_CLIENT_SECRET]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.CMS_CLIENT_SECRET),
                 };
 
                 options.PIMAPIConfig = new ServerConfiguration.PIMAPI
                 {
                     PimAuthUrl = Configuration.GetSection("Server:PIMAPIConfig")["AuthUrl"],
                     PimBaseUrl = Configuration.GetSection("Server:PIMAPIConfig")["BaseUrl"],
-                    PimClientID = Configuration.GetSection("Server:PIMAPIConfig")["ClientId"],
-                    PimClientSecret = Configuration.GetSection("Server:PIMAPIConfig")[
-                        "ClientSecret"
-                    ],
+                    PimClientID = isDev ?
+                        Configuration[EnvironmentVariables.PIM_CLIENT_ID]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.PIM_CLIENT_ID),
+                    PimClientSecret = isDev ?
+                        Configuration[EnvironmentVariables.PIM_CLIENT_SECRET]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.PIM_CLIENT_SECRET),
                 };
 
                 options.ComcastAPIConfig = new ServerConfiguration.ComcastAPI
                 {
                     ApiUrl = Configuration.GetSection("Server:ComcastAPIConfig")["ApiUrl"],
-                    AuthToken = Configuration.GetSection("Server:ComcastAPIConfig")["AuthToken"],
-                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:ComcastAPIConfig")["Enabled"])
+                    AuthToken = isDev ?
+                        Configuration[EnvironmentVariables.COMCAST_API_KEY]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.COMCAST_API_KEY),
+                    Enabled = Convert.ToBoolean(
+                        Configuration.GetSection("Server:ComcastAPIConfig")["Enabled"]
+                    ),
                 };
 
                 options.TelusAPIConfig = new ServerConfiguration.TelusAPI
                 {
                     CertName = Configuration.GetSection("Server:TelusAPIConfig")["CertName"],
-                    APIKey = Configuration.GetSection("Server:TelusAPIConfig")["APIKey"],
+                    APIKey = isDev ?
+                        Configuration[EnvironmentVariables.TELUS_API_KEY]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.TELUS_API_KEY),
                     AddressValidationUrl = Configuration.GetSection("Server:TelusAPIConfig")[
                         "AddressValidationBaseURL"
                     ],
@@ -167,56 +198,54 @@ namespace ServiceAvailabilityAPI
                 {
                     APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
                     CertName = Configuration.GetSection("Server:VerizonAPIConfig")["CertName"],
-                    apiKey = Configuration.GetSection("Server:VerizonAPIConfig")["apiKey"],
+                    apiKey = isDev ?
+                        Configuration[EnvironmentVariables.VERIZON_API_KEY]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.VERIZON_API_KEY),
                     authType = Configuration.GetSection("Server:VerizonAPIConfig")["authType"],
-                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:VerizonAPIConfig")["Enabled"])
+                    Enabled = Convert.ToBoolean(
+                        Configuration.GetSection("Server:VerizonAPIConfig")["Enabled"]
+                    ),
                 };
                 options.VerizonV2APIConfig = new ServerConfiguration.VerizonAPI
                 {
                     APIUrl = Configuration.GetSection("Server:VerizonV2APIConfig")["APIUrl"],
                     CertName = Configuration.GetSection("Server:VerizonV2APIConfig")["CertName"],
-                    apiKey = Configuration.GetSection("Server:VerizonV2APIConfig")["apiKey"],
+                    apiKey = isDev ?
+                        Configuration[EnvironmentVariables.VERIZON_POQ_API_KEY]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.VERIZON_POQ_API_KEY),
                     authType = Configuration.GetSection("Server:VerizonV2APIConfig")["authType"],
-                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:VerizonV2APIConfig")["Enabled"])
-                };
-                options.VerizonFWAAPIConfig = new ServerConfiguration.VerizonAPI
-                {
-                    APIUrl = Configuration.GetSection("Server:VerizonFWAAPIConfig")["APIUrl"],
-                    CertName = Configuration.GetSection("Server:VerizonFWAAPIConfig")["CertName"],
-                    apiKey = Configuration.GetSection("Server:VerizonFWAAPIConfig")["apiKey"],
-                    authType = Configuration.GetSection("Server:VerizonFWAAPIConfig")["authType"],
-                };
-                options.AttAPIConfig = new ServerConfiguration.AttAPI
-                {
-                    APIUrl = Configuration.GetSection("Server:AttAPIConfig")["APIUrl"],
-                    TokenUrl = Configuration.GetSection("Server:AttAPIConfig")["TokenUrl"],
-                    ClientId = Configuration.GetSection("Server:AttAPIConfig")["ClientId"],
-                    ClientSecret = Configuration.GetSection("Server:AttAPIConfig")["ClientSecret"],
-                    Scope = Configuration.GetSection("Server:AttAPIConfig")["Scope"],
-                    GrantType = Configuration.GetSection("Server:AttAPIConfig")["GrantType"],
+                    Enabled = Convert.ToBoolean(
+                        Configuration.GetSection("Server:VerizonV2APIConfig")["Enabled"]
+                    ),
                 };
                 options.ATTV2APIConfig = new ServerConfiguration.ATTV2API
                 {
                     APIUrl = Configuration.GetSection("Server:ATTV2APIConfig")["APIUrl"],
-                    ClientId = Configuration.GetSection("Server:ATTV2APIConfig")["ClientId"],
-                    ClientSecret = Configuration.GetSection("Server:ATTV2APIConfig")[
-                        "ClientSecret"
-                    ],
+                    ClientId = isDev ?
+                        Configuration[EnvironmentVariables.ATT_CLIENT_ID]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.ATT_CLIENT_ID),
+                    ClientSecret = isDev ?
+                        Configuration[EnvironmentVariables.ATT_SECRET_KEY]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.ATT_SECRET_KEY),
                     Source = Configuration.GetSection("Server:ATTV2APIConfig")["Source"],
-                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:ATTV2APIConfig")["Enabled"])
+                    Enabled = Convert.ToBoolean(
+                        Configuration.GetSection("Server:ATTV2APIConfig")["Enabled"]
+                    ),
                 };
                 options.SpectrumAPIConfig = new ServerConfiguration.SpectrumAPI
                 {
                     APIUrl = Configuration.GetSection("Server:SpectrumAPIConfig")["APIUrl"],
                     TokenUrl = Configuration.GetSection("Server:SpectrumAPIConfig")["TokenUrl"],
                     ClientId = Configuration.GetSection("Server:SpectrumAPIConfig")["ClientId"],
-                    ClientPwd = Configuration.GetSection("Server:SpectrumAPIConfig")["ClientPwd"],
-                    TokenClientId = Configuration.GetSection("Server:SpectrumAPIConfig")[
-                        "TokenClientId"
-                    ],
-                    TokenClientPwd = Configuration.GetSection("Server:SpectrumAPIConfig")[
-                        "TokenClientPwd"
-                    ],
+                    ClientPwd = isDev ?
+                        Configuration[EnvironmentVariables.SPECTRUM_CLIENT_PASS]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.SPECTRUM_CLIENT_PASS),
+                    TokenClientId = isDev ?
+                        Configuration[EnvironmentVariables.SPECTRUM_TOKEN_ID]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.SPECTRUM_TOKEN_ID),
+                    TokenClientPwd = isDev ?
+                        Configuration[EnvironmentVariables.SPECTRUM_TOKEN_PASS]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.SPECTRUM_TOKEN_PASS),
                     Scope = Configuration.GetSection("Server:SpectrumAPIConfig")["Scope"],
                     GrantType = Configuration.GetSection("Server:SpectrumAPIConfig")["GrantType"],
                     TokenValidityInSeconds = Convert.ToInt32(
@@ -232,37 +261,38 @@ namespace ServiceAvailabilityAPI
                 {
                     APIUrl = Configuration.GetSection("Server:LumenAPIConfig")["APIUrl"],
                     TokenUrl = Configuration.GetSection("Server:LumenAPIConfig")["TokenUrl"],
-                    ClientId = Configuration.GetSection("Server:LumenAPIConfig")["ClientId"],
-                    ClientSecret = Configuration.GetSection("Server:LumenAPIConfig")[
-                        "ClientSecret"
-                    ],
+                    ClientId = isDev ?
+                        Configuration[EnvironmentVariables.LUMEN_CLIENT_ID]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.LUMEN_CLIENT_ID),
+                    ClientSecret = isDev ?
+                        Configuration[EnvironmentVariables.LUMEN_CLIENT_SECRET]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.LUMEN_CLIENT_SECRET),
                     GrantType = Configuration.GetSection("Server:LumenAPIConfig")["GrantType"],
-                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:LumenAPIConfig")["Enabled"])
+                    Enabled = Convert.ToBoolean(
+                        Configuration.GetSection("Server:LumenAPIConfig")["Enabled"]
+                    ),
                 };
                 options.FrontierAPIConfig = new ServerConfiguration.FrontierAPI
                 {
                     APIUrl = Configuration.GetSection("Server:FrontierAPIConfig")["APIUrl"],
                     TokenUrl = Configuration.GetSection("Server:FrontierAPIConfig")["TokenUrl"],
                     CertName = Configuration.GetSection("Server:FrontierAPIConfig")["CertName"],
-                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:FrontierAPIConfig")["Enabled"])
+                    Enabled = Convert.ToBoolean(
+                        Configuration.GetSection("Server:FrontierAPIConfig")["Enabled"]
+                    ),
                 };
                 options.WindstreamAPIConfig = new ServerConfiguration.WindstreamAPI
                 {
                     APIUrl = Configuration.GetSection("Server:WindstreamAPIConfig")["APIUrl"],
-                    ClientUN = Configuration.GetSection("Server:WindstreamAPIConfig")["ClientUN"],
-                    ClientPwd = Configuration.GetSection("Server:WindstreamAPIConfig")["ClientPwd"],
-                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:WindstreamAPIConfig")["Enabled"])
-                };
-                options.MobilityGatewayConfig = new ServerConfiguration.MobilityGatewayAPI
-                {
-                    APIUrl = Configuration.GetSection("Server:MobilityGatewayAPIConfig")["APIUrl"],
-                    TokenUrl = Configuration.GetSection("Server:MobilityGatewayAPIConfig")[
-                        "TokenUrl"
-                    ],
-                    Email = Configuration.GetSection("Server:MobilityGatewayAPIConfig")["Email"],
-                    Password = Configuration.GetSection("Server:MobilityGatewayAPIConfig")[
-                        "Password"
-                    ],
+                    ClientUN = isDev ?
+                        Configuration[EnvironmentVariables.WINDSTREAM_CLIENT_UN]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.WINDSTREAM_CLIENT_UN),
+                    ClientPwd = isDev ?
+                        Configuration[EnvironmentVariables.WINDSTREAM_CLIENT_PASS]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.WINDSTREAM_CLIENT_PASS),
+                    Enabled = Convert.ToBoolean(
+                        Configuration.GetSection("Server:WindstreamAPIConfig")["Enabled"]
+                    ),
                 };
             });
 
@@ -640,28 +670,31 @@ namespace ServiceAvailabilityAPI
                 );
             });
 
-            services
+            /*services
                 .AddHealthChecks()
                 .AddSqlServer(
                     Configuration.GetConnectionString(
                         "ServiceAvailabilitySqlServerConnectionString"
                     )
-                );
+                );*/
 
             services.AddCors(option =>
             {
                 option.AddDefaultPolicy(builder =>
                 {
-                    builder.WithOrigins("http://localhost:4200",
-                                        "http://localhost:4400",                                        
-                                        "https://qemgrsit.granitenet.com",
-                                        "https://qemgruat.granitenet.com",
-                                        "https://qemgr.granitenet.com")
+                    builder
+                        .WithOrigins(
+                            "http://localhost:4200",
+                            "http://localhost:4400",
+                            "https://qemgrsit.granitenet.com",
+                            "https://qemgruat.granitenet.com",
+                            "https://qemgr.granitenet.com"
+                        )
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials();
                 });
-            });           
+            });
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -692,7 +725,7 @@ namespace ServiceAvailabilityAPI
                         ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,
                     }
                 );
-            });           
+            });
         }
     }
 }

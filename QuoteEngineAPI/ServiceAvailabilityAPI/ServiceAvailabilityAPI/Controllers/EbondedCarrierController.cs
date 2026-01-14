@@ -316,29 +316,6 @@ namespace ServiceAvailabilityAPI.Controllers
         }
 
         /// <summary>
-        /// Handles AT&amp;T prequalification queries for connected to fiber broadband events.
-        /// </summary>
-        /// <param name="AttPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
-        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
-        [HttpPost("ATT")]
-        public async Task<EbondedCarrierResponse> ATTPrequalQuery(
-            ConnectedToFiberBroadbandEvent AttPrequalRequest
-        )
-        {
-            {
-                _logger.LogInformation("EbondedCarrierController:Att ", AttPrequalRequest);
-
-                EbondedCarrierResponse result = await _ebondedCarrierService.QueryATTPrequal(
-                    AttPrequalRequest
-                );
-
-                _logger.LogInformation("EbondedCarrierController:Att:Result ", result);
-
-                return result;
-            }
-        }
-
-        /// <summary>
         /// ATT Toggle endpoint for outbound API requests
         /// </summary>
         /// <param name="devKey"></param>

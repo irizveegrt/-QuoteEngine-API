@@ -38,11 +38,6 @@ namespace Domain.Repositories
         protected readonly ServerConfiguration _config;
 
         /// <summary>
-        /// An instance of DatabaseOptions used for database connection settings.
-        /// </summary>
-        private DatabaseOptions _databaseOptions;
-
-        /// <summary>
         /// A SemaphoreSlim object used to limit the number of threads that can access a resource or pool of resources concurrently.
         /// </summary>
         private static SemaphoreSlim _cacheSemaphore = new SemaphoreSlim(1, 1);
@@ -58,18 +53,15 @@ namespace Domain.Repositories
         /// Initializes a new instance of the <see cref="CurrencyRespository"/> class.
         /// </summary>
         /// <param name="logger">The logger used for logging events in the application.</param>
-        /// <param name="databaseOptions">The options for the database connection.</param>
         /// <param name="memoryCache">The memory cache used for caching data.</param>
         /// <param name="config">The server configuration options.</param>
         public CurrencyRespository(
             ILogger<CurrencyRespository> logger,
-            IOptions<DatabaseOptions> databaseOptions,
             IMemoryCache memoryCache,
             IOptionsMonitor<ServerConfiguration> config
         )
         {
             _logger = logger;
-            _databaseOptions = databaseOptions.Value;
             _memoryCache = memoryCache;
             _config = config.CurrentValue;
         }
@@ -288,7 +280,7 @@ namespace Domain.Repositories
             {
                 using (
                     SqlConnection sqlConnection = new SqlConnection(
-                        _databaseOptions.QuotingConnectionString
+                        _config.QuotingConnectionString
                     )
                 )
                 {
@@ -399,7 +391,7 @@ namespace Domain.Repositories
             {
                 using (
                     SqlConnection sqlConnection = new SqlConnection(
-                        _databaseOptions.QuotingConnectionString
+                        _config.QuotingConnectionString
                     )
                 )
                 {
@@ -491,7 +483,7 @@ namespace Domain.Repositories
                 new SqlParameter("AppCorrelationID", DBNull.Value) { SqlDbType = SqlDbType.VarChar }
             );
             sqlCommand.Parameters.Add(
-                new SqlParameter("ApplicationName", _databaseOptions.ApplicationName)
+                new SqlParameter("ApplicationName", _config.ApplicationName)
                 {
                     SqlDbType = SqlDbType.VarChar,
                     Size = 100,
