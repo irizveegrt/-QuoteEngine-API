@@ -2193,7 +2193,7 @@ namespace ServiceAvailabilityAPI.Repositories
                         && bsResult.accessMediums != null
                         && p.ProductName?.ToLower() == bsResult.accessMediums[0]?.ToLower()
                     )
-                    .FirstOrDefault();               
+                    .FirstOrDefault();
 
                 if (
                     foundProduct == null
@@ -2275,16 +2275,115 @@ namespace ServiceAvailabilityAPI.Repositories
                     {
                         continue;
                     }
-                }                    
+                }
+
+                if (bsResult.accessMediums != null && bsResult.accessMediums.Length > 0 &&
+                    bsResult.accessMediums.Any(t => StringHelper.CompareString(t, "Fiber", StringHelper.ComparisonType.Equals)) == true)                    
+                {
+                    var fiberProviders = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
+                                                                                                   "Optimum",
+                                                                                                   "Armstrong",
+                                                                                                   "ArmstrongGraniteUpload",
+                                                                                                   "CoxGraniteUpload",
+                                                                                                   "GloFiberWholesaleByShentel",
+                                                                                                   "Shentel",
+                                                                                                   "MIDCO",
+                                                                                                   "Sparklight",
+                                                                                                   "Fidelity",
+                                                                                                   "FidelityCommunications",
+                                                                                                   "Hargray",
+                                                                                                   "CableOne",
+                                                                                                   "Vyve",
+                                                                                                   "VyveBroadband"
+                                                                                               };
+
+                    var provider = bsResult.provider.Replace(" ", "") ?? "";                    
+
+                    if (fiberProviders.Contains(provider))
+                    {
+                        ProviderMappingDto FindProduct(IEnumerable<ProviderMappingDto> providerMapping, string provider)
+                        {
+                            return providerMapping.FirstOrDefault(p =>
+                                   StringHelper.CompareString(provider, p.ProviderName.Replace(" ",""), StringHelper.ComparisonType.Equals)
+                                && StringHelper.CompareString(p.GraniteAccessType, "DRY LOOP", StringHelper.ComparisonType.Equals)
+                                && StringHelper.CompareString(p.GraniteProductGroup, "FIBER", StringHelper.ComparisonType.Equals));
+                        }
+                       
+                        var accessMediumDetail = bsResult.customField?.access_medium_detail;
+                        var customPricingZone = bsResult.customPricingZone?.Replace(" ", "");
+                        var buildingConnectionStatus = bsResult.buildingConnectionStatus?.Replace(" ", "");
+                        var sparklightNetwork = bsResult.customField?.sparklight_network?.Replace(" ", "");
+                        foundProduct = null;
+
+                        switch (provider)
+                        {
+                            // Optimum + FTTP
+                            case var _ when StringHelper.CompareString(provider, "Optimum", StringHelper.ComparisonType.Equals) &&
+                                            StringHelper.CompareString(accessMediumDetail, "FTTP", StringHelper.ComparisonType.Equals): 
+                                foundProduct = FindProduct(providerMapping, provider);
+                                break;
+
+                            // Armstrong + FTTH
+                            case var _ when (StringHelper.CompareString(provider, "Armstrong", StringHelper.ComparisonType.Equals) ||
+                                             StringHelper.CompareString(provider, "ArmstrongGraniteUpload", StringHelper.ComparisonType.Equals)) && 
+                                             StringHelper.CompareString(accessMediumDetail, "FTTH", StringHelper.ComparisonType.Equals): 
+                                foundProduct = FindProduct(providerMapping, provider);
+                                break;
+
+                            // COX + GPON 
+                            case var _ when StringHelper.CompareString(provider, "CoxGraniteUpload", StringHelper.ComparisonType.Equals) &&
+                                            StringHelper.CompareString(accessMediumDetail, "GPON", StringHelper.ComparisonType.Equals): 
+                                foundProduct = FindProduct(providerMapping, provider);
+                                break;
+                                
+                            // GLO FIBER WHOLESALE + ZoneB + OnNet
+                            case var _ when (StringHelper.CompareString(provider, "GloFiberWholesaleByShentel", StringHelper.ComparisonType.Equals) ||
+                                             StringHelper.CompareString(provider, "Shentel", StringHelper.ComparisonType.Equals)) &&
+                                             StringHelper.CompareString(customPricingZone, "ZoneB", StringHelper.ComparisonType.Equals) &&
+                                             StringHelper.CompareString(buildingConnectionStatus, "OnNet", StringHelper.ComparisonType.Equals): 
+                                foundProduct = FindProduct(providerMapping, provider);
+                                break;
+
+                            // MIDCO + FTTP
+                            case var _ when StringHelper.CompareString(provider, "MIDCO", StringHelper.ComparisonType.Equals) &&
+                                            StringHelper.CompareString(customPricingZone, "FTTP", StringHelper.ComparisonType.Equals): 
+                                foundProduct = FindProduct(providerMapping, provider);
+                                break;
+
+                            // Sparklight/Hargray/CableOne/Fidelity + OnNet/NearNet + PonNetwork
+                            case var _ when (StringHelper.CompareString(provider, "Sparklight", StringHelper.ComparisonType.Equals) ||
+                                             StringHelper.CompareString(provider, "Hargray", StringHelper.ComparisonType.Equals) ||
+                                             StringHelper.CompareString(provider, "CableOne", StringHelper.ComparisonType.Equals) ||
+                                             StringHelper.CompareString(provider, "Fidelity", StringHelper.ComparisonType.Equals) ||
+                                             StringHelper.CompareString(provider, "FidelityCommunications", StringHelper.ComparisonType.Equals)) &&
+                                             (StringHelper.CompareString(buildingConnectionStatus, "OnNet", StringHelper.ComparisonType.Equals) ||
+                                              StringHelper.CompareString(buildingConnectionStatus, "NearNet", StringHelper.ComparisonType.Equals)) &&
+                                              StringHelper.CompareString(sparklightNetwork, "PonNetwork", StringHelper.ComparisonType.Equals): 
+                                foundProduct = FindProduct(providerMapping, provider);
+                                break;
+
+                            // Vyve + GPONDIA 
+                            case var _ when (StringHelper.CompareString(provider, "Vyve", StringHelper.ComparisonType.Equals) || 
+                                             StringHelper.CompareString(provider, "VyveBroadband", StringHelper.ComparisonType.Equals)) &&
+                                             StringHelper.CompareString(customPricingZone, "GPONDIA", StringHelper.ComparisonType.Equals): 
+                                foundProduct = FindProduct(providerMapping, provider);
+                                break;
+
+                            default:
+                                foundProduct = null;
+                                break;
+                        }
+                    }
+                }
 
                 if (
-                bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC"
-                && StringHelper.CompareString(
-                    bsResult.customField.locationstype,
-                    "Expansion",
-                    StringHelper.ComparisonType.Equals
-                )
+            bsResult.provider == "GRANITE TELECOMMUNICATIONS LLC"
+            && StringHelper.CompareString(
+                bsResult.customField.locationstype,
+                "Expansion",
+                StringHelper.ComparisonType.Equals
             )
+        )
                 {
                     foundProduct = providerMapping
                         .Where(p =>
