@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, Inject, NgZone, ViewChild } from '@angular/core';
-import { FormControl, FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormControl, FormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
 import { MAT_DIALOG_DATA, MatDialogRef } from "@angular/material/dialog";
@@ -25,7 +25,7 @@ import { QuoteService } from '../quote.service';
 })
 
 export class QuoteDetaislDialogComponent implements OnInit, OnDestroy  { 
-  constructor(private quoteService: QuoteService, private utilityService: UtilityService, private fb: FormBuilder, private router: Router, private ngZone: NgZone, private snackBar: MatSnackBar, private dialogRef: MatDialogRef<QuoteDetaislDialogComponent>, @Inject(MAT_DIALOG_DATA) public quote: IQuoteRequest) {
+  constructor(private quoteService: QuoteService, private utilityService: UtilityService, private fb: UntypedFormBuilder, private router: Router, private ngZone: NgZone, private snackBar: MatSnackBar, private dialogRef: MatDialogRef<QuoteDetaislDialogComponent>, @Inject(MAT_DIALOG_DATA) public quote: IQuoteRequest) {
     this.dialogTitle = "Quote ("+ quote.quoteRequestID +") "+ quote.customerName +" - "+ quote.contactName +" as of "+ quote.createdDate;
   }
 

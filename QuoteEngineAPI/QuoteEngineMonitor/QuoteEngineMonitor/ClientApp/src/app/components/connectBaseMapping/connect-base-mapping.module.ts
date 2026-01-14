@@ -13,26 +13,24 @@ import { ConnectBaseProductEditDialogComponent } from './connect-base-product-ed
 
 
 @NgModule({
-  declarations: [   
-   ConnectBaseMappingListComponent,
-   ConnectBaseMappingDetailsDialogComponent,
-   ConnectBaseVendorEditComponent,
-   ConnectBaseProductEditDialogComponent
-  ],
-  imports: [
-    ConnectBaseMappingRoutingModule,
-    HttpClientModule,
-    BrowserModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MaterialModule,
-    SharedModule,
-  ],
-  providers: [
-    ConnectBaseMappingService,
-  ],
-  entryComponents: [],
-
-  bootstrap: [ConnectBaseMappingListComponent]
+    declarations: [
+        ConnectBaseMappingListComponent,
+        ConnectBaseMappingDetailsDialogComponent,
+        ConnectBaseVendorEditComponent,
+        ConnectBaseProductEditDialogComponent
+    ],
+    imports: [
+        ConnectBaseMappingRoutingModule,
+        HttpClientModule,
+        BrowserModule,
+        FormsModule,
+        ReactiveFormsModule,
+        MaterialModule,
+        SharedModule,
+    ],
+    providers: [
+        ConnectBaseMappingService,
+    ],
+    bootstrap: [ConnectBaseMappingListComponent]
 })
 export class ConnectBaseMappingModule { }

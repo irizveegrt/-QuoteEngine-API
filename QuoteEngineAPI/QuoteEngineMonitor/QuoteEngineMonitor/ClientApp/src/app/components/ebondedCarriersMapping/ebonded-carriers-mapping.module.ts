@@ -10,21 +10,19 @@ import { EbondedCarriersMappingListComponent } from './ebonded-carriers-mapping-
 
 
 @NgModule({
-  declarations: [   
-   EbondedCarriersMappingListComponent
-  ],
-  imports: [
-    EbondedCarriersMappingRoutingModule,
-    HttpClientModule,
-    BrowserModule,
-    MaterialModule,
-    SharedModule,
-  ],
-  providers: [    
-    EbondedCarriersMappingService
-  ],
-  entryComponents: [],
-
-  bootstrap: [EbondedCarriersMappingListComponent]
+    declarations: [
+        EbondedCarriersMappingListComponent
+    ],
+    imports: [
+        EbondedCarriersMappingRoutingModule,
+        HttpClientModule,
+        BrowserModule,
+        MaterialModule,
+        SharedModule,
+    ],
+    providers: [
+        EbondedCarriersMappingService
+    ],
+    bootstrap: [EbondedCarriersMappingListComponent]
 })
 export class EbondedCarriersMappingModule { }

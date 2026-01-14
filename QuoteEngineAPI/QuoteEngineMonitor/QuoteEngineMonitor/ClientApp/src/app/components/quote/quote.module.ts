@@ -23,32 +23,30 @@ import { QuoteLocationListComponent } from './quote-location-list/quote-location
 
 
 @NgModule({
-  declarations: [
-   QuoteDetaislDialogComponent,
-    QuoteListComponent,
-    QuoteLocationListComponent
-  ],
-  imports: [
-    QuoteRoutingModule,
-    HttpClientModule,
-    BrowserModule,
-    BrowserAnimationsModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MaterialModule,
-    MatTabsModule,
-    MatChipsModule,
-    MatSelectModule,
-    MatCheckboxModule,
-    MatInputModule,
-    MatFormFieldModule,
-    SharedModule,
-  ],
-  providers: [
-    QuoteService,
-  ],
-  entryComponents: [/*VendorAddComponent*/],
-
-  bootstrap: [QuoteListComponent]
+    declarations: [
+        QuoteDetaislDialogComponent,
+        QuoteListComponent,
+        QuoteLocationListComponent
+    ],
+    imports: [
+        QuoteRoutingModule,
+        HttpClientModule,
+        BrowserModule,
+        BrowserAnimationsModule,
+        FormsModule,
+        ReactiveFormsModule,
+        MaterialModule,
+        MatTabsModule,
+        MatChipsModule,
+        MatSelectModule,
+        MatCheckboxModule,
+        MatInputModule,
+        MatFormFieldModule,
+        SharedModule,
+    ],
+    providers: [
+        QuoteService,
+    ],
+    bootstrap: [QuoteListComponent]
 })
 export class QuoteModule { }

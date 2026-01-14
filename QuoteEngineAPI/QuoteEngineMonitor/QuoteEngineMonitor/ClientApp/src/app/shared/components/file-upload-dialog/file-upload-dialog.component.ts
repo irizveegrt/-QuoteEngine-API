@@ -1,7 +1,7 @@
 import { Component, ElementRef, OnInit, Inject, NgZone, ViewChild} from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormBuilder } from '@angular/forms';
 
 import { Subject } from 'rxjs';
 
@@ -29,7 +29,7 @@ import { FileUploadDialogData } from '../../models/fileUploadDialogData';
 })
 
 export class FileUploadDialogComponent implements OnInit { 
-  constructor( private fb: FormBuilder, private router: Router, private dialog: MatDialog, private dialogRef: MatDialogRef<FileUploadDialogComponent>, private fileUploadService: FileUploadService, private ngZone: NgZone, private snackBar: MatSnackBar, private http: HttpClient, @Inject(MAT_DIALOG_DATA) public fileUploadData: FileUploadDialogData ) {
+  constructor( private fb: UntypedFormBuilder, private router: Router, private dialog: MatDialog, private dialogRef: MatDialogRef<FileUploadDialogComponent>, private fileUploadService: FileUploadService, private ngZone: NgZone, private snackBar: MatSnackBar, private http: HttpClient, @Inject(MAT_DIALOG_DATA) public fileUploadData: FileUploadDialogData ) {
     this.formGroup = this.fb.group({
       fileName: [{ value: null }],
       isUpdate: [{ value: null }],
@@ -50,7 +50,7 @@ export class FileUploadDialogComponent implements OnInit {
   @ViewChild('selectFileButton', {static:false}) selectFileButton: ElementRef | null = null;
 
   dialogTitle = "Upload File";
-  formGroup: FormGroup;
+  formGroup: UntypedFormGroup;
   fileDto: FileDto = new FileDto();
   file = new File([], "dummy");
   fileUploaded = false;

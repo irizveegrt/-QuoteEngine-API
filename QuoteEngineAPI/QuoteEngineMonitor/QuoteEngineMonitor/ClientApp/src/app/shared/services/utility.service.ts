@@ -6,7 +6,7 @@ import { catchError, shareReplay, publishReplay, refCount, map } from 'rxjs/oper
 
 import { User } from '../models/user';
 import { ComponentBaseService } from './component-base.service';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import 'reflect-metadata';
 import { LookupItem } from '../models/lookupItem';
 import * as moment from 'moment';
@@ -107,9 +107,9 @@ export class UtilityService {
 
   public static CreateFormGroupFromClass(
     templateClass: Record<string, unknown>,
-    formBuilder: FormBuilder
-  ): FormGroup {
-    const controls: Record<string, FormControl> = {};
+    formBuilder: UntypedFormBuilder
+  ): UntypedFormGroup {
+    const controls: Record<string, UntypedFormControl> = {};
 
     for (const key in templateClass) {
       if (!key.startsWith('_')) {
@@ -156,7 +156,7 @@ export class UtilityService {
         );
 
         if (hasValue) {
-          controls[key] = new FormControl();
+          controls[key] = new UntypedFormControl();
           controls[key].setValue('');
 
           if (isFormControlDisabled) {
@@ -205,17 +205,17 @@ export class UtilityService {
 
   public static UpdateModelFromFormGroup<T>(
     model: T,
-    formGroup: FormGroup,
+    formGroup: UntypedFormGroup,
     modelSuffix: string,
     doNestedUpdate: boolean,
     lookupObj = false
   ): void {
     for (const key in formGroup.controls) {
       if (!key.startsWith('_')) {
-        if (formGroup.controls[key] instanceof FormGroup && doNestedUpdate) {
+        if (formGroup.controls[key] instanceof UntypedFormGroup && doNestedUpdate) {
           UtilityService.UpdateModelFromFormGroup(
             model[key as keyof T],
-            formGroup.controls[key] as FormGroup,
+            formGroup.controls[key] as UntypedFormGroup,
             modelSuffix,
             doNestedUpdate
           );

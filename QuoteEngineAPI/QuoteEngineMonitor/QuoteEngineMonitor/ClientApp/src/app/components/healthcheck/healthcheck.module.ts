@@ -19,29 +19,26 @@ import { HealthcheckRoutingModule } from './healthcheck-routing.module';
 import { HealthcheckContainerComponent } from './healthcheck-container/healthcheck-container.component';
 
 @NgModule({
-  declarations: [
-    HealthcheckContainerComponent,
-  ],
-  imports: [
-    HealthcheckRoutingModule,
-    HttpClientModule,
-    BrowserModule,
-    BrowserAnimationsModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MaterialModule,
-    MatTabsModule,
-    MatChipsModule,
-    MatSelectModule,
-    MatCheckboxModule,
-    MatInputModule,
-    MatFormFieldModule,
-    SharedModule,
-  ],
-  providers: [
-  ],
-  entryComponents: [/*HealthcheckContainerComponent*/],
-
-  bootstrap: [HealthcheckContainerComponent]
+    declarations: [
+        HealthcheckContainerComponent,
+    ],
+    imports: [
+        HealthcheckRoutingModule,
+        HttpClientModule,
+        BrowserModule,
+        BrowserAnimationsModule,
+        FormsModule,
+        ReactiveFormsModule,
+        MaterialModule,
+        MatTabsModule,
+        MatChipsModule,
+        MatSelectModule,
+        MatCheckboxModule,
+        MatInputModule,
+        MatFormFieldModule,
+        SharedModule,
+    ],
+    providers: [],
+    bootstrap: [HealthcheckContainerComponent]
 })
 export class HealthcheckModule { }

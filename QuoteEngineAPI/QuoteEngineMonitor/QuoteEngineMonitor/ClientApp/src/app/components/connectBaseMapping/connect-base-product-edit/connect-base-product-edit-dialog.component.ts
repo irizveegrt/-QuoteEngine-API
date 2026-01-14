@@ -1,6 +1,6 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { UntypedFormArray, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { UtilityService } from 'src/app/shared/services/utility.service';
 import { ConnectBaseProductEditModel } from '../models/connect-base-mapping-edit-model';
 import { GraniteErrorStateMatcher } from 'src/app/shared/validators/granite-error-state-matcher';
@@ -17,7 +17,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 export class ConnectBaseProductEditDialogComponent implements OnInit {
   constructor(
     private readonly dialogRef: MatDialogRef<ConnectBaseProductEditDialogComponent>,
-    private readonly formBuilder: FormBuilder,
+    private readonly formBuilder: UntypedFormBuilder,
     private connectBaseMappingService: ConnectBaseMappingService,
     private _snackBar: MatSnackBar,
     @Inject(MAT_DIALOG_DATA) public data: Record<string, unknown>
@@ -26,7 +26,7 @@ export class ConnectBaseProductEditDialogComponent implements OnInit {
     this.editProduct = data.editProduct as boolean;    
   }
 
-  editConnectBaseProductFormGroup: FormGroup = new FormGroup({}); 
+  editConnectBaseProductFormGroup: UntypedFormGroup = new UntypedFormGroup({}); 
   matcher: GraniteErrorStateMatcher = new GraniteErrorStateMatcher();
   productDetails: ConnectBaseProductEditModel;
   connectBaseProducts: IConnectBaseProducts[] = [];
@@ -132,21 +132,21 @@ const savedData: ConnectBaseProductEditModel = new ConnectBaseProductEditModel()
     }
   }
 
-  setFormControlValues(formGroup: FormGroup, classInstance: ConnectBaseProductEditModel): void {
+  setFormControlValues(formGroup: UntypedFormGroup, classInstance: ConnectBaseProductEditModel): void {
     for (const key in formGroup.controls) {
       if (!Object.prototype.hasOwnProperty.call(formGroup.controls, key)) {
         continue;
       }
 
-      if (formGroup.controls[key] instanceof FormGroup) {
+      if (formGroup.controls[key] instanceof UntypedFormGroup) {
         return this.setFormControlValues(
-          formGroup.controls[key] as FormGroup,
+          formGroup.controls[key] as UntypedFormGroup,
           classInstance[key as keyof ConnectBaseProductEditModel] as unknown as ConnectBaseProductEditModel
         );
       }
 
-      if (formGroup.controls[key] instanceof FormArray) {
-        const { controls } = formGroup.controls[key] as unknown as { controls: FormArray };
+      if (formGroup.controls[key] instanceof UntypedFormArray) {
+        const { controls } = formGroup.controls[key] as unknown as { controls: UntypedFormArray };
 
         for (const faKey in controls) {
           if (!Object.prototype.hasOwnProperty.call(controls, faKey)) {
@@ -155,7 +155,7 @@ const savedData: ConnectBaseProductEditModel = new ConnectBaseProductEditModel()
 
           const faControl = controls.get(faKey);
 
-          if (faControl instanceof FormGroup) {
+          if (faControl instanceof UntypedFormGroup) {
             this.setFormControlValues(
               faControl,
               classInstance[key as keyof ConnectBaseProductEditModel] as unknown as ConnectBaseProductEditModel

@@ -47,83 +47,80 @@ import { UniqueGraniteProductGroup } from './pipes/uniqueGraniteProductGroup';
 import { UniqueGraniteAccessType } from './pipes/uniqueGraniteAccessType';
 
 @NgModule({
-  imports: [
-    BrowserModule,
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MaterialModule,
-    MatAutocompleteModule
-  ],
-  declarations: [
-    ConfirmDialogComponent,
-    EditableComponent,
-    FileUploadDialogComponent,
-    FileUploadResultDialogComponent,
-    FileUploadHistoryDialogComponent,
-    ProgressBarComponent,
-    TopNavComponent,
-    LooseCurrencyPipe,
-    NullDatePipe,
-    SafeUrlPipe,
-    SplitCamelCase,
-    UniqueProductName,
-    UniqueGraniteProductGroup,
-    UniqueGraniteAccessType,
-    YesNoPipe,
-    ZeroToNaPipe,
-    CancelableOnEscapeDirective,
-    FileDndDirective,
-    EditableOnblueDirective,
-    FavoriteLinkDirective,
-    EditModeDirective,
-    UpdateableOnEnterDirective,
-    ViewModeDirective
-  ],
-  exports: [
-    CancelableOnEscapeDirective,
-    ConfirmDialogComponent,
-    FileDndDirective,
-    FileUploadDialogComponent,
-    EditableComponent,
-    EditableOnblueDirective,
-    FavoriteLinkDirective,
-    EditModeDirective,
-    UpdateableOnEnterDirective,
-    ViewModeDirective,
-    ProgressBarComponent,
-    TopNavComponent,
-    LooseCurrencyPipe,
-    NullDatePipe,
-    SplitCamelCase,
-    UniqueProductName,
-    UniqueGraniteProductGroup,
-    UniqueGraniteAccessType,
-    SafeUrlPipe,
-    YesNoPipe,
-    ZeroToNaPipe
-  ],
-  providers: [    
-    {      
-      provide: APP_INITIALIZER,
-      useFactory: initializeApp,
-      multi: true,
-      deps: [AuthorizationService]
-    },
-    AppRoutingGuard,
-    RouteEventsService,
-    AuthorizationService,
-    FileUploadService,
-    UserService,
-    UtilityService,
-    CurrencyPipe,
-    DatePipe,
-    PersistanceService,
-    ProgressBarService
-  ],
-  entryComponents: [
-
-  ]
+    imports: [
+        BrowserModule,
+        CommonModule,
+        FormsModule,
+        ReactiveFormsModule,
+        MaterialModule,
+        MatAutocompleteModule
+    ],
+    declarations: [
+        ConfirmDialogComponent,
+        EditableComponent,
+        FileUploadDialogComponent,
+        FileUploadResultDialogComponent,
+        FileUploadHistoryDialogComponent,
+        ProgressBarComponent,
+        TopNavComponent,
+        LooseCurrencyPipe,
+        NullDatePipe,
+        SafeUrlPipe,
+        SplitCamelCase,
+        UniqueProductName,
+        UniqueGraniteProductGroup,
+        UniqueGraniteAccessType,
+        YesNoPipe,
+        ZeroToNaPipe,
+        CancelableOnEscapeDirective,
+        FileDndDirective,
+        EditableOnblueDirective,
+        FavoriteLinkDirective,
+        EditModeDirective,
+        UpdateableOnEnterDirective,
+        ViewModeDirective
+    ],
+    exports: [
+        CancelableOnEscapeDirective,
+        ConfirmDialogComponent,
+        FileDndDirective,
+        FileUploadDialogComponent,
+        EditableComponent,
+        EditableOnblueDirective,
+        FavoriteLinkDirective,
+        EditModeDirective,
+        UpdateableOnEnterDirective,
+        ViewModeDirective,
+        ProgressBarComponent,
+        TopNavComponent,
+        LooseCurrencyPipe,
+        NullDatePipe,
+        SplitCamelCase,
+        UniqueProductName,
+        UniqueGraniteProductGroup,
+        UniqueGraniteAccessType,
+        SafeUrlPipe,
+        YesNoPipe,
+        ZeroToNaPipe
+    ],
+    providers: [
+        {
+            provide: APP_INITIALIZER,
+            useFactory: initializeApp,
+            multi: true,
+            deps: [AuthorizationService]
+        },
+        AppRoutingGuard,
+        RouteEventsService,
+        AuthorizationService,
+        FileUploadService,
+        UserService,
+        UtilityService,
+        CurrencyPipe,
+        DatePipe,
+        PersistanceService,
+        ProgressBarService
+    ]
 })
 export class SharedModule { }
 
