@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
@@ -22,15 +22,12 @@ import { QuoteListComponent } from './quote-list/quote-list.component';
 import { QuoteLocationListComponent } from './quote-location-list/quote-location-list.component';
 
 
-@NgModule({
-    declarations: [
+@NgModule({ declarations: [
         QuoteDetaislDialogComponent,
         QuoteListComponent,
         QuoteLocationListComponent
     ],
-    imports: [
-        QuoteRoutingModule,
-        HttpClientModule,
+    bootstrap: [QuoteListComponent], imports: [QuoteRoutingModule,
         BrowserModule,
         BrowserAnimationsModule,
         FormsModule,
@@ -42,11 +39,8 @@ import { QuoteLocationListComponent } from './quote-location-list/quote-location
         MatCheckboxModule,
         MatInputModule,
         MatFormFieldModule,
-        SharedModule,
-    ],
-    providers: [
+        SharedModule], providers: [
         QuoteService,
-    ],
-    bootstrap: [QuoteListComponent]
-})
+        provideHttpClient(withInterceptorsFromDi()),
+    ] })
 export class QuoteModule { }

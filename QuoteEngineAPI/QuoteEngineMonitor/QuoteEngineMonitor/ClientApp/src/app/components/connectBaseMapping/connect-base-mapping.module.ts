@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MaterialModule } from '../../material.module';
@@ -12,25 +12,19 @@ import { ConnectBaseVendorEditComponent } from '../connectBaseMapping/connect-ba
 import { ConnectBaseProductEditDialogComponent } from './connect-base-product-edit/connect-base-product-edit-dialog.component';
 
 
-@NgModule({
-    declarations: [
+@NgModule({ declarations: [
         ConnectBaseMappingListComponent,
         ConnectBaseMappingDetailsDialogComponent,
         ConnectBaseVendorEditComponent,
         ConnectBaseProductEditDialogComponent
     ],
-    imports: [
-        ConnectBaseMappingRoutingModule,
-        HttpClientModule,
+    bootstrap: [ConnectBaseMappingListComponent], imports: [ConnectBaseMappingRoutingModule,
         BrowserModule,
         FormsModule,
         ReactiveFormsModule,
         MaterialModule,
-        SharedModule,
-    ],
-    providers: [
+        SharedModule], providers: [
         ConnectBaseMappingService,
-    ],
-    bootstrap: [ConnectBaseMappingListComponent]
-})
+        provideHttpClient(withInterceptorsFromDi()),
+    ] })
 export class ConnectBaseMappingModule { }

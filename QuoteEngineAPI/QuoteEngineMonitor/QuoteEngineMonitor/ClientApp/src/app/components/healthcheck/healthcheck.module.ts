@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
@@ -18,13 +18,10 @@ import { HealthcheckRoutingModule } from './healthcheck-routing.module';
 
 import { HealthcheckContainerComponent } from './healthcheck-container/healthcheck-container.component';
 
-@NgModule({
-    declarations: [
+@NgModule({ declarations: [
         HealthcheckContainerComponent,
     ],
-    imports: [
-        HealthcheckRoutingModule,
-        HttpClientModule,
+    bootstrap: [HealthcheckContainerComponent], imports: [HealthcheckRoutingModule,
         BrowserModule,
         BrowserAnimationsModule,
         FormsModule,
@@ -36,9 +33,5 @@ import { HealthcheckContainerComponent } from './healthcheck-container/healthche
         MatCheckboxModule,
         MatInputModule,
         MatFormFieldModule,
-        SharedModule,
-    ],
-    providers: [],
-    bootstrap: [HealthcheckContainerComponent]
-})
+        SharedModule], providers: [provideHttpClient(withInterceptorsFromDi())] })
 export class HealthcheckModule { }
