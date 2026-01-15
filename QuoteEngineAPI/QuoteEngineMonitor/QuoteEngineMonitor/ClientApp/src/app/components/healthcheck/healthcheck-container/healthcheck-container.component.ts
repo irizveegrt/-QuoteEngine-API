@@ -4,8 +4,8 @@ import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
-import { MatLegacyDialog as MatDialog, MatLegacyDialogConfig as MatDialogConfig } from "@angular/material/legacy-dialog";
-import { MatLegacySnackBar as MatSnackBar } from '@angular/material/legacy-snack-bar';
+import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 import {Observable, ReplaySubject} from 'rxjs';
 import { environment } from '.././../../../environments/environment';

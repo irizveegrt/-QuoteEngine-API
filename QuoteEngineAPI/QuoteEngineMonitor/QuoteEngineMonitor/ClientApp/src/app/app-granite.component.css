@@ -28,26 +28,29 @@
 
 
 /* remove underline for readonly fields */
+/* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version. */
 .granite-material-form-field-read-only .mat-form-field-underline {
   display: none !important;
 }
 
 /* make text black for "Read only" mode for read only input controls*/
-.granite-material-form-field-read-only .mat-input-element:disabled {
+.granite-material-form-field-read-only .mat-mdc-input-element:disabled {
   color: rgba(0,0,0,1) !important;
 }
 
 /*let underline dusplay for "Read only" mode */
+/* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version. */
 .granite-material-form-field-read-only.mat-form-field-disabled .mat-form-field-underline {
   display: block !important;
 }
 
 /* make text black for "Read only" mode for input controls */
-.granite-material-form-field-toggleable.mat-form-field-disabled .mat-input-element:disabled {
+.granite-material-form-field-toggleable.mat-form-field-disabled .mat-mdc-input-element:disabled {
   color: rgba(0,0,0,1) !important;
 }
 
 /* make text black for "Read only" mode for select controls*/
+/* TODO(mdc-migration): The following rule targets internal classes of select that may no longer apply for the MDC version. */
 .granite-material-form-field-toggleable .mat-select-disabled .mat-select-value {
   color: rgba(0,0,0,1) !important;
 }
@@ -346,6 +349,7 @@ SEARCH RESULTS
     text-decoration: none
   }
 
+/* TODO(mdc-migration): The following rule targets internal classes of checkbox that may no longer apply for the MDC version. */
 .granite-search-result-checkbox .mat-checkbox-layout {
   margin-bottom: 0px !important;
 }
@@ -372,21 +376,25 @@ SEARCH RESULTS
 
 
 
+/* TODO(mdc-migration): The following rule targets internal classes of slide-toggle that may no longer apply for the MDC version. */
 .granite-slide-toggle .mat-slide-toggle-label .mat-slide-toggle-bar {
   border-radius: 12px;
   height: 24px;
   width: 42px;
 }
 
-.granite-slide-toggle.mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
+/* TODO(mdc-migration): The following rule targets internal classes of slide-toggle that may no longer apply for the MDC version. */
+.granite-slide-toggle.mat-mdc-slide-toggle.mat-checked .mat-slide-toggle-bar {
   background-color: #9dd41c;
 }
 
+/* TODO(mdc-migration): The following rule targets internal classes of slide-toggle that may no longer apply for the MDC version. */
 .granite-slide-toggle .mat-slide-toggle-label .mat-slide-toggle-bar .mat-slide-toggle-thumb-container {
   margin-left: 3px;
   margin-top: 5px;
 }
 
+  /* TODO(mdc-migration): The following rule targets internal classes of slide-toggle that may no longer apply for the MDC version. */
   .granite-slide-toggle .mat-slide-toggle-label .mat-slide-toggle-bar .mat-slide-toggle-thumb-container .mat-slide-toggle-thumb {
     background-color: #FFFFFF;
   }
@@ -546,12 +554,14 @@ SEARCH RESULTS
   font-family: 'Lato', sans-serif !important;
 }
 
+  /* TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply for the MDC version. */
   .granite-tab-group .mat-tab-label-content {
     font-family: 'Lato', sans-serif !important;
     font-size: 14px !important;
     color: #000000 !important;
   }
 
+  /* TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply for the MDC version. */
   .granite-tab-group .mat-tab-label-active {
     background-color: transparent !important;
     font-size: 14px;
@@ -563,6 +573,7 @@ SEARCH RESULTS
     height: 6px !important;
   }
 
+  /* TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply for the MDC version. */
   .granite-tab-group .mat-tab-body-content {
     padding: 0 15px !important;
   }

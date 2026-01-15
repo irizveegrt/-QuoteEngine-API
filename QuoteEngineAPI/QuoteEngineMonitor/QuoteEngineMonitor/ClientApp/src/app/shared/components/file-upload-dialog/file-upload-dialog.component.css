@@ -1,7 +1,7 @@
-.mat-dialog-title { font-size:20px; font-weight:500; text-align:center; width:700px; }
+.mat-mdc-dialog-title { font-size:20px; font-weight:500; text-align:center; width:700px; }
 
 .row-separator { margin-bottom:14px; padding-left:10px }
-.mat-dialog-actions { float:right; }
+.mat-mdc-dialog-actions { float:right; }
 .btn-granite-primary { margin-left:20px!important; }
 
 .btn-granite{ padding-top:2px!important; padding-bottom:1px!important;}
@@ -12,6 +12,7 @@
 .select-file { outline:none!important; }
 .file-name { width:400px!important; overflow:hidden; white-space:nowrap; text-overflow: ellipsis; vertical-align:middle;  }
 
+/* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version. */
 .form ::ng-deep.mat-form-field-ripple, .form ::ng-deep.mat-form-field-underline { width: 580px!important;  }
 
 .file-wrapper { width:100%; }

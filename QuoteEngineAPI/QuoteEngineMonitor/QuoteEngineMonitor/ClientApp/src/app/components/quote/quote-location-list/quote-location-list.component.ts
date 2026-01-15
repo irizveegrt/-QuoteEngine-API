@@ -16,7 +16,7 @@ import {
 } from '@angular/animations';
 
 import { MatSort } from '@angular/material/sort';
-import { MatLegacyTable as MatTable, MatLegacyRow as MatRow, MatLegacyTableDataSource as MatTableDataSource } from '@angular/material/legacy-table';
+import { MatTable, MatRow, MatTableDataSource } from '@angular/material/table';
 import {
   IQuoteRequest,
   IQuoteLocation,

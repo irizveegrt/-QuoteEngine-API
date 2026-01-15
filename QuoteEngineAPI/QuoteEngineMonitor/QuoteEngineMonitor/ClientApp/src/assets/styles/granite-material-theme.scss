@@ -2,11 +2,11 @@
 
 @include mat.core();
 // Include the legacy core mixin if using legacy components
-@include mat.legacy-core();
+@include mat.core();
 
 // Define your custom theme
 $my-theme: mat.define-light-theme(( color: ( primary: mat.define-palette(mat.$indigo-palette), accent: mat.define-palette(mat.$pink-palette), warn: mat.define-palette(mat.$red-palette), ) ));
 
 // Include all component themes, and legacy themes if needed
 @include mat.all-component-themes($my-theme);
-@include mat.all-legacy-component-themes($my-theme); // Important for legacy components
+@include mat.all-component-themes($my-theme); // Important for legacy components
