@@ -15,9 +15,10 @@ import { utils, writeFileXLSX } from 'xlsx';
 import * as XLSX from 'xlsx';
 
 @Component({
-  selector: 'connect-base-mapping-list',
-  templateUrl: './connect-base-mapping-list.component.html',
-  styleUrls: ['./connect-base-mapping-list.component.css', '../../../app-granite.component.css']
+    selector: 'connect-base-mapping-list',
+    templateUrl: './connect-base-mapping-list.component.html',
+    styleUrls: ['./connect-base-mapping-list.component.css', '../../../app-granite.component.css'],
+    standalone: false
 })
 export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
   public isLoading = true;

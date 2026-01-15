@@ -9,7 +9,8 @@ import { PersistanceService } from '../services/persistance.service';
 // import { FavoriteDto } from '..//models/favoriteDto';
 
 @Directive({
-  selector: '[favoriteLink]'
+    selector: '[favoriteLink]',
+    standalone: false
 })
 export class FavoriteLinkDirective implements OnInit {
 

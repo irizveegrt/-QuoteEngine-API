@@ -12,8 +12,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   @Component({
     selector: 'connect-base-product-edit-dialog',
     templateUrl: './connect-base-product-edit-dialog.component.html',
-    styleUrls: ['./connect-base-product-edit-dialog.component.css', '../../../app-granite.component.css']
-  })
+    styleUrls: ['./connect-base-product-edit-dialog.component.css', '../../../app-granite.component.css'],
+    standalone: false
+})
 export class ConnectBaseProductEditDialogComponent implements OnInit {
   constructor(
     private readonly dialogRef: MatDialogRef<ConnectBaseProductEditDialogComponent>,

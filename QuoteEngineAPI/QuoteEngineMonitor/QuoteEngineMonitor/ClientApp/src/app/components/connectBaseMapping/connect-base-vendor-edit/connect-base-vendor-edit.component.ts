@@ -6,9 +6,10 @@ import { UntypedFormArray, UntypedFormBuilder, UntypedFormGroup } from '@angular
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
-  selector: 'app-connect-base-vendor-edit',
-  templateUrl: './connect-base-vendor-edit.component.html',
-  styleUrls: ['./connect-base-vendor-edit.component.css', '../../../app-granite.component.css']
+    selector: 'app-connect-base-vendor-edit',
+    templateUrl: './connect-base-vendor-edit.component.html',
+    styleUrls: ['./connect-base-vendor-edit.component.css', '../../../app-granite.component.css'],
+    standalone: false
 })
 export class ConnectBaseVendorEditComponent implements OnInit {
 

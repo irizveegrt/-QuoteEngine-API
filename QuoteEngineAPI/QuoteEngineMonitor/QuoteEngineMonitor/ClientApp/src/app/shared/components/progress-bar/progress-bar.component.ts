@@ -8,7 +8,8 @@ import { ProgressBarService } from './progress-bar.service';
 @Component({
     selector: 'progress-bar',
     templateUrl: './progress-bar.component.html',
-    styleUrls: ['./progress-bar.component.css']
+    styleUrls: ['./progress-bar.component.css'],
+    standalone: false
 })
 export class ProgressBarComponent implements OnInit, OnDestroy {
   constructor(protected progressBarService: ProgressBarService) {

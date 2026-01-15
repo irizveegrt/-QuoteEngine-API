@@ -12,9 +12,10 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
 import { CacheClearAllDialogComponent } from '../dialogs/clear-all/cache-clear-all-dialog.component';
 
 @Component({
-  selector: 'app-cache-management',
-  templateUrl: './cache-management.component.html',
-  styleUrls: ['./cache-management.component.css']
+    selector: 'app-cache-management',
+    templateUrl: './cache-management.component.html',
+    styleUrls: ['./cache-management.component.css'],
+    standalone: false
 })
 export class CacheManagementComponent implements OnInit {
 

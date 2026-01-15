@@ -2,8 +2,9 @@ import { Pipe, PipeTransform } from '@angular/core';
 import * as _ from 'lodash';
 
 @Pipe({
-  name: 'uniqueGraniteAccessType',
-  pure: false
+    name: 'uniqueGraniteAccessType',
+    pure: false,
+    standalone: false
 })
 
 export class UniqueGraniteAccessType implements PipeTransform {

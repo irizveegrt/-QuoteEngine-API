@@ -1,7 +1,8 @@
 import { Directive, Output, EventEmitter, HostBinding, HostListener} from '@angular/core';
 
 @Directive({
-  selector: '[fileDnd]'
+    selector: '[fileDnd]',
+    standalone: false
 })
 export class FileDndDirective {
   @HostBinding('class.fileover') isFileIver = false;

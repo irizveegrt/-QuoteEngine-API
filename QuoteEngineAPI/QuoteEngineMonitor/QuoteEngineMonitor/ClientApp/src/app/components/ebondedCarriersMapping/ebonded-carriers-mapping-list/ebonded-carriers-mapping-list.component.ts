@@ -13,12 +13,13 @@ import { EbondedCarriersMappingService } from '../ebonded-carriers-mapping.servi
 import { IEbondedCarriersMappingList } from '../models/ebonded-carriers-mapping-list-model';
 
 @Component({
-  selector: 'ebonded-carriers-mapping-list',
-  templateUrl: './ebonded-carriers-mapping-list.component.html',
-  styleUrls: [
-    './ebonded-carriers-mapping-list.component.css',
-    '../../../app-granite.component.css',
-  ],
+    selector: 'ebonded-carriers-mapping-list',
+    templateUrl: './ebonded-carriers-mapping-list.component.html',
+    styleUrls: [
+        './ebonded-carriers-mapping-list.component.css',
+        '../../../app-granite.component.css',
+    ],
+    standalone: false
 })
 export class EbondedCarriersMappingListComponent
   implements AfterViewInit, OnInit

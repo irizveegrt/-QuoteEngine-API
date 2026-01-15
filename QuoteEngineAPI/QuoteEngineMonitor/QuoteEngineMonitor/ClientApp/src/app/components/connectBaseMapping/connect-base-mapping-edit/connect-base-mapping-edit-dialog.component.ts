@@ -15,8 +15,9 @@ import { isEmpty } from 'lodash';
   @Component({
     selector: 'connect-base-mapping-edit-dialog',
     templateUrl: './connect-base-mapping-edit-dialog.component.html',
-    styleUrls: ['./connect-base-mapping-edit-dialog.component.css', '../../../app-granite.component.css']
-  })
+    styleUrls: ['./connect-base-mapping-edit-dialog.component.css', '../../../app-granite.component.css'],
+    standalone: false
+})
 export class ConnectBaseMappingDetailsDialogComponent implements OnInit {  
   constructor(
     private readonly dialogRef: MatDialogRef<ConnectBaseMappingDetailsDialogComponent>,

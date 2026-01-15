@@ -1,4 +1,4 @@
-import { NgModule, APP_INITIALIZER } from '@angular/core';
+import { NgModule, inject, provideAppInitializer } from '@angular/core';
 import { BrowserModule } from "@angular/platform-browser";
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -104,12 +104,10 @@ import { UniqueGraniteAccessType } from './pipes/uniqueGraniteAccessType';
         ZeroToNaPipe
     ],
     providers: [
-        {
-            provide: APP_INITIALIZER,
-            useFactory: initializeApp,
-            multi: true,
-            deps: [AuthorizationService]
-        },
+        provideAppInitializer(() => {
+        const initializerFn = (initializeApp)(inject(AuthorizationService));
+        return initializerFn();
+      }),
         AppRoutingGuard,
         RouteEventsService,
         AuthorizationService,

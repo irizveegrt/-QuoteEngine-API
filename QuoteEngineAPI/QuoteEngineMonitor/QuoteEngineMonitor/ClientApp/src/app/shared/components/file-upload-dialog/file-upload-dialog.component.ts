@@ -23,9 +23,10 @@ import { FileDto } from '../../models/fileDto';
 import { FileUploadDialogData } from '../../models/fileUploadDialogData';
 
 @Component({
-  selector: 'file-upload-dialog',
-  templateUrl: './file-upload-dialog.component.html',
-  styleUrls: ['../../../app-granite.component.css', './file-upload-dialog.component.css']
+    selector: 'file-upload-dialog',
+    templateUrl: './file-upload-dialog.component.html',
+    styleUrls: ['../../../app-granite.component.css', './file-upload-dialog.component.css'],
+    standalone: false
 })
 
 export class FileUploadDialogComponent implements OnInit { 

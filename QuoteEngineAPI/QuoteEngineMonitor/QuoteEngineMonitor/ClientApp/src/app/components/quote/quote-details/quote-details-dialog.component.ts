@@ -19,9 +19,10 @@ import { IQuoteRequest } from '../models/quote-model';
 import { QuoteService } from '../quote.service';
 
 @Component({
-  selector: 'quote-details-dialog',
-  templateUrl: './quote-details-dialog.component.html',
-  styleUrls: ['./quote-details-dialog.component.css', '../../../app-granite.component.css']
+    selector: 'quote-details-dialog',
+    templateUrl: './quote-details-dialog.component.html',
+    styleUrls: ['./quote-details-dialog.component.css', '../../../app-granite.component.css'],
+    standalone: false
 })
 
 export class QuoteDetaislDialogComponent implements OnInit, OnDestroy  { 
