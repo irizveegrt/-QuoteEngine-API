@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { CanActivate } from '@angular/router';
+
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 
 import { AuthorizationService } from '../services/authorization.service';
 
 
 @Injectable()
-export class AppRoutingGuard implements CanActivate {
+export class AppRoutingGuard  {
 
   constructor(private _router: Router, private _authorizationService: AuthorizationService ) {
     // NOP.
