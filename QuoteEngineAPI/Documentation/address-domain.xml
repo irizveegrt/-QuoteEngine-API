@@ -3182,6 +3182,16 @@
             Gets or sets the PON.
             </summary>
         </member>
+        <member name="P:ServiceAvailabilityAPI.Models.Customfield.access_medium_detail">
+            <summary>
+            Gets or sets the Access medium detail.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.Customfield.sparklight_network">
+            <summary>
+            Gets or sets the Sparklight Network.
+            </summary>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Models.Servicespeedlist">
             <summary>
             Represents a service speed list in the Building Silver API response.
