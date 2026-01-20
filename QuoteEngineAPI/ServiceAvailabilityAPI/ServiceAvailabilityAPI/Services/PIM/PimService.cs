@@ -11419,7 +11419,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                 ProductCodeDesc = "Standalone Voicemail",
                 ProductDetail1 = "BOX",
                 ProductDetail2 = "MONTHLY SERVICE",
-                ProductCode = "VP-IND-VMB-001",
+                ProductCode = "VP-IND-VMB-001"
             };
         }
 
@@ -12567,6 +12567,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             ProductDetail1 = "EUCL",
                             VendorName = itemGrtVendor,
                             StateCode = item.State,
+                            ContractTerm = _term
                         }
                     );
 
@@ -12587,6 +12588,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             ProductDetail1 = "ARC",
                             VendorName = itemGrtVendor,
                             StateCode = null,
+                            ContractTerm = _term
                         }
                     );
 
@@ -12607,6 +12609,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             ProductDetail1 = "LNP",
                             VendorName = itemGrtVendor,
                             StateCode = null,
+                            ContractTerm = _term
                         }
                     );
 
@@ -12747,7 +12750,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                     //Rule: In Spectrum if Timewarner and Charter exists then pick Timewarner as default. E.g
                     //Default Spectrum TimeWarner when picked - Remove all Spectrum Charter that includes mainline, eucl, arc and lnp
                     //Spectrum Charter when picked - Remove all Spectrum Timewarner that includes mainline, eucl, arc and lnp
-                    if (pimResponseData.Any(r => r.vendorName.ToUpper().Contains("SPECTRUM")))
+                    if (pimResponseData.Any(r => !r.hasErrors && r.vendorName.ToUpper().Contains("SPECTRUM")))
                     {
                         if (
                             pimResponseData.Any(r =>

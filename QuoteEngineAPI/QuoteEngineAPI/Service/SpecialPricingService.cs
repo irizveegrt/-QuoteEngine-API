@@ -209,13 +209,20 @@ namespace QuoteEngineAPI.Service
                             }
                             else if (
                                 Shared.StringHelper.CompareString(a3Record.ProductFamily, "VoIP", Shared.StringHelper.ComparisonType.Equals)
-                                && Shared.StringHelper.CompareString(a3Record.ProductDesc, "VOICE OVER CABLE", Shared.StringHelper.ComparisonType.Equals)
                                 && 
                                 (
-                                    Shared.StringHelper.CompareString(a3Record.ProductDetail1, "Subscriber", Shared.StringHelper.ComparisonType.Equals)
-                                    || Shared.StringHelper.CompareString(a3Record.ProductDetail1, "LNP", Shared.StringHelper.ComparisonType.Equals)
-                                    || Shared.StringHelper.CompareString(a3Record.ProductDetail1, "ARC", Shared.StringHelper.ComparisonType.Equals)
-                                    || Shared.StringHelper.CompareString(a3Record.ProductDetail1, "EUCL", Shared.StringHelper.ComparisonType.Equals)
+                                    (
+                                        Shared.StringHelper.CompareString(a3Record.ProductDesc, "VOICE OVER CABLE", Shared.StringHelper.ComparisonType.Equals)
+                                        && 
+                                        (
+                                            Shared.StringHelper.CompareString(a3Record.ProductDetail1, "Subscriber", Shared.StringHelper.ComparisonType.Equals)
+                                            || Shared.StringHelper.CompareString(a3Record.ProductDetail1, "LNP", Shared.StringHelper.ComparisonType.Equals)
+                                            || Shared.StringHelper.CompareString(a3Record.ProductDetail1, "ARC", Shared.StringHelper.ComparisonType.Equals)
+                                            || Shared.StringHelper.CompareString(a3Record.ProductDetail1, "EUCL", Shared.StringHelper.ComparisonType.Equals)
+                                        )
+                                    )
+                                    ||
+                                    Shared.StringHelper.CompareString(a3Record.ProductDesc, "VOICEMAIL", Shared.StringHelper.ComparisonType.Equals)
                                 )
                             )
                             {
@@ -233,7 +240,18 @@ namespace QuoteEngineAPI.Service
                                     vocRequest.Term = termSplit[0];
                                 }
 
-                                vocRequest.Category = Shared.StringHelper.CompareString(a3Record.ProductDetail1, "Subscriber", Shared.StringHelper.ComparisonType.Equals) ? "VOC" : a3Record.ProductDetail1;
+                                if (Shared.StringHelper.CompareString(a3Record.ProductDetail1, "Subscriber", Shared.StringHelper.ComparisonType.Equals))
+                                {
+                                    vocRequest.Category = a3Record.ProductDetail1;
+                                }
+                                else if (Shared.StringHelper.CompareString(a3Record.ProductDesc, "VOICEMAIL", Shared.StringHelper.ComparisonType.Equals))
+                                {
+                                    vocRequest.Category = a3Record.ProductDesc;
+                                }
+                                else
+                                {
+                                    vocRequest.Category =  a3Record.ProductDetail1;
+                                }
 
                                 if (
                                     !string.IsNullOrEmpty(vocRequest.SalesforceCompanyID)
