@@ -65,13 +65,11 @@ namespace StandardAddressAPI
                 {
                     options.MelissaDataCustomerID = Configuration[EnvironmentVariables.MELISSA_DATA_CUSTOMER_ID];
                     options.QuotingSqlServerConnectionString = Configuration[EnvironmentVariables.QUOTING_DB];
-                    //options.ElasticAPMConfig.SecretToken = Configuration[EnvironmentVariables.APM_TOKEN];
                 }
                 else
                 {
                     options.MelissaDataCustomerID = Environment.GetEnvironmentVariable(EnvironmentVariables.MELISSA_DATA_CUSTOMER_ID);
                     options.QuotingSqlServerConnectionString = Environment.GetEnvironmentVariable(EnvironmentVariables.QUOTING_DB);
-                    //options.ElasticAPMConfig.SecretToken = Environment.GetEnvironmentVariable(EnvironmentVariables.APM_TOKEN);
                 }
 
                 options.QEUrl = Configuration.GetSection("Server:QE_Service")["Url"];
