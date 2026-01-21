@@ -33,7 +33,7 @@
             A string representing the connection string for the Quoting Engine.
             </value>
         </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.CornerstoneConnectionString">
+        <member name="P:Domain.Configuration.ServerConfiguration.CornerstoneBroadbandConnection">
             <summary>
             Gets or sets the connection string for the Cornerstone database.
             </summary>
@@ -41,7 +41,7 @@
             A string representing the connection string for the Cornerstone database.
             </value>
         </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.CornerstoneServerConnectionString">
+        <member name="P:Domain.Configuration.ServerConfiguration.CornerstoneConnection">
             <summary>
             Gets or sets the server connection string for the Cornerstone database.
             </summary>
@@ -49,7 +49,7 @@
             A string representing the server connection string for the Cornerstone database.
             </value>
         </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.CanadaCornerstoneServerConnectionString">
+        <member name="P:Domain.Configuration.ServerConfiguration.CornerstoneCanadaConnection">
             <summary>
             Gets or sets the server connection string for the Cornerstone database for Canada
             </summary>

@@ -37,7 +37,7 @@ namespace Domain.Configuration
         /// <value>
         /// A string representing the connection string for the Cornerstone database.
         /// </value>
-        public string CornerstoneConnectionString { get; set; }
+        public string CornerstoneBroadbandConnection { get; set; }
 
         /// <summary>
         /// Gets or sets the server connection string for the Cornerstone database.
@@ -45,12 +45,12 @@ namespace Domain.Configuration
         /// <value>
         /// A string representing the server connection string for the Cornerstone database.
         /// </value>
-        public string CornerstoneServerConnectionString { get; set; }
+        public string CornerstoneConnection { get; set; }
 
         /// <summary>
         /// Gets or sets the server connection string for the Cornerstone database for Canada
         /// </summary>
-        public string CanadaCornerstoneServerConnectionString { get; set; }
+        public string CornerstoneCanadaConnection { get; set; }
         
         /// <summary>
         /// Gets or sets the URL of the Quoting Engine.

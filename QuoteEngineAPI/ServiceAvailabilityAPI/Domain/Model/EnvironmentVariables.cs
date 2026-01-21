@@ -51,5 +51,15 @@
         public const string WINDSTREAM_CLIENT_PASS = "WINDSTREAM_CLIENT_PASS";
 
         public const string TELUS_API_KEY = "TELUS_API_KEY";
+
+        public const string MOBILITY_GATEWAY_PASS = "MOBILITY_GATEWAY_PASS";
+
+        public const string QE_QUOTING_DB = "QE_QUOTING_DB";
+
+        public const string CORNERSTONE_DB = "CORNERSTONE_DB";
+
+        public const string CORNERSTONE_BROADBAND_DB = "CORNERSTONE_BROADBAND_DB";        
+
+        public const string CORNERSTONE_CANADA_DB = "CORNERSTONE_CANADA_DB";
     }
 }
