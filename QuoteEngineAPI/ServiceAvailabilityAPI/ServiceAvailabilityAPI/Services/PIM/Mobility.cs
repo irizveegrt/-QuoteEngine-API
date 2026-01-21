@@ -1559,14 +1559,27 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                 if (simcarrierItem == null)
                                 {
                                     continue;
-                                }
+                                }                                
 
-                                var listOfSimNames = simcarrierItem.compatibleServiceProviderName.Split(",", StringSplitOptions.TrimEntries);
+                                var listOfSimNames = simcarrierItem.compatibleServiceProviderName.Split(",", StringSplitOptions.TrimEntries).ToList();
 
-                                for (int j = 0; j < listOfSimNames.Length; j++)
+                                if (
+                                        !(
+                                            simcarrierItem.secondarySimiIndicator == false
+                                            && StringHelper.CompareString(product.MobilityPrimaryDataPlanProductCodeDesc, "Granite Unmatched", StringHelper.ComparisonType.Contains)
+                                        )
+                                        &&
+                                        !(
+                                            simcarrierItem.secondarySimiIndicator == true
+                                            && StringHelper.CompareString(product.MobilitySecondaryDataPlanProductCodeDesc, "Granite Unmatched", StringHelper.ComparisonType.Contains)
+                                        )
+                                    )
                                 {
-                                    listOfSimNames[j] = TranslateVendor(listOfSimNames[j], "Wireless Broadband");
-                                }
+                                    for (int j = 0; j < listOfSimNames.Count; j++)
+                                    {
+                                        listOfSimNames[j] = TranslateVendor(listOfSimNames[j], "Wireless Broadband");
+                                    }
+                                }                                
 
                                 var WirelessBroadbandPlanGroupInd = pimResponseData
                                     .Where(p =>

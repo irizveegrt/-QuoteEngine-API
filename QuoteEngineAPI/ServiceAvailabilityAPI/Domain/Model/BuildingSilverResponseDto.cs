@@ -324,7 +324,17 @@ namespace ServiceAvailabilityAPI.Models
         /// <summary>
         /// Gets or sets the PON.
         /// </summary>
-        public string pon { get; set; }        
+        public string pon { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Access medium detail.
+        /// </summary>
+        public string access_medium_detail { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Sparklight Network.
+        /// </summary>
+        public string sparklight_network { get; set; }
     }
 
     /// <summary>
