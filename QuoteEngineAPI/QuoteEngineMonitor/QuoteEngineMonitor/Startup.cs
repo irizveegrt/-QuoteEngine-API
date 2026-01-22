@@ -111,7 +111,8 @@ namespace QuoteEngineMonitor
             services.AddScoped<QuoteRepository>();
             services.AddScoped<BroadbandRepository>();
             services
-                .AddHealthChecksUI();
+                .AddHealthChecksUI()
+                .AddInMemoryStorage();
 
             services.AddSwaggerGen();
 
