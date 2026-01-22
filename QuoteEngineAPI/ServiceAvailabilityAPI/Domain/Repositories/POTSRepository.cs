@@ -112,8 +112,8 @@ namespace ServiceAvailabilityAPI.Repositories
                 p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
                 using var cnn = IsCanada
-                    ? new SqlConnection(_databaseOptions.CanadaCornerstoneServerConnectionString)
-                    : new SqlConnection(_databaseOptions.CornerstoneServerConnectionString);
+                    ? new SqlConnection(_databaseOptions.CornerstoneCanadaConnection)
+                    : new SqlConnection(_databaseOptions.CornerstoneConnection);
 
                 var results = IsCanada
                     ? await cnn.QueryAsync<dynamic>(
@@ -221,8 +221,8 @@ namespace ServiceAvailabilityAPI.Repositories
                 p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
                 using var cnn = IsCanada
-                    ? new SqlConnection(_databaseOptions.CanadaCornerstoneServerConnectionString)
-                    : new SqlConnection(_databaseOptions.CornerstoneServerConnectionString);
+                    ? new SqlConnection(_databaseOptions.CornerstoneCanadaConnection)
+                    : new SqlConnection(_databaseOptions.CornerstoneConnection);
 
                 var results = IsCanada
                     ? await cnn.QueryAsync<dynamic>(

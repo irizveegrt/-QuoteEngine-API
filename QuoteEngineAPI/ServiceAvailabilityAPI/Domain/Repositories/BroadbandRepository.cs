@@ -1777,7 +1777,7 @@ namespace ServiceAvailabilityAPI.Repositories
             {
                 using (
                     SqlConnection sqlConnection = new SqlConnection(
-                        _databaseOptions.CornerstoneConnectionString
+                        _databaseOptions.CornerstoneBroadbandConnection
                     )
                 )
                 {

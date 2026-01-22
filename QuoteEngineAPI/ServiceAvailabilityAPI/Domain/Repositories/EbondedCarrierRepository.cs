@@ -1783,7 +1783,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// </remarks>
         public List<string> GetCommonStreetTypeList()
         {
-            SqlConnection sqlConn = new SqlConnection(_config.CornerstoneConnectionString);
+            SqlConnection sqlConn = new SqlConnection(_config.CornerstoneBroadbandConnection);
             SqlCommand cmdSQL = new SqlCommand("Broadband.Get_BB_PostalServiceStreetType", sqlConn);
             List<string> stList = new List<string>();
 

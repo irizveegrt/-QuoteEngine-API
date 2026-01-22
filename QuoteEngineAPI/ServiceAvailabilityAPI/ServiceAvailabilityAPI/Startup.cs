@@ -64,20 +64,21 @@ namespace ServiceAvailabilityAPI
                     Shared.StringHelper.ComparisonType.Equals
                 );
 
-                options.QuotingConnectionString = "QuoteEngine";
-                options.QuotingConnectionString = "QE";
-                options.QuotingConnectionString = Configuration.GetConnectionString(
-                    "ServiceAvailabilitySqlServerConnectionString"
-                );
-                options.CornerstoneConnectionString = Configuration.GetConnectionString(
-                    "CornerstoneConnectionString"
-                );
-                options.CornerstoneServerConnectionString = Configuration.GetConnectionString(
-                    "CornerstoneServerConnectionString"
-                );
-                options.CanadaCornerstoneServerConnectionString = Configuration.GetConnectionString(
-                    "CanadaCornerstoneServerConnectionString"
-                );
+                options.QuotingConnectionString = isDev ?
+                    Configuration[EnvironmentVariables.QE_QUOTING_DB]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.QE_QUOTING_DB);
+
+                options.CornerstoneConnection = isDev ?
+                    Configuration[EnvironmentVariables.CORNERSTONE_DB]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.CORNERSTONE_DB);
+
+                options.CornerstoneBroadbandConnection = isDev ?
+                    Configuration[EnvironmentVariables.CORNERSTONE_BROADBAND_DB]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.CORNERSTONE_BROADBAND_DB);
+
+                options.CornerstoneCanadaConnection = isDev ?
+                    Configuration[EnvironmentVariables.CORNERSTONE_CANADA_DB]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.CORNERSTONE_CANADA_DB);
 
                 options.QEUrl = Configuration.GetSection("Server:QE_Service")["Url"];
 
