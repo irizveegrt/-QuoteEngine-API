@@ -1,4 +1,5 @@
 #region Using
+using DomainQE.Models;
 using MassTransit;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -30,20 +31,25 @@ namespace QuoteEngineMonitor
         {
             services.Configure<ConfigOptions>(options =>
             {
+                string env = Configuration.GetValue<string>("Server:ENV");
+                bool isDev = Shared.StringHelper.CompareString(env, "Dev", Shared.StringHelper.ComparisonType.Equals);
+
                 options.ApplicationName = "QuoteEngineUI";
                 options.ApplicationCode = "QEUI";
-                options.CornerstoneConnectionString = Configuration.GetConnectionString(
-                    "CornerstoneSqlServer"
-                );
-                options.QuotingConnectionString = Configuration.GetConnectionString(
-                    "QuotingConnectionString"
-                );
+
+                options.CornerstoneConnectionString = isDev ?
+                    Configuration[EnvironmentVariables.CORNERSTONE_DB]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.CORNERSTONE_DB);
+
+                options.QuotingConnectionString = isDev ?
+                    Configuration[EnvironmentVariables.QE_QUOTING_DB]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.QE_QUOTING_DB);
 
                 options.RedisConnection = new RedisConfig
                 {
                     Url = Configuration.GetSection("Server:Redis")["Url"],
-                    User = Configuration.GetSection("Server:Redis")["User"],
-                    Password = Configuration.GetSection("Server:Redis")["Password"],
+                    User = isDev ? Configuration[EnvironmentVariables.REDIS_USER] : Environment.GetEnvironmentVariable(EnvironmentVariables.REDIS_USER),
+                    Password = isDev ? Configuration[EnvironmentVariables.REDIS_PASS] : Environment.GetEnvironmentVariable(EnvironmentVariables.REDIS_PASS),
                     Enabled = bool.Parse(Configuration.GetSection("Server:Redis")["Enabled"]),
                 };
             });
@@ -105,8 +111,7 @@ namespace QuoteEngineMonitor
             services.AddScoped<QuoteRepository>();
             services.AddScoped<BroadbandRepository>();
             services
-                .AddHealthChecksUI()
-                .AddSqlServerStorage(Configuration.GetConnectionString("QuotingConnectionString"));
+                .AddHealthChecksUI();
 
             services.AddSwaggerGen();
 

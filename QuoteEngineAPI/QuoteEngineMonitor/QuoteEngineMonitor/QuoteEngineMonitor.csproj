@@ -15,6 +15,7 @@
   
   <PropertyGroup>
 	<IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
+	<UserSecretsId>a1564028-832f-4e43-addf-20f2ec1613df</UserSecretsId>
   </PropertyGroup>
     
   <ItemGroup>
