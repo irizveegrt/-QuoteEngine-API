@@ -55,18 +55,18 @@ namespace QuoteEngineAPI.Service
             _quoteRepository = quoteRepository;
             _config = config.CurrentValue;
 
-            if (Shared.StringHelper.CompareString(_config.ElastAPMConfig?.Environment, "PROD", Shared.StringHelper.ComparisonType.Equals))
+            if (Shared.StringHelper.CompareString(_config.ElasticAPMConfig?.Environment, "PROD", Shared.StringHelper.ComparisonType.Equals))
             {
                 _configString = "f7YFKkjwN05WCkCu";
             }
             else if (
-                Shared.StringHelper.CompareString(_config.ElastAPMConfig?.Environment, "UAT", Shared.StringHelper.ComparisonType.Equals)
-                || Shared.StringHelper.CompareString(_config.ElastAPMConfig?.Environment, "SIT", Shared.StringHelper.ComparisonType.Equals)
+                Shared.StringHelper.CompareString(_config.ElasticAPMConfig?.Environment, "UAT", Shared.StringHelper.ComparisonType.Equals)
+                || Shared.StringHelper.CompareString(_config.ElasticAPMConfig?.Environment, "SIT", Shared.StringHelper.ComparisonType.Equals)
             )
             {
                 _configString = "Vo8<B1gLQKz0";
             }
-            else if (Shared.StringHelper.CompareString(_config.ElastAPMConfig?.Environment, "DEV", Shared.StringHelper.ComparisonType.Equals))
+            else if (Shared.StringHelper.CompareString(_config.ElasticAPMConfig?.Environment, "DEV", Shared.StringHelper.ComparisonType.Equals))
             {
                 _configString = "ezsGc1LX4aEw7iPG";
             }

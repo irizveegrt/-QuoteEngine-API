@@ -64,12 +64,12 @@ namespace StandardAddressAPI
                 if (Shared.StringHelper.CompareString(options.ElasticAPMConfig?.Environment, "DEV", Shared.StringHelper.ComparisonType.Equals))
                 {
                     options.MelissaDataCustomerID = Configuration[EnvironmentVariables.MELISSA_DATA_CUSTOMER_ID];
-                    options.QuotingSqlServerConnectionString = Configuration[EnvironmentVariables.QUOTING_DB];
+                    options.QuotingSqlServerConnectionString = Configuration[EnvironmentVariables.QE_QUOTING_DB];
                 }
                 else
                 {
                     options.MelissaDataCustomerID = Environment.GetEnvironmentVariable(EnvironmentVariables.MELISSA_DATA_CUSTOMER_ID);
-                    options.QuotingSqlServerConnectionString = Environment.GetEnvironmentVariable(EnvironmentVariables.QUOTING_DB);
+                    options.QuotingSqlServerConnectionString = Environment.GetEnvironmentVariable(EnvironmentVariables.QE_QUOTING_DB);
                 }
 
                 options.QEUrl = Configuration.GetSection("Server:QE_Service")["Url"];

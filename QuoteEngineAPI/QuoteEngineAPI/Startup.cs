@@ -1,4 +1,5 @@
 using DomainQE.Configuration;
+using DomainQE.Models;
 using DomainQE.Repositories;
 using EventBus.Messages.Core;
 using HealthChecks.UI.Client;
@@ -28,18 +29,30 @@ namespace QuoteEngineAPI
 
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
-        {
-            services.Configure<DatabaseOptions>(options =>
-            {
-                options.ApplicationName = "QuoteEngine";
-                options.ApplicationCode = "QE";
-                options.QuoteSqlServerConnectionString = Configuration.GetConnectionString("QuoteSqlServerConnectionString");
-            });
-           
+        {          
             services.Configure<ServerConfiguration>(options =>
             {
+                // Elastic APM
+                options.ElasticAPMConfig = new ServerConfiguration.ElasticAPM
+                {
+                    ServiceName = Configuration.GetSection("ElasticAPM")["ServiceName"],
+                    SecretToken = Configuration.GetSection("ElasticAPM")["SecretToken"],
+                    ServerUrl = Configuration.GetSection("ElasticAPM")["ServerUrl"],
+                    Environment = Configuration.GetSection("ElasticAPM")["Environment"],
+                };
+
+                bool isDev = Shared.StringHelper.CompareString(
+                    options.ElasticAPMConfig.Environment,
+                    "DEV",
+                    Shared.StringHelper.ComparisonType.Equals
+                );
+
                 options.AddressUrl = Configuration.GetSection("Server:Address_Service")["Url"];
                 options.ServiceAvailabilityUrl = Configuration.GetSection("Server:Service_Availability_Service")["Url"];
+
+                options.QuoteSqlServerConnectionString = isDev ?
+                    Configuration[EnvironmentVariables.QE_QUOTING_DB]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.QE_QUOTING_DB);
 
                 options.BaseUrl = Configuration.GetSection("Server:SFConfig")["baseUrl"];
                 options.ServiceRoute = Configuration.GetSection("Server:SFConfig")["serviceRoute"];
@@ -53,15 +66,6 @@ namespace QuoteEngineAPI
                 options.QuoteSubmissionRoute = Configuration.GetSection("Server:SFConfig")["quoteSubmissionRoute"];
                 options.QuoteStatusRoute = Configuration.GetSection("Server:SFConfig")["quoteStatusRoute"];
 
-                // Elastic APM
-                options.ElastAPMConfig = new ServerConfiguration.ElasticAPM
-                {
-                    ServiceName = Configuration.GetSection("ElasticAPM")["ServiceName"],
-                    SecretToken = Configuration.GetSection("ElasticAPM")["SecretToken"],
-                    ServerUrl = Configuration.GetSection("ElasticAPM")["ServerUrl"],
-                    Environment = Configuration.GetSection("ElasticAPM")["Environment"],
-                };
-
                 options.CPSAPIConfig = new ServerConfiguration.CPSConfig
                 {
                     BaseUrl = Configuration.GetSection("Server:CentralPricingService")["baseUrl"],
@@ -71,8 +75,7 @@ namespace QuoteEngineAPI
                     SaveRequestResponse = Convert.ToBoolean(Configuration.GetSection("Server:CentralPricingService")["saveRequestResponse"]),
                 };
 
-                //Dyn Env if available.
-
+                //Dyn Env if available
                 options.Env1_Name = Configuration.GetSection("Server:SFConfig:Env1")["EnvName"];
                 options.Env1_BaseUrl = Configuration.GetSection("Server:SFConfig:Env1")["baseUrl"];
                 options.Env1_Username = Configuration.GetSection("Server:SFConfig:Env1")["userName"];
