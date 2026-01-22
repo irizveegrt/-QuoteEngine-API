@@ -77,10 +77,20 @@ namespace QuoteEngineAPI
                 options.ServiceRoute = Configuration.GetSection("Server:SFConfig")["serviceRoute"];
                 options.AuthRoute = Configuration.GetSection("Server:SFConfig")["authRoute"];
                 options.GrantType = Configuration.GetSection("Server:SFConfig")["grantType"];
-                options.Username = Configuration.GetSection("Server:SFConfig")["userName"];
-                options.Password = Configuration.GetSection("Server:SFConfig")["password"];
-                options.ClientID = Configuration.GetSection("Server:SFConfig")["clientId"];
-                options.ClientSecret = Configuration.GetSection("Server:SFConfig")["ClientSecret"];
+
+                options.Username = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_USER]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_USER);
+                options.Password = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_PASS]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_PASS);
+                options.ClientID = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_CLIENT_ID]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_CLIENT_ID);
+                options.ClientSecret = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_CLIENT_SECRET]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_CLIENT_SECRET);
+
                 options.SFOrigin = Configuration.GetSection("Server:SFConfig")["SFOrigin"];
                 options.QuoteSubmissionRoute = Configuration.GetSection("Server:SFConfig")[
                     "quoteSubmissionRoute"
@@ -92,63 +102,67 @@ namespace QuoteEngineAPI
                 //Dyn Env if available
                 options.Env1_Name = Configuration.GetSection("Server:SFConfig:Env1")["EnvName"];
                 options.Env1_BaseUrl = Configuration.GetSection("Server:SFConfig:Env1")["baseUrl"];
-                options.Env1_Username = Configuration.GetSection("Server:SFConfig:Env1")[
-                    "userName"
-                ];
-                options.Env1_Password = Configuration.GetSection("Server:SFConfig:Env1")[
-                    "password"
-                ];
-                options.Env1_ClientID = Configuration.GetSection("Server:SFConfig:Env1")[
-                    "clientId"
-                ];
-                options.Env1_ClientSecret = Configuration.GetSection("Server:SFConfig:Env1")[
-                    "ClientSecret"
-                ];
+
+                options.Env1_Username = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_1_USER]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_1_USER);
+                options.Env1_Password = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_1_PASS]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_1_PASS);
+                options.Env1_ClientID = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_1_CLIENT_ID]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_1_CLIENT_ID);
+                options.Env1_ClientSecret = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_1_CLIENT_SECRET]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_1_CLIENT_SECRET);
 
                 options.Env2_Name = Configuration.GetSection("Server:SFConfig:Env2")["EnvName"];
                 options.Env2_BaseUrl = Configuration.GetSection("Server:SFConfig:Env2")["baseUrl"];
-                options.Env2_Username = Configuration.GetSection("Server:SFConfig:Env2")[
-                    "userName"
-                ];
-                options.Env2_Password = Configuration.GetSection("Server:SFConfig:Env2")[
-                    "password"
-                ];
-                options.Env2_ClientID = Configuration.GetSection("Server:SFConfig:Env2")[
-                    "clientId"
-                ];
-                options.Env2_ClientSecret = Configuration.GetSection("Server:SFConfig:Env2")[
-                    "ClientSecret"
-                ];
+
+                options.Env2_Username = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_2_USER]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_2_USER);
+                options.Env2_Password = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_2_PASS]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_2_PASS);
+                options.Env2_ClientID = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_2_CLIENT_ID]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_2_CLIENT_ID);
+                options.Env2_ClientSecret = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_2_CLIENT_SECRET]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_2_CLIENT_SECRET);
 
                 options.Env3_Name = Configuration.GetSection("Server:SFConfig:Env3")["EnvName"];
                 options.Env3_BaseUrl = Configuration.GetSection("Server:SFConfig:Env3")["baseUrl"];
-                options.Env3_Username = Configuration.GetSection("Server:SFConfig:Env3")[
-                    "userName"
-                ];
-                options.Env3_Password = Configuration.GetSection("Server:SFConfig:Env3")[
-                    "password"
-                ];
-                options.Env3_ClientID = Configuration.GetSection("Server:SFConfig:Env3")[
-                    "clientId"
-                ];
-                options.Env3_ClientSecret = Configuration.GetSection("Server:SFConfig:Env3")[
-                    "ClientSecret"
-                ];
+
+                options.Env3_Username = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_3_USER]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_3_USER);
+                options.Env3_Password = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_3_PASS]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_3_PASS);
+                options.Env3_ClientID = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_3_CLIENT_ID]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_3_CLIENT_ID);
+                options.Env3_ClientSecret = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_3_CLIENT_SECRET]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_3_CLIENT_SECRET);
 
                 options.Env4_Name = Configuration.GetSection("Server:SFConfig:Env4")["EnvName"];
                 options.Env4_BaseUrl = Configuration.GetSection("Server:SFConfig:Env4")["baseUrl"];
-                options.Env4_Username = Configuration.GetSection("Server:SFConfig:Env4")[
-                    "userName"
-                ];
-                options.Env4_Password = Configuration.GetSection("Server:SFConfig:Env4")[
-                    "password"
-                ];
-                options.Env4_ClientID = Configuration.GetSection("Server:SFConfig:Env4")[
-                    "clientId"
-                ];
-                options.Env4_ClientSecret = Configuration.GetSection("Server:SFConfig:Env4")[
-                    "ClientSecret"
-                ];
+
+                options.Env4_Username = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_4_USER]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_4_USER);
+                options.Env4_Password = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_4_PASS]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_4_PASS);
+                options.Env4_ClientID = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_4_CLIENT_ID]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_4_CLIENT_ID);
+                options.Env4_ClientSecret = isDev
+                    ? Configuration[EnvironmentVariables.SF_CONFIG_ENV_4_CLIENT_SECRET]
+                    : Environment.GetEnvironmentVariable(EnvironmentVariables.SF_CONFIG_ENV_4_CLIENT_SECRET);
             });
 
             services.AddCors(option =>
@@ -253,9 +267,9 @@ namespace QuoteEngineAPI
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "QuoteEngineAPI", Version = "v1" });
             });
 
-            services
+/*            services
                 .AddHealthChecks()
-                .AddSqlServer(Configuration.GetConnectionString("QuoteSqlServerConnectionString"));
+                .AddSqlServer(Configuration.GetConnectionString("QuoteSqlServerConnectionString"));*/
             services
                 .AddControllers()
                 .AddJsonOptions(opts =>
@@ -267,14 +281,11 @@ namespace QuoteEngineAPI
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            //if (env.IsDevelopment())
-            // {
             app.UseDeveloperExceptionPage();
             app.UseSwagger();
             app.UseSwaggerUI(c =>
                 c.SwaggerEndpoint("/swagger/v1/swagger.json", "QuoteEngineAPI v1")
             );
-            //}
 
             app.UseHttpsRedirection();
 
