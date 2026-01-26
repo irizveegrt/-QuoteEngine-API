@@ -312,14 +312,6 @@
             Determines last update done on this.
             </summary>
         </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.VerizonAPIConfig">
-            <summary>
-            Gets or sets the configuration for the Verizon API.
-            </summary>
-            <value>
-            An object of type VerizonAPI representing the configuration for the Verizon API.
-            </value>
-        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.VerizonV2APIConfig">
             <summary>
             Gets or sets the configuration for the Verizon V2 API.
@@ -414,59 +406,6 @@
             <summary>
             ATT V2 API Config
             </summary>
-        </member>
-        <member name="T:Domain.Configuration.ServerConfiguration.AttAPI">
-            <summary>
-            The AttAPI class is used to set and get the configuration details for the AT&amp;T API.
-            </summary>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.AttAPI.APIUrl">
-            <summary>
-            Gets or sets the API URL for the AT&amp;T API.
-            </summary>
-            <value>
-            A string representing the API URL for the AT&amp;T API.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.AttAPI.TokenUrl">
-            <summary>
-            Gets or sets the token URL for the AT&amp;T API.
-            </summary>
-            <value>
-            A string representing the token URL for the AT&amp;T API.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.AttAPI.ClientId">
-            <summary>
-            Gets or sets the client ID for the AT&amp;T API.
-            </summary>
-            <value>
-            A string representing the client ID for the AT&amp;T API.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.AttAPI.ClientSecret">
-            <summary>
-            Gets or sets the client secret for the AT&amp;T API.
-            </summary>
-            <value>
-            A string representing the client secret for the AT&amp;T API.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.AttAPI.Scope">
-            <summary>
-            Gets or sets the scope for the AT&amp;T API.
-            </summary>
-            <value>
-            A string representing the scope for the AT&amp;T API.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.AttAPI.GrantType">
-            <summary>
-            Gets or sets the grant type for the AT&amp;T API.
-            </summary>
-            <value>
-            A string representing the grant type for the AT&amp;T API.
-            </value>
         </member>
         <member name="T:Domain.Configuration.ServerConfiguration.ATTV2API">
             <summary>

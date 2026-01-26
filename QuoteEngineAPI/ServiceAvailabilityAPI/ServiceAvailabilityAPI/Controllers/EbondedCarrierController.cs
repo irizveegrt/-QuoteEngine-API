@@ -79,7 +79,6 @@ namespace ServiceAvailabilityAPI.Controllers
         /// <param name="quoteRepository">The repository for quotes data.</param>
         /// <param name="napServicePort">The service for managing network access points.</param>
         /// <param name="ebondedCarrierHandlers">The service for managing bonded carrier handlers.</param>
-        /// <param name="networkIntelligenceService">The service for managing network intelligence.</param>
         /// <param name="broadbandRepository">The repository for broadband data.</param>
         public EbondedCarrierController(
             ILogger<EbondedCarrierController> logger,
@@ -200,62 +199,6 @@ namespace ServiceAvailabilityAPI.Controllers
             );
 
             _logger.LogInformation("EbondedCarrierController:Telus ", result);
-
-            return result;
-        }
-
-        /// <summary>
-        /// Verizon V2 Toggle endpoint for outbound API requests
-        /// </summary>
-        /// <param name="devKey"></param>
-        /// <param name="enabled"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("Verizon/toggle")]
-        public string VerizonToggle(string devKey, bool enabled)
-        {
-            if (devKey == "cffa6d9b3ec76e054745debe5383e4406cbde9abbac776ce653aebf39c057104")
-            {
-                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: called with correct dev key. Setting to: {enabled}");
-                _config.VerizonAPIConfig.Enabled = enabled;
-
-                return $"Verizon API is now: {(_config.VerizonAPIConfig.Enabled ? "Enabled" : "Disabled")}";
-            }
-            else
-            {
-                _logger.LogInformation($"{LoggingUtils.GetCallerName()}: Called with INVALID dev key. Skipping...");
-                return "Invalid Dev Key.";
-            }
-        }
-
-        /// <summary>
-        /// Gets the current Verizon V2 API status
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("Verizon/status")]
-        public string VerizonStatus()
-        {
-            return $"Verizon API: {(_config.VerizonAPIConfig.Enabled ? "Enabled" : "Disabled")}";
-        }
-
-        /// <summary>
-        /// Handles Verizon prequalification queries for connected to fiber broadband events.
-        /// </summary>
-        /// <param name="VerizonPrequal">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
-        /// <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
-        [HttpPost("Verizon/query")]
-        public async Task<EbondedCarrierResponse> VerizonPrequalQuery(
-            ConnectedToFiberBroadbandEvent VerizonPrequal
-        )
-        {
-            _logger.LogInformation("EbondedCarrierController:Verizon ", VerizonPrequal);
-
-            EbondedCarrierResponse result = await _ebondedCarrierService.QueryVerzionPrequal(
-                VerizonPrequal
-            );
-
-            _logger.LogInformation("EbondedCarrierController:Verizon ", result);
 
             return result;
         }
