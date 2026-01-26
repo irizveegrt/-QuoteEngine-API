@@ -1,6 +1,3 @@
-using System;
-using System.Reflection.Metadata;
-using System.Text.Json.Serialization;
 using DomainQE.Configuration;
 using DomainQE.Models;
 using DomainQE.Repositories;
@@ -12,9 +9,14 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi.Models;
+using NLog.Extensions.Logging;
 using QuoteEngineAPI.EventBusConsumer;
 using QuoteEngineAPI.Service;
+using System;
+using System.Reflection.Metadata;
+using System.Text.Json.Serialization;
 
 namespace QuoteEngineAPI
 {
@@ -30,6 +32,14 @@ namespace QuoteEngineAPI
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+            var fac = LoggerFactory.Create((builder) =>
+            {
+                builder.SetMinimumLevel(LogLevel.Information);
+                builder.AddEventLog();
+                builder.AddNLog();
+            });
+            Logger<Startup> myLogger = new Logger<Startup>(fac);
+
             services.Configure<ServerConfiguration>(options =>
             {
                 // Elastic APM
@@ -55,6 +65,8 @@ namespace QuoteEngineAPI
                 options.QuoteSqlServerConnectionString = isDev
                     ? Configuration[EnvironmentVariables.QE_QUOTING_DB]
                     : Environment.GetEnvironmentVariable(EnvironmentVariables.QE_QUOTING_DB);
+
+                myLogger.LogInformation($"Found QE DB Connection String: {!string.IsNullOrEmpty(options.QuoteSqlServerConnectionString)}");
 
                 options.CPSAPIConfig = new ServerConfiguration.CPSConfig
                 {
