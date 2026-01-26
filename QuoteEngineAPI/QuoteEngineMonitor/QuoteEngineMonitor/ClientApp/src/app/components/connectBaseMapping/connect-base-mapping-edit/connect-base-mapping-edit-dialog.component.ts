@@ -1,6 +1,6 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { UntypedFormArray, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { UtilityService } from 'src/app/shared/services/utility.service';
 import { ConnectBaseMappingEditModel } from '../models/connect-base-mapping-edit-model';
 import { GraniteErrorStateMatcher } from 'src/app/shared/validators/granite-error-state-matcher';
@@ -15,12 +15,13 @@ import { isEmpty } from 'lodash';
   @Component({
     selector: 'connect-base-mapping-edit-dialog',
     templateUrl: './connect-base-mapping-edit-dialog.component.html',
-    styleUrls: ['./connect-base-mapping-edit-dialog.component.css', '../../../app-granite.component.css']
-  })
+    styleUrls: ['./connect-base-mapping-edit-dialog.component.css', '../../../app-granite.component.css'],
+    standalone: false
+})
 export class ConnectBaseMappingDetailsDialogComponent implements OnInit {  
   constructor(
     private readonly dialogRef: MatDialogRef<ConnectBaseMappingDetailsDialogComponent>,
-    private readonly formBuilder: FormBuilder,
+    private readonly formBuilder: UntypedFormBuilder,
     private connectBaseMappingService: ConnectBaseMappingService,
     private _snackBar: MatSnackBar,
     @Inject(MAT_DIALOG_DATA) public data: Record<string, unknown>
@@ -31,7 +32,7 @@ export class ConnectBaseMappingDetailsDialogComponent implements OnInit {
     this.readOnly = data.readOnly as boolean
   }
 
-  editConnectBaseMappingFormGroup: FormGroup = new FormGroup({}); 
+  editConnectBaseMappingFormGroup: UntypedFormGroup = new UntypedFormGroup({}); 
   matcher: GraniteErrorStateMatcher = new GraniteErrorStateMatcher();
   mappingDetails: ConnectBaseMappingEditModel;
   connectBaseProducts: IConnectBaseProducts[] = [];
@@ -237,21 +238,21 @@ const savedData: ConnectBaseMappingEditModel = new ConnectBaseMappingEditModel()
       }
     }
 
-  setFormControlValues(formGroup: FormGroup, classInstance: ConnectBaseMappingEditModel): void {
+  setFormControlValues(formGroup: UntypedFormGroup, classInstance: ConnectBaseMappingEditModel): void {
     for (const key in formGroup.controls) {
       if (!Object.prototype.hasOwnProperty.call(formGroup.controls, key)) {
         continue;
       }
 
-      if (formGroup.controls[key] instanceof FormGroup) {
+      if (formGroup.controls[key] instanceof UntypedFormGroup) {
         return this.setFormControlValues(
-          formGroup.controls[key] as FormGroup,
+          formGroup.controls[key] as UntypedFormGroup,
           classInstance[key as keyof ConnectBaseMappingEditModel] as unknown as ConnectBaseMappingEditModel
         );
       }
 
-      if (formGroup.controls[key] instanceof FormArray) {
-        const { controls } = formGroup.controls[key] as unknown as { controls: FormArray };
+      if (formGroup.controls[key] instanceof UntypedFormArray) {
+        const { controls } = formGroup.controls[key] as unknown as { controls: UntypedFormArray };
 
         for (const faKey in controls) {
           if (!Object.prototype.hasOwnProperty.call(controls, faKey)) {
@@ -260,7 +261,7 @@ const savedData: ConnectBaseMappingEditModel = new ConnectBaseMappingEditModel()
 
           const faControl = controls.get(faKey);
 
-          if (faControl instanceof FormGroup) {
+          if (faControl instanceof UntypedFormGroup) {
             this.setFormControlValues(
               faControl,
               classInstance[key as keyof ConnectBaseMappingEditModel] as unknown as ConnectBaseMappingEditModel

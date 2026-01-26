@@ -2,11 +2,11 @@
 .title { font-size:20px; font-weight:600; }
 .table-wrapper { min-height:300px }
 
-.mat-table.outer-table { overflow-y:auto; }
+.mat-mdc-table.outer-table { overflow-y:auto; }
 
-.mat-header-cell { font-size:12px; font-weight:800; color:#000; text-align:left; }
-.mat-row .mat-cell { text-align:left; font-size:12px; }
-.mat-row:hover .mat-cell { background:#c3c3c3; }
+.mat-mdc-header-cell { font-size:12px; font-weight:800; color:#000; text-align:left; }
+.mat-mdc-row .mat-mdc-cell { text-align:left; font-size:12px; }
+.mat-mdc-row:hover .mat-mdc-cell { background:#c3c3c3; }
 
 .mat-column-name { min-width:250px; }
 .mat-column-address { min-width:360px;}

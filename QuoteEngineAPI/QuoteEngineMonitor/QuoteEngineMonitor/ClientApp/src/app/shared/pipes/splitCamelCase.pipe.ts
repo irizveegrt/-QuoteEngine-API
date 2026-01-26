@@ -1,6 +1,9 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({name: 'splitCamelCase'})
+@Pipe({
+    name: 'splitCamelCase',
+    standalone: false
+})
 export class SplitCamelCase implements PipeTransform {
   constructor() {}
  

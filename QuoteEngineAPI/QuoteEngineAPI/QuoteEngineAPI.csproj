@@ -5,6 +5,7 @@
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <DocumentationFile>..\Documentation\qe.xml</DocumentationFile>
+    <UserSecretsId>ca2ebc3e-334d-42e6-b6ba-a7dbfb8895a8</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

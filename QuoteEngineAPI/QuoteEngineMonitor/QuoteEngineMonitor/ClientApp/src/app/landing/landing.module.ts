@@ -9,17 +9,16 @@ import { BlockedComponent } from './blocked.component';
 import { LandingService } from './landing.service';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    LandingRoutingModule,
-    FormsModule,
-    ReactiveFormsModule,
-    SharedModule
-  ],
-  declarations: [
-    BlockedComponent,
-  ],
-  providers: [LandingService],
-  entryComponents: []
+    imports: [
+        CommonModule,
+        LandingRoutingModule,
+        FormsModule,
+        ReactiveFormsModule,
+        SharedModule
+    ],
+    declarations: [
+        BlockedComponent,
+    ],
+    providers: [LandingService]
 })
 export class LandingModule { }

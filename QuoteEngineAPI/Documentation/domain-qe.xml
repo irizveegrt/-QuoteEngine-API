@@ -4,39 +4,6 @@
         <name>DomainQE</name>
     </assembly>
     <members>
-        <member name="T:DomainQE.Configuration.DatabaseOptions">
-            <summary>
-            The DatabaseOptions class in the DomainQE.Configuration namespace.
-            This class is used to store the configuration options for the database.
-            </summary>
-            <remarks>
-            This class contains properties for the ApplicationName, ApplicationCode, and QuoteSqlServerConnectionString.
-            </remarks>
-        </member>
-        <member name="P:DomainQE.Configuration.DatabaseOptions.ApplicationName">
-            <summary>
-            Gets or sets the name of the application.
-            </summary>
-            <value>
-            A string representing the name of the application.
-            </value>
-        </member>
-        <member name="P:DomainQE.Configuration.DatabaseOptions.ApplicationCode">
-            <summary>
-            Gets or sets the code of the application.
-            </summary>
-            <value>
-            A string representing the code of the application.
-            </value>
-        </member>
-        <member name="P:DomainQE.Configuration.DatabaseOptions.QuoteSqlServerConnectionString">
-            <summary>
-            Gets or sets the SQL Server connection string for the Quote database.
-            </summary>
-            <value>
-            A string representing the SQL Server connection string for the Quote database.
-            </value>
-        </member>
         <member name="T:DomainQE.Configuration.ServerConfiguration">
             <summary>
             The ServerConfiguration class is used to store configuration details for a server.
@@ -236,7 +203,7 @@
             Gets or sets the client secret of the fourth environment.
             </summary>
         </member>
-        <member name="P:DomainQE.Configuration.ServerConfiguration.ElastAPMConfig">
+        <member name="P:DomainQE.Configuration.ServerConfiguration.ElasticAPMConfig">
             <summary>
             Config class for Elastic APM
             </summary>
@@ -1809,7 +1776,7 @@
             The ILogger that is used for logging any information, warnings, or errors that occur during the execution of the program.
             </value>
         </member>
-        <member name="M:DomainQE.Repositories.QuoteRepository.#ctor(Microsoft.Extensions.Options.IOptions{DomainQE.Configuration.DatabaseOptions},Microsoft.Extensions.Logging.ILoggerFactory)">
+        <member name="M:DomainQE.Repositories.QuoteRepository.#ctor(Microsoft.Extensions.Options.IOptions{DomainQE.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILoggerFactory)">
             <summary>
             Initializes a new instance of the <see cref="T:DomainQE.Repositories.QuoteRepository"/> class.
             </summary>

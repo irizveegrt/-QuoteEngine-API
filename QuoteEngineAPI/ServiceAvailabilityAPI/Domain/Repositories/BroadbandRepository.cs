@@ -39,7 +39,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <param name="broadbandExt">The extension for managing broadband data caching.</param>
         public BroadbandRepository(
             ILogger<BroadbandRepository> logger,
-            IOptions<DatabaseOptions> databaseOptions,
+            IOptions<ServerConfiguration> databaseOptions,
             QuoteRepository quoteRepository,
             BroadbandRepositoryExtCaching broadbandExt
         )
@@ -1777,7 +1777,7 @@ namespace ServiceAvailabilityAPI.Repositories
             {
                 using (
                     SqlConnection sqlConnection = new SqlConnection(
-                        _databaseOptions.CornerstoneConnectionString
+                        _databaseOptions.CornerstoneBroadbandConnection
                     )
                 )
                 {
@@ -3535,7 +3535,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
         #region Fields
         private ILogger _logger;
-        private DatabaseOptions _databaseOptions;
+        private ServerConfiguration _databaseOptions;
         private QuoteRepository _quoteRepository;
         private BroadbandRepositoryExtCaching _broadbandExt;
         #endregion

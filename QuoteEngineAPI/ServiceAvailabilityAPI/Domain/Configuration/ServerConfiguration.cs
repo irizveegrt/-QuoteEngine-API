@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 
 namespace Domain.Configuration
 {
@@ -9,6 +8,51 @@ namespace Domain.Configuration
     public class ServerConfiguration
     {
         /// <summary>
+        /// Gets or sets the name of the application.
+        /// </summary>
+        /// <value>
+        /// A string representing the application name.
+        /// </value>
+        public string ApplicationName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the code of the application.
+        /// </summary>
+        /// <value>
+        /// A string representing the application code.
+        /// </value>
+        public string ApplicationCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the connection string for the Quoting Engine.
+        /// </summary>
+        /// <value>
+        /// A string representing the connection string for the Quoting Engine.
+        /// </value>
+        public string QuotingConnectionString { get; set; }
+
+        /// <summary>
+        /// Gets or sets the connection string for the Cornerstone database.
+        /// </summary>
+        /// <value>
+        /// A string representing the connection string for the Cornerstone database.
+        /// </value>
+        public string CornerstoneBroadbandConnection { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server connection string for the Cornerstone database.
+        /// </summary>
+        /// <value>
+        /// A string representing the server connection string for the Cornerstone database.
+        /// </value>
+        public string CornerstoneConnection { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server connection string for the Cornerstone database for Canada
+        /// </summary>
+        public string CornerstoneCanadaConnection { get; set; }
+        
+        /// <summary>
         /// Gets or sets the URL of the Quoting Engine.
         /// </summary>
         /// <value>
@@ -16,45 +60,7 @@ namespace Domain.Configuration
         /// </value>
         public string QEUrl { get; set; }
 
-        /// <summary>
-        /// Gets or sets the URL of the MasterStream API.
-        /// </summary>
-        /// <value>
-        /// A string representing the URL of the MasterStream API.
-        /// </value>
-        public string MasterStreamAPIUrl { get; set; }
-
-        /// <summary>
-        /// Gets or sets the first token for authentication.
-        /// </summary>
-        /// <value>
-        /// A string representing the first token for authentication.
-        /// </value>
-        public string token1 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the secret of the first token for authentication.
-        /// </summary>
-        /// <value>
-        /// A string representing the secret of the first token for authentication.
-        /// </value>
-        public string tokenSecret1 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the second token for authentication.
-        /// </summary>
-        /// <value>
-        /// A string representing the second token for authentication.
-        /// </value>
-        public string token2 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the secret of the second token for authentication.
-        /// </summary>
-        /// <value>
-        /// A string representing the secret of the second token for authentication.
-        /// </value>
-        public string tokenSecret2 { get; set; }
+        public MasterstreamAPIConfig MasterstreamConfig { get; set; }
 
         /// <summary>
         /// Gets or sets the configuration for the ExchangeAPI.
@@ -72,7 +78,20 @@ namespace Domain.Configuration
         /// <summary>
         /// Config class for Elastic APM
         /// </summary>
-        public ElasticAPM ElastAPMConfig { get; set; }
+        public ElasticAPM ElasticAPMConfig { get; set; }
+
+        public class MasterstreamAPIConfig
+        {
+            public string MasterStreamAPIUrl { get; set; }
+
+            public string EasyQuoteToken { get; set; }
+
+            public string EasyQuoteSecret { get; set; }
+
+            public string GetQuoteToken { get; set; }
+
+            public string GetQuoteSecret { get; set; }
+        }
 
         /// <summary>
         /// Class for Elastic Application Performance Metrics configuration to send metrics to Elastic
@@ -180,14 +199,6 @@ namespace Domain.Configuration
             /// A string representing the primary key for the Network Intelligence API V6.
             /// </value>
             public string PrimaryKey { get; set; }
-
-            /// <summary>
-            /// Gets or sets the secondary key for the Network Intelligence API V6.
-            /// </summary>
-            /// <value>
-            /// A string representing the secondary key for the Network Intelligence API V6.
-            /// </value>
-            public string SecondaryKey { get; set; }
         }
 
         /// <summary>
@@ -421,14 +432,6 @@ namespace Domain.Configuration
             /// </summary>
             public string ServiceQualificationUrl { get; set; }
         }
-
-        /// <summary>
-        /// Gets or sets the configuration for the AT&amp;T API.
-        /// </summary>
-        /// <value>
-        /// An object of type AttAPI representing the configuration for the AT&amp;T API.
-        /// </value>
-        public AttAPI AttAPIConfig { get; set; }
 
         /// <summary>
         /// ATT V2 API Config

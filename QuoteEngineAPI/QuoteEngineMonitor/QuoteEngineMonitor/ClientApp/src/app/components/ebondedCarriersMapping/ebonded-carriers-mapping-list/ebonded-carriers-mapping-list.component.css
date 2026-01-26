@@ -9,7 +9,7 @@
 .table-wrapper { padding:30px 20px 30px 20px; width:100%; }
 
 @media only screen and (min-height: 140px) {
-  .mat-table {
+  .mat-mdc-table {
     width: 100%;
     height: calc(85vh - 16rem) !important;
     overflow-y: auto;
@@ -17,7 +17,7 @@
 }
 
 @media only screen and (min-height: 768px) {
-  .mat-table {
+  .mat-mdc-table {
     width: 100%;
     height: calc(85vh - 14rem) !important;
     overflow-y: auto;
@@ -26,7 +26,7 @@
 
 
 @media only screen and (min-height: 1080px) {
-  .mat-table {
+  .mat-mdc-table {
     width: 100%;
     height: calc(85vh - 12rem) !important;
     overflow-y: auto;
@@ -35,16 +35,16 @@
 }
 
 @media only screen and (min-height: 1350px) {
-  .mat-table {
+  .mat-mdc-table {
     width: 100%;
     height: calc(85vh - 8rem) !important;
     overflow-y: auto;
   }
 }
 
-.mat-header-cell { font-size:12px; font-weight:800; color:#000; text-align:left; }
-.mat-row .mat-cell { text-align:left; font-size:12px;  }
-.mat-row:hover .mat-cell { background:#c3c3c3; }
+.mat-mdc-header-cell { font-size:12px; font-weight:800; color:#000; text-align:left; }
+.mat-mdc-row .mat-mdc-cell { text-align:left; font-size:12px;  }
+.mat-mdc-row:hover .mat-mdc-cell { background:#c3c3c3; }
 
 .mat-column-graniteAccessType { min-width:160px; text-align:left; } 
 .mat-column-providerName { min-width:220px; text-align:left; padding-right: 10px;} 

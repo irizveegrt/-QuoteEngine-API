@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
@@ -18,30 +18,20 @@ import { HealthcheckRoutingModule } from './healthcheck-routing.module';
 
 import { HealthcheckContainerComponent } from './healthcheck-container/healthcheck-container.component';
 
-@NgModule({
-  declarations: [
-    HealthcheckContainerComponent,
-  ],
-  imports: [
-    HealthcheckRoutingModule,
-    HttpClientModule,
-    BrowserModule,
-    BrowserAnimationsModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MaterialModule,
-    MatTabsModule,
-    MatChipsModule,
-    MatSelectModule,
-    MatCheckboxModule,
-    MatInputModule,
-    MatFormFieldModule,
-    SharedModule,
-  ],
-  providers: [
-  ],
-  entryComponents: [/*HealthcheckContainerComponent*/],
-
-  bootstrap: [HealthcheckContainerComponent]
-})
+@NgModule({ declarations: [
+        HealthcheckContainerComponent,
+    ],
+    bootstrap: [HealthcheckContainerComponent], imports: [HealthcheckRoutingModule,
+        BrowserModule,
+        BrowserAnimationsModule,
+        FormsModule,
+        ReactiveFormsModule,
+        MaterialModule,
+        MatTabsModule,
+        MatChipsModule,
+        MatSelectModule,
+        MatCheckboxModule,
+        MatInputModule,
+        MatFormFieldModule,
+        SharedModule], providers: [provideHttpClient(withInterceptorsFromDi())] })
 export class HealthcheckModule { }

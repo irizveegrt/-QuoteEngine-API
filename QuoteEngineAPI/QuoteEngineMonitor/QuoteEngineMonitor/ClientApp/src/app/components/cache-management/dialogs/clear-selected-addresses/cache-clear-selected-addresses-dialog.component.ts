@@ -5,9 +5,10 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { CacheManagementService } from '../../cache-management-service.service';
 
 @Component({
-  selector: 'cache-clear-selected-addresses-dialog',
-  templateUrl: './cache-clear-selected-addresses-dialog.component.html',
-  styleUrls: ['./cache-clear-selected-addresses-dialog.component.css', '../../../../app-granite.component.css'],
+    selector: 'cache-clear-selected-addresses-dialog',
+    templateUrl: './cache-clear-selected-addresses-dialog.component.html',
+    styleUrls: ['./cache-clear-selected-addresses-dialog.component.css', '../../../../app-granite.component.css'],
+    standalone: false
 })
 export class CacheClearSelectedAddressesDialogComponent {
   carriers: IDialogClearCache[] = [];

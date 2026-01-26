@@ -15,9 +15,10 @@ import { AuthorizationService } from '../../../shared/services/authorization.ser
 import { PersistanceService } from '../../../shared/services/persistance.service';
 
 @Component({
-  selector: 'healthcheck-container',
-  templateUrl: './healthcheck-container.component.html',
-  styleUrls: [ '../../../app-granite.component.css', './healthcheck-container.component.css']
+    selector: 'healthcheck-container',
+    templateUrl: './healthcheck-container.component.html',
+    styleUrls: ['../../../app-granite.component.css', './healthcheck-container.component.css'],
+    standalone: false
 })
 export class HealthcheckContainerComponent implements OnInit, OnDestroy {
   constructor(public sanitizer: DomSanitizer, public authorizationService: AuthorizationService, public persistanceService: PersistanceService, protected progressBarService: ProgressBarService, private dialog: MatDialog, private datePipe: DatePipe, private ngZone: NgZone, private router: Router, private snackBar: MatSnackBar,

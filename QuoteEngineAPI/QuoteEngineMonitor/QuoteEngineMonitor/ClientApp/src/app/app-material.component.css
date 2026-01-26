@@ -23,7 +23,7 @@
 mat-card
 *********************/
 
-.mat-card {
+.mat-mdc-card {
   font-family: 'Lato', sans-serif !important;
   margin: 0 0 30px 0 !important;
 }
@@ -31,25 +31,30 @@ mat-card
 /********************
 mat-checkbox
 *********************/
+/* TODO(mdc-migration): The following rule targets internal classes of checkbox that may no longer apply for the MDC version. */
 .mat-checkbox-placeholder {
   font-size: .66rem;
   font-weight: bold;
   color: rgba(0,0,0,0.54);
 }
 
+/* TODO(mdc-migration): The following rule targets internal classes of checkbox that may no longer apply for the MDC version. */
 .mat-checkbox-label {
   font-family: 'Lato', sans-serif !important;
   line-height: 16px !important;
 }
 
+/* TODO(mdc-migration): The following rule targets internal classes of checkbox that may no longer apply for the MDC version. */
 .mat-checkbox-frame {
   border-color: #D2D0DF;
 }
 
+/* TODO(mdc-migration): The following rule targets internal classes of checkbox that may no longer apply for the MDC version. */
 .mat-checkbox-layout {
   margin-bottom: 0;
 }
 
+/* TODO(mdc-migration): The following rule targets internal classes of checkbox that may no longer apply for the MDC version. */
 .mat-checkbox-checkmark {
   opacity: 0 !important; /*this hides the checkmark itself and makes box fully colored*/
 }
@@ -83,24 +88,25 @@ mat-drawer
 }
 
 
-.mat-nav-list .mat-list-item {
+.mat-nav-list .mat-mdc-list-item {
   cursor: unset !important;
 }
 
-.mat-list-base .mat-list-item.mat-2-line {
+.mat-mdc-list-base .mat-mdc-list-item.mat-2-line {
   height: 55px !important;
 }
 
-  .mat-list-base .mat-list-item.mat-2-line:hover {
+  .mat-mdc-list-base .mat-mdc-list-item.mat-2-line:hover {
     background-color: #3B5AA9 !important;
     color: #FFFFFF !important;
   }
 
+/* TODO(mdc-migration): The following rule targets internal classes of list that may no longer apply for the MDC version. */
 .mat-list-item-content {
   font-family: 'Lato', sans-serif !important;
 }
 
-.mat-list-item.active {
+.mat-mdc-list-item.active {
   background-color: #3B5AA9 !important;
   color: #FFFFFF !important;
 }
@@ -135,24 +141,28 @@ mat-expansion
 mat-form-field
 *********************/
 
-.mat-form-field {
+.mat-mdc-form-field {
   font-family: 'Lato', sans-serif !important;
 }
 
+/* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version. */
 .mat-form-field-label {
   /*color: #000000 !important;*/
   font-weight: bold !important;
 }
 
+/* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version. */
 .mat-form-field-underline {
   transform: perspective(1px);
 }
 
-.mat-form-field.mat-focused .mat-form-field-label {
+/* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version. */
+.mat-mdc-form-field.mat-focused .mat-form-field-label {
   color: #3B5AA9 !important;
 }
 
-.mat-form-field.mat-focused .mat-form-field-ripple {
+/* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version. */
+.mat-mdc-form-field.mat-focused .mat-form-field-ripple {
   background-color: #3B5AA9 !important;
 }
 
@@ -160,7 +170,7 @@ mat-form-field
 mat-input
 *********************/
 
-.mat-input-element {
+.mat-mdc-input-element {
   caret-color: #3B5AA9 !important;
 }
 
@@ -177,7 +187,7 @@ mat-input
 mat-snackbar
 *********************/
 
-.center > .mat-simple-snackbar {
+.center > .mat-mdc-simple-snack-bar {
   justify-content: center;
 }
 
@@ -194,10 +204,12 @@ mat-spinner
 mat-tab
 *********************/
 
+/* TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply for the MDC version. */
 .mat-tab-body-content {
   padding: 20px
 }
 
+/* TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply for the MDC version. */
 .mat-tab-label-active {
   background-color: #eaf5fe;
   color: #000000;
@@ -208,7 +220,7 @@ mat-tab
 mat-tooltip
 *********************/
 
-.mat-tooltip {
+.mat-mdc-tooltip {
   font-size: 1.1rem !important;
 }
 
@@ -216,6 +228,7 @@ mat-tooltip
 mat-slide-toggle
 *********************/
 
+/* TODO(mdc-migration): The following rule targets internal classes of slide-toggle that may no longer apply for the MDC version. */
 .mat-slide-toggle-content {
   font-family: 'Lato', sans-serif !important;
 }
@@ -295,7 +308,7 @@ mat-stepper
 mat-dialog-title
 *********************/
 
-.mat-dialog-title {
+.mat-mdc-dialog-title {
   font-family: 'Lato', sans-serif !important;
   font-weight: bold;
   text-align: center;
@@ -305,7 +318,7 @@ mat-dialog-title
 /********************
 mat-error
 *********************/
-.mat-error {
+.mat-mdc-form-field-error {
   background-color: #D42A2A !important;
   color: #FFFFFF !important;
   font-size: 13px;
@@ -313,7 +326,7 @@ mat-error
   text-align: center;
 }
 
-.mat-form-field.mat-form-field-invalid {
+.mat-mdc-form-field.mat-form-field-invalid {
   color: #D42A2A !important;
 }
 
@@ -322,6 +335,7 @@ mat-error
 mat-radio
 *********************/
 
+/* TODO(mdc-migration): The following rule targets internal classes of radio that may no longer apply for the MDC version. */
 .mat-radio-checked .mat-radio-inner-circle {
   transform: scale(1) !important;
 }
@@ -330,7 +344,7 @@ mat-radio
 mat-select - Show complete text in dropdown
 *****************************************/
 
-.mat-select-panel mat-option.mat-option {
+.mat-select-panel mat-option.mat-mdc-option {
   overflow: visible;
   white-space: pre-wrap;
   line-height: initial;

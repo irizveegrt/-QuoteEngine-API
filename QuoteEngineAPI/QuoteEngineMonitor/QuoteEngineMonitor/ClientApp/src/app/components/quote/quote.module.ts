@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
@@ -22,33 +22,25 @@ import { QuoteListComponent } from './quote-list/quote-list.component';
 import { QuoteLocationListComponent } from './quote-location-list/quote-location-list.component';
 
 
-@NgModule({
-  declarations: [
-   QuoteDetaislDialogComponent,
-    QuoteListComponent,
-    QuoteLocationListComponent
-  ],
-  imports: [
-    QuoteRoutingModule,
-    HttpClientModule,
-    BrowserModule,
-    BrowserAnimationsModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MaterialModule,
-    MatTabsModule,
-    MatChipsModule,
-    MatSelectModule,
-    MatCheckboxModule,
-    MatInputModule,
-    MatFormFieldModule,
-    SharedModule,
-  ],
-  providers: [
-    QuoteService,
-  ],
-  entryComponents: [/*VendorAddComponent*/],
-
-  bootstrap: [QuoteListComponent]
-})
+@NgModule({ declarations: [
+        QuoteDetaislDialogComponent,
+        QuoteListComponent,
+        QuoteLocationListComponent
+    ],
+    bootstrap: [QuoteListComponent], imports: [QuoteRoutingModule,
+        BrowserModule,
+        BrowserAnimationsModule,
+        FormsModule,
+        ReactiveFormsModule,
+        MaterialModule,
+        MatTabsModule,
+        MatChipsModule,
+        MatSelectModule,
+        MatCheckboxModule,
+        MatInputModule,
+        MatFormFieldModule,
+        SharedModule], providers: [
+        QuoteService,
+        provideHttpClient(withInterceptorsFromDi()),
+    ] })
 export class QuoteModule { }

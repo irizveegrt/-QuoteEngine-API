@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MaterialModule } from '../../material.module';
@@ -9,22 +9,14 @@ import { EbondedCarriersMappingRoutingModule } from './ebonded-carriers-mapping-
 import { EbondedCarriersMappingListComponent } from './ebonded-carriers-mapping-list/ebonded-carriers-mapping-list.component';
 
 
-@NgModule({
-  declarations: [   
-   EbondedCarriersMappingListComponent
-  ],
-  imports: [
-    EbondedCarriersMappingRoutingModule,
-    HttpClientModule,
-    BrowserModule,
-    MaterialModule,
-    SharedModule,
-  ],
-  providers: [    
-    EbondedCarriersMappingService
-  ],
-  entryComponents: [],
-
-  bootstrap: [EbondedCarriersMappingListComponent]
-})
+@NgModule({ declarations: [
+        EbondedCarriersMappingListComponent
+    ],
+    bootstrap: [EbondedCarriersMappingListComponent], imports: [EbondedCarriersMappingRoutingModule,
+        BrowserModule,
+        MaterialModule,
+        SharedModule], providers: [
+        EbondedCarriersMappingService,
+        provideHttpClient(withInterceptorsFromDi())
+    ] })
 export class EbondedCarriersMappingModule { }

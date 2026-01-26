@@ -3,7 +3,10 @@ import { CurrencyPipe } from '@angular/common';
 
 const _NUMBER_FORMAT_REGEXP = /^(\d+)?\.((\d+)(-(\d+))?)?$/;
 
-@Pipe({name: 'looseCurrency'})
+@Pipe({
+    name: 'looseCurrency',
+    standalone: false
+})
 export class LooseCurrencyPipe implements PipeTransform {
   constructor(private _currencyPipe: CurrencyPipe) {}
  

@@ -21,6 +21,8 @@ namespace DomainQE.Configuration
         {
         }
 
+        public string QuoteSqlServerConnectionString { get; set; }
+
         /// <summary>
         /// Gets or sets the server's address URL.
         /// </summary>
@@ -210,7 +212,7 @@ namespace DomainQE.Configuration
         /// <summary>
         /// Config class for Elastic APM
         /// </summary>
-        public ElasticAPM ElastAPMConfig { get; set; }
+        public ElasticAPM ElasticAPMConfig { get; set; }
 
         public CPSConfig CPSAPIConfig { get; set; }
 

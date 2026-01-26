@@ -9,14 +9,6 @@
             The DatabaseOptions class is used to set the connection string for the Quoting SQL Server.
             </summary>
         </member>
-        <member name="P:StandardAddressDataAccess.Configuration.DatabaseOptions.QuotingSqlServerConnectionString">
-            <summary>
-            Gets or sets the connection string for the Quoting SQL Server.
-            </summary>
-            <value>
-            The connection string for the Quoting SQL Server.
-            </value>
-        </member>
         <member name="T:StandardAddressDataAccess.StandardAddressRepository">
             <summary>
             The StandardAddressRepository class is responsible for interacting with the database to retrieve and manipulate standard address data from Melissa Data.
@@ -32,7 +24,7 @@
             Private instance of ILogger used for logging.
             </summary>
         </member>
-        <member name="M:StandardAddressDataAccess.StandardAddressRepository.#ctor(Microsoft.Extensions.Options.IOptions{StandardAddressDataAccess.Configuration.DatabaseOptions},Microsoft.Extensions.Logging.ILoggerFactory)">
+        <member name="M:StandardAddressDataAccess.StandardAddressRepository.#ctor(Microsoft.Extensions.Options.IOptions{StandardAddressAPI.Models.ServerConfiguration},Microsoft.Extensions.Logging.ILoggerFactory)">
             <summary>
             Initializes a new instance of the StandardAddressRepository class.
             </summary>

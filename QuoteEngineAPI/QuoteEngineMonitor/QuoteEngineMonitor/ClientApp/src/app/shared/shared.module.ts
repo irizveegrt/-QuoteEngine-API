@@ -1,4 +1,4 @@
-import { NgModule, APP_INITIALIZER } from '@angular/core';
+import { NgModule, inject, provideAppInitializer } from '@angular/core';
 import { BrowserModule } from "@angular/platform-browser";
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -47,83 +47,78 @@ import { UniqueGraniteProductGroup } from './pipes/uniqueGraniteProductGroup';
 import { UniqueGraniteAccessType } from './pipes/uniqueGraniteAccessType';
 
 @NgModule({
-  imports: [
-    BrowserModule,
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MaterialModule,
-    MatAutocompleteModule
-  ],
-  declarations: [
-    ConfirmDialogComponent,
-    EditableComponent,
-    FileUploadDialogComponent,
-    FileUploadResultDialogComponent,
-    FileUploadHistoryDialogComponent,
-    ProgressBarComponent,
-    TopNavComponent,
-    LooseCurrencyPipe,
-    NullDatePipe,
-    SafeUrlPipe,
-    SplitCamelCase,
-    UniqueProductName,
-    UniqueGraniteProductGroup,
-    UniqueGraniteAccessType,
-    YesNoPipe,
-    ZeroToNaPipe,
-    CancelableOnEscapeDirective,
-    FileDndDirective,
-    EditableOnblueDirective,
-    FavoriteLinkDirective,
-    EditModeDirective,
-    UpdateableOnEnterDirective,
-    ViewModeDirective
-  ],
-  exports: [
-    CancelableOnEscapeDirective,
-    ConfirmDialogComponent,
-    FileDndDirective,
-    FileUploadDialogComponent,
-    EditableComponent,
-    EditableOnblueDirective,
-    FavoriteLinkDirective,
-    EditModeDirective,
-    UpdateableOnEnterDirective,
-    ViewModeDirective,
-    ProgressBarComponent,
-    TopNavComponent,
-    LooseCurrencyPipe,
-    NullDatePipe,
-    SplitCamelCase,
-    UniqueProductName,
-    UniqueGraniteProductGroup,
-    UniqueGraniteAccessType,
-    SafeUrlPipe,
-    YesNoPipe,
-    ZeroToNaPipe
-  ],
-  providers: [    
-    {      
-      provide: APP_INITIALIZER,
-      useFactory: initializeApp,
-      multi: true,
-      deps: [AuthorizationService]
-    },
-    AppRoutingGuard,
-    RouteEventsService,
-    AuthorizationService,
-    FileUploadService,
-    UserService,
-    UtilityService,
-    CurrencyPipe,
-    DatePipe,
-    PersistanceService,
-    ProgressBarService
-  ],
-  entryComponents: [
-
-  ]
+    imports: [
+        BrowserModule,
+        CommonModule,
+        FormsModule,
+        ReactiveFormsModule,
+        MaterialModule,
+        MatAutocompleteModule
+    ],
+    declarations: [
+        ConfirmDialogComponent,
+        EditableComponent,
+        FileUploadDialogComponent,
+        FileUploadResultDialogComponent,
+        FileUploadHistoryDialogComponent,
+        ProgressBarComponent,
+        TopNavComponent,
+        LooseCurrencyPipe,
+        NullDatePipe,
+        SafeUrlPipe,
+        SplitCamelCase,
+        UniqueProductName,
+        UniqueGraniteProductGroup,
+        UniqueGraniteAccessType,
+        YesNoPipe,
+        ZeroToNaPipe,
+        CancelableOnEscapeDirective,
+        FileDndDirective,
+        EditableOnblueDirective,
+        FavoriteLinkDirective,
+        EditModeDirective,
+        UpdateableOnEnterDirective,
+        ViewModeDirective
+    ],
+    exports: [
+        CancelableOnEscapeDirective,
+        ConfirmDialogComponent,
+        FileDndDirective,
+        FileUploadDialogComponent,
+        EditableComponent,
+        EditableOnblueDirective,
+        FavoriteLinkDirective,
+        EditModeDirective,
+        UpdateableOnEnterDirective,
+        ViewModeDirective,
+        ProgressBarComponent,
+        TopNavComponent,
+        LooseCurrencyPipe,
+        NullDatePipe,
+        SplitCamelCase,
+        UniqueProductName,
+        UniqueGraniteProductGroup,
+        UniqueGraniteAccessType,
+        SafeUrlPipe,
+        YesNoPipe,
+        ZeroToNaPipe
+    ],
+    providers: [
+        provideAppInitializer(() => {
+        const initializerFn = (initializeApp)(inject(AuthorizationService));
+        return initializerFn();
+      }),
+        AppRoutingGuard,
+        RouteEventsService,
+        AuthorizationService,
+        FileUploadService,
+        UserService,
+        UtilityService,
+        CurrencyPipe,
+        DatePipe,
+        PersistanceService,
+        ProgressBarService
+    ]
 })
 export class SharedModule { }
 

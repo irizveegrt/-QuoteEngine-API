@@ -11,9 +11,10 @@ import { FileUploadResultDto } from '../../../models/fileUploadResultDto';
 import { FileUploadDialogData } from '../../../models/fileUploadDialogData';
 
 @Component({
-  selector: 'file-upload-result-dialog',
-  templateUrl: './file-upload-result-dialog.component.html',
-  styleUrls: ['../../../../app-granite.component.css', './file-upload-result-dialog.component.css']
+    selector: 'file-upload-result-dialog',
+    templateUrl: './file-upload-result-dialog.component.html',
+    styleUrls: ['../../../../app-granite.component.css', './file-upload-result-dialog.component.css'],
+    standalone: false
 })
 
 export class FileUploadResultDialogComponent implements OnInit { 

@@ -31,7 +31,7 @@ namespace DomainQE.Repositories
         /// <value>
         /// The DatabaseOptions that contains the configurations for the database.
         /// </value>
-        private DatabaseOptions _databaseOptions;
+        private ServerConfiguration _databaseOptions;
 
         /// <summary>
         /// Gets or sets the ILogger for the QuoteRepository.
@@ -52,7 +52,7 @@ namespace DomainQE.Repositories
         /// The logger is used to log any information, warnings, or errors that occur during the execution of the program.
         /// </remarks>
         public QuoteRepository(
-            IOptions<DatabaseOptions> databaseOptions,
+            IOptions<ServerConfiguration> databaseOptions,
             ILoggerFactory loggerFactory
         )
         {

@@ -2,23 +2,24 @@ import { Component, Inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ConnectBaseVendorEditModel } from '../models/connect-base-mapping-edit-model';
 import { UtilityService } from 'src/app/shared/services/utility.service';
-import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
+import { UntypedFormArray, UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
-  selector: 'app-connect-base-vendor-edit',
-  templateUrl: './connect-base-vendor-edit.component.html',
-  styleUrls: ['./connect-base-vendor-edit.component.css', '../../../app-granite.component.css']
+    selector: 'app-connect-base-vendor-edit',
+    templateUrl: './connect-base-vendor-edit.component.html',
+    styleUrls: ['./connect-base-vendor-edit.component.css', '../../../app-granite.component.css'],
+    standalone: false
 })
 export class ConnectBaseVendorEditComponent implements OnInit {
 
   vendorDetails: ConnectBaseVendorEditModel;
-  editVendorFormGroup: FormGroup = new FormGroup({});
+  editVendorFormGroup: UntypedFormGroup = new UntypedFormGroup({});
   editVendor: boolean = true;
 
   constructor(
     private readonly dialogRef: MatDialogRef<ConnectBaseVendorEditComponent>,
-    private readonly formBuilder: FormBuilder,
+    private readonly formBuilder: UntypedFormBuilder,
     private _snackBar: MatSnackBar,
     @Inject(MAT_DIALOG_DATA) public data: Record<string, unknown>
   ) {
@@ -37,21 +38,21 @@ export class ConnectBaseVendorEditComponent implements OnInit {
     });
   }
 
-  setFormControlValues(formGroup: FormGroup, classInstance: ConnectBaseVendorEditModel): void {
+  setFormControlValues(formGroup: UntypedFormGroup, classInstance: ConnectBaseVendorEditModel): void {
     for (const key in formGroup.controls) {
       if (!Object.prototype.hasOwnProperty.call(formGroup.controls, key)) {
         continue;
       }
 
-      if (formGroup.controls[key] instanceof FormGroup) {
+      if (formGroup.controls[key] instanceof UntypedFormGroup) {
         return this.setFormControlValues(
-          formGroup.controls[key] as FormGroup,
+          formGroup.controls[key] as UntypedFormGroup,
           classInstance[key as keyof ConnectBaseVendorEditModel] as unknown as ConnectBaseVendorEditModel
         );
       }
 
-      if (formGroup.controls[key] instanceof FormArray) {
-        const { controls } = formGroup.controls[key] as unknown as { controls: FormArray };
+      if (formGroup.controls[key] instanceof UntypedFormArray) {
+        const { controls } = formGroup.controls[key] as unknown as { controls: UntypedFormArray };
 
         for (const faKey in controls) {
           if (!Object.prototype.hasOwnProperty.call(controls, faKey)) {
@@ -60,7 +61,7 @@ export class ConnectBaseVendorEditComponent implements OnInit {
 
           const faControl = controls.get(faKey);
 
-          if (faControl instanceof FormGroup) {
+          if (faControl instanceof UntypedFormGroup) {
             this.setFormControlValues(
               faControl,
               classInstance[key as keyof ConnectBaseVendorEditModel] as unknown as ConnectBaseVendorEditModel

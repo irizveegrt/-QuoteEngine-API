@@ -31,11 +31,6 @@ namespace Domain.Repositories
 
         private ConnectionMultiplexer redis;
 
-        /// <summary>
-        /// An instance of DatabaseOptions used for database connection settings.
-        /// </summary>
-        private DatabaseOptions _databaseOptions;
-
         private ConfigurationOptions redisConfig;
 
         /// <summary>
@@ -46,13 +41,11 @@ namespace Domain.Repositories
         /// <param name="databaseOptions"></param>
         public CarrierCachingRepository(
             IOptionsMonitor<ServerConfiguration> config,
-            ILogger<CarrierCachingRepository> logger,
-            IOptions<DatabaseOptions> databaseOptions
+            ILogger<CarrierCachingRepository> logger
         )
         {
             _config = config.CurrentValue;
-            _logger = logger;
-            _databaseOptions = databaseOptions.Value;            
+            _logger = logger;     
         }
 
         /// <summary>
@@ -148,7 +141,7 @@ namespace Domain.Repositories
                 );
                 p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
-                using var cnn = new SqlConnection(_databaseOptions.QuotingConnectionString);
+                using var cnn = new SqlConnection(_config.QuotingConnectionString);
                 var results = await cnn.QueryAsync<CarrierDatabaseCacheRecord>(
                     "Quoting.Cache.GetAllResponses",
                     param: p,

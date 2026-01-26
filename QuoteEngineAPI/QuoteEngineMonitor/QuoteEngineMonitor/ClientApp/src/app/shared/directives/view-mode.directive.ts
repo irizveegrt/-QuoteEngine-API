@@ -1,7 +1,8 @@
 import { Directive, TemplateRef } from '@angular/core';
 
 @Directive({
-  selector: '[viewMode]'
+    selector: '[viewMode]',
+    standalone: false
 })
 export class ViewModeDirective {
   constructor(public tpl: TemplateRef<any>) { }
