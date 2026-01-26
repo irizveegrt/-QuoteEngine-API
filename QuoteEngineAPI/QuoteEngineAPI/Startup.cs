@@ -66,7 +66,7 @@ namespace QuoteEngineAPI
                     ? Configuration[EnvironmentVariables.QE_QUOTING_DB]
                     : Environment.GetEnvironmentVariable(EnvironmentVariables.QE_QUOTING_DB);
 
-                myLogger.LogInformation($"Found QE DB Connection String: {string.IsNullOrEmpty(options.QuoteSqlServerConnectionString)}");
+                myLogger.LogInformation($"Found QE DB Connection String: {!string.IsNullOrEmpty(options.QuoteSqlServerConnectionString)}");
 
                 options.CPSAPIConfig = new ServerConfiguration.CPSConfig
                 {
