@@ -164,7 +164,6 @@ namespace ServiceAvailabilityAPI.Repositories
         /// </summary>
         /// <param name="verizonPrequalResponse">A DataTable containing the Verizon prequalification response data.</param>
         /// <param name="AltAddress">A DataTable containing the alternative address information.</param>
-        /// <param name="v2Api">Optional flag to indiciate the newer Verizon V2 POQ API - Calls Serviceability.SaveVerizonV2PrequalResponse</param>
         /// <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
         /// <remarks>
         /// This method performs the following steps:
@@ -177,8 +176,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// </remarks>
         public async Task<bool> SaveVerizonReponse(
             DataTable verizonPrequalResponse,
-            DataTable AltAddress,
-            bool v2Api = false
+            DataTable AltAddress
         )
         {
             if (verizonPrequalResponse == null)
@@ -190,14 +188,8 @@ namespace ServiceAvailabilityAPI.Repositories
             }
             var p = new DynamicParameters();
 
-            string tableTypeName = "[Serviceability].[VerizonPrequal]";
-            string sprocName = "Serviceability.SaveVerizonPrequalResponse";
-
-            if (v2Api)
-            {
-                tableTypeName = "[Serviceability].[VerizonV2Prequal]";
-                sprocName = "Serviceability.SaveVerizonV2PrequalResponse";
-            }
+            string tableTypeName = "[Serviceability].[VerizonV2Prequal]";
+            string sprocName = "Serviceability.SaveVerizonV2PrequalResponse";
 
             p.Add(
                 "@SessionID",
@@ -1101,111 +1093,6 @@ namespace ServiceAvailabilityAPI.Repositories
             dt.Columns.Add("GraniteSpeed", typeof(string));
             dt.Columns.Add("GraniteSpeedUnit", typeof(string));      
             
-            return dt;
-        }
-
-        /// <summary>
-        /// Creates a DataTable with predefined columns for storing Verizon response data.
-        /// </summary>
-        /// <returns>
-        /// A DataTable with the following columns:
-        /// - RequestID (int)
-        /// - QuoteLocationProductID (int)
-        /// - ErrorMessage (string)
-        /// - Address (string)
-        /// - houseNumber (string)
-        /// - houseNumberSuffix (string)
-        /// - streetPrefix (string)
-        /// - streetName (string)
-        /// - streetSuffix (string)
-        /// - Thoroughfare (string)
-        /// - unitType (string)
-        /// - unitValue (string)
-        /// - elevationType (string)
-        /// - elevationValue (string)
-        /// - structureType (string)
-        /// - structureValue (string)
-        /// - rangeStartNumber (string)
-        /// - rangeEndNumber (string)
-        /// - rangeSideType (string)
-        /// - City (string)
-        /// - State (string)
-        /// - ZipCode (string)
-        /// - MessageID (string)
-        /// - InteractionDate (string)
-        /// - CompanyCode (string)
-        /// - ExactMatchAddressIndicator (bool)
-        /// - RangeAddressIndicator (bool)
-        /// - ExistingFIOSCustomerIndicator (bool)
-        /// - FttiCapableIndicator (bool)
-        /// - DslCapableIndicator (bool)
-        /// - AddressBuildIndicator (bool)
-        /// - EstimatedBuildPlanInfo (string)
-        /// - broadbandQualifiedProduct (string)
-        /// - maximumDownloadSpeed (string)
-        /// - maximumUploadSpeed (string)
-        /// - GraniteProductFamily (string)
-        /// - GraniteProductType (string)
-        /// - GraniteProductDescription (string)
-        /// - GraniteProductGroup (string)
-        /// - GraniteProductDetail1 (string)
-        /// - GraniteProductDetail2 (string)
-        /// - GraniteProductDetail3 (string)
-        /// - GraniteAccessType (string)
-        /// - GraniteVendor (string)
-        /// - GraniteSpeed (string)
-        /// - GraniteSpeedUnit (string)
-        /// </returns>
-        public DataTable VerizonReponse()
-        {
-            DataTable dt = new DataTable();
-            dt.Columns.Add("RequestID", typeof(int));
-            dt.Columns.Add("QuoteLocationProductID", typeof(int));
-            dt.Columns.Add("ErrorMessage", typeof(string));
-            dt.Columns.Add("Address", typeof(string));
-            dt.Columns.Add("houseNumber", typeof(string));
-            dt.Columns.Add("houseNumberSuffix", typeof(string));
-            dt.Columns.Add("streetPrefix", typeof(string));
-            dt.Columns.Add("streetName", typeof(string));
-            dt.Columns.Add("streetSuffix", typeof(string));
-            dt.Columns.Add("Thoroughfare", typeof(string));
-            dt.Columns.Add("unitType", typeof(string));
-            dt.Columns.Add("unitValue", typeof(string));
-            dt.Columns.Add("elevationType", typeof(string));
-            dt.Columns.Add("elevationValue", typeof(string));
-            dt.Columns.Add("structureType", typeof(string));
-            dt.Columns.Add("structureValue", typeof(string));
-            dt.Columns.Add("rangeStartNumber", typeof(string));
-            dt.Columns.Add("rangeEndNumber", typeof(string));
-            dt.Columns.Add("rangeSideType", typeof(string));
-            dt.Columns.Add("City", typeof(string));
-            dt.Columns.Add("State", typeof(string));
-            dt.Columns.Add("ZipCode", typeof(string));
-            dt.Columns.Add("MessageID", typeof(string));
-            dt.Columns.Add("InteractionDate", typeof(string));
-            dt.Columns.Add("CompanyCode", typeof(string));
-            dt.Columns.Add("ExactMatchAddressIndicator", typeof(bool));
-            dt.Columns.Add("RangeAddressIndicator", typeof(bool));
-            dt.Columns.Add("ExistingFIOSCustomerIndicator", typeof(bool));
-            dt.Columns.Add("FttiCapableIndicator", typeof(bool));
-            dt.Columns.Add("DslCapableIndicator", typeof(bool));
-            dt.Columns.Add("AddressBuildIndicator", typeof(bool));
-            dt.Columns.Add("EstimatedBuildPlanInfo", typeof(string));
-            dt.Columns.Add("broadbandQualifiedProduct", typeof(string));
-            dt.Columns.Add("maximumDownloadSpeed", typeof(string));
-            dt.Columns.Add("maximumUploadSpeed", typeof(string));
-            dt.Columns.Add("GraniteProductFamily", typeof(string));
-            dt.Columns.Add("GraniteProductType", typeof(string));
-            dt.Columns.Add("GraniteProductDescription", typeof(string));
-            dt.Columns.Add("GraniteProductGroup", typeof(string));
-            dt.Columns.Add("GraniteProductDetail1", typeof(string));
-            dt.Columns.Add("GraniteProductDetail2", typeof(string));
-            dt.Columns.Add("GraniteProductDetail3", typeof(string));
-            dt.Columns.Add("GraniteAccessType", typeof(string));
-            dt.Columns.Add("GraniteVendor", typeof(string));
-            dt.Columns.Add("GraniteSpeed", typeof(string));
-            dt.Columns.Add("GraniteSpeedUnit", typeof(string));
-
             return dt;
         }
 
