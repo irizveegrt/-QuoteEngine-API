@@ -415,14 +415,6 @@ namespace Domain.Configuration
         }
 
         /// <summary>
-        /// Gets or sets the configuration for the AT&amp;T API.
-        /// </summary>
-        /// <value>
-        /// An object of type AttAPI representing the configuration for the AT&amp;T API.
-        /// </value>
-        public AttAPI AttAPIConfig { get; set; }
-
-        /// <summary>
         /// ATT V2 API Config
         /// </summary>
         public ATTV2API ATTV2APIConfig { get; set; }

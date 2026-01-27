@@ -6629,13 +6629,6 @@
             <param name="quoteLocationProductID">quoteLocationProductID.</param>
             <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.ATTPrequalQuery(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
-            <summary>
-            Handles AT&amp;T prequalification queries for connected to fiber broadband events.
-            </summary>
-            <param name="AttPrequalRequest">A ConnectedToFiberBroadbandEvent object containing the necessary data for the prequalification query.</param>
-            <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification results.</returns>
-        </member>
         <member name="M:ServiceAvailabilityAPI.Controllers.EbondedCarrierController.AttToggle(System.String,System.Boolean)">
             <summary>
             ATT Toggle endpoint for outbound API requests
@@ -35733,53 +35726,11 @@
             <param name="isCallFromController">Optional Param for DEVs to Skip certin DB Saves</param>
             <returns>A task representing the asynchronous operation, with a result containing the EbondedCarrierResponse object.</returns>
         </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryATTPrequal(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
-            <summary>
-            Queries AT&amp;T prequalification status for a given ConnectedToFiberBroadbandEvent object.
-            </summary>
-            <param name="ebondedCarrierEvent">The ConnectedToFiberBroadbandEvent object containing information about the location and product IDs for the prequalification query.</param>
-            <returns>A Task that represents the asynchronous operation, containing an EbondedCarrierResponse object with the prequalification status, quote request location product ID, and any error messages if applicable.</returns>
-            <exception cref="T:System.NullReferenceException">Thrown when a required property of the ConnectedToFiberBroadbandEvent object is null.</exception>
-            <exception cref="T:System.Exception">Thrown when an unexpected error occurs during the prequalification query.</exception>
-        </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.GetATTToken(System.Boolean)">
-            <summary>
-            Gets the ATT Token from the Memory Cache if it is cached, if not it will restrict 1 thread to get a new ATT Token and Cache the result
-            </summary>
-            <returns>Access Token</returns>
-        </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.GetLumenToken(System.Boolean)">
             <summary>
             Gets the Lumen Token from the Memory Cache if it is cached, if not it will restrict 1 thread to get a new Lumen Token and Cache the result
             </summary>
             <returns>Access Token</returns>
-        </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.QueryATTPrequal(EventBus.Messages.Events.NetworkIntelligenceApiV6Location,System.Int32)">
-            <summary>
-            Queries AT&amp;T Prequal API for a given location and quote request location product ID.
-            </summary>
-            <param name="location">The location object containing address information.</param>
-            <param name="quoteRequestLocationProductId">The unique identifier for the quote request location product.</param>
-            <returns>
-            An EbondedCarrierResponse object containing the following properties:
-            - QuoteRequestLocationProductId: The unique identifier for the quote request location product.
-            - RequestId: The unique identifier for the query request.
-            - PrequalResponse: A boolean indicating if the prequalification was successful or not.
-            - Status: A string representing the status of the query ("success" or "failed").
-            </returns>
-            <remarks>
-            This function performs the following steps:
-            1. Updates the quote detail status to PendingDirectCarrier.
-            2. Saves the query request in the database.
-            3. Generates an OAuth2 token for AT&amp;T API.
-            4. Creates an AT&amp;T Prequal request object.
-            5. Sends the request to the AT&amp;T API and processes the response.
-            6. Maps the AT&amp;T response to a DataTable object.
-            7. Saves the AT&amp;T response in the database.
-            8. Updates the quote detail status based on the result of the query.
-            </remarks>
-            <exception cref="T:System.NullReferenceException">Thrown when a null reference is encountered during processing.</exception>
-            <exception cref="T:System.Exception">Thrown when an unexpected exception occurs during processing.</exception>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.QuerySpectrumPrequal(EventBus.Messages.Events.ConnectedToFiberBroadbandEvent)">
             <summary>
