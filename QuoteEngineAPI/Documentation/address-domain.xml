@@ -455,14 +455,6 @@
             Telus Service Qualification API url
             </summary>
         </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.AttAPIConfig">
-            <summary>
-            Gets or sets the configuration for the AT&amp;T API.
-            </summary>
-            <value>
-            An object of type AttAPI representing the configuration for the AT&amp;T API.
-            </value>
-        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.ATTV2APIConfig">
             <summary>
             ATT V2 API Config
