@@ -195,18 +195,6 @@ namespace ServiceAvailabilityAPI
                         "ServiceQualificationBaseURL"
                     ],
                 };
-                options.VerizonAPIConfig = new ServerConfiguration.VerizonAPI
-                {
-                    APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
-                    CertName = Configuration.GetSection("Server:VerizonAPIConfig")["CertName"],
-                    apiKey = isDev ?
-                        Configuration[EnvironmentVariables.VERIZON_API_KEY]
-                        : Environment.GetEnvironmentVariable(EnvironmentVariables.VERIZON_API_KEY),
-                    authType = Configuration.GetSection("Server:VerizonAPIConfig")["authType"],
-                    Enabled = Convert.ToBoolean(
-                        Configuration.GetSection("Server:VerizonAPIConfig")["Enabled"]
-                    ),
-                };
                 options.VerizonV2APIConfig = new ServerConfiguration.VerizonAPI
                 {
                     APIUrl = Configuration.GetSection("Server:VerizonV2APIConfig")["APIUrl"],
