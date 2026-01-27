@@ -365,14 +365,6 @@
             Determines last update done on this.
             </summary>
         </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.VerizonAPIConfig">
-            <summary>
-            Gets or sets the configuration for the Verizon API.
-            </summary>
-            <value>
-            An object of type VerizonAPI representing the configuration for the Verizon API.
-            </value>
-        </member>
         <member name="P:Domain.Configuration.ServerConfiguration.VerizonV2APIConfig">
             <summary>
             Gets or sets the configuration for the Verizon V2 API.
@@ -475,59 +467,6 @@
             <summary>
             ATT V2 API Config
             </summary>
-        </member>
-        <member name="T:Domain.Configuration.ServerConfiguration.AttAPI">
-            <summary>
-            The AttAPI class is used to set and get the configuration details for the AT&amp;T API.
-            </summary>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.AttAPI.APIUrl">
-            <summary>
-            Gets or sets the API URL for the AT&amp;T API.
-            </summary>
-            <value>
-            A string representing the API URL for the AT&amp;T API.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.AttAPI.TokenUrl">
-            <summary>
-            Gets or sets the token URL for the AT&amp;T API.
-            </summary>
-            <value>
-            A string representing the token URL for the AT&amp;T API.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.AttAPI.ClientId">
-            <summary>
-            Gets or sets the client ID for the AT&amp;T API.
-            </summary>
-            <value>
-            A string representing the client ID for the AT&amp;T API.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.AttAPI.ClientSecret">
-            <summary>
-            Gets or sets the client secret for the AT&amp;T API.
-            </summary>
-            <value>
-            A string representing the client secret for the AT&amp;T API.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.AttAPI.Scope">
-            <summary>
-            Gets or sets the scope for the AT&amp;T API.
-            </summary>
-            <value>
-            A string representing the scope for the AT&amp;T API.
-            </value>
-        </member>
-        <member name="P:Domain.Configuration.ServerConfiguration.AttAPI.GrantType">
-            <summary>
-            Gets or sets the grant type for the AT&amp;T API.
-            </summary>
-            <value>
-            A string representing the grant type for the AT&amp;T API.
-            </value>
         </member>
         <member name="T:Domain.Configuration.ServerConfiguration.ATTV2API">
             <summary>
@@ -7038,13 +6977,12 @@
             6. If no errors occurred, returns true.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveVerizonReponse(System.Data.DataTable,System.Data.DataTable,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveVerizonReponse(System.Data.DataTable,System.Data.DataTable)">
             <summary>
             Asynchronously saves the Verizon prequalification response and alternative address information to the database.
             </summary>
             <param name="verizonPrequalResponse">A DataTable containing the Verizon prequalification response data.</param>
             <param name="AltAddress">A DataTable containing the alternative address information.</param>
-            <param name="v2Api">Optional flag to indiciate the newer Verizon V2 POQ API - Calls Serviceability.SaveVerizonV2PrequalResponse</param>
             <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
             <remarks>
             This method performs the following steps:
@@ -7213,60 +7151,6 @@
             - PrequalMappedStatus (string)
             - State (string)
             - ZipCode (string)
-            - GraniteProductFamily (string)
-            - GraniteProductType (string)
-            - GraniteProductDescription (string)
-            - GraniteProductGroup (string)
-            - GraniteProductDetail1 (string)
-            - GraniteProductDetail2 (string)
-            - GraniteProductDetail3 (string)
-            - GraniteAccessType (string)
-            - GraniteVendor (string)
-            - GraniteSpeed (string)
-            - GraniteSpeedUnit (string)
-            </returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.VerizonReponse">
-            <summary>
-            Creates a DataTable with predefined columns for storing Verizon response data.
-            </summary>
-            <returns>
-            A DataTable with the following columns:
-            - RequestID (int)
-            - QuoteLocationProductID (int)
-            - ErrorMessage (string)
-            - Address (string)
-            - houseNumber (string)
-            - houseNumberSuffix (string)
-            - streetPrefix (string)
-            - streetName (string)
-            - streetSuffix (string)
-            - Thoroughfare (string)
-            - unitType (string)
-            - unitValue (string)
-            - elevationType (string)
-            - elevationValue (string)
-            - structureType (string)
-            - structureValue (string)
-            - rangeStartNumber (string)
-            - rangeEndNumber (string)
-            - rangeSideType (string)
-            - City (string)
-            - State (string)
-            - ZipCode (string)
-            - MessageID (string)
-            - InteractionDate (string)
-            - CompanyCode (string)
-            - ExactMatchAddressIndicator (bool)
-            - RangeAddressIndicator (bool)
-            - ExistingFIOSCustomerIndicator (bool)
-            - FttiCapableIndicator (bool)
-            - DslCapableIndicator (bool)
-            - AddressBuildIndicator (bool)
-            - EstimatedBuildPlanInfo (string)
-            - broadbandQualifiedProduct (string)
-            - maximumDownloadSpeed (string)
-            - maximumUploadSpeed (string)
             - GraniteProductFamily (string)
             - GraniteProductType (string)
             - GraniteProductDescription (string)

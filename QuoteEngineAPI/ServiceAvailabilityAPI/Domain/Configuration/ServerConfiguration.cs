@@ -323,14 +323,6 @@ namespace Domain.Configuration
         }
 
         /// <summary>
-        /// Gets or sets the configuration for the Verizon API.
-        /// </summary>
-        /// <value>
-        /// An object of type VerizonAPI representing the configuration for the Verizon API.
-        /// </value>
-        public VerizonAPI VerizonAPIConfig { get; set; }
-
-        /// <summary>
         /// Gets or sets the configuration for the Verizon V2 API.
         /// </summary>
         /// <value>
@@ -434,60 +426,6 @@ namespace Domain.Configuration
         /// ATT V2 API Config
         /// </summary>
         public ATTV2API ATTV2APIConfig { get; set; }
-
-        /// <summary>
-        /// The AttAPI class is used to set and get the configuration details for the AT&amp;T API.
-        /// </summary>
-        public class AttAPI
-        {
-            /// <summary>
-            /// Gets or sets the API URL for the AT&amp;T API.
-            /// </summary>
-            /// <value>
-            /// A string representing the API URL for the AT&amp;T API.
-            /// </value>
-            public string APIUrl { get; set; }
-
-            /// <summary>
-            /// Gets or sets the token URL for the AT&amp;T API.
-            /// </summary>
-            /// <value>
-            /// A string representing the token URL for the AT&amp;T API.
-            /// </value>
-            public string TokenUrl { get; set; }
-
-            /// <summary>
-            /// Gets or sets the client ID for the AT&amp;T API.
-            /// </summary>
-            /// <value>
-            /// A string representing the client ID for the AT&amp;T API.
-            /// </value>
-            public string ClientId { get; set; }
-
-            /// <summary>
-            /// Gets or sets the client secret for the AT&amp;T API.
-            /// </summary>
-            /// <value>
-            /// A string representing the client secret for the AT&amp;T API.
-            /// </value>
-            public string ClientSecret { get; set; }
-
-            /// <summary>
-            /// Gets or sets the scope for the AT&amp;T API.
-            /// </summary>
-            /// <value>
-            /// A string representing the scope for the AT&amp;T API.
-            /// </value>
-            public string Scope { get; set; }
-
-            /// <summary>
-            /// Gets or sets the grant type for the AT&amp;T API.
-            /// </summary>
-            /// <value>
-            /// A string representing the grant type for the AT&amp;T API.
-            /// </value>
-            public string GrantType { get; set; }
-        }
 
         /// <summary>
         /// Values for the ATT V2 API

@@ -273,31 +273,6 @@ namespace ServiceAvailabilityAPI.Services
                                     return cc_result;
                                 })
                             );
-
-                            carrierTasks.Add(
-                                Task.Run(async () =>
-                                {
-                                    EbondedCarrierResponse cc_result = null;
-
-                                    cc_result = await _ebondedCarrierService.QueryVerizonPrequal(
-                                        standardizedAddress,
-                                        productId
-                                    );
-
-                                    if (cc_result != null)
-                                    {
-                                        cc_result.Carrier = EbondedCarriersEnum.VERIZON.ToString();
-                                    }
-                                    else
-                                    {
-                                        _logger.LogInformation(
-                                            "BroadbandServiceConsumer.Consume Calling Verizon Failed"
-                                        );
-                                    }
-
-                                    return cc_result;
-                                })
-                            );
                             break;
 
                         case "ATT":

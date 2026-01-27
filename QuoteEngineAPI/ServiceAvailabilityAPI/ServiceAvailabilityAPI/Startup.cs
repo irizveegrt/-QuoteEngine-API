@@ -163,14 +163,6 @@ namespace ServiceAvailabilityAPI
                         "ServiceQualificationBaseURL"
                     ],
                 };
-                options.VerizonAPIConfig = new ServerConfiguration.VerizonAPI
-                {
-                    APIUrl = Configuration.GetSection("Server:VerizonAPIConfig")["APIUrl"],
-                    CertName = Configuration.GetSection("Server:VerizonAPIConfig")["CertName"],
-                    apiKey = Configuration.GetSection("Server:VerizonAPIConfig")["apiKey"],
-                    authType = Configuration.GetSection("Server:VerizonAPIConfig")["authType"],
-                    Enabled = Convert.ToBoolean(Configuration.GetSection("Server:VerizonAPIConfig")["Enabled"])
-                };
                 options.VerizonV2APIConfig = new ServerConfiguration.VerizonAPI
                 {
                     APIUrl = Configuration.GetSection("Server:VerizonV2APIConfig")["APIUrl"],
@@ -185,15 +177,6 @@ namespace ServiceAvailabilityAPI
                     CertName = Configuration.GetSection("Server:VerizonFWAAPIConfig")["CertName"],
                     apiKey = Configuration.GetSection("Server:VerizonFWAAPIConfig")["apiKey"],
                     authType = Configuration.GetSection("Server:VerizonFWAAPIConfig")["authType"],
-                };
-                options.AttAPIConfig = new ServerConfiguration.AttAPI
-                {
-                    APIUrl = Configuration.GetSection("Server:AttAPIConfig")["APIUrl"],
-                    TokenUrl = Configuration.GetSection("Server:AttAPIConfig")["TokenUrl"],
-                    ClientId = Configuration.GetSection("Server:AttAPIConfig")["ClientId"],
-                    ClientSecret = Configuration.GetSection("Server:AttAPIConfig")["ClientSecret"],
-                    Scope = Configuration.GetSection("Server:AttAPIConfig")["Scope"],
-                    GrantType = Configuration.GetSection("Server:AttAPIConfig")["GrantType"],
                 };
                 options.ATTV2APIConfig = new ServerConfiguration.ATTV2API
                 {
