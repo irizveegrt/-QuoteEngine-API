@@ -135,11 +135,6 @@ namespace EbondedCarrier.Services
         private static SemaphoreSlim _frontierPool = new SemaphoreSlim(20);
 
         /// <summary>
-        /// Verizon Pool for Load Balancing
-        /// </summary>
-        private static SemaphoreSlim _verizonPool = new SemaphoreSlim(5);
-
-        /// <summary>
         /// Verizon V2 Pool for Load Balancing
         /// </summary>
         private static SemaphoreSlim _verizonV2Pool = new SemaphoreSlim(5);
@@ -1061,8 +1056,7 @@ namespace EbondedCarrier.Services
                     && isSuccess
                     && await _ebondedCarrierRepository.SaveVerizonReponse(
                         verizonMappedDataTable,
-                        alternateAddressOut,
-                        v2Api: true
+                        alternateAddressOut
                     )
                 )
                 {
@@ -4288,129 +4282,6 @@ namespace EbondedCarrier.Services
             };
 
             return fwaRequest;
-        }
-
-        /// <summary>
-        /// New Verizon Address Mapper that uses Melissa Data Standardized Address and Sub Location Unit Parsing.
-        /// </summary>
-        /// <param name="standardizedAddress">The Address</param>
-        /// <returns>Address formatted for Verizon Request</returns>
-        public async Task<Verizon.AddressInput> NewVerizonAddressMapper(
-            StandardizedAddress standardizedAddress
-        )
-        {
-            Verizon.AddressInput address = new Verizon.AddressInput();
-
-            var verizonThoroughfare = _ebondedCarrierRepository.VerizonThoroughfare();
-
-            var houseNumSplit = standardizedAddress.HouseNumber.Split(
-                " ",
-                StringSplitOptions.TrimEntries
-            );
-
-            if (houseNumSplit.Length > 0)
-            {
-                address.houseNumber = houseNumSplit[0];
-
-                if (houseNumSplit.Length > 1 && !string.IsNullOrEmpty(houseNumSplit[1]))
-                {
-                    address.houseNumberSuffix = houseNumSplit[1];
-                }
-            }
-
-            address.streetPrefix = standardizedAddress.PreDirection ?? "";
-            address.streetName = standardizedAddress.StreetName;
-
-            var streetNameThoroughfare = verizonThoroughfare
-                .Where(val =>
-                    StringHelper.CompareString(
-                        standardizedAddress.StreetName,
-                        val.Key,
-                        StringHelper.ComparisonType.Contains
-                    )
-                    || StringHelper.CompareString(
-                        standardizedAddress.StreetName,
-                        val.Value,
-                        StringHelper.ComparisonType.Contains
-                    )
-                )
-                .FirstOrDefault();
-
-            var streetSuffixThoroughfare = verizonThoroughfare
-                .Where(val =>
-                    StringHelper.CompareString(
-                        standardizedAddress.StreetSuffix,
-                        val.Key,
-                        StringHelper.ComparisonType.Contains
-                    )
-                    || StringHelper.CompareString(
-                        standardizedAddress.StreetSuffix,
-                        val.Value,
-                        StringHelper.ComparisonType.Contains
-                    )
-                )
-                .FirstOrDefault();
-
-            if (streetSuffixThoroughfare.Value != null)
-            {
-                address.thoroughfare = streetSuffixThoroughfare.Value;
-            }
-            else if (streetNameThoroughfare.Value != null)
-            {
-                address.thoroughfare = streetNameThoroughfare.Value;
-                address.streetSuffix = standardizedAddress.StreetSuffix ?? "";
-            }
-
-            address.city = standardizedAddress.City;
-
-            if (
-                !string.IsNullOrEmpty(standardizedAddress.ZipCode)
-                && standardizedAddress.ZipCode.Contains("-")
-            )
-            {
-                var splitZip = standardizedAddress.ZipCode.Split(
-                    "-",
-                    StringSplitOptions.TrimEntries
-                );
-
-                if (splitZip.Length > 0)
-                {
-                    address.zipCode = splitZip[0];
-                }
-            }
-            else if (
-                !string.IsNullOrEmpty(standardizedAddress.ZipCode)
-                && !standardizedAddress.ZipCode.Contains("-")
-            )
-            {
-                address.zipCode = standardizedAddress.ZipCode;
-            }
-
-            // Sub Location
-            SubLocation subLocations = new SubLocation(
-                standardizedAddress.SuiteName,
-                standardizedAddress.SuiteNumber,
-                standardizedAddress.AddressExtras
-            );
-            SubLocationUnit firstUnit = subLocations.Units.FirstOrDefault();
-
-            address.structureType = subLocations.StructureType ?? "";
-            address.structureValue = subLocations.StructureValue ?? "";
-
-            address.elevationType = subLocations.LevelType ?? "";
-            address.elevationValue = subLocations.LevelValue ?? "";
-
-            if (
-                firstUnit != null
-                && !string.IsNullOrEmpty(firstUnit.UnitType)
-                && !string.IsNullOrEmpty(firstUnit.UnitValue)
-            )
-            {
-                address.unitType = firstUnit.UnitType;
-                address.unitValue = firstUnit.UnitValue;
-            }
-
-            return address;
         }
 
         /// <summary>

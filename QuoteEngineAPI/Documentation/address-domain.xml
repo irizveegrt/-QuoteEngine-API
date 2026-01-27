@@ -6900,13 +6900,12 @@
             6. If no errors occurred, returns true.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveVerizonReponse(System.Data.DataTable,System.Data.DataTable,System.Boolean)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.SaveVerizonReponse(System.Data.DataTable,System.Data.DataTable)">
             <summary>
             Asynchronously saves the Verizon prequalification response and alternative address information to the database.
             </summary>
             <param name="verizonPrequalResponse">A DataTable containing the Verizon prequalification response data.</param>
             <param name="AltAddress">A DataTable containing the alternative address information.</param>
-            <param name="v2Api">Optional flag to indiciate the newer Verizon V2 POQ API - Calls Serviceability.SaveVerizonV2PrequalResponse</param>
             <returns>A Task&lt;bool&gt; representing the asynchronous operation, with a boolean value indicating the success of the save operation.</returns>
             <remarks>
             This method performs the following steps:
@@ -7075,60 +7074,6 @@
             - PrequalMappedStatus (string)
             - State (string)
             - ZipCode (string)
-            - GraniteProductFamily (string)
-            - GraniteProductType (string)
-            - GraniteProductDescription (string)
-            - GraniteProductGroup (string)
-            - GraniteProductDetail1 (string)
-            - GraniteProductDetail2 (string)
-            - GraniteProductDetail3 (string)
-            - GraniteAccessType (string)
-            - GraniteVendor (string)
-            - GraniteSpeed (string)
-            - GraniteSpeedUnit (string)
-            </returns>
-        </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository.VerizonReponse">
-            <summary>
-            Creates a DataTable with predefined columns for storing Verizon response data.
-            </summary>
-            <returns>
-            A DataTable with the following columns:
-            - RequestID (int)
-            - QuoteLocationProductID (int)
-            - ErrorMessage (string)
-            - Address (string)
-            - houseNumber (string)
-            - houseNumberSuffix (string)
-            - streetPrefix (string)
-            - streetName (string)
-            - streetSuffix (string)
-            - Thoroughfare (string)
-            - unitType (string)
-            - unitValue (string)
-            - elevationType (string)
-            - elevationValue (string)
-            - structureType (string)
-            - structureValue (string)
-            - rangeStartNumber (string)
-            - rangeEndNumber (string)
-            - rangeSideType (string)
-            - City (string)
-            - State (string)
-            - ZipCode (string)
-            - MessageID (string)
-            - InteractionDate (string)
-            - CompanyCode (string)
-            - ExactMatchAddressIndicator (bool)
-            - RangeAddressIndicator (bool)
-            - ExistingFIOSCustomerIndicator (bool)
-            - FttiCapableIndicator (bool)
-            - DslCapableIndicator (bool)
-            - AddressBuildIndicator (bool)
-            - EstimatedBuildPlanInfo (string)
-            - broadbandQualifiedProduct (string)
-            - maximumDownloadSpeed (string)
-            - maximumUploadSpeed (string)
             - GraniteProductFamily (string)
             - GraniteProductType (string)
             - GraniteProductDescription (string)

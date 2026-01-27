@@ -35656,11 +35656,6 @@
             Frontier Pool for Load Balancing
             </summary>
         </member>
-        <member name="F:EbondedCarrier.Services.EbondedCarrierService._verizonPool">
-            <summary>
-            Verizon Pool for Load Balancing
-            </summary>
-        </member>
         <member name="F:EbondedCarrier.Services.EbondedCarrierService._verizonV2Pool">
             <summary>
             Verizon V2 Pool for Load Balancing
@@ -36047,13 +36042,6 @@
             </summary>
             <param name="quoteRequestLocationProductId"></param>
             <returns>The mapped version of the FWA Prequal Request</returns>
-        </member>
-        <member name="M:EbondedCarrier.Services.EbondedCarrierService.NewVerizonAddressMapper(Domain.Model.StandardizedAddress)">
-            <summary>
-            New Verizon Address Mapper that uses Melissa Data Standardized Address and Sub Location Unit Parsing.
-            </summary>
-            <param name="standardizedAddress">The Address</param>
-            <returns>Address formatted for Verizon Request</returns>
         </member>
         <member name="M:EbondedCarrier.Services.EbondedCarrierService.VerizonV2AddressMapper(System.Int32,Domain.Model.StandardizedAddress)">
             <summary>
