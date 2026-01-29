@@ -522,7 +522,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     new SqlMetaData("GraniteSpeed", SqlDbType.VarChar, 100),
                     new SqlMetaData("GraniteSpeedUnit", SqlDbType.VarChar, 100),
                     new SqlMetaData("GraniteNetworkStatus", SqlDbType.VarChar, 100),
-                    new SqlMetaData("BuildingName", SqlDbType.VarChar, 255),
+                    new SqlMetaData("BuildingName", SqlDbType.VarChar, 255),                    
                 };
 
                 int Count = 0;
@@ -564,10 +564,10 @@ namespace ServiceAvailabilityAPI.Repositories
                                 record.SetValue(record.GetOrdinal("City"), _location_Info.city);
                                 record.SetValue(record.GetOrdinal("State"), _location_Info.state);
                                 record.SetValue(record.GetOrdinal("Zip"), _location_Info.zip);
-                                //record.SetValue(record.GetOrdinal("ReadFlag"), _location_Info.read);
+                                //record.SetValue(record.GetOrdinal("ReadFlag"), _location_Info.read);                          
                                 record.SetValue(
                                     record.GetOrdinal("LocationServiceStatus"),
-                                    _location_Info.service_status
+                                    loc.net_status
                                 );
                                 record.SetValue(
                                     record.GetOrdinal("LocationBecameReadyOn"),

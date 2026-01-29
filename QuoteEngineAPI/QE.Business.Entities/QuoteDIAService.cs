@@ -243,6 +243,11 @@ namespace QE.Business.Entities
         public string comments { get; set; }
 
         /// <summary>
+        /// Gets or sets the LocationService status.
+        /// </summary>
+        public string net_status { get; set; }
+
+        /// <summary>
         /// Gets or sets the array of SKUs.
         /// </summary>
         public Sku[] skus { get; set; }

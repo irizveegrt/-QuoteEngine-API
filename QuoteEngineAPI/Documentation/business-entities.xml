@@ -1491,6 +1491,11 @@
             Gets or sets the comments.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.Location.net_status">
+            <summary>
+            Gets or sets the LocationService status.
+            </summary>
+        </member>
         <member name="P:QE.Business.Entities.Location.skus">
             <summary>
             Gets or sets the array of SKUs.
