@@ -4,7 +4,9 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve --port 4400 --open",
-    "build": "ng build",
+    "build": "ng build --configuration",
+    "build-sit": "ng build --configuration=sit",
+    "build-uat": "ng build --configuration=uat",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
