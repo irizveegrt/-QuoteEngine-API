@@ -465,7 +465,7 @@
   <Target Name="PublishRunWebpack" AfterTargets="ComputeFilesToPublish">
     <!-- As part of publishing, ensure the JS resources are freshly built in production mode -->
     <Exec WorkingDirectory="$(SpaRoot)" Command="npm install" />
-    <Exec WorkingDirectory="$(SpaRoot)" Condition="'$(Configuration)' == 'Release'" Command="npm run build-sit" />
+    <Exec WorkingDirectory="$(SpaRoot)" Condition="'$(Configuration)' == 'SIT'" Command="npm run build-sit" />
     <Exec WorkingDirectory="$(SpaRoot)" Condition="'$(Configuration)' == 'UAT'" Command="npm run build-uat" />
     <Exec WorkingDirectory="$(SpaRoot)" Condition="'$(Configuration)' == 'PROD'" Command="npm run build" />
     <!--<Exec WorkingDirectory="$(SpaRoot)" Command="npm run build:ssr" Condition=" '$(BuildServerSideRenderer)' == 'true' " />-->
