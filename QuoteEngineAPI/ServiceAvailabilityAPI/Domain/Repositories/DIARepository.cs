@@ -918,7 +918,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     return mappedVendor.NetworkStatus;
                 }
             }
-            return "OffNet";           
+            return "No";           
         }
 
         /// <summary>
