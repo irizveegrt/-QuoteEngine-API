@@ -351,6 +351,12 @@ namespace QE.Business.Entities
         public override string BuildingStatus { get; set; }
 
         /// <summary>
+        /// Gets or sets the Granite Network Status.
+        /// </summary>
+        [JsonProperty("Granite_Network_Status__c")]
+        public string? GraniteNetworkStatus { get; set; }
+
+        /// <summary>
         /// Gets or sets the Prequal Results.
         /// </summary>
         [JsonProperty("Prequal_Results__c")]
