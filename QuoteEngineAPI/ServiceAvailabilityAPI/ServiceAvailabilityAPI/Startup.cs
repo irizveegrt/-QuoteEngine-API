@@ -104,7 +104,9 @@ namespace ServiceAvailabilityAPI
                 options.RedisConfig = new ServerConfiguration.RedisAPIConfig
                 {
                     Url = Configuration.GetSection("Server:Redis")["Url"],
-                    User = Configuration.GetSection("Server:Redis")["User"],
+                    User = isDev ?
+                        Configuration[EnvironmentVariables.REDIS_USER]
+                        : Environment.GetEnvironmentVariable(EnvironmentVariables.REDIS_USER),
                     Password = isDev ?
                         Configuration[EnvironmentVariables.REDIS_PASS]
                         : Environment.GetEnvironmentVariable(EnvironmentVariables.REDIS_PASS),
