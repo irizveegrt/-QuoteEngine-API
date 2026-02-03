@@ -677,11 +677,6 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     else
                     {
-                        /*var sortedWirelineAccessSpeeds = listProduct.Where(item =>
-                            StringHelper.CompareString(item.ProductAlias, "Epik Wireline Access", StringHelper.ComparisonType.Equals)
-                            && item.DownloadSpeedInKbps > 0
-                        ).OrderBy(odb => odb.RequestedDownloadSpeed).ToList();*/
-
                         var closestWirelineSpeed = listProduct.Where(item =>
                             StringHelper.CompareString(item.ProductAlias, "Epik Wireline Access", StringHelper.ComparisonType.Equals)
                             && requestedDownspeed >= item.DownloadSpeedInKbps
