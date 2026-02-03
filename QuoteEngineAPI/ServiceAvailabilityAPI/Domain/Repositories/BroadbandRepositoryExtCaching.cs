@@ -34,7 +34,7 @@ namespace Domain.Repositories
         /// <summary>
         /// An instance of DatabaseOptions used for database connection settings.
         /// </summary>
-        private DatabaseOptions _databaseOptions;
+        private ServerConfiguration _databaseOptions;
 
         /// <summary>
         /// A SemaphoreSlim object used to limit the number of threads that can access a resource or pool of resources concurrently.
@@ -56,7 +56,7 @@ namespace Domain.Repositories
         /// <param name="memoryCache">An instance of IMemoryCache used for caching data.</param>
         public BroadbandRepositoryExtCaching(
             ILogger<BroadbandRepositoryExtCaching> logger,
-            IOptions<DatabaseOptions> databaseOptions,
+            IOptions<ServerConfiguration> databaseOptions,
             IMemoryCache memoryCache
         )
         {

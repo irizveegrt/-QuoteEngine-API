@@ -2,8 +2,9 @@ import { Pipe, PipeTransform } from '@angular/core';
 import * as _ from 'lodash';
 
 @Pipe({
-  name: 'uniqueGraniteProductGroup',
-  pure: false
+    name: 'uniqueGraniteProductGroup',
+    pure: false,
+    standalone: false
 })
 
 export class UniqueGraniteProductGroup implements PipeTransform {

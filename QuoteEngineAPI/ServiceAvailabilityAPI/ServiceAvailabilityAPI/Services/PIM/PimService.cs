@@ -719,7 +719,8 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                 {
                                     activation = pimResponseData
                                     .Where(i =>
-                                        i.vendorName.ToUpper() == "GRANITE"
+                                        !i.hasErrors
+                                        && i.vendorName.ToUpper() == "GRANITE"
                                         && StringHelper.CompareString(
                                             i.productDetail1,
                                             "SERVICE ACTIVATION",

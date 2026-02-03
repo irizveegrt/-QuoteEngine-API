@@ -1,9 +1,10 @@
-@import '~@angular/material/theming';
-@include mat-core();
+@use '@angular/material' as mat;
 
-$custom-primary: mat-palette($mat-blue);
-$custom-accent: mat-palette($mat-orange);
+@include mat.elevation-classes();
+@include mat.app-background();
 
-$custom-theme: mat-light-theme($custom-primary, $custom-accent);
+// Define your custom theme
+$my-theme: mat.m2-define-light-theme(( color: ( primary: mat.m2-define-palette(mat.$m2-indigo-palette), accent: mat.m2-define-palette(mat.$m2-pink-palette), warn: mat.m2-define-palette(mat.$m2-red-palette), ) ));
 
-@include angular-material-theme($custom-theme);
+// Include all component themes, and legacy themes if needed
+@include mat.all-component-themes($my-theme);

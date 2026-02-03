@@ -1,6 +1,9 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({name: 'nullDate'})
+@Pipe({
+    name: 'nullDate',
+    standalone: false
+})
 export class NullDatePipe implements PipeTransform {
   constructor() {}
  

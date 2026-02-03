@@ -6,10 +6,11 @@ import { EditModeDirective } from '../../directives/edit-mode.directive';
 import { ViewModeDirective } from '../../directives/view-mode.directive';
 
 @Component({
-  selector: 'editable',
-  template: `
+    selector: 'editable',
+    template: `
     <ng-container *ngTemplateOutlet="currentView"></ng-container>
-  `
+  `,
+    standalone: false
 })
 export class EditableComponent implements OnDestroy, OnChanges  {
   constructor(private host: ElementRef) {   }

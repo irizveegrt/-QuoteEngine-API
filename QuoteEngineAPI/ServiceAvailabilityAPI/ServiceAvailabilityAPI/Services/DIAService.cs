@@ -176,9 +176,9 @@ namespace ServiceAvailabilityAPI.Services
             var requestBodyJson = JsonConvert.SerializeObject(msRequest);
             using JsonDocument requestJsonDoc = JsonDocument.Parse(requestBodyJson);
             var requestBodyJsonElement = requestJsonDoc;
-            var options = new RestClientOptions(_config.MasterStreamAPIUrl)
+            var options = new RestClientOptions(_config.MasterstreamConfig.MasterStreamAPIUrl)
             {
-                Authenticator = new HttpBasicAuthenticator(_config.token1, _config.tokenSecret1)
+                Authenticator = new HttpBasicAuthenticator(_config.MasterstreamConfig.EasyQuoteToken, _config.MasterstreamConfig.EasyQuoteSecret)
             };
             var client = new RestClient(options);
             
@@ -188,7 +188,7 @@ namespace ServiceAvailabilityAPI.Services
 
             _logger.LogInformation(
                 "calling: {0} ",
-                _config.MasterStreamAPIUrl + "/v2/rfqeasyquote  " + requestBodyJson
+                _config.MasterstreamConfig.MasterStreamAPIUrl + "/v2/rfqeasyquote  " + requestBodyJson
             );
 
             MSPostCall:
@@ -617,9 +617,9 @@ namespace ServiceAvailabilityAPI.Services
                 "",
                 _rfqTrackNum.ToString()
             );
-            var options = new RestClientOptions(_config.MasterStreamAPIUrl)
+            var options = new RestClientOptions(_config.MasterstreamConfig.MasterStreamAPIUrl)
             {
-                Authenticator = new HttpBasicAuthenticator(_config.token2, _config.tokenSecret2)
+                Authenticator = new HttpBasicAuthenticator(_config.MasterstreamConfig.GetQuoteToken, _config.MasterstreamConfig.GetQuoteSecret)
             };
             var client = new RestClient(options);
             //TODO: implement retry logic - polling if needed.
@@ -660,7 +660,7 @@ namespace ServiceAvailabilityAPI.Services
 
             _logger.LogInformation(
                 "DIAService.CallMSGetRfq calling 10000ms delay: {0}",
-                _config.MasterStreamAPIUrl + "/v2/allquotedetailsplus/" + _rfqTrackNum
+                _config.MasterstreamConfig.MasterStreamAPIUrl + "/v2/allquotedetailsplus/" + _rfqTrackNum
             );
             Thread.Sleep(10000);
 

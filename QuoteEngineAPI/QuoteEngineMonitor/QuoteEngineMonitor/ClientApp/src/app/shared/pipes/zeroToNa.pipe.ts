@@ -1,6 +1,9 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({name: 'zeroToNa'})
+@Pipe({
+    name: 'zeroToNa',
+    standalone: false
+})
 export class ZeroToNaPipe implements PipeTransform {
   constructor() {}
  

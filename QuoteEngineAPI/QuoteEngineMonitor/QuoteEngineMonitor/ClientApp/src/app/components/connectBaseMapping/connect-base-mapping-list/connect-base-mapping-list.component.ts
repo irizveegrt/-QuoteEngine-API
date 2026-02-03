@@ -15,9 +15,10 @@ import { utils, writeFileXLSX } from 'xlsx';
 import * as XLSX from 'xlsx';
 
 @Component({
-  selector: 'connect-base-mapping-list',
-  templateUrl: './connect-base-mapping-list.component.html',
-  styleUrls: ['./connect-base-mapping-list.component.css', '../../../app-granite.component.css']
+    selector: 'connect-base-mapping-list',
+    templateUrl: './connect-base-mapping-list.component.html',
+    styleUrls: ['./connect-base-mapping-list.component.css', '../../../app-granite.component.css'],
+    standalone: false
 })
 export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
   public isLoading = true;
@@ -473,15 +474,22 @@ export class ConnectBaseMappingListComponent implements AfterViewInit,OnInit {
 
     if (pageToFilter == "ConnectBaseMapping") {
       const inputElement = document.getElementById("filterInput") as HTMLInputElement;
-      inputElement.value = this.filterValue?.trim()?.toLowerCase();
-      inputElement.dispatchEvent(event);
-      this.applyFilter(event);
-    } else if (pageToFilter == "ConnectBaseVendor") {
+      const inputValue = this.filterValue?.trim()?.toLowerCase();
 
+      if (inputValue !== null && inputValue !== "") {
+        inputElement.value = inputValue;
+        inputElement.dispatchEvent(event);
+        this.applyFilter(event);
+      }
+    } else if (pageToFilter == "ConnectBaseVendor") {
       const vendorInputElement = document.getElementById("vendorFilter") as HTMLInputElement;
-      vendorInputElement.value = this.vendorFilterValue?.trim()?.toLowerCase();
-      vendorInputElement.dispatchEvent(event);
-      this.applyVendorFilter(event);
+      const inputValue = this.vendorFilterValue?.trim()?.toLowerCase();
+
+      if (inputValue !== null && inputValue !== "") {
+        vendorInputElement.value = inputValue;
+        vendorInputElement.dispatchEvent(event);
+        this.applyVendorFilter(event);
+      }      
     }
   }
 }

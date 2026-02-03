@@ -4,6 +4,77 @@
         <name>StandardAddress.Model</name>
     </assembly>
     <members>
+        <member name="T:StandardAddressAPI.Models.ServerConfiguration">
+            <summary>
+            The ServerConfiguration class is used to store the configuration details for the Quoting Engine. 
+            It includes the base URL for the Melissa Data Client, the URL for the Quote Engine (QE), and the URL for the Service Availability.
+            </summary>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ServerConfiguration.QuotingSqlServerConnectionString">
+            <summary>
+            Gets or sets the connection string for the Quoting SQL Server.
+            </summary>
+            <value>
+            The connection string for the Quoting SQL Server.
+            </value>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ServerConfiguration.MelissaDataClientBaseUrl">
+            <summary>
+            Gets or sets the base URL for the Melissa Data Client. 
+            Melissa Data is used to standardize the address provided by the customer. 
+            </summary>
+            <value>
+            The base URL for the Melissa Data Client.
+            </value>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ServerConfiguration.MelissaDataCustomerID">
+            <summary>
+            The Customer ID for Melissa Data for Authentication
+            </summary>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ServerConfiguration.QEUrl">
+            <summary>
+            Gets or sets the URL for the Quote Engine (QE). 
+            The QE is used to generate quotes for the customer based on the product requested. 
+            </summary>
+            <value>
+            The URL for the Quote Engine.
+            </value>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ServerConfiguration.ServiceAvailabilityUrl">
+            <summary>
+            Gets or sets the URL for the Service Availability. 
+            The Service Availability is used to check the availability of various carriers at the customer's address.
+            </summary>
+            <value>
+            The URL for the Service Availability.
+            </value>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ServerConfiguration.ElasticAPMConfig">
+            <summary>
+            Config class for Elastic APM
+            </summary>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ElasticAPM.ServiceName">
+            <summary>
+            The name of the service to be tagged in Elastic, IE: QE-ServiceAvailability-API
+            </summary>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ElasticAPM.SecretToken">
+            <summary>
+            Secret token for the APM Agent to use to authenticate
+            </summary>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ElasticAPM.ServerUrl">
+            <summary>
+            Elastic endpoint URL for the APM Agent
+            </summary>
+        </member>
+        <member name="P:StandardAddressAPI.Models.ElasticAPM.Environment">
+            <summary>
+            UAT, Prod etc.
+            </summary>
+        </member>
         <member name="T:StandardAddress.Model.MelisaDataRequest">
             <summary>
             Represents a request for Melissa Data, a service for standardizing and validating addresses.

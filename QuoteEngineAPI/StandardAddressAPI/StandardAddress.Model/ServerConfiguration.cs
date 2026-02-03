@@ -12,6 +12,14 @@ namespace StandardAddressAPI.Models
     public class ServerConfiguration
     {
         /// <summary>
+        /// Gets or sets the connection string for the Quoting SQL Server.
+        /// </summary>
+        /// <value>
+        /// The connection string for the Quoting SQL Server.
+        /// </value>
+        public string QuotingSqlServerConnectionString { get; set; }
+
+        /// <summary>
         /// Gets or sets the base URL for the Melissa Data Client. 
         /// Melissa Data is used to standardize the address provided by the customer. 
         /// </summary>

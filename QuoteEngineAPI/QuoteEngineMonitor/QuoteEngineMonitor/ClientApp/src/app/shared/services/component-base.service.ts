@@ -3,7 +3,7 @@ import { HttpParams } from '@angular/common/http';
 import { IDictionary } from '../models/dictionary';
 import { Cache } from '../models/cache';
 
-import * as moment from 'moment';
+import moment from 'moment';
 
 export class ComponentBaseService {
 

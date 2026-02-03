@@ -4,7 +4,8 @@ import { Directive, HostListener } from '@angular/core';
 import { EditableComponent } from '../components/editable/editable.component';
 
 @Directive({
-  selector: '[editableonblur]'
+    selector: '[editableonblur]',
+    standalone: false
 })
 export class EditableOnblueDirective {
 

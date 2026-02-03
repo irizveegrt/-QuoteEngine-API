@@ -4,7 +4,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { HttpRequestInterceptor } from './shared/services/HttpRequestInterceptor';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import {HttpClientModule, HTTP_INTERCEPTORS} from '@angular/common/http';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -22,39 +22,33 @@ import { ConnectBaseMappingModule } from './components/connectBaseMapping/connec
 import { CacheManagementModule } from './components/cache-management/cache-management.module'
 import { EbondedCarriersMappingModule } from './components/ebondedCarriersMapping/ebonded-carriers-mapping.module';
 
-@NgModule({
-  declarations: [
-    AppComponent,
-  ],
-  exports: [
-    MaterialModule,
-    SharedModule,
-    FormsModule,
-    ReactiveFormsModule,
-  ],
-  imports: [
-    FormsModule,    
-    ReactiveFormsModule,     
-    BrowserModule,
-    HttpClientModule,
-    AppRoutingModule,
-    BrowserAnimationsModule,
-    SharedModule,
-    LandingModule,
-    HealthcheckModule,
-    QuoteModule,
-    MaterialModule,
-    ConnectBaseMappingModule,
-    CacheManagementModule,
-    EbondedCarriersMappingModule
-  ],
-  providers: [
-    { provide: "BASE_API_URL", useValue: environment.apiUrl },
-    { provide: "SERVICE_API_URL", useValue: environment.serviceApiUrl },
-    { provide: HTTP_INTERCEPTORS, useClass: HttpRequestInterceptor, multi: true },
-  ],
-  bootstrap: [AppComponent]
-})
+@NgModule({ declarations: [
+        AppComponent,
+    ],
+    exports: [
+        MaterialModule,
+        SharedModule,
+        FormsModule,
+        ReactiveFormsModule,
+    ],
+    bootstrap: [AppComponent], imports: [FormsModule,
+        ReactiveFormsModule,
+        BrowserModule,
+        AppRoutingModule,
+        BrowserAnimationsModule,
+        SharedModule,
+        LandingModule,
+        HealthcheckModule,
+        QuoteModule,
+        MaterialModule,
+        ConnectBaseMappingModule,
+        CacheManagementModule,
+        EbondedCarriersMappingModule], providers: [
+        { provide: "BASE_API_URL", useValue: environment.apiUrl },
+        { provide: "SERVICE_API_URL", useValue: environment.serviceApiUrl },
+        { provide: HTTP_INTERCEPTORS, useClass: HttpRequestInterceptor, multi: true },
+        provideHttpClient(withInterceptorsFromDi()),
+    ] })
 
 export class AppModule {
 

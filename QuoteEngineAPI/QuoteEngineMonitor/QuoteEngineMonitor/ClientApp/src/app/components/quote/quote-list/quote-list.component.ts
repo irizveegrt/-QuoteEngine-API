@@ -12,9 +12,10 @@ import { IQuoteRequest } from '../models/quote-model';
 import { QuoteService } from '../quote.service';
 
 @Component({
-  selector: 'quote-list',
-  templateUrl: './quote-list.component.html',
-  styleUrls: ['./quote-list.component.css', '../../../app-granite.component.css'],
+    selector: 'quote-list',
+    templateUrl: './quote-list.component.html',
+    styleUrls: ['./quote-list.component.css', '../../../app-granite.component.css'],
+    standalone: false
 })
 export class QuoteListComponent implements OnInit {
   

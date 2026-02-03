@@ -6,7 +6,7 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 tr > th.sortable { cursor:pointer; }
 
 .cdk-overlay-container { position: fixed; z-index: 10000!important; }
-.mat-snack-bar-container { margin-top:80px!important; max-width:1200px!important;  }
+.mat-mdc-snack-bar-container { margin-top:80px!important; max-width:1200px!important;  }
 
 .required:after { position:absolute; top:22px; left:-10px; content: " *"; color: red; }
 

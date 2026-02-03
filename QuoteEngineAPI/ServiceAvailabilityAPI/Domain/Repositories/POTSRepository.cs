@@ -25,7 +25,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <summary>
         /// Represents the options for the database used by the repository.
         /// </summary>
-        private DatabaseOptions _databaseOptions;
+        private ServerConfiguration _databaseOptions;
 
         /// <summary>
         /// Represents the logger used by the repository for logging events.
@@ -38,7 +38,7 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <param name="databaseOptions">The options for the database used by the repository.</param>
         /// <param name="loggerFactory">The factory used to create the logger for the repository.</param>
         public POTSRepository(
-            IOptions<DatabaseOptions> databaseOptions,
+            IOptions<ServerConfiguration> databaseOptions,
             ILoggerFactory loggerFactory
         )
         {
@@ -112,8 +112,8 @@ namespace ServiceAvailabilityAPI.Repositories
                 p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
                 using var cnn = IsCanada
-                    ? new SqlConnection(_databaseOptions.CanadaCornerstoneServerConnectionString)
-                    : new SqlConnection(_databaseOptions.CornerstoneServerConnectionString);
+                    ? new SqlConnection(_databaseOptions.CornerstoneCanadaConnection)
+                    : new SqlConnection(_databaseOptions.CornerstoneConnection);
 
                 var results = IsCanada
                     ? await cnn.QueryAsync<dynamic>(
@@ -221,8 +221,8 @@ namespace ServiceAvailabilityAPI.Repositories
                 p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
                 using var cnn = IsCanada
-                    ? new SqlConnection(_databaseOptions.CanadaCornerstoneServerConnectionString)
-                    : new SqlConnection(_databaseOptions.CornerstoneServerConnectionString);
+                    ? new SqlConnection(_databaseOptions.CornerstoneCanadaConnection)
+                    : new SqlConnection(_databaseOptions.CornerstoneConnection);
 
                 var results = IsCanada
                     ? await cnn.QueryAsync<dynamic>(

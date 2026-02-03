@@ -9,7 +9,8 @@ import { AuthorizationService } from '../../services/authorization.service';
 @Component({
     selector: 'top-nav',
     templateUrl: './top-nav.component.html',
-    styleUrls: ['./top-nav.component.css']
+    styleUrls: ['./top-nav.component.css'],
+    standalone: false
 })
 export class TopNavComponent implements OnInit {
   constructor(protected authorizationService: AuthorizationService, private router: Router, private snackBar: MatSnackBar,
