@@ -2544,11 +2544,40 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         )
                         .ToList();                    
 
-                        foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
+                    foreach (Connected2FiberResponseDto dto in _connectFiberResponseList)
                     {
                         ++i;
                         _pimResponse = null;
-                        if (dto.GraniteVendor.ToUpper() == "ATT")
+
+                        if (
+                            quoteType == QuoteType.A3
+                            && dto.EpikBB
+                            && StringHelper.CompareString(dto.GraniteAccessType, "Cable", StringHelper.ComparisonType.Equals)
+                            && StringHelper.CompareString(dto.GraniteProductGroup, "COAX", StringHelper.ComparisonType.Equals)
+                            &&
+                            ( 
+                                StringHelper.CompareString(dto.GraniteVendor, "Altice", StringHelper.ComparisonType.Contains)
+                                || StringHelper.CompareString(dto.GraniteVendor, "Comcast", StringHelper.ComparisonType.Contains)
+                                || StringHelper.CompareString(dto.GraniteVendor, "Cox", StringHelper.ComparisonType.Contains)
+                                || StringHelper.CompareString(dto.GraniteVendor, "Spectrum", StringHelper.ComparisonType.Contains)
+                            )
+                        )
+                        {
+                            // TODO
+                            _pimResponse = await QueryForEpikBB(
+                                quoteRequestLocationProductId,
+                                dto.Term,
+                                quoteBusinessUnit,
+                                quoteCurrencyType,
+                                dto.GraniteVendor,
+                                dto.State,
+                                dto.Country,
+                                new List<VendorMappingDto> { new VendorMappingDto { GraniteVendor = dto.GraniteVendor} },
+                                hasPartnerResponse: true,
+                                partnerResponseLocationProductID: dto.PartnerResponseLocationProductID
+                            );
+                        }
+                        else if (dto.GraniteVendor.ToUpper() == "ATT")
                         {
                             List<PimSearch> _listPimSearchRecord =
                                 await QueryForBB_GetPIMSearchRecord_BB_ATT(dto);
@@ -7986,7 +8015,9 @@ namespace ServiceAvailabilityAPI.Services.PIM
             string stateCode,
             string country,
             List<VendorMappingDto> epikVendors,
-            QuoteType quoteType = QuoteType.A3
+            QuoteType quoteType = QuoteType.A3,
+            bool hasPartnerResponse = false,
+            int partnerResponseLocationProductID = 0
         )
         {
             _logger.LogInformation(
@@ -8008,6 +8039,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                 List<PimSearch> _pimSearchList = new();
 
                 int countPimCall = 0;
+                string pimCallerBase = hasPartnerResponse && partnerResponseLocationProductID != 0 ? partnerResponseLocationProductID.ToString() : quoteRequestLocationProductId.ToString();
 
                 var _term =
                     term == null ? null
@@ -8022,7 +8054,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         {
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
-                                quoteRequestLocationProductId.ToString(),
+                                pimCallerBase,
                                 ++countPimCall
                             ),
                             ProductFamily = "Broadband",
@@ -8043,7 +8075,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         {
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
-                                quoteRequestLocationProductId.ToString(),
+                                pimCallerBase,
                                 ++countPimCall
                             ),
                             ProductFamily = "Broadband",
@@ -8062,7 +8094,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         {
                             CallerQueryId = string.Format(
                                 "{0}-{1}",
-                                quoteRequestLocationProductId.ToString(),
+                                pimCallerBase,
                                 ++countPimCall
                             ),
                             ProductFamily = "BROADBAND",
@@ -8134,7 +8166,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             {
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
-                                    quoteRequestLocationProductId.ToString(),
+                                    pimCallerBase,
                                     ++countPimCall
                                 ),
                                 ProductFamily = "Broadband",
@@ -8156,7 +8188,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             {
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
-                                    quoteRequestLocationProductId.ToString(),
+                                    pimCallerBase,
                                     ++countPimCall
                                 ),
                                 ProductFamily = "Broadband",
@@ -8202,7 +8234,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             {
                                 CallerQueryId = string.Format(
                                     "{0}-{1}",
-                                    quoteRequestLocationProductId.ToString(),
+                                    pimCallerBase,
                                     ++countPimCall
                                 ),
                                 ProductFamily = "BROADBAND",
@@ -8325,7 +8357,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             quoteRequestLocationProductId,
                             pimResponseData.ToList(),
                             null,
-                            HasPartnerResponse: false
+                            HasPartnerResponse: hasPartnerResponse//false
                         )
                     );
 

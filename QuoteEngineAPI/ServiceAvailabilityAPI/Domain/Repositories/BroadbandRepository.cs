@@ -529,6 +529,7 @@ namespace ServiceAvailabilityAPI.Repositories
                                         //market needed for windstream tiers
                                         Market = sqlDataReader.GetStringEx("GraniteMarket"),
                                         GridLevelTier = sqlDataReader.GetStringEx("GridLevelTier"),
+                                        EpikBB = StringHelper.CompareString(sqlDataReader.GetStringEx("EpikBB"), "Epik", StringHelper.ComparisonType.Contains)
                                     }
                                 );
                             }
@@ -1728,7 +1729,8 @@ namespace ServiceAvailabilityAPI.Repositories
                                         ),
                                         Price = sqlDataReader.GetDecimal("Price"),
                                         ProductAlias = sqlDataReader.GetStringEx("ProductAlias"),
-                                        BuildingStatus = sqlDataReader.GetStringEx("BuildingStatus")
+                                        BuildingStatus = sqlDataReader.GetStringEx("BuildingStatus"),
+                                        EpikBB = StringHelper.CompareString(sqlDataReader.GetStringEx("EpikBB"), "Epik", StringHelper.ComparisonType.Equals)
                                     }
                                 );
                             }

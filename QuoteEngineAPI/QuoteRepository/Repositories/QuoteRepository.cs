@@ -1221,6 +1221,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                     var recordP = new SqlDataRecord(metaDataProduct);
                     var productSpeed = product.minSpeed;
                     bool isBBGrid = false;
+                    bool isBBEpik = false;
 
                     downloadSpeedInMBPS = 0;
                     uploadSpeedInMBPS = 0;
@@ -1250,6 +1251,18 @@ where qr.QuoteRequestID = @QuoteRequestID"
                                         noSpaceSpeedArray[0] = noSpaceSpeedArray[0]
                                             .Replace("BB-", "", StringComparison.InvariantCulture);
                                     }
+                                    else if (
+                                        noSpaceSpeedArray[0]
+                                            .Contains(
+                                                "EPIK - ",
+                                                StringComparison.InvariantCultureIgnoreCase
+                                            )
+                                    )
+                                    {
+                                        isBBEpik = true;
+                                        noSpaceSpeedArray[0] = noSpaceSpeedArray[0]
+                                            .Replace("EPIK - ", "", StringComparison.InvariantCulture);
+                                    }
 
                                     var downloadSpeedAndUnit = new GraniteSpeedAndUnit(
                                         noSpaceSpeedArray[0]
@@ -1264,6 +1277,19 @@ where qr.QuoteRequestID = @QuoteRequestID"
                             }
                             else //Single speed e.g 1000MBPS 0r 1000M
                             {
+                                if (
+                                        productSpeedNoSpace
+                                            .Contains(
+                                                "EPIK-",
+                                                StringComparison.InvariantCultureIgnoreCase
+                                            )
+                                    )
+                                {
+                                    isBBEpik = true;
+                                    productSpeedNoSpace = productSpeedNoSpace
+                                        .Replace("EPIK-", "", StringComparison.InvariantCulture);
+                                }
+
                                 var speedAndUnit = new GraniteSpeedAndUnit(productSpeedNoSpace);
                                 downloadSpeedInMBPS = speedAndUnit.getSpeedInMbps();
 
@@ -1430,7 +1456,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
 
                     recordP.SetValue(21, product.isSurcharge);
 
-                    recordP.SetValue(22, product.ProductDetail); //ProductDetail1
+                    recordP.SetValue(22, isBBEpik ? "Epik" : product.ProductDetail); //ProductDetail1
 
                     //MobilityData Info
                     if (product.MobilityProduct != null)

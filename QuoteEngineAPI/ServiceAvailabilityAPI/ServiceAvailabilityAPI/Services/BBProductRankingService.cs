@@ -9,6 +9,7 @@ using ServiceAvailabilityAPI.Repositories;
 using Domain.Model;
 using Elastic.Apm.Api;
 using System.Linq;
+using DomainQE.Models;
 
 namespace ServiceAvailabilityAPI.Services
 {
@@ -658,8 +659,37 @@ namespace ServiceAvailabilityAPI.Services
 
                 var givenProductInfo = listProduct.FirstOrDefault();
 
-                // Convert requested speeds to Kbps for comparison
-                decimal requestedDownspeed = (givenProductInfo.RequestedDownloadSpeed ?? 0) * 1024;
+                // Convert requested speeds to Kbps for comparison (check if always correct)
+                GraniteSpeedAndUnit graniteSpeed = new GraniteSpeedAndUnit(givenProductInfo.RequestedDownloadSpeed.ToString(), "M");
+                decimal requestedDownspeed = graniteSpeed.getSpeedInKbps();
+
+                if (listProduct.Any(v => v.EpikBB && StringHelper.CompareString(v.ProductAlias, "Epik Wireline Access", StringHelper.ComparisonType.Equals)))
+                {
+                    //Find exact speed first if available
+                    var exactWirelineSpeed = listProduct.Where(item =>
+                        StringHelper.CompareString(item.ProductAlias, "Epik Wireline Access", StringHelper.ComparisonType.Equals)
+                        && item.DownloadSpeedInKbps == requestedDownspeed
+                    ).FirstOrDefault();
+
+                    if (exactWirelineSpeed != null)
+                    {
+                        return Task.FromResult(exactWirelineSpeed);
+                    }
+                    else
+                    {
+                        /*var sortedWirelineAccessSpeeds = listProduct.Where(item =>
+                            StringHelper.CompareString(item.ProductAlias, "Epik Wireline Access", StringHelper.ComparisonType.Equals)
+                            && item.DownloadSpeedInKbps > 0
+                        ).OrderBy(odb => odb.RequestedDownloadSpeed).ToList();*/
+
+                        var closestWirelineSpeed = listProduct.Where(item =>
+                            StringHelper.CompareString(item.ProductAlias, "Epik Wireline Access", StringHelper.ComparisonType.Equals)
+                            && requestedDownspeed >= item.DownloadSpeedInKbps
+                        ).OrderBy(odb => odb.RequestedDownloadSpeed).FirstOrDefault();
+
+                        return Task.FromResult(closestWirelineSpeed);
+                    }
+                }
 
                 if (listProduct.Any(v => StringHelper.CompareString(v.VendorName, "Walmart ISP", StringHelper.ComparisonType.Equals)))
                 {

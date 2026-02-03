@@ -161,5 +161,7 @@ namespace Domain.Model
         /// Gets or sets the GridLevelTier - Returned by BuildingSilver
         /// </summary>
         public string GridLevelTier { get; set; }
+
+        public bool EpikBB { get; set; }
     }
 }

@@ -124,5 +124,7 @@ namespace ServiceAvailabilityAPI.Model
         /// Primarily used for finding LocationServiceStatus - On Net, Off Net, Near Net etc.
         /// </summary>
         public string BuildingStatus { get; set; }
+
+        public bool EpikBB { get; set; }
     }
 }
