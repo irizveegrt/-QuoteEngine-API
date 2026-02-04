@@ -665,10 +665,14 @@ namespace ServiceAvailabilityAPI.Services
 
                 if (listProduct.Any(v => v.EpikBB && StringHelper.CompareString(v.ProductAlias, "Epik Wireline Access", StringHelper.ComparisonType.Equals)))
                 {
+                    var listWirelineProducts = listProduct.Where(item => 
+                        item.DownloadSpeedInKbps > 0
+                        && StringHelper.CompareString(item.ProductAlias, "Epik Wireline Access", StringHelper.ComparisonType.Equals)
+                    ).OrderBy(odb => odb.RequestedDownloadSpeed).ThenBy(pri => pri.Price).ToList();
+
                     //Find exact speed first if available
-                    var exactWirelineSpeed = listProduct.Where(item =>
-                        StringHelper.CompareString(item.ProductAlias, "Epik Wireline Access", StringHelper.ComparisonType.Equals)
-                        && item.DownloadSpeedInKbps == requestedDownspeed
+                    var exactWirelineSpeed = listWirelineProducts.Where(item =>
+                        item.DownloadSpeedInKbps == requestedDownspeed
                     ).FirstOrDefault();
 
                     if (exactWirelineSpeed != null)
@@ -677,10 +681,9 @@ namespace ServiceAvailabilityAPI.Services
                     }
                     else
                     {
-                        var closestWirelineSpeed = listProduct.Where(item =>
-                            StringHelper.CompareString(item.ProductAlias, "Epik Wireline Access", StringHelper.ComparisonType.Equals)
-                            && requestedDownspeed >= item.DownloadSpeedInKbps
-                        ).OrderBy(odb => odb.RequestedDownloadSpeed).FirstOrDefault();
+                        var closestWirelineSpeed = listWirelineProducts.Where(item =>
+                             requestedDownspeed >= item.DownloadSpeedInKbps
+                        ).FirstOrDefault();
 
                         return Task.FromResult(closestWirelineSpeed);
                     }
