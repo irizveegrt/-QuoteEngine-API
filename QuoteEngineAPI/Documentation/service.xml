@@ -29246,7 +29246,7 @@
             7. If an error occurs, updates the quote detail status to ErrorPIM and logs the exception.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForEpikBB(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.Collections.Generic.List{ServiceAvailabilityAPI.Models.VendorMappingDto},DomainQE.Models.Shared.QuoteType)">
+        <member name="M:ServiceAvailabilityAPI.Services.PIM.PimService.QueryForEpikBB(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.Collections.Generic.List{ServiceAvailabilityAPI.Models.VendorMappingDto},DomainQE.Models.Shared.QuoteType,System.Boolean,System.Int32)">
             <summary>
             Queries the PIM API for EPIK product information and updates the quote detail status accordingly.
             </summary>

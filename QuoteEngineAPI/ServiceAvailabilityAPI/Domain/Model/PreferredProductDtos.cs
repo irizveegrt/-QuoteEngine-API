@@ -124,5 +124,10 @@ namespace ServiceAvailabilityAPI.Model
         /// Primarily used for finding LocationServiceStatus - On Net, Off Net, Near Net etc.
         /// </summary>
         public string BuildingStatus { get; set; }
+
+        /// <summary>
+        /// Flag to determine if the quote is a Broadband Quote with a Specific Epik speed requested
+        /// </summary>
+        public bool EpikBB { get; set; }
     }
 }
