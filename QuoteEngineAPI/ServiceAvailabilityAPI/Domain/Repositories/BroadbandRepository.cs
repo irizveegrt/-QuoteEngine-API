@@ -2813,7 +2813,7 @@ namespace ServiceAvailabilityAPI.Repositories
                         )
                         {
                             //Skip adding in DataRow
-                        }
+                        }                        
                         else
                         {
                             foundProviders.Add(foundInternetProduct);
@@ -2904,6 +2904,22 @@ namespace ServiceAvailabilityAPI.Repositories
                     );
                 }
             }
+            #endregion
+
+            #region US # 197381 - Skip prequaling Fiber products from NI
+
+            var fiberRecordsToRemove = niDataTable.AsEnumerable()
+                .Where(r =>
+                    r.Field<string>("GraniteProductGroup")?.Trim().ToLower() == "fiber" &&
+                    r.Field<string>("GraniteAccessType")?.ToLower().Replace(" ", "") == "dryloop"
+                )
+                .ToList();
+
+            foreach (var row in fiberRecordsToRemove)
+            {            
+                row.Delete();
+            }
+
             #endregion
 
             return niDataTable;
