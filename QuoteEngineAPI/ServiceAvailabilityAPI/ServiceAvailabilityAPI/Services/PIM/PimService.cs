@@ -2563,7 +2563,6 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             )
                         )
                         {
-                            // TODO
                             _pimResponse = await QueryForEpikBB(
                                 quoteRequestLocationProductId,
                                 dto.Term,
@@ -8357,7 +8356,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             quoteRequestLocationProductId,
                             pimResponseData.ToList(),
                             null,
-                            HasPartnerResponse: hasPartnerResponse//false
+                            HasPartnerResponse: hasPartnerResponse
                         )
                     );
 

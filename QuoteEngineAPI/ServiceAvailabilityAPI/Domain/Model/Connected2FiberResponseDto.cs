@@ -162,6 +162,9 @@ namespace Domain.Model
         /// </summary>
         public string GridLevelTier { get; set; }
 
+        /// <summary>
+        /// Flag to determine if the quote is a Broadband Quote with a Specific Epik speed requested
+        /// </summary>
         public bool EpikBB { get; set; }
     }
 }

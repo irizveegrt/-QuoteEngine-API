@@ -1828,6 +1828,11 @@
             Gets or sets the GridLevelTier - Returned by BuildingSilver
             </summary>
         </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.EpikBB">
+            <summary>
+            Flag to determine if the quote is a Broadband Quote with a Specific Epik speed requested
+            </summary>
+        </member>
         <member name="T:Domain.Model.CurrencyExchange">
             <summary>
             Represents a currency exchange information.
@@ -6342,6 +6347,11 @@
         <member name="P:ServiceAvailabilityAPI.Model.PreferredProductDtos.BuildingStatus">
             <summary>
             Primarily used for finding LocationServiceStatus - On Net, Off Net, Near Net etc.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Model.PreferredProductDtos.EpikBB">
+            <summary>
+            Flag to determine if the quote is a Broadband Quote with a Specific Epik speed requested
             </summary>
         </member>
         <member name="T:ServiceAvailabilityAPI.Repositories.BroadbandRepository">
