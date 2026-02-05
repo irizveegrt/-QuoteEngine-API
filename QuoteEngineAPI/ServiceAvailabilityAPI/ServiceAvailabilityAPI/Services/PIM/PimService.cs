@@ -13022,7 +13022,8 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             DataPlan = product.MobilityPrimaryDataPlan,
                             ProductCodeDesc = product.MobilityPrimaryDataPlanProductCodeDesc,
                             ProductAlias = product.MobilityPrimaryDataPlanAlias,
-                            ContractTerm = product.Term
+                            ContractTerm = product.Term,
+                            VendorName = product.MobilityPrimaryDataPlanVendor,
                         }
                     );
                 }
