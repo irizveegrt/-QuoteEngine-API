@@ -3295,13 +3295,12 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         VendorName = item.GraniteVendor,
                         ContractTerm = _term,
                         ProductCode =
-                            item.GraniteProductAlias == "FTTB" ? "BB-MO-002"
-                            : item.Country.Equals(
+                            item.Country.Equals(
                                 "Canada",
                                 StringComparison.InvariantCultureIgnoreCase
                             )
-                                ? "BB_MO-001"
-                            : "BB-MO-001",
+                            ? "BB_MO-001"
+                            : null,
                         Country = item.Country,
                         // ProductAlias = null : Filter in Response
                     }
@@ -5117,6 +5116,8 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                 && x.productDetail2 == "MONTHLY SERVICE"
                                 && x.index != monthlyRecord.index
                             );
+
+                            graniteProductAlias = monthlyRecord.productAlias;
                         }
                         else
                         {
@@ -13097,7 +13098,8 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             DataPlan = product.MobilityPrimaryDataPlan,
                             ProductCodeDesc = product.MobilityPrimaryDataPlanProductCodeDesc,
                             ProductAlias = product.MobilityPrimaryDataPlanAlias,
-                            ContractTerm = product.Term
+                            ContractTerm = product.Term,
+                            VendorName = product.MobilityPrimaryDataPlanVendor,
                         }
                     );
                 }
