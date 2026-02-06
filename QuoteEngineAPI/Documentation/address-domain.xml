@@ -5528,6 +5528,27 @@
             Longitude
             </summary>
         </member>
+        <member name="T:ServiceAvailabilityAPI.Models.MappedVendorToGraniteNetworkDto">
+            <summary>
+            Represents a mapped vendor entry that links a provider
+            to its associated Granite network status and product type.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.MappedVendorToGraniteNetworkDto.ProviderName">
+            <summary>
+            Gets or sets the name of the provider or vendor.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.MappedVendorToGraniteNetworkDto.NetworkStatus">
+            <summary>
+            Gets or sets the current network status. 
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.MappedVendorToGraniteNetworkDto.ProductType">
+            <summary>
+            Gets or sets the type of product provider offers.        
+            </summary>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto">
             <summary>
             The NetworkIntelligenceResponseDto class is a Data Transfer Object (DTO) that represents the response from the Network Intelligence API.
@@ -6703,13 +6724,17 @@
             Private instance of ILogger used for logging any events or errors that occur within the DIARepository class.
             </summary>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.#ctor(Microsoft.Extensions.Options.IOptions{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILoggerFactory)">
+        <member name="F:ServiceAvailabilityAPI.Repositories.DIARepository._memoryCache">
             <summary>
-            Constructor for the DIARepository class. Initializes a new instance of the DIARepository class with the specified database options and logger factory.
+            An instance of IMemoryCache used for caching data.
             </summary>
-            <param name="databaseOptions">An IOptions&lt;DatabaseOptions&gt; object that contains the configuration for the database connection.</param>
-            <param name="loggerFactory">An ILoggerFactory object that will be used to create a logger for the DIARepository class.</param>
         </member>
+        <member name="F:ServiceAvailabilityAPI.Repositories.DIARepository._cacheSemaphore">
+            <summary>
+            A SemaphoreSlim object used to limit the number of threads that can access a resource or pool of resources concurrently.
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:ServiceAvailabilityAPI.Repositories.DIARepository.#ctor(Microsoft.Extensions.Options.IOptions{Domain.Configuration.ServerConfiguration},Microsoft.Extensions.Logging.ILoggerFactory,Microsoft.Extensions.Caching.Memory.IMemoryCache)" -->
         <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.SaveServiceAvailabilityRequest(Domain.Model.ServiceAvailabilityRequest,System.String,System.String)">
             <summary>
             Saves a ServiceAvailabilityRequest to the database using a stored procedure.
@@ -6801,6 +6826,18 @@
             <param name="providerName">The name of the provider to be mapped.</param>
             <returns>Returns "OnNet" if the provider is found in the OnNet list, "OffNet" if the provider is found in the OffNet list, or "OffNet" if the provider is not found in either list.</returns>
         </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.FetchMappedVendorToGraniteNetworkDetail">
+            <summary>
+            Fetches Mapped Vendor To GraniteNetwork Detail list from database.
+            </summary>
+            <returns>Returns List.</returns>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.GetMappedVendorToGraniteNetwork">
+            <summary>
+            Fetches Mapped Vendor To GraniteNetwork Detail list from Cache/Database.
+            </summary>
+            <returns>Returns List.</returns>
+        </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.ConvertToKBPS(System.String,System.String@)">
             <summary>
             Granite uses Kbps speed in PIM
@@ -6865,6 +6902,30 @@
             <remarks>
             This method uses Dapper to execute the "InternalService.GetPIMDetailsByReponse" stored procedure with the provided parameters.
             It then reads the results into two separate collections and returns them as a tuple.
+            </remarks>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.AppendParameters(Dapper.DynamicParameters,System.Int32)">
+            <summary>
+            Appends a set of predefined parameters to the given <see cref="T:Dapper.DynamicParameters"/> object.
+            This method is used to prepare the parameters required for executing a SQL command related to the quote request.
+            </summary>
+            <param name="parameters">The <see cref="T:Dapper.DynamicParameters"/> object to which the parameters will be added.</param>
+            <param name="quoteRequestLocationId">
+            The ID of the quote request location. If not provided, defaults to <see cref="F:System.Int32.MinValue"/>.
+            If the value is greater than 0, it will be added to the parameters.
+            </param>
+            <returns>
+            A <see cref="T:System.Data.SqlClient.SqlParameter"/> object representing the output parameter for error information.
+            </returns>
+            <remarks>
+            This method adds several parameters to the <paramref name="parameters"/> object, including:
+            - "SessionID" with a default value of 0.
+            - "QuoteRequestLocationID" if <paramref name="quoteRequestLocationId"/> is greater than 0.
+            - "MachineName" with a default value of <see cref="F:System.DBNull.Value"/>.
+            - "AppCorrelationID" with a default value of <see cref="F:System.DBNull.Value"/>.
+            - "ApplicationName" with a value from the _databaseOptions.ApplicationName property.
+            - "ErrInfo" as an output parameter for error information.
+            - "ReturnCode" as an output parameter for the return code.
             </remarks>
         </member>
         <member name="T:ServiceAvailabilityAPI.Repositories.EbondedCarrierRepository">

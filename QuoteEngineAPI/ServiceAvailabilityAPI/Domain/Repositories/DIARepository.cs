@@ -1,17 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
-using System.Linq;
-using System.Threading.Tasks;
-using Dapper;
+﻿using Dapper;
 using Domain.Configuration;
 using Domain.Model;
 using Domain.SAModel;
+using Elastic.Apm.Api;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.SqlServer.Server;
 using QE.Business.Entities;
+using ServiceAvailabilityAPI.Models;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using static DomainQE.Models.Shared;
 
 namespace ServiceAvailabilityAPI.Repositories
@@ -32,17 +36,31 @@ namespace ServiceAvailabilityAPI.Repositories
         private ILogger _logger;
 
         /// <summary>
+        /// An instance of IMemoryCache used for caching data.
+        /// </summary>
+        private readonly IMemoryCache _memoryCache;
+
+        /// <summary>
+        /// A SemaphoreSlim object used to limit the number of threads that can access a resource or pool of resources concurrently.
+        /// </summary>
+        private static SemaphoreSlim _cacheSemaphore = new SemaphoreSlim(1, 1);
+
+
+        /// <summary>
         /// Constructor for the DIARepository class. Initializes a new instance of the DIARepository class with the specified database options and logger factory.
         /// </summary>
         /// <param name="databaseOptions">An IOptions&lt;DatabaseOptions&gt; object that contains the configuration for the database connection.</param>
-        /// <param name="loggerFactory">An ILoggerFactory object that will be used to create a logger for the DIARepository class.</param>
+        /// <param name="loggerFactory">An ILoggerFactory object that will be used to create a logger for the DIARepository class.</param
+        /// <param name="memoryCache">An instance of IMemoryCache used for caching data.</param>
         public DIARepository(
             IOptions<ServerConfiguration> databaseOptions,
-            ILoggerFactory loggerFactory
+            ILoggerFactory loggerFactory,
+            IMemoryCache memoryCache
         )
         {
             _databaseOptions = databaseOptions.Value;
             _logger = loggerFactory.CreateLogger<DIARepository>();
+            _memoryCache = memoryCache;
         }
 
         /// <summary>
@@ -567,7 +585,7 @@ namespace ServiceAvailabilityAPI.Repositories
                                 //record.SetValue(record.GetOrdinal("ReadFlag"), _location_Info.read);
                                 record.SetValue(
                                     record.GetOrdinal("LocationServiceStatus"),
-                                    _location_Info.service_status
+                                    loc.net_status
                                 );
                                 record.SetValue(
                                     record.GetOrdinal("LocationBecameReadyOn"),
@@ -590,7 +608,7 @@ namespace ServiceAvailabilityAPI.Repositories
                                 record.SetValue(
                                     record.GetOrdinal("ReadFlag"),
                                     _quote_location_info.show
-                                );                              
+                                );
 
                                 record.SetValue(record.GetOrdinal("ProductSku"), sku.sku);
                                 record.SetValue(record.GetOrdinal("ProductName"), sku.name);
@@ -665,12 +683,12 @@ namespace ServiceAvailabilityAPI.Repositories
                                 );
 
                                 //To Granite Transformation
-                                string[] strTransform = new string[] { };                                
+                                string[] strTransform = new string[] { };
 
                                 var strSpeed = string.Empty;
                                 if (!string.IsNullOrEmpty(sku.subgroup))
                                 {
-                                    strTransform = sku.subgroup.Split(" ");                                  
+                                    strTransform = sku.subgroup.Split(" ");
                                 }
 
                                 if (strTransform.Length == 2)
@@ -681,7 +699,7 @@ namespace ServiceAvailabilityAPI.Repositories
                                     !string.IsNullOrEmpty(sku.subgroup)
                                     && sku.subgroup.Equals("DS-1")
                                 ) //e.g "subgroup": "DS-1",
-                                {                                   
+                                {
                                     strSpeed = sku.type;
                                 }
                                 else
@@ -697,7 +715,7 @@ namespace ServiceAvailabilityAPI.Repositories
                                     if (StringHelper.CompareString(saveAccessType, "FE", StringHelper.ComparisonType.Equals))
                                     {
                                         saveAccessType = "FE TAIL";
-                                    } 
+                                    }
                                     else if (StringHelper.CompareString(saveAccessType, "GE", StringHelper.ComparisonType.Equals))
                                     {
                                         saveAccessType = "GE TAIL";
@@ -801,12 +819,12 @@ namespace ServiceAvailabilityAPI.Repositories
                     return "CENTURYLINK";
                 case string x
                     when x.StartsWith("Level 3", StringComparison.InvariantCultureIgnoreCase):
-                {
-                    if (produtType == "GSE")
-                        return "Level 3";
-                    else
-                        return "CENTURYLINK";
-                }
+                    {
+                        if (produtType == "GSE")
+                            return "Level 3";
+                        else
+                            return "CENTURYLINK";
+                    }
 
                 case string s
                     when s.StartsWith("Verizon", StringComparison.InvariantCultureIgnoreCase):
@@ -887,171 +905,125 @@ namespace ServiceAvailabilityAPI.Repositories
         /// <returns>Returns "OnNet" if the provider is found in the OnNet list, "OffNet" if the provider is found in the OffNet list, or "OffNet" if the provider is not found in either list.</returns>
         public string DoMapVendorToGrtNewtork(string providerName)
         {
-            List<string> strOnNet = new List<string>()
-            {
-                "Alpheus",
-                "AltaFiber",
-                "Altice",
-                "Arvig",
-                "AT&T ASE",
-                "AT&T - ASE (API)",
-                "AT&T - ASE (TCW)",
-                "AT&T Blitz",
-                "AT&T Promo Tier",
-                "Atlantic Broadband",
-                "Bell Canada",
-                "Comcast Fiber",
-                "Comcast HFC",
-                "Consolidated Legacy",
-                "Cox",
-                "Cox HFC",
-                "Crown Castle",
-                "C Spire",
-                "CenturyLink MOE",
-                "CenturyLink+",
-                "Cincinnati Bell",
-                "Everstream",
-                "FairPoint",
-                "FiberLight",
-                "FirstLight",
-                "Frontier - EPATH",
-                "Granite Fiber",
-                "Granite Grid",
-                "Granite Promo 1",
-                "Hargray",
-                "Horizon",
-                "IndaTel",
-                "Level 3 (TWT)",
-                "Lightpath",
-                "Logix",
-                "LS Networks",
-                "Mediacom",
-                "MetroNet",
-                "Midco",
-                "Midco HFC",
-                "Mid-Atlantic",
-                "Pilot Fiber",
-                "Rogers",
-                "Rogers - HFC",
-                "Segra",
-                "Shaw - EoD",
-                "Shentel",
-                "Sparklight",
-                "Spectrum",
-                "Telus",
-                "Uniti",
-                "UPN",
-                "Verizon",
-                "Verizon TLS",
-                "Verizon - TLS (API)",
-                "Vyve",
-                "Wave",
-                "Walmart Tenant Access",
-                "Walmart Access",
-                "Walmart ISP",
-                "Windstream",
-                "Windstream - API",
-                "Windstream API",
-                "WOW HFC",
-                "WOW!",
-                "Zayo",
-                "Zayo - API",
-                "Ziply",
-                "Ziply - EPATH"
-            };
+            var temp = GetMappedVendorToGraniteNetwork().Result;
 
-            List<string> strOffNet = new List<string>()
+            if (temp != null)
             {
-                "Accelecom",
-                "123Net",
-                "2pifi",
-                "Accelecom",
-                "AireSpring",
-                "Alabama Fiber Network",
-                "Alaska Communications",
-                "Allo",
-                "Allo Communications (DIA)",
-                "Allstream",
-                "Altafiber (DIA)",
-                "Armstrong",
-                "AT&T ADI",
-                "AT&T ADI Promo",
-                "Aurora",
-                "Beyond Reach",
-                "BlueBird",
-                "Bluepeak",
-                "Breezeline",
-                "Brightspeed",
-                "Claro",
-                "Celito",
-                "CenturyLink",
-                "Centurylink Fiber+",
-                "Cogent",
-                "Comcast EDI",
-                "Conterra",
-                "COX DIA Essentials",
-                "Consolidated - DIA",
-                "Dobson",
-                "DQE Communications",
-                "Frontier",
-                "Frontier -EIA",
-                "Earthlink",
-                "Everfast Fiber",
-                "GCI",
-                "GeoLinks",
-                "Great Plains",
-                "GTT",
-                "Hawaii Telecom",
-                "Hunter Communications",
-                "Level 3 (Legacy)",
-                "Liberty",
-                "McDonough Telco",
-                "Nex-Tech",
-                "Nitel",
-                "Paxio",
-                "PenTel",
-                "Range Telecom",
-                "Ritter",
-                "Salish Networks",
-                "Shaw",
-                "Skywire",
-                "SPECTRUM FIA",
-                "Southern Light",
-                "Summit",
-                "Syringa Networks",
-                "Towerstream",
-                "UNITI DIA",
-                "TPx",
-                "TPx Communications",
-                "Verizon - IDE Essentials",
-                "Verizon IDE",
-                "Verizon - IDE (API)",
-                "Verizon - IDE Essentials (API)",
-                "Verizon PRI",
-                "Fairpoint PRI",
-                "Vexus",
-                "Windstream Fixed Wireless",
-                "Ziply - EIA"
-            };
+                var mappedVendor = temp.FirstOrDefault(x =>
+                    x.ProviderName.Trim().Replace(" ", "").Equals(providerName.Trim().Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase)
+                );
 
-            if (
-                strOnNet.Exists(i =>
-                    i.Trim().Replace(" ", "").Equals(providerName.Trim().Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase)
-                )
-            )
-            {
-                return "OnNet";
+                if(mappedVendor != null && mappedVendor?.NetworkStatus != null)
+                {
+                    return mappedVendor.NetworkStatus;
+                }
             }
-            else if (
-                strOffNet.Exists(i => 
-                    i.Trim().Replace(" ", "").Equals(providerName.Trim().Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase)
-                )
-            )
+            return "No";           
+        }
+
+        /// <summary>
+        /// Fetches Mapped Vendor To GraniteNetwork Detail list from database.
+        /// </summary>
+        /// <returns>Returns List.</returns>
+        public async Task<IEnumerable<MappedVendorToGraniteNetworkDto>> FetchMappedVendorToGraniteNetworkDetail()
+        {
+            var dtos = new List<MappedVendorToGraniteNetworkDto>();
+            try
             {
-                return "OffNet";
+                using (
+                    SqlConnection sqlConnection = new SqlConnection(
+                        _databaseOptions.QuotingConnectionString
+                    )
+                )
+                {
+                    await sqlConnection.OpenAsync();
+                    var parameters = new DynamicParameters();
+                    SqlParameter errInfoOut = AppendParameters(parameters);
+
+                    dtos =
+                        (List<MappedVendorToGraniteNetworkDto>)
+                            await sqlConnection.QueryAsync<MappedVendorToGraniteNetworkDto>(
+                                "[InternalService].[GetMappedVendorToGraniteNetworkDetail]",
+                                parameters,
+                                commandType: CommandType.StoredProcedure
+                            );
+
+                    if (
+                        dtos == null
+                        || dtos.Count < 1
+                            && errInfoOut.Value != DBNull.Value
+                            && !string.IsNullOrEmpty(errInfoOut.Value.ToString())
+                    )
+                        throw new Exception(errInfoOut.Value.ToString());
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (8f3c4a57-9a0d-4b8f-9b78-2c2f8e6c1e91) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (3d97bf2a-1d6c-4b2f-94a0-0d3f58b93f0e) Exception: {ex.Message}"
+                );
             }
 
-            return "OffNet";
+            return dtos;
+        }
+
+
+        /// <summary>
+        /// Fetches Mapped Vendor To GraniteNetwork Detail list from Cache/Database.
+        /// </summary>
+        /// <returns>Returns List.</returns>
+        public async Task<IEnumerable<MappedVendorToGraniteNetworkDto>> GetMappedVendorToGraniteNetwork()
+        {
+            ISpan childSpan = APM.getChildSpan("ConnectBase-Cache", "custom");
+
+            IEnumerable<MappedVendorToGraniteNetworkDto> dtos;
+
+            _logger.LogInformation(
+                $"{LoggingUtils.GetCallerName()}: Attempting to retrieve the cache"
+            );
+
+            if (!_memoryCache.TryGetValue("MappedVendorToGraniteNetwork", out dtos))
+            {
+                try
+                {
+                    await _cacheSemaphore.WaitAsync();
+                    dtos = await FetchMappedVendorToGraniteNetworkDetail();
+
+                    // Set the cache options
+                    var cacheOptions = new MemoryCacheEntryOptions().SetSlidingExpiration(
+                        TimeSpan.FromHours(2)
+                    );
+
+                    // Cache the data
+                    _memoryCache.Set("MappedVendorToGraniteNetwork", dtos, cacheOptions);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError($"{LoggingUtils.GetCallerName()} (f0bc1f61-7a4a-4be5-8bcb-1dcf58e75344) Exception: {ex.Message}");
+
+                    APM.spanCaptureException(childSpan, ex);
+
+                    throw;
+                }
+                finally
+                {
+                    APM.endSpan(childSpan);
+
+                    _cacheSemaphore.Release();
+                }
+            }
+
+            _logger.LogInformation(
+                $"{LoggingUtils.GetCallerName()}: Collected {dtos.Count()} Items from the cache"
+            );
+
+            return dtos;
         }
 
         /// <summary>
@@ -1341,6 +1313,68 @@ namespace ServiceAvailabilityAPI.Repositories
             var result1 = results.Read<DIAPimDetails>();
             var result2 = results.Read<GraniteDefaultRateAndCost>();
             return results == null ? (0, null, null) : (2, result1.ToList(), result2.ToList());
+        }
+
+        /// <summary>
+        /// Appends a set of predefined parameters to the given <see cref="DynamicParameters"/> object.
+        /// This method is used to prepare the parameters required for executing a SQL command related to the quote request.
+        /// </summary>
+        /// <param name="parameters">The <see cref="DynamicParameters"/> object to which the parameters will be added.</param>
+        /// <param name="quoteRequestLocationId">
+        /// The ID of the quote request location. If not provided, defaults to <see cref="int.MinValue"/>.
+        /// If the value is greater than 0, it will be added to the parameters.
+        /// </param>
+        /// <returns>
+        /// A <see cref="SqlParameter"/> object representing the output parameter for error information.
+        /// </returns>
+        /// <remarks>
+        /// This method adds several parameters to the <paramref name="parameters"/> object, including:
+        /// - "SessionID" with a default value of 0.
+        /// - "QuoteRequestLocationID" if <paramref name="quoteRequestLocationId"/> is greater than 0.
+        /// - "MachineName" with a default value of <see cref="DBNull.Value"/>.
+        /// - "AppCorrelationID" with a default value of <see cref="DBNull.Value"/>.
+        /// - "ApplicationName" with a value from the _databaseOptions.ApplicationName property.
+        /// - "ErrInfo" as an output parameter for error information.
+        /// - "ReturnCode" as an output parameter for the return code.
+        /// </remarks>
+        protected SqlParameter AppendParameters(
+            DynamicParameters parameters,
+            int quoteRequestLocationId = int.MinValue
+        )
+        {
+            parameters.Add("SessionID", 0);
+            if (quoteRequestLocationId > 0)
+                parameters.Add("QuoteRequestLocationID", quoteRequestLocationId);
+            parameters.Add("MachineName", dbType: DbType.String, value: DBNull.Value);
+            parameters.Add("AppCorrelationID", dbType: DbType.String, value: DBNull.Value);
+            parameters.Add(
+                "ApplicationName",
+                _databaseOptions.ApplicationName,
+                dbType: DbType.String,
+                size: 100
+            );
+
+            var errInfoOut = new SqlParameter
+            {
+                ParameterName = "ErrInfo",
+                SqlDbType = SqlDbType.VarChar,
+                Direction = ParameterDirection.Output,
+                Size = -1,
+            };
+            parameters.Add(
+                "ErrInfo",
+                dbType: DbType.String,
+                direction: ParameterDirection.Output,
+                size: -1
+            );
+
+            parameters.Add(
+                "ReturnCode",
+                dbType: DbType.Int32,
+                direction: ParameterDirection.Output
+            );
+
+            return errInfoOut;
         }
     }
 }

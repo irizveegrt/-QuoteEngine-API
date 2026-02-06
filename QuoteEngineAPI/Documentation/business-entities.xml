@@ -279,6 +279,11 @@
             Gets or sets the Building Status.
             </summary>
         </member>
+        <member name="P:QE.Business.Entities.A3Record.GraniteNetworkStatus">
+            <summary>
+            Gets or sets the Granite Network Status.
+            </summary>
+        </member>
         <member name="P:QE.Business.Entities.A3Record.PrequalResults">
             <summary>
             Gets or sets the Prequal Results.
@@ -1489,6 +1494,11 @@
         <member name="P:QE.Business.Entities.Location.comments">
             <summary>
             Gets or sets the comments.
+            </summary>
+        </member>
+        <member name="P:QE.Business.Entities.Location.net_status">
+            <summary>
+            Gets or sets the LocationService status.
             </summary>
         </member>
         <member name="P:QE.Business.Entities.Location.skus">
