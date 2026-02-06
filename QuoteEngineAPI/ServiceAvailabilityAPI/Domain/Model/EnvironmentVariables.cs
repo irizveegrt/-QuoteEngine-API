@@ -12,6 +12,8 @@
 
         public const string ATT_SECRET_KEY = "ATT_SECRET_KEY";
 
+        public const string REDIS_USER = "REDIS_USER";
+
         public const string REDIS_PASS = "REDIS_PASS";
 
         public const string EXCHANGE_API_KEY = "EXCHANGE_API_KEY";
