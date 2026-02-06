@@ -4135,6 +4135,39 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                 )
                             );
                         }
+                        else if (
+                            StringHelper.CompareString(connectedResponse.GraniteVendor, "Altice", StringHelper.ComparisonType.Contains)
+                            && !StringHelper.CompareString(connectedResponse.GraniteProductDetail3, "Limited", StringHelper.ComparisonType.Equals)
+                        )
+                        {
+                            pimResponseData.RemoveAll(item =>
+                                StringHelper.CompareString(
+                                    item.vendorName,
+                                    "Altice",
+                                    StringHelper.ComparisonType.Contains
+                                )
+                                && StringHelper.CompareString(
+                                    item.frequency,
+                                    "Monthly",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                && StringHelper.CompareString(
+                                    item.productType,
+                                    "Service",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                && StringHelper.CompareString(
+                                    item.productDetail2,
+                                    "MONTHLY SERVICE",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                && StringHelper.CompareString(
+                                    item.VendorNetwork,
+                                    "Limited",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                            );
+                        }
 
                         #endregion
 
