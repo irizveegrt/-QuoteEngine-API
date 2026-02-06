@@ -19,6 +19,7 @@ import { QuoteModule } from './components/quote/quote.module';
 
 import { RouteEventsService } from './shared/services/route-events.service';
 import { ConnectBaseMappingModule } from './components/connectBaseMapping/connect-base-mapping.module';
+import { DiaMappingModule } from './components/dia-mapping/dia-mapping.module';
 import { CacheManagementModule } from './components/cache-management/cache-management.module'
 import { EbondedCarriersMappingModule } from './components/ebondedCarriersMapping/ebonded-carriers-mapping.module';
 
@@ -42,6 +43,7 @@ import { EbondedCarriersMappingModule } from './components/ebondedCarriersMappin
         QuoteModule,
         MaterialModule,
         ConnectBaseMappingModule,
+        DiaMappingModule,
         CacheManagementModule,
         EbondedCarriersMappingModule], providers: [
         { provide: "BASE_API_URL", useValue: environment.apiUrl },
