@@ -3818,6 +3818,20 @@ namespace ServiceAvailabilityAPI.Services.PIM
 
                         #region COX Filter: Return Download Speeds matched with the lowest available upload speed and discard other speeds.
 
+                        string notes = "";
+                        string customPricingZone = "";
+
+                        if (connectedResponse.ProviderName != null && connectedResponse.ProviderName.Contains("COX", StringComparison.OrdinalIgnoreCase) &&
+                            connectedResponse.Notes != null && 
+                            connectedResponse.Notes.Replace(" ","").Contains("AccessMediums=COAX;CustomPricingZone=", StringComparison.OrdinalIgnoreCase))
+                        {
+                            notes = connectedResponse.Notes.Replace(" ", "");
+                            customPricingZone = notes
+                                .Split(';')
+                                .FirstOrDefault(part => part.StartsWith("CustomPricingZone=", StringComparison.OrdinalIgnoreCase))
+                                ?.Split('=')[1];
+                        }
+                        
                         // Step 1: Identify relevant speeds for "COX"
                         var relevantCoxRecords = pimResponseData
                             .Where(item =>
@@ -3834,7 +3848,9 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             )
                             .GroupBy(record => record.downloadSpeedInKbps)
                             .Select(group =>
-                                group.OrderBy(record => record.uploadSpeedInKbps).First()
+                                    (customPricingZone == "50") ?
+                                    group.OrderByDescending(record => record.uploadSpeedInKbps).First() :
+                                    group.OrderBy(record => record.uploadSpeedInKbps).First()
                             )
                             .ToList();
 

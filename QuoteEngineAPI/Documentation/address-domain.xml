@@ -1833,6 +1833,11 @@
             Flag to determine if the quote is a Broadband Quote with a Specific Epik speed requested
             </summary>
         </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.Notes">
+            <summary>
+            Gets or sets the Notes.
+            </summary>
+        </member>
         <member name="T:Domain.Model.CurrencyExchange">
             <summary>
             Represents a currency exchange information.
