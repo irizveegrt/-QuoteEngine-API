@@ -33,6 +33,12 @@ namespace QuoteEngineMonitor.Controllers
             return await _broadbandRepository.GetProviderMappingsFromStoredProc();
         }
 
+        [HttpGet("getDIAMapping")]
+        public async Task<IEnumerable<DIAGraniteNetwork>> GetDIAGraniteNetworkMapping()
+        {
+            return await _broadbandRepository.FetchDIAGraniteNetworkMapping();
+        }
+
         [HttpGet("getConnectBaseVendors")]
         public async Task<IEnumerable<ConnectBaseVendors>> GetConnectBaseVendors()
         {

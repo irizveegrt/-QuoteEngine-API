@@ -402,6 +402,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <TypeScriptCompile Remove="ClientApp\src\app\components\dia-mapping\dia-mapping-model.ts" />
     <TypeScriptCompile Remove="ClientApp\src\app\components\healthcheck\healthcheck-routing.module.ts" />
     <TypeScriptCompile Remove="ClientApp\src\app\components\healthcheck\healthcheck.module.ts" />
     <TypeScriptCompile Remove="ClientApp\src\app\components\quote\models\quote-model.ts" />

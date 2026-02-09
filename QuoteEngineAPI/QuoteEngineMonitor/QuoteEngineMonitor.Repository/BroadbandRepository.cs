@@ -63,6 +63,54 @@ namespace QuoteEngineMonitor.Repository
             };
         }
 
+        public async Task<IEnumerable<DIAGraniteNetwork>> FetchDIAGraniteNetworkMapping()
+        {
+            var dtos = new List<DIAGraniteNetwork>();
+            try
+            {
+                using (
+                    SqlConnection sqlConnection = new SqlConnection(
+                        _configOptions.QuotingConnectionString
+                    )
+                )
+                {
+                    await sqlConnection.OpenAsync();
+                    var parameters = new DynamicParameters();
+                    SqlParameter errInfoOut = AppendParameters(parameters);
+
+                    dtos =
+                        (List<DIAGraniteNetwork>)
+                            await sqlConnection.QueryAsync<DIAGraniteNetwork>(
+                                "[InternalService].[GetMappedVendorToGraniteNetworkDetail]",
+                                parameters,
+                                commandType: CommandType.StoredProcedure
+                            );
+
+                    if (
+                        dtos == null
+                        || dtos.Count < 1
+                            && errInfoOut.Value != DBNull.Value
+                            && !string.IsNullOrEmpty(errInfoOut.Value.ToString())
+                    )
+                        throw new Exception(errInfoOut.Value.ToString());
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (8f3c4a57-9a0d-4b8f-9b78-2c2f8e6c1e91) Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    $"{LoggingUtils.GetCallerName()} (3d97bf2a-1d6c-4b2f-94a0-0d3f58b93f0e) Exception: {ex.Message}"
+                );
+            }
+
+            return dtos;
+        }
+
         public async Task<List<CarrierDatabaseCacheRecord>> RetrieveDatabaseCache()
         {
             var p = new DynamicParameters();
@@ -1605,6 +1653,45 @@ namespace QuoteEngineMonitor.Repository
 
             return dataTable;
         }
-        
+
+        protected SqlParameter AppendParameters(
+            DynamicParameters parameters,
+            int quoteRequestLocationId = int.MinValue
+        )
+        {
+            parameters.Add("SessionID", 0);
+            if (quoteRequestLocationId > 0)
+                parameters.Add("QuoteRequestLocationID", quoteRequestLocationId);
+            parameters.Add("MachineName", dbType: DbType.String, value: DBNull.Value);
+            parameters.Add("AppCorrelationID", dbType: DbType.String, value: DBNull.Value);
+            parameters.Add(
+                "ApplicationName",
+                _configOptions.ApplicationName,
+                dbType: DbType.String,
+                size: 100
+            );
+
+            var errInfoOut = new SqlParameter
+            {
+                ParameterName = "ErrInfo",
+                SqlDbType = SqlDbType.VarChar,
+                Direction = ParameterDirection.Output,
+                Size = -1,
+            };
+            parameters.Add(
+                "ErrInfo",
+                dbType: DbType.String,
+                direction: ParameterDirection.Output,
+                size: -1
+            );
+
+            parameters.Add(
+                "ReturnCode",
+                dbType: DbType.Int32,
+                direction: ParameterDirection.Output
+            );
+
+            return errInfoOut;
+        }
     }
 }
