@@ -3814,7 +3814,9 @@ namespace ServiceAvailabilityAPI.Services.PIM
                     }
                     else
                     {
-                        #region Return Download Speeds matched with the lowest available upload speed and discard other speeds - For COX Only.
+                        #region Vendor Specific Filtering/Removal
+
+                        #region COX Filter: Return Download Speeds matched with the lowest available upload speed and discard other speeds.
 
                         // Step 1: Identify relevant speeds for "COX"
                         var relevantCoxRecords = pimResponseData
@@ -3863,7 +3865,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
 
                         #endregion
 
-                        #region Spectrum Symmetrical
+                        #region Spectrum Filter: Symmetrical or Asymmetrical
 
                         if (
                             StringHelper.CompareString(
@@ -3975,7 +3977,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
 
                         #endregion
 
-                        #region Brightspeed GPON - Speed Filter
+                        #region Brightspeed Filter: GPON - Speed 
 
                         if (
                            StringHelper.CompareString(
@@ -4026,9 +4028,9 @@ namespace ServiceAvailabilityAPI.Services.PIM
 
                         #endregion
 
-                        #region Comcast Vendor Network Filter
+                        #region Comcast Filter: Vendor Network 
 
-                            if (
+                        if (
                             StringHelper.CompareString(
                                 connectedResponse.GraniteVendor,
                                 "Comcast",
@@ -4094,6 +4096,79 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                 )
                             );
                         }
+
+                        #endregion
+
+                        #region Altice Filter: Vendor Network
+
+                        if (
+                            StringHelper.CompareString(connectedResponse.GraniteVendor, "Altice", StringHelper.ComparisonType.Contains)
+                            && StringHelper.CompareString(connectedResponse.GraniteProductDetail3, "Limited", StringHelper.ComparisonType.Equals)
+                        )
+                        {
+                            pimResponseData.RemoveAll(item =>
+                                StringHelper.CompareString(
+                                    item.vendorName,
+                                    "Altice",
+                                    StringHelper.ComparisonType.Contains
+                                )
+                                && StringHelper.CompareString(
+                                    item.frequency,
+                                    "Monthly",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                && StringHelper.CompareString(
+                                    item.productType,
+                                    "Service",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                && StringHelper.CompareString(
+                                    item.productDetail2,
+                                    "MONTHLY SERVICE",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                && !StringHelper.CompareString(
+                                    item.VendorNetwork,
+                                    "Limited",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                            );
+                        }
+                        else if (
+                            StringHelper.CompareString(connectedResponse.GraniteVendor, "Altice", StringHelper.ComparisonType.Contains)
+                            && !StringHelper.CompareString(connectedResponse.GraniteProductDetail3, "Limited", StringHelper.ComparisonType.Equals)
+                        )
+                        {
+                            pimResponseData.RemoveAll(item =>
+                                StringHelper.CompareString(
+                                    item.vendorName,
+                                    "Altice",
+                                    StringHelper.ComparisonType.Contains
+                                )
+                                && StringHelper.CompareString(
+                                    item.frequency,
+                                    "Monthly",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                && StringHelper.CompareString(
+                                    item.productType,
+                                    "Service",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                && StringHelper.CompareString(
+                                    item.productDetail2,
+                                    "MONTHLY SERVICE",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                                && StringHelper.CompareString(
+                                    item.VendorNetwork,
+                                    "Limited",
+                                    StringHelper.ComparisonType.Equals
+                                )
+                            );
+                        }
+
+                        #endregion
 
                         #endregion
 

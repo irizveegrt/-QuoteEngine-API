@@ -2154,7 +2154,24 @@ namespace ServiceAvailabilityAPI.Repositories
                         bsResult.customPricingZone = "Tier 2";
                     }
                     row["GridLevelTier"] = bsResult.customPricingZone;
-                }                
+                }
+
+                if (
+                    (
+                        StringHelper.CompareString(bsResult.provider, "Altice", StringHelper.ComparisonType.Contains)
+                        || StringHelper.CompareString(bsResult.provider, "Optimum", StringHelper.ComparisonType.Contains)
+                    )
+                    && bsResult.accessMediums.Length > 0
+                    && bsResult.accessMediums[0] != null
+                    && StringHelper.CompareString(bsResult.accessMediums[0], "Coax", StringHelper.ComparisonType.Contains)
+                    && (
+                        StringHelper.CompareString(bsResult?.customField?.market_type, "J", StringHelper.ComparisonType.Equals)
+                        || StringHelper.CompareString(bsResult?.customField?.market_type, "Q", StringHelper.ComparisonType.Equals)
+                    )
+                )
+                {
+                    row["GraniteProductDetail3"] = "Limited";
+                }
 
                 if (StringHelper.CompareString(bsResult.provider, "Brightspeed", StringHelper.ComparisonType.Equals))
                 {
