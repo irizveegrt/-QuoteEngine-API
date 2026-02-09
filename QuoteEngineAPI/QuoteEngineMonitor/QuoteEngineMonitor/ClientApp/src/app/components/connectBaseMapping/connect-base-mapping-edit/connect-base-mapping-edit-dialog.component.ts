@@ -62,7 +62,7 @@ export class ConnectBaseMappingDetailsDialogComponent implements OnInit {
     this.isLoading = true;
     this.initializeFormGroup();
     this.getProducts();
-this.setFormControlValues(this.editConnectBaseMappingFormGroup, this.mappingDetails);
+    this.setFormControlValues(this.editConnectBaseMappingFormGroup, this.mappingDetails);
     this.editConnectBaseMappingFormGroup.get("graniteProductGroup")?.setValidators(Validators.required);
     this.editConnectBaseMappingFormGroup.get("graniteAccessType")?.setValidators(Validators.required);    
 
@@ -194,8 +194,8 @@ var graniteProviderNameFormGroup = this.editConnectBaseMappingFormGroup.get("gra
   }
 
   saveClick(): void {
-const savedData: ConnectBaseMappingEditModel = new ConnectBaseMappingEditModel();
-      UtilityService.UpdateModelFromFormGroup(savedData, this.editConnectBaseMappingFormGroup, '', false, true);    
+    const savedData: ConnectBaseMappingEditModel = new ConnectBaseMappingEditModel();
+    UtilityService.UpdateModelFromFormGroup(savedData, this.editConnectBaseMappingFormGroup, '', false, true);    
     if (
        savedData.graniteProductGroup === undefined
         || savedData.graniteProductGroup === null

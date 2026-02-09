@@ -4,6 +4,8 @@ import { IDIAGraniteNetMapping } from '../dia-mapping-model';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSort } from '@angular/material/sort';
 import { MatPaginator } from '@angular/material/paginator';
+import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
+import { EditNetworkStatusComponent } from '../edit-network-status/edit-network-status.component';
 
 @Component({
   selector: 'dia-mapping',
@@ -13,7 +15,8 @@ import { MatPaginator } from '@angular/material/paginator';
 })
 export class DiaMappingComponent implements OnInit {
   constructor(
-    private diaMappingService: DiaMappingService
+    private diaMappingService: DiaMappingService,
+    private dialog: MatDialog
   ) { }
 
   isLoading = false;
@@ -39,5 +42,22 @@ export class DiaMappingComponent implements OnInit {
         this.isLoading = false;
       }
     );
+  }
+
+  openGraniteNetworkStatusDialog(dataRow: IDIAGraniteNetMapping) {
+    const dialogConfig = new MatDialogConfig();
+    dialogConfig.disableClose = false;
+    dialogConfig.autoFocus = false;
+    dialogConfig.minWidth = dialogConfig.width = "1200px";
+    dialogConfig.data = {
+      dataRow: dataRow
+    }
+
+    const dialogRef = this.dialog.open(EditNetworkStatusComponent, dialogConfig);
+
+    dialogRef.afterClosed().subscribe((response) => {
+      console.log('Dialog Ref Closed');
+      console.log(response);
+    });
   }
 }

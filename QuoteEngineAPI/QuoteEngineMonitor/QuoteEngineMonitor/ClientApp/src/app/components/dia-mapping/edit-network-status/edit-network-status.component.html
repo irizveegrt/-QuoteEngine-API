@@ -1,0 +1,20 @@
+<div mat-dialog-content style="overflow:hidden">
+  <form [formGroup]="networkForm">
+    <div class="row my-4">
+      <div class="col-lg-6 mt-1">
+        <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
+          <input
+                 formControlName="providerName"
+                 matInput
+                 maxlength="100"
+                 required
+                 name="providerName"
+                 placeholder="Provider Name" />
+        </mat-form-field>
+      </div>
+    </div>
+  </form>
+ <!-- <p>edit-network-status works!</p>
+  <p>Provider: {{networkDetails.providerName}}</p>
+  <p>On/Off: {{networkDetails.networkStatus}}</p>-->
+</div>
