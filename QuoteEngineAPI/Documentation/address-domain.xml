@@ -3136,6 +3136,11 @@
             Gets or sets the Sparklight Network.
             </summary>
         </member>
+        <member name="P:ServiceAvailabilityAPI.Models.Customfield.market_type">
+            <summary>
+            For Altice Cable to determine if Limited network or not
+            </summary>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Models.Servicespeedlist">
             <summary>
             Represents a service speed list in the Building Silver API response.
