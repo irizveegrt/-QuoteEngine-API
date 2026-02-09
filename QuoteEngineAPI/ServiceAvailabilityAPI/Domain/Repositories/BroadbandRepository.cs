@@ -529,7 +529,8 @@ namespace ServiceAvailabilityAPI.Repositories
                                         //market needed for windstream tiers
                                         Market = sqlDataReader.GetStringEx("GraniteMarket"),
                                         GridLevelTier = sqlDataReader.GetStringEx("GridLevelTier"),
-                                        EpikBB = StringHelper.CompareString(sqlDataReader.GetStringEx("EpikBB"), "Epik", StringHelper.ComparisonType.Contains)
+                                        EpikBB = StringHelper.CompareString(sqlDataReader.GetStringEx("EpikBB"), "Epik", StringHelper.ComparisonType.Contains),
+                                        Notes = sqlDataReader.GetStringEx("Notes"),
                                     }
                                 );
                             }
@@ -2130,7 +2131,19 @@ namespace ServiceAvailabilityAPI.Repositories
                 row["GraniteAccessType"] = providerMap?.GraniteAccessType;
                 row["GraniteVendor"] = providerMap?.GraniteProvider;
                 row["GraniteProductGroup"] = providerMap?.GraniteProductGroup;
-                row["Notes"] = bsResponse?.Message?.ToString();
+                
+                if (StringHelper.CompareString(providerMap?.GraniteProvider, "COX", StringHelper.ComparisonType.Contains) &&
+                    StringHelper.CompareString(bsResult.accessMediums?.FirstOrDefault(), "COAX", StringHelper.ComparisonType.Contains) &&
+                   (StringHelper.CompareString(bsResult?.customPricingZone, "20", StringHelper.ComparisonType.Equals) ||
+                    StringHelper.CompareString(bsResult?.customPricingZone, "50", StringHelper.ComparisonType.Equals)))
+                {
+                    row["Notes"] = "AccessMediums=COAX; CustomPricingZone=" + bsResult?.customPricingZone + ";" +
+                                   (!string.IsNullOrEmpty(bsResponse?.Message?.ToString()) ? " BuildingSilverNote= " + bsResponse?.Message?.ToString() : "");
+                } 
+                else
+                {
+                    row["Notes"] = bsResponse?.Message?.ToString();
+                }                  
 
                 if (StringHelper.CompareString(bsResult.provider, "GRANITE TELECOMMUNICATIONS LLC", StringHelper.ComparisonType.Equals) || StringHelper.CompareString(bsResult.provider, "Walmart", StringHelper.ComparisonType.Contains))
                 {
