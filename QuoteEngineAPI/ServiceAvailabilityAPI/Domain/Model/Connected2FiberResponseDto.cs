@@ -166,5 +166,10 @@ namespace Domain.Model
         /// Flag to determine if the quote is a Broadband Quote with a Specific Epik speed requested
         /// </summary>
         public bool EpikBB { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Notes.
+        /// </summary>
+        public string Notes { get; set; }
     }
 }
