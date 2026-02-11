@@ -3,11 +3,10 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { GraniteNetMappingModel, IDIAGraniteNetMapping } from '../dia-mapping-model';
 import { UntypedFormArray, UntypedFormBuilder, ReactiveFormsModule, UntypedFormGroup } from '@angular/forms';
 import { UtilityService } from '../../../shared/services/utility.service';
-import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatCheckboxChange } from '@angular/material/checkbox';
 
 @Component({
   selector: 'app-edit-network-status',
-  //imports: [ReactiveFormsModule, MatFormFieldModule],
   templateUrl: './edit-network-status.component.html',
   styleUrls: ['./edit-network-status.component.css', '../../../app-granite.component.css'],
   standalone: false
@@ -19,7 +18,6 @@ export class EditNetworkStatusComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) public data: Record<string, unknown>
   ) {
     this.networkDetails = data.dataRow as GraniteNetMappingModel;
-    console.log(this.networkDetails);
   }
 
   ngOnInit() {
@@ -31,7 +29,34 @@ export class EditNetworkStatusComponent implements OnInit {
   networkForm: UntypedFormGroup = new UntypedFormGroup({}); 
 
   saveClick(): void {
-    this.dialogRef.close();
+    const saveData = new GraniteNetMappingModel();
+    UtilityService.UpdateModelFromFormGroup(saveData, this.networkForm, '', false, true);
+    this.dialogRef.close({ saveData: saveData });
+  }
+
+  onCheckboxChange(event: MatCheckboxChange) {
+    if (event.checked === true) {
+      this.networkForm.controls.networkStatus.setValue('Yes');
+    }
+    else {
+      this.networkForm.controls.networkStatus.setValue('No');
+    }
+  }
+
+  getBoolean = () => {
+    const formValues = this.networkForm.value;
+    //console.log(testing.networkStatus);
+    if (formValues.networkStatus) {
+      if (formValues.networkStatus.toLowerCase() === 'yes') {
+        return true;
+      }
+      else {
+        return false;
+      }
+    }
+    else {
+      return false;
+    }
   }
 
   initializeFormGroup(): void {

@@ -1,6 +1,12 @@
 <mat-tab-group class="mat-wrapper" [selectedIndex]="0">
   <mat-tab label="Granite Network Mapping">
     <ng-template matTabContent>
+      <mat-paginator [disabled]="isLoading"
+                     [pageSizeOptions]="[25, 50, 100]"
+                     [pageSize]="50"
+                     aria-label="Select page"
+                     showFirstLastButtons>
+      </mat-paginator>
       <ng-template [ngIf]="isLoading===true">
         <mat-progress-bar mode="indeterminate"></mat-progress-bar>
       </ng-template>

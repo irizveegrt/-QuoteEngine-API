@@ -1,6 +1,7 @@
 import { UtilityService } from "../../shared/services/utility.service";
 
 export interface IDIAGraniteNetMapping {
+  id: number;
   providerName: string;
   networkStatus: string;
   productType: string;
@@ -8,6 +9,9 @@ export interface IDIAGraniteNetMapping {
 
 export class GraniteNetMappingModel implements Record<string, unknown> {
   [index: string]: unknown;
+
+  @UtilityService.FormControlName()
+  id: number | null = null;
 
   @UtilityService.FormControlName()
   providerName: string | null = null;

@@ -1,10 +1,10 @@
 <div mat-dialog-content style="overflow:hidden">
   <form [formGroup]="networkForm">
     <div class="row my-4">
-      <div class="col-lg-6 mt-1">
+      <div class="col-lg-12 mt-1">
         <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
-          <input
-                 formControlName="providerName"
+          <mat-label>Provider Name</mat-label>
+          <input formControlName="providerName"
                  matInput
                  maxlength="100"
                  required
@@ -13,8 +13,27 @@
         </mat-form-field>
       </div>
     </div>
+    <div class="row my-4">
+      <div class="col-lg-6 mb-1">
+        <section formGroup="networkForm">
+          <mat-checkbox
+                        (change)="onCheckboxChange($event)"
+                        formControlName="networkStatus"
+                        [checked]="getBoolean()">
+            Network Status
+            </mat-checkbox>
+        </section>
+      </div>
+      <div class="col-lg-6">
+        <button
+                mat-flat-button
+                color="primary"
+                style="float: right"
+                (click)="saveClick()"
+                >
+          Save
+        </button>
+      </div>
+    </div>
   </form>
- <!-- <p>edit-network-status works!</p>
-  <p>Provider: {{networkDetails.providerName}}</p>
-  <p>On/Off: {{networkDetails.networkStatus}}</p>-->
 </div>

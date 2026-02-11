@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { DiaMappingService } from '../dia-mapping.service';
-import { IDIAGraniteNetMapping } from '../dia-mapping-model';
+import { GraniteNetMappingModel, IDIAGraniteNetMapping } from '../dia-mapping-model';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSort } from '@angular/material/sort';
 import { MatPaginator } from '@angular/material/paginator';
@@ -48,16 +48,24 @@ export class DiaMappingComponent implements OnInit {
     const dialogConfig = new MatDialogConfig();
     dialogConfig.disableClose = false;
     dialogConfig.autoFocus = false;
-    dialogConfig.minWidth = dialogConfig.width = "1200px";
+    dialogConfig.minWidth = dialogConfig.width = "25vw";
+    console.log(dataRow);
     dialogConfig.data = {
       dataRow: dataRow
     }
 
     const dialogRef = this.dialog.open(EditNetworkStatusComponent, dialogConfig);
 
-    dialogRef.afterClosed().subscribe((response) => {
-      console.log('Dialog Ref Closed');
-      console.log(response);
+    dialogRef.afterClosed().subscribe((response: GraniteNetMappingModel) => {
+      if (typeof response !== 'undefined') {
+        const toSaveDetails = response.saveData as GraniteNetMappingModel;
+        console.log(toSaveDetails);
+        /*this.diaMappingService
+          .saveDIAGraniteNetworkMapping(toSaveDetails)
+          .subscribe((responseDetails) => {
+            console.log(responseDetails);
+          });*/
+      }
     });
   }
 }

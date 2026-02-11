@@ -34,9 +34,20 @@ namespace QuoteEngineMonitor.Controllers
         }
 
         [HttpGet("getDIAMapping")]
-        public async Task<IEnumerable<DIAGraniteNetwork>> GetDIAGraniteNetworkMapping()
+        public async Task<IEnumerable<DIAMappingDetails>> GetDIAGraniteNetworkMapping()
         {
             return await _broadbandRepository.FetchDIAGraniteNetworkMapping();
+        }
+
+        [HttpPost("updateDIANetworkMapping")]
+        public async Task<SaveDetails> UpdateDIANetworkMapping([FromBody] DIAMappingDetails mappingDetails)
+        {
+            SaveDetails savedDetails = await _broadbandRepository.UpdateDIANetwork(mappingDetails, ApplicationUser);
+
+            //TODO: REview how todo for dia
+            //if ((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();
+
+            return savedDetails;
         }
 
         [HttpGet("getConnectBaseVendors")]

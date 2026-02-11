@@ -63,9 +63,9 @@ namespace QuoteEngineMonitor.Repository
             };
         }
 
-        public async Task<IEnumerable<DIAGraniteNetwork>> FetchDIAGraniteNetworkMapping()
+        public async Task<IEnumerable<DIAMappingDetails>> FetchDIAGraniteNetworkMapping()
         {
-            var dtos = new List<DIAGraniteNetwork>();
+            var dtos = new List<DIAMappingDetails>();
             try
             {
                 using (
@@ -79,9 +79,9 @@ namespace QuoteEngineMonitor.Repository
                     SqlParameter errInfoOut = AppendParameters(parameters);
 
                     dtos =
-                        (List<DIAGraniteNetwork>)
-                            await sqlConnection.QueryAsync<DIAGraniteNetwork>(
-                                "[InternalService].[GetMappedVendorToGraniteNetworkDetail]",
+                        (List<DIAMappingDetails>)
+                            await sqlConnection.QueryAsync<DIAMappingDetails>(
+                                "[InternalService].[GetDIAMappingDetails__JB]",
                                 parameters,
                                 commandType: CommandType.StoredProcedure
                             );
@@ -542,6 +542,103 @@ namespace QuoteEngineMonitor.Repository
             }
 
             return dtos;
+        }
+
+        public async Task<SaveDetails> UpdateDIANetwork(
+            DIAMappingDetails savedDetails,
+            EmployeeDto QuotingEngineUser
+        )
+        {
+            var response = new SaveDetails();
+
+            try
+            {
+                var p = new DynamicParameters();
+                p.Add(
+                    "@id",
+                    value: savedDetails.id,
+                    dbType: DbType.Int32,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
+                    "@ProviderName",
+                    value: savedDetails.ProviderName,
+                    dbType: DbType.String,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
+                    "@NetworkStatus",
+                    value: savedDetails.NetworkStatus,
+                    dbType: DbType.String,
+                    direction: ParameterDirection.Input
+                );
+                p.Add("@ApplicationName", value: _configOptions.ApplicationName);
+                p.Add(
+                    "@MachineName",
+                    value: "",
+                    DbType.String,
+                    size: 100,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
+                    "@ErrInfo",
+                    dbType: DbType.String,
+                    size: 4000,
+                    direction: ParameterDirection.Output
+                );
+                p.Add("@ReturnCode", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+                using var cnn = new SqlConnection(_configOptions.QuotingConnectionString);
+                await cnn.ExecuteAsync(
+                    "[Serviceability].[UpdateDIANetworkMapping]",
+                    param: p,
+                    commandType: CommandType.StoredProcedure,
+                    commandTimeout: 600
+                );
+
+                if (p.Get<dynamic>("@ReturnCode") != null)
+                {
+                    int errorCode = p.Get<int>("@ReturnCode");
+                    string errorInfo = p.Get<string>("@ErrInfo");
+                    if (errorCode != 0)
+                    {
+                        _logger.LogError(
+                            $"Error in Updating DIA Network Mapping Details - for Provider: {savedDetails.ProviderName}."
+                                + $"Error Info:  "
+                                + $"  {errorInfo} Return Code: {errorCode}"
+                        );
+
+                        response.IsSuccessful = false;
+                        response.ErrorMessage =
+                            errorCode >= 100 ? errorInfo : "Save failed. Please try again.";
+                    }
+                }
+                else
+                {
+                    response.IsSuccessful = true;
+                    response.ErrorMessage = "";
+                }
+            }
+            catch (NullReferenceException ex)
+            {
+                _logger.LogError(
+                    $"Error in Updating Connect Base Mapping Details - for Provider: {savedDetails.ProviderName}."
+                        + $"{LoggingUtils.GetCallerName()} (b2b47207-b012-4fbf-b62e-baf680d4b3b7) Exception Info: Null Reference Exception: {ex.Message} | Stack trace: {ex.StackTrace}"
+                );
+                response.IsSuccessful = false;
+                response.ErrorMessage = "Save failed. Please try again.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    $"Error in Updating Connect Base Mapping Details - for for Provider: {savedDetails.ProviderName}."
+                        + $"{LoggingUtils.GetCallerName()} (2c323ac8-2ccb-41e3-91d7-5acc807a5e2f) Exception Info: {ex.Message}"
+                );
+                response.IsSuccessful = false;
+                response.ErrorMessage = "Save failed. Please try again.";
+            }
+
+            return response;
         }
 
         /// <summary>

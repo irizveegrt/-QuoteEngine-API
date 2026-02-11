@@ -6,8 +6,10 @@ using System.Threading.Tasks;
 
 namespace QuoteEngineMonitor.Model
 {
-    public  class DIAGraniteNetwork
+    public class DIAMappingDetails
     {
+        public int id { get; set; }
+
         /// <summary>
         /// Gets or sets the name of the provider or vendor.
         /// </summary>
