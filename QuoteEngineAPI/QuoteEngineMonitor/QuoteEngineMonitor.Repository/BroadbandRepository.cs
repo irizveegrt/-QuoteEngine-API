@@ -555,7 +555,7 @@ namespace QuoteEngineMonitor.Repository
             {
                 var p = new DynamicParameters();
                 p.Add(
-                    "@id",
+                    "@Id",
                     value: savedDetails.id,
                     dbType: DbType.Int32,
                     direction: ParameterDirection.Input
@@ -570,6 +570,12 @@ namespace QuoteEngineMonitor.Repository
                     "@NetworkStatus",
                     value: savedDetails.NetworkStatus,
                     dbType: DbType.String,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
+                    "@UpdatedBy",
+                    value: QuotingEngineUser.Id,
+                    dbType: DbType.Int32,
                     direction: ParameterDirection.Input
                 );
                 p.Add("@ApplicationName", value: _configOptions.ApplicationName);
@@ -590,7 +596,7 @@ namespace QuoteEngineMonitor.Repository
 
                 using var cnn = new SqlConnection(_configOptions.QuotingConnectionString);
                 await cnn.ExecuteAsync(
-                    "[Serviceability].[UpdateDIANetworkMapping]",
+                    "[InternalService].[UpdateDIAMappingDetails]",
                     param: p,
                     commandType: CommandType.StoredProcedure,
                     commandTimeout: 600

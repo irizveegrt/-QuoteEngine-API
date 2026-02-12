@@ -19,3 +19,8 @@ export class GraniteNetMappingModel implements Record<string, unknown> {
   @UtilityService.FormControlName()
   networkStatus: string | null = null;
 }
+
+export interface SaveDetails {
+  ErrorMessage: string;
+  IsSuccessful: boolean;
+}

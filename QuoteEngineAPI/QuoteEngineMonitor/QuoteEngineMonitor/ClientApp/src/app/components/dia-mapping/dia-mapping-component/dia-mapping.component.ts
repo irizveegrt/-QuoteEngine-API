@@ -1,11 +1,12 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { DiaMappingService } from '../dia-mapping.service';
-import { GraniteNetMappingModel, IDIAGraniteNetMapping } from '../dia-mapping-model';
+import { GraniteNetMappingModel, IDIAGraniteNetMapping, SaveDetails } from '../dia-mapping-model';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSort } from '@angular/material/sort';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
 import { EditNetworkStatusComponent } from '../edit-network-status/edit-network-status.component';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'dia-mapping',
@@ -16,7 +17,8 @@ import { EditNetworkStatusComponent } from '../edit-network-status/edit-network-
 export class DiaMappingComponent implements OnInit {
   constructor(
     private diaMappingService: DiaMappingService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private _snackBar: MatSnackBar
   ) { }
 
   isLoading = false;
@@ -28,6 +30,10 @@ export class DiaMappingComponent implements OnInit {
   displayedColumns: string[] = ['providerName', 'networkStatus'];
 
   ngOnInit() {
+    this.loadData();
+  }
+
+  loadData() {
     this.isLoading = true;
     this.diaMappingService.getDIAGraniteNetworkMappingList().subscribe(
       data => {
@@ -48,8 +54,7 @@ export class DiaMappingComponent implements OnInit {
     const dialogConfig = new MatDialogConfig();
     dialogConfig.disableClose = false;
     dialogConfig.autoFocus = false;
-    dialogConfig.minWidth = dialogConfig.width = "25vw";
-    console.log(dataRow);
+    dialogConfig.minWidth = dialogConfig.width = "30vw";
     dialogConfig.data = {
       dataRow: dataRow
     }
@@ -59,12 +64,21 @@ export class DiaMappingComponent implements OnInit {
     dialogRef.afterClosed().subscribe((response: GraniteNetMappingModel) => {
       if (typeof response !== 'undefined') {
         const toSaveDetails = response.saveData as GraniteNetMappingModel;
-        console.log(toSaveDetails);
-        /*this.diaMappingService
+        this.diaMappingService
           .saveDIAGraniteNetworkMapping(toSaveDetails)
-          .subscribe((responseDetails) => {
-            console.log(responseDetails);
-          });*/
+          .subscribe((responseDetails: SaveDetails) => {
+            if (responseDetails.IsSuccessful === false) {
+              this._snackBar.open("Save failed, please try again or contact support", "Close", {
+                duration: 3000
+              });
+            }
+            else {
+              this._snackBar.open("Saved successfully, refreshing", "Close", {
+                duration: 3000
+              });
+              this.loadData();
+            }
+          });
       }
     });
   }

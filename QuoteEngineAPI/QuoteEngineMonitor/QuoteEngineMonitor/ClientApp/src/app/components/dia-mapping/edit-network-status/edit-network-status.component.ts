@@ -34,6 +34,10 @@ export class EditNetworkStatusComponent implements OnInit {
     this.dialogRef.close({ saveData: saveData });
   }
 
+  closeClick(): void {
+    this.dialogRef.close();
+  }
+
   onCheckboxChange(event: MatCheckboxChange) {
     if (event.checked === true) {
       this.networkForm.controls.networkStatus.setValue('Yes');

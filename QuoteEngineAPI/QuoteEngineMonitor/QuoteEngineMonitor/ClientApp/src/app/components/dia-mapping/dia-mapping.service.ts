@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { ComponentBaseService } from '../../shared/services/component-base.service';
 import { catchError, map, Observable, throwError as observableThrowError } from 'rxjs';
-import { GraniteNetMappingModel, IDIAGraniteNetMapping } from './dia-mapping-model';
+import { GraniteNetMappingModel, IDIAGraniteNetMapping, SaveDetails } from './dia-mapping-model';
 
 @Injectable()
 export class DiaMappingService extends ComponentBaseService {
@@ -20,11 +20,11 @@ export class DiaMappingService extends ComponentBaseService {
     return this._http.get<IDIAGraniteNetMapping[]>(url, {}).pipe(map(data => data), catchError(this.handleError));
   }
 
-  saveDIAGraniteNetworkMapping(saveDetails: GraniteNetMappingModel): Observable<any> {
+  saveDIAGraniteNetworkMapping(saveDetails: GraniteNetMappingModel): Observable<SaveDetails> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
 
     return this._http
-      .post('/api/connectBaseMapping/updateDIANetworkMapping/', saveDetails, { headers })
+      .post<SaveDetails>('/api/connectBaseMapping/updateDIANetworkMapping/', saveDetails, { headers })
       .pipe(catchError(this.handleError));
   }
 }

@@ -24,14 +24,23 @@
             </mat-checkbox>
         </section>
       </div>
+      </div>
+    <div class="row my-1">
       <div class="col-lg-6">
-        <button
-                mat-flat-button
+        <button mat-flat-button
                 color="primary"
-                style="float: right"
-                (click)="saveClick()"
-                >
+                style="float: left"
+                (click)="saveClick()">
           Save
+        </button>
+      </div>
+      <div class="col-lg-6">
+        <button mat-stroked-button
+                color="secondary"
+                style="float: right"
+                (click)="closeClick()"
+                >
+          Close
         </button>
       </div>
     </div>
