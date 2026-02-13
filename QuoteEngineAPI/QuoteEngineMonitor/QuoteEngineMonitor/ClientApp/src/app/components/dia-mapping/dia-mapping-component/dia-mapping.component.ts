@@ -27,7 +27,7 @@ export class DiaMappingComponent implements OnInit {
 
   granteNetworkDataSource: IDIAGraniteNetMapping[] = [];
   granteNetworkTableSource!: MatTableDataSource<IDIAGraniteNetMapping>;
-  displayedColumns: string[] = ['providerName', 'networkStatus'];
+  displayedColumns: string[] = ['providerName', 'standardizedName', 'productType', 'networkStatus'];
 
   ngOnInit() {
     this.loadData();

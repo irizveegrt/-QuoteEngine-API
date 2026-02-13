@@ -15,6 +15,8 @@ namespace QuoteEngineMonitor.Model
         /// </summary>
         public string ProviderName { get; set; }
 
+        public string StandardizedName { get; set; }
+
         /// <summary>
         /// Gets or sets the current network status. 
         /// </summary>
