@@ -1,9 +1,9 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild } from '@angular/core';
 import { DiaMappingService } from '../dia-mapping.service';
 import { GraniteNetMappingModel, IDIAGraniteNetMapping, SaveDetails } from '../dia-mapping-model';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSort } from '@angular/material/sort';
-import { MatPaginator } from '@angular/material/paginator';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatDialog, MatDialogConfig } from "@angular/material/dialog";
 import { EditNetworkStatusComponent } from '../edit-network-status/edit-network-status.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -64,7 +64,7 @@ export class DiaMappingComponent implements OnInit {
     dialogRef.afterClosed().subscribe((response: GraniteNetMappingModel) => {
       if (typeof response !== 'undefined') {
         const toSaveDetails = response.saveData as GraniteNetMappingModel;
-        console.log(toSaveDetails);
+        //console.log(toSaveDetails);
         this.isLoading = true;
         this.diaMappingService
           .saveDIAGraniteNetworkMapping(toSaveDetails)

@@ -4,6 +4,7 @@ import { GraniteNetMappingModel, IDIAGraniteNetMapping } from '../dia-mapping-mo
 import { UntypedFormArray, UntypedFormBuilder, ReactiveFormsModule, UntypedFormGroup } from '@angular/forms';
 import { UtilityService } from '../../../shared/services/utility.service';
 import { MatCheckboxChange } from '@angular/material/checkbox';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-edit-network-status',
@@ -15,6 +16,7 @@ export class EditNetworkStatusComponent implements OnInit {
   constructor(
     private readonly dialogRef: MatDialogRef<EditNetworkStatusComponent>,
     private readonly formBuilder: UntypedFormBuilder,
+    private _snackBar: MatSnackBar,
     @Inject(MAT_DIALOG_DATA) public data: Record<string, unknown>
   ) {
     this.networkDetails = data.dataRow as GraniteNetMappingModel;
@@ -31,7 +33,22 @@ export class EditNetworkStatusComponent implements OnInit {
   saveClick(): void {
     const saveData = new GraniteNetMappingModel();
     UtilityService.UpdateModelFromFormGroup(saveData, this.networkForm, '', false, true);
-    this.dialogRef.close({ saveData: saveData });
+
+    if (
+      saveData.providerName === undefined
+      || saveData.providerName === null
+      || saveData.providerName === ""
+      || saveData.standardizedName === undefined
+      || saveData.standardizedName === null
+      || saveData.standardizedName === ""
+    ) {
+      this._snackBar.open("Please complete all required* fields", "Close", {
+        duration: 3000
+      });  
+    }
+    else {
+      this.dialogRef.close({ saveData: saveData });
+    }    
   }
 
   closeClick(): void {
