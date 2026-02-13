@@ -5,7 +5,15 @@
         <mat-progress-bar mode="indeterminate"></mat-progress-bar>
       </ng-template>
       <div class="row my-2">
-        <button mat-stroked-button style="margin: 0 2rem;" color="primary">Add Mapping</button>
+        <div class="col-lg-12">
+          <button
+                  (click)="openGraniteNetworkStatusDialog()"
+                  mat-stroked-button
+                  style="float: right;"
+                  color="primary">
+            Add Mapping
+          </button>
+        </div>        
       </div>
       <mat-table #table [dataSource]="granteNetworkTableSource" matSort>
         <ng-container matColumnDef="providerName">

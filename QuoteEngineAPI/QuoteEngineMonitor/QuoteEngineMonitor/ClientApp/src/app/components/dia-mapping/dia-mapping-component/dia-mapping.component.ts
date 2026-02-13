@@ -50,7 +50,17 @@ export class DiaMappingComponent implements OnInit {
     );
   }
 
-  openGraniteNetworkStatusDialog(dataRow: IDIAGraniteNetMapping) {
+  openGraniteNetworkStatusDialog(dataRow: IDIAGraniteNetMapping | null = null) {
+    if (dataRow === null) {
+      dataRow = {
+        productType: "DIA",
+        providerName: "",
+        standardizedName: "",
+        id: 0,
+        networkStatus: "No",
+        isActive: true
+      };
+    }
     const dialogConfig = new MatDialogConfig();
     dialogConfig.disableClose = false;
     dialogConfig.autoFocus = false;
@@ -64,7 +74,6 @@ export class DiaMappingComponent implements OnInit {
     dialogRef.afterClosed().subscribe((response: GraniteNetMappingModel) => {
       if (typeof response !== 'undefined') {
         const toSaveDetails = response.saveData as GraniteNetMappingModel;
-        //console.log(toSaveDetails);
         this.isLoading = true;
         this.diaMappingService
           .saveDIAGraniteNetworkMapping(toSaveDetails)
