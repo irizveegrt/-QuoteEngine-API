@@ -15,6 +15,9 @@ namespace QuoteEngineMonitor.Model
         /// </summary>
         public string ProviderName { get; set; }
 
+        /// <summary>
+        /// The Standardized name for Granite
+        /// </summary>
         public string StandardizedName { get; set; }
 
         /// <summary>

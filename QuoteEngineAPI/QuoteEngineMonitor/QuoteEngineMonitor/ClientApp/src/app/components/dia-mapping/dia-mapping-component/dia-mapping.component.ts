@@ -64,6 +64,7 @@ export class DiaMappingComponent implements OnInit {
     dialogRef.afterClosed().subscribe((response: GraniteNetMappingModel) => {
       if (typeof response !== 'undefined') {
         const toSaveDetails = response.saveData as GraniteNetMappingModel;
+        this.isLoading = true;
         this.diaMappingService
           .saveDIAGraniteNetworkMapping(toSaveDetails)
           .subscribe((responseDetails: SaveDetails) => {
@@ -71,6 +72,7 @@ export class DiaMappingComponent implements OnInit {
               this._snackBar.open("Save failed, please try again or contact support", "Close", {
                 duration: 3000
               });
+              this.isLoading = false;
             }
             else {
               this._snackBar.open("Saved successfully, refreshing", "Close", {

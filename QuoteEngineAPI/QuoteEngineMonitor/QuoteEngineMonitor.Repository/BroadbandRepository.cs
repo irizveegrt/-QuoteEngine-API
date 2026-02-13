@@ -567,6 +567,12 @@ namespace QuoteEngineMonitor.Repository
                     direction: ParameterDirection.Input
                 );
                 p.Add(
+                    "@StandardizedName",
+                    value: savedDetails.StandardizedName,
+                    dbType: DbType.String,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
                     "@NetworkStatus",
                     value: savedDetails.NetworkStatus,
                     dbType: DbType.String,
