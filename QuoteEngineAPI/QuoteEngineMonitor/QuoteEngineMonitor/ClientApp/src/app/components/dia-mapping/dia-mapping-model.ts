@@ -6,6 +6,7 @@ export interface IDIAGraniteNetMapping {
   standardizedName: string;
   networkStatus: string;
   productType: string;
+  isActive: boolean;
 }
 
 export class GraniteNetMappingModel implements Record<string, unknown> {
@@ -22,6 +23,9 @@ export class GraniteNetMappingModel implements Record<string, unknown> {
 
   @UtilityService.FormControlName()
   networkStatus: string | null = null;
+
+  @UtilityService.FormControlName()
+  isActive: boolean | null = null;
 }
 
 export interface SaveDetails {

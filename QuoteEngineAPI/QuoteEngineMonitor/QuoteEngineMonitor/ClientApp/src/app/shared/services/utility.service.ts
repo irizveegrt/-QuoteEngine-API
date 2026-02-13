@@ -236,16 +236,16 @@ export class UtilityService {
                   : (value as string).length <= 10
                   ? moment.utc(value as string, 'MM/DD/YYYY').format('MM/DD/YYYY')
                   : moment.utc(value as string).format('MM/DD/YYYY');
-            } else if (typeof model[key as keyof T] === 'boolean') {
+            } else if (typeof model[key as keyof T] === 'boolean' || typeof value === 'boolean') {
               (model as unknown as Record<string, boolean>)[modelKey] = !(
                 value === null ||
                 value === '' ||
                 value === false
               );
             } else if (model[key as keyof T] instanceof LookupItem && lookupObj) {
-              if (value instanceof Object) {
+              if (value instanceof Object) {                
                 (model as unknown as Record<string, string | AbstractControl>)[modelKey] = value || '';
-              } else {
+              } else {                
                 (model as unknown as Record<string, LookupItem>)[modelKey].name =
                   (value as string) || '';
               }

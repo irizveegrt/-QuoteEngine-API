@@ -64,6 +64,7 @@ export class DiaMappingComponent implements OnInit {
     dialogRef.afterClosed().subscribe((response: GraniteNetMappingModel) => {
       if (typeof response !== 'undefined') {
         const toSaveDetails = response.saveData as GraniteNetMappingModel;
+        console.log(toSaveDetails);
         this.isLoading = true;
         this.diaMappingService
           .saveDIAGraniteNetworkMapping(toSaveDetails)

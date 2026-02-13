@@ -47,9 +47,19 @@ export class EditNetworkStatusComponent implements OnInit {
     }
   }
 
+  onIsActiveCheckboxChange(event: MatCheckboxChange) {
+    if (event.checked === true) {
+      this.networkForm.controls.isActive.setValue(true);
+    }
+    else {
+      this.networkForm.controls.isActive.setValue(false);
+    }
+    console.log(this.networkForm.controls.isActive.value);
+  }
+
   getBoolean = () => {
     const formValues = this.networkForm.value;
-    //console.log(testing.networkStatus);
+
     if (formValues.networkStatus) {
       if (formValues.networkStatus.toLowerCase() === 'yes') {
         return true;
@@ -57,6 +67,17 @@ export class EditNetworkStatusComponent implements OnInit {
       else {
         return false;
       }
+    }
+    else {
+      return false;
+    }
+  }
+
+  getIsActiveBoolean = () => {
+    const formValues = this.networkForm.value;
+
+    if (formValues.isActive) {
+      return formValues.isActive;
     }
     else {
       return false;

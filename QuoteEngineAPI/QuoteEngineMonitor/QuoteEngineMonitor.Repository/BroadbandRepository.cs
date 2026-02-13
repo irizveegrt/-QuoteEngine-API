@@ -579,6 +579,12 @@ namespace QuoteEngineMonitor.Repository
                     direction: ParameterDirection.Input
                 );
                 p.Add(
+                    "@IsActive",
+                    value: savedDetails.IsActive,
+                    dbType: DbType.Boolean,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
                     "@UpdatedBy",
                     value: QuotingEngineUser.Id,
                     dbType: DbType.Int32,

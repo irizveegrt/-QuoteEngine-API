@@ -26,17 +26,27 @@
         </mat-form-field>
       </div>
     </div>
-    <div class="row my-4">
-      <div class="col-lg-6 mb-1">
-        <section formGroup="networkForm">
+    <section formGroup="networkForm">
+      <div class="row my-4">
+        <div class="col-lg-6 mb-1">
           <mat-checkbox (change)="onCheckboxChange($event)"
                         formControlName="networkStatus"
                         [checked]="getBoolean()">
             Network Status
           </mat-checkbox>
-        </section>
+        </div>
       </div>
-    </div>
+      <div class="row my-4">
+        <div class="col-lg-6 mb-1">
+          <mat-checkbox
+                        (change)="onIsActiveCheckboxChange($event)"
+                        [checked]="getIsActiveBoolean()"
+                        formControlName="isActive">
+            Active
+          </mat-checkbox>
+        </div>
+      </div>
+    </section>
     <div class="row my-1">
       <div class="col-lg-6">
         <button mat-flat-button

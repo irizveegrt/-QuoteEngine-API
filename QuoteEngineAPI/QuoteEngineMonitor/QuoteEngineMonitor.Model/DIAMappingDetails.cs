@@ -29,5 +29,7 @@ namespace QuoteEngineMonitor.Model
         /// Gets or sets the type of product provider offers.        
         /// </summary>
         public string ProductType { get; set; }
+
+        public bool IsActive { get; set; }
     }
 }
