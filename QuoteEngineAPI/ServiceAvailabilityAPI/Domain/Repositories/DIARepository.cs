@@ -856,7 +856,7 @@ namespace ServiceAvailabilityAPI.Repositories
                     dtos =
                         (List<MappedVendorToGraniteNetworkDto>)
                             await sqlConnection.QueryAsync<MappedVendorToGraniteNetworkDto>(
-                                "[InternalService].[GetMappedVendorToGraniteNetworkDetail_LV]",
+                                "[InternalService].[GetMappedVendorToGraniteNetworkDetail]",
                                 parameters,
                                 commandType: CommandType.StoredProcedure
                             );
