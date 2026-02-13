@@ -5534,6 +5534,16 @@
             Gets or sets the name of the provider or vendor.
             </summary>
         </member>
+        <member name="P:ServiceAvailabilityAPI.Models.MappedVendorToGraniteNetworkDto.Id">
+            <summary>
+            Gets or sets the Id.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.MappedVendorToGraniteNetworkDto.StandardizedName">
+            <summary>
+            Gets or sets the type of product provider offers.        
+            </summary>
+        </member>
         <member name="P:ServiceAvailabilityAPI.Models.MappedVendorToGraniteNetworkDto.NetworkStatus">
             <summary>
             Gets or sets the current network status. 
@@ -6800,21 +6810,28 @@
             Maps a given provider name and product type to a standardized vendor name.
             </summary>
             <param name="providerName">The name of the provider to be mapped.</param>
-            <param name="produtType">The type of the product associated with the provider.</param>
+            <param name="productType">The type of the product associated with the provider.</param>
             <returns>Returns a standardized vendor name based on the input provider name and product type.</returns>
             <remarks>
             This function uses a switch statement to match the input provider name with a standardized vendor name.
             The StringComparison.InvariantCultureIgnoreCase option is used to make the comparison case-insensitive.
             In some cases, the product type is also considered to determine the appropriate vendor name.
             If no match is found, the function returns the input provider name in uppercase.
-            </remarks>
+            </remarks> 
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.DoMapVendorToGrtNewtork(System.String)">
+        <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.DoMapVendorToGrtNewtork(System.String,System.String)">
             <summary>
-            Maps a given provider name to either "OnNet" or "OffNet" based on the provider's presence in predefined lists of OnNet and OffNet providers.
+            Maps a given provider name and product type to a standardized vendor name.
             </summary>
             <param name="providerName">The name of the provider to be mapped.</param>
-            <returns>Returns "OnNet" if the provider is found in the OnNet list, "OffNet" if the provider is found in the OffNet list, or "OffNet" if the provider is not found in either list.</returns>
+            <param name="productType">The type of the product associated with the provider.</param>
+            <returns>Returns a standardized vendor name based on the input provider name and product type.</returns>
+            <remarks>
+            This function uses a switch statement to match the input provider name with a standardized vendor name.
+            The StringComparison.InvariantCultureIgnoreCase option is used to make the comparison case-insensitive.
+            In some cases, the product type is also considered to determine the appropriate vendor name.
+            If no match is found, the function returns the input provider name in uppercase.
+            </remarks> 
         </member>
         <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.FetchMappedVendorToGraniteNetworkDetail">
             <summary>

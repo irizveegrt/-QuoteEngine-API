@@ -1054,7 +1054,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         foreach (var pimResp in pimResponseData)
                         {
                             pimResp.productDetail3 = _diaRepository.DoMapVendorToGrtNewtork(
-                                _diaRepository.DoMapVendor(pimResp.vendorName, productType)
+                                 _diaRepository.DoMapVendor(pimResp.vendorName, productType), productType
                             );
                         }
                     }
