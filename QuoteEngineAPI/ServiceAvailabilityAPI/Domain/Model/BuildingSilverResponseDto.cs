@@ -335,6 +335,11 @@ namespace ServiceAvailabilityAPI.Models
         /// Gets or sets the Sparklight Network.
         /// </summary>
         public string sparklight_network { get; set; }
+
+        /// <summary>
+        /// For Altice Cable to determine if Limited network or not
+        /// </summary>
+        public string market_type { get; set; }
     }
 
     /// <summary>

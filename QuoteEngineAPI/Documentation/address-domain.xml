@@ -1833,6 +1833,11 @@
             Flag to determine if the quote is a Broadband Quote with a Specific Epik speed requested
             </summary>
         </member>
+        <member name="P:Domain.Model.Connected2FiberResponseDto.Notes">
+            <summary>
+            Gets or sets the Notes.
+            </summary>
+        </member>
         <member name="T:Domain.Model.CurrencyExchange">
             <summary>
             Represents a currency exchange information.
@@ -3134,6 +3139,11 @@
         <member name="P:ServiceAvailabilityAPI.Models.Customfield.sparklight_network">
             <summary>
             Gets or sets the Sparklight Network.
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.Customfield.market_type">
+            <summary>
+            For Altice Cable to determine if Limited network or not
             </summary>
         </member>
         <member name="T:ServiceAvailabilityAPI.Models.Servicespeedlist">
