@@ -1,49 +1,54 @@
-<mat-tab-group class="mat-wrapper" [selectedIndex]="0">
-  <mat-tab label="Granite Network Mapping">
-    <ng-template matTabContent>
-      <ng-template [ngIf]="isLoading===true">
-        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-      </ng-template>
-      <div class="row my-2">
-        <div class="col-lg-12">
-          <button
-                  (click)="openGraniteNetworkStatusDialog()"
-                  mat-stroked-button
-                  style="float: right;"
-                  color="primary">
-            Add Mapping
-          </button>
-        </div>        
-      </div>
-      <mat-table #table [dataSource]="granteNetworkTableSource" matSort>
-        <ng-container matColumnDef="providerName">
-          <mat-header-cell *matHeaderCellDef mat-sort-header>Provider Name</mat-header-cell>
-          <mat-cell *matCellDef="let row">{{row.providerName}} </mat-cell>
-        </ng-container>
-        <ng-container matColumnDef="standardizedName">
-          <mat-header-cell *matHeaderCellDef mat-sort-header>Standardized Name</mat-header-cell>
-          <mat-cell *matCellDef="let row">{{row.standardizedName}} </mat-cell>
-        </ng-container>
-        <ng-container matColumnDef="productType">
-          <mat-header-cell *matHeaderCellDef mat-sort-header>Product Type</mat-header-cell>
-          <mat-cell *matCellDef="let row">{{row.productType}} </mat-cell>
-        </ng-container>
-        <ng-container matColumnDef="networkStatus">
-          <mat-header-cell *matHeaderCellDef mat-sort-header>Network Status</mat-header-cell>
-          <mat-cell *matCellDef="let row">{{row.networkStatus}} </mat-cell>
-        </ng-container>
-        <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
-        <mat-row *matRowDef="let row; columns: displayedColumns; let index=index; let even=even;"
-                 [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
-                 (click)="openGraniteNetworkStatusDialog(row)"
-                 #tableRow></mat-row>
-      </mat-table>
+<div class="page-header">
+  <div class="title">
+    DIA/Masterstream Mapping
+  </div>
+</div>
+
+
+<div class="table-wrapper">
+  <div class="mat-elevation-z10">
+    <div class="add-wrapper">
+      <button (click)="openGraniteNetworkStatusDialog()"
+              mat-stroked-button
+              style="float: right;"
+              color="primary">
+        Add Mapping
+      </button>
+    </div>
+    <ng-template [ngIf]="isLoading===true">
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </ng-template>
+    <mat-table #table [dataSource]="granteNetworkTableSource" matSort>
+      <ng-container matColumnDef="providerName">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Provider Name</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.providerName}} </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="standardizedName">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Standardized Name</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.standardizedName}} </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="productType">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Product Type</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.productType}} </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="networkStatus">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Network Status</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.networkStatus}} </mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns; let index=index; let even=even;"
+               [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
+               (click)="openGraniteNetworkStatusDialog(row)"
+               #tableRow></mat-row>
+    </mat-table>
+    <div class="cache-table-foot">
       <mat-paginator [disabled]="isLoading"
                      [pageSizeOptions]="[25, 50, 100]"
                      [pageSize]="50"
                      aria-label="Select page"
                      showFirstLastButtons>
       </mat-paginator>
-    </ng-template>
-  </mat-tab>
-</mat-tab-group>
+    </div>
+  </div>
+</div>
+
