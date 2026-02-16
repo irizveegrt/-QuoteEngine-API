@@ -46,6 +46,10 @@
         <mat-header-cell *matHeaderCellDef mat-sort-header>Network Status</mat-header-cell>
         <mat-cell *matCellDef="let row">{{row.networkStatus}} </mat-cell>
       </ng-container>
+      <ng-container matColumnDef="isActive">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Active</mat-header-cell>
+        <mat-cell *matCellDef="let row">{{row.isActive ? 'Yes' : 'No'}} </mat-cell>
+      </ng-container>
       <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></mat-header-row>
       <mat-row *matRowDef="let row; columns: displayedColumns; let index=index; let even=even;"
                [style.backgroundColor]="even? '#f3f3f3': '#ffffff'"
