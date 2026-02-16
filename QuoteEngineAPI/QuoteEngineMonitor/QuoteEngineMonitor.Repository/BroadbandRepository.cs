@@ -77,11 +77,18 @@ namespace QuoteEngineMonitor.Repository
                     await sqlConnection.OpenAsync();
                     var parameters = new DynamicParameters();
                     SqlParameter errInfoOut = AppendParameters(parameters);
+                    parameters.Add(
+                        "@FetchAllRecords",
+                        value: 1,
+                        DbType.Boolean,
+                        size: 100,
+                        direction: ParameterDirection.Input
+                    );
 
                     dtos =
                         (List<DIAMappingDetails>)
                             await sqlConnection.QueryAsync<DIAMappingDetails>(
-                                "[InternalService].[GetDIAMappingDetails__JB]",
+                                "[InternalService].[GetMappedVendorToGraniteNetworkDetail]",
                                 parameters,
                                 commandType: CommandType.StoredProcedure
                             );

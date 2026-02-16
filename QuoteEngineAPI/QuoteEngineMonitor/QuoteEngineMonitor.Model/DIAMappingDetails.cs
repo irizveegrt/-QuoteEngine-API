@@ -8,6 +8,9 @@ namespace QuoteEngineMonitor.Model
 {
     public class DIAMappingDetails
     {
+        /// <summary>
+        /// ID of the mapping
+        /// </summary>
         public int id { get; set; }
 
         /// <summary>
@@ -30,6 +33,9 @@ namespace QuoteEngineMonitor.Model
         /// </summary>
         public string ProductType { get; set; }
 
+        /// <summary>
+        /// Boolean for wether the mapping is active or not.
+        /// </summary>
         public bool IsActive { get; set; }
     }
 }
