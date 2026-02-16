@@ -586,6 +586,12 @@ namespace QuoteEngineMonitor.Repository
                     direction: ParameterDirection.Input
                 );
                 p.Add(
+                    "@ProductType",
+                    value: savedDetails.ProductType,
+                    dbType: DbType.String,
+                    direction: ParameterDirection.Input
+                );
+                p.Add(
                     "@IsActive",
                     value: savedDetails.IsActive,
                     dbType: DbType.Boolean,

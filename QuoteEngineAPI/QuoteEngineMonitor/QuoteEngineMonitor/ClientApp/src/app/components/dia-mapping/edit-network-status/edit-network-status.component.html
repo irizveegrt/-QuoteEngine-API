@@ -28,6 +28,22 @@
         </mat-form-field>
       </div>
     </div>
+    <div class="row my-4">
+      <mat-form-field>
+        <mat-label>Select Product</mat-label>
+        <mat-select
+                    [(ngModel)]="selectedProduct"
+                    name="productType"
+                    [(value)]="selectedProduct"
+                    formControlName="productType"
+                    required>
+          <mat-option></mat-option>
+          @for (product of productTypes; track product) {
+            <mat-option [value]="product">{{product}}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
     <section formGroup="networkForm">
       <div class="row my-4">
         <div class="col-lg-6 mb-1">

@@ -36,6 +36,7 @@ export class DiaMappingComponent implements OnInit {
 
   loadData() {
     this.isLoading = true;
+    this.filterValue = "";
     this.diaMappingService.getDIAGraniteNetworkMappingList().subscribe(
       data => {
         this.granteNetworkDataSource = data;

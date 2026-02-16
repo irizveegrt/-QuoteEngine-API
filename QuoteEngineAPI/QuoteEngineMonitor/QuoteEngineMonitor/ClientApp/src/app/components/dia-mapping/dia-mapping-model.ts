@@ -22,6 +22,9 @@ export class GraniteNetMappingModel implements Record<string, unknown> {
   standardizedName: string | null = null;
 
   @UtilityService.FormControlName()
+  productType: string | null = null;
+
+  @UtilityService.FormControlName()
   networkStatus: string | null = null;
 
   @UtilityService.FormControlName()

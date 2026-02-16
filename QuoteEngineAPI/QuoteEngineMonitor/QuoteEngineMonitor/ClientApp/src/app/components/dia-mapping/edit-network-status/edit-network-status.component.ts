@@ -20,6 +20,7 @@ export class EditNetworkStatusComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) public data: Record<string, unknown>
   ) {
     this.networkDetails = data.dataRow as GraniteNetMappingModel;
+    this.selectedProduct = this.networkDetails.productType as string;
   }
 
   ngOnInit() {
@@ -28,7 +29,9 @@ export class EditNetworkStatusComponent implements OnInit {
   }
 
   networkDetails: GraniteNetMappingModel;
-  networkForm: UntypedFormGroup = new UntypedFormGroup({}); 
+  networkForm: UntypedFormGroup = new UntypedFormGroup({});
+  productTypes = ["DIA", "GSE", "PIP"];
+  selectedProduct = "";
 
   saveClick(): void {
     const saveData = new GraniteNetMappingModel();
@@ -41,6 +44,8 @@ export class EditNetworkStatusComponent implements OnInit {
       || saveData.standardizedName === undefined
       || saveData.standardizedName === null
       || saveData.standardizedName === ""
+      || saveData.productType === null
+      || saveData.productType === ""
     ) {
       this._snackBar.open("Please complete all required* fields", "Close", {
         duration: 3000
@@ -71,7 +76,6 @@ export class EditNetworkStatusComponent implements OnInit {
     else {
       this.networkForm.controls.isActive.setValue(false);
     }
-    console.log(this.networkForm.controls.isActive.value);
   }
 
   getBoolean = () => {
