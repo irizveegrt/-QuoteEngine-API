@@ -8,6 +8,17 @@
 <div class="table-wrapper">
   <div class="mat-elevation-z10">
     <div class="add-wrapper">
+      <mat-form-field class="filter">
+        <mat-label>Filter</mat-label>
+        <input matInput
+               (keyup)="applyFilter($event)"
+               placeholder="Filter mapping..."
+               autocomplete="off"
+               [value]="filterValue"
+               id="filterInput"
+               #filterInput
+               [disabled]="isLoading">
+      </mat-form-field>
       <button (click)="openGraniteNetworkStatusDialog()"
               mat-stroked-button
               style="float: right;"

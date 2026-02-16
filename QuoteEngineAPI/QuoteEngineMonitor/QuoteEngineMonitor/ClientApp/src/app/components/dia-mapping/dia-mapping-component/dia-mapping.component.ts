@@ -28,6 +28,7 @@ export class DiaMappingComponent implements OnInit {
   granteNetworkDataSource: IDIAGraniteNetMapping[] = [];
   granteNetworkTableSource!: MatTableDataSource<IDIAGraniteNetMapping>;
   displayedColumns: string[] = ['providerName', 'standardizedName', 'productType', 'networkStatus'];
+  filterValue = "";
 
   ngOnInit() {
     this.loadData();
@@ -48,6 +49,14 @@ export class DiaMappingComponent implements OnInit {
         this.isLoading = false;
       }
     );
+  }
+
+  applyFilter(event: Event) {
+    this.filterValue = (event.target as HTMLInputElement).value as string;
+
+    if (this.filterValue !== null && this.filterValue !== undefined) {
+      this.granteNetworkTableSource.filter = this.filterValue.trim().toLowerCase();
+    }
   }
 
   openGraniteNetworkStatusDialog(dataRow: IDIAGraniteNetMapping | null = null) {
