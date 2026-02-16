@@ -12,6 +12,16 @@
         public string ProviderName { get; set; }
 
         /// <summary>
+        /// Gets or sets the Id.
+        /// </summary>
+        public string Id { get; set; }
+
+        /// <summary>
+        /// Gets or sets the type of product provider offers.        
+        /// </summary>
+        public string StandardizedName { get; set; }
+
+        /// <summary>
         /// Gets or sets the current network status. 
         /// </summary>
         public string NetworkStatus { get; set; }
@@ -19,6 +29,6 @@
         /// <summary>
         /// Gets or sets the type of product provider offers.        
         /// </summary>
-        public string ProductType { get; set; }
+        public string ProductType { get; set; }     
     }
 }

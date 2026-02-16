@@ -730,7 +730,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
                                 record.SetValue(
                                     record.GetOrdinal("GraniteNetworkStatus"),
-                                    DoMapVendorToGrtNewtork(pd.provider_name)
+                                    DoMapVendorToGrtNewtork(pd.provider_name, productType)
                                 );
 
                                 string strConvertUnit = "KBPS";
@@ -770,155 +770,68 @@ namespace ServiceAvailabilityAPI.Repositories
         /// Maps a given provider name and product type to a standardized vendor name.
         /// </summary>
         /// <param name="providerName">The name of the provider to be mapped.</param>
-        /// <param name="produtType">The type of the product associated with the provider.</param>
+        /// <param name="productType">The type of the product associated with the provider.</param>
         /// <returns>Returns a standardized vendor name based on the input provider name and product type.</returns>
         /// <remarks>
         /// This function uses a switch statement to match the input provider name with a standardized vendor name.
         /// The StringComparison.InvariantCultureIgnoreCase option is used to make the comparison case-insensitive.
         /// In some cases, the product type is also considered to determine the appropriate vendor name.
         /// If no match is found, the function returns the input provider name in uppercase.
-        /// </remarks>
-        public string DoMapVendor(string providerName, string produtType)
-        {
-            switch (providerName)
-            {
-                case string s
-                    when s.StartsWith("AT&T", StringComparison.InvariantCultureIgnoreCase):
-                    return "ATT";
-
-                case string s
-                    when s.StartsWith("Alta", StringComparison.InvariantCultureIgnoreCase):
-                    return "Alta Fiber";
-
-                case string s
-                    when s.StartsWith("Comcast", StringComparison.InvariantCultureIgnoreCase):
-                    return "Comcast";
-
-                case string s when s.StartsWith("Cox", StringComparison.InvariantCultureIgnoreCase):
-                    return "COX";
-
-                case "Consolidated Legacy":
-                case "FairPoint":
-                case "Consolidated Communications":
-                    return "CONSOLIDATED";
-
-                case "FairPoint PRI":
-                    return "FAIRPOINT";
-
-                case string s
-                    when s.StartsWith("Beyond Reach", StringComparison.InvariantCultureIgnoreCase):
-                    return "BEYONDREACH";
-
-                case string s
-                    when s.StartsWith("Frontier", StringComparison.InvariantCultureIgnoreCase):
-                    return "Frontier";
-
-                case string s
-                    when s.StartsWith("CenturyLink", StringComparison.InvariantCultureIgnoreCase):
-                case "Lumen":
-                    return "CENTURYLINK";
-                case string x
-                    when x.StartsWith("Level 3", StringComparison.InvariantCultureIgnoreCase):
-                    {
-                        if (produtType == "GSE")
-                            return "Level 3";
-                        else
-                            return "CENTURYLINK";
-                    }
-
-                case string s
-                    when s.StartsWith("Verizon", StringComparison.InvariantCultureIgnoreCase):
-                    return "Verizon";
-
-                case string s
-                    when s.StartsWith("Windstream", StringComparison.InvariantCultureIgnoreCase):
-                    return "Windstream";
-
-                case string s when s.StartsWith("WOW", StringComparison.InvariantCultureIgnoreCase):
-                    return "WOW";
-
-                case string s
-                    when s.StartsWith("Ziply", StringComparison.InvariantCultureIgnoreCase):
-                    return "ZIPLY FIBER";
-
-                case string s
-                    when s.StartsWith("Lightpath", StringComparison.InvariantCultureIgnoreCase):
-                    return "Altice - Lightpath";
-
-                case string s
-                    when s.StartsWith("FirstLight", StringComparison.InvariantCultureIgnoreCase):
-                    return "First Light Fiber";
-
-                case string s
-                    when s.StartsWith("Logix", StringComparison.InvariantCultureIgnoreCase):
-                    return "Alpheus";
-
-                case string s
-                    when s.StartsWith("Granite", StringComparison.InvariantCultureIgnoreCase):
-                    //Granite Grid , Granite Fiber
-                    return "Granite";
-
-                case string s
-                    when s.StartsWith("Rogers", StringComparison.InvariantCultureIgnoreCase):
-                    return "RCN";
-
-                case string s
-                    when s.StartsWith("Midco", StringComparison.InvariantCultureIgnoreCase):
-                    return "MIDCO";
-
-                case string s when s.StartsWith("TPx", StringComparison.InvariantCultureIgnoreCase):
-                    return "TPX";
-
-                case string s
-                    when s.StartsWith("2pifi", StringComparison.InvariantCultureIgnoreCase):
-                    return "2PIFI";
-
-                case string s
-                    when s.StartsWith("Everstream", StringComparison.InvariantCultureIgnoreCase):
-                    return "EVER STREAM";
-
-                case string s
-                    when s.StartsWith("C Spire", StringComparison.InvariantCultureIgnoreCase):
-                    return "CSPIRE";
-
-                case string s
-                    when s.StartsWith("Shaw", StringComparison.InvariantCultureIgnoreCase):
-                    return "SHAW";
-
-                case string s
-                    when s.StartsWith("Uniti", StringComparison.InvariantCultureIgnoreCase):
-                    return "UNITI";
-
-                case string s
-                    when s.StartsWith("Zayo", StringComparison.InvariantCultureIgnoreCase):
-                    return "ZAYO";
-
-                default:
-                    return providerName.ToUpper();
-            }
-        }
-
-        /// <summary>
-        /// Maps a given provider name to either "OnNet" or "OffNet" based on the provider's presence in predefined lists of OnNet and OffNet providers.
-        /// </summary>
-        /// <param name="providerName">The name of the provider to be mapped.</param>
-        /// <returns>Returns "OnNet" if the provider is found in the OnNet list, "OffNet" if the provider is found in the OffNet list, or "OffNet" if the provider is not found in either list.</returns>
-        public string DoMapVendorToGrtNewtork(string providerName)
+        /// </remarks> 
+        public string DoMapVendor(string providerName, string productType)
         {
             var temp = GetMappedVendorToGraniteNetwork().Result;
 
             if (temp != null)
             {
+                var cleanedInput = providerName.Trim().Replace(" ", "");
+
+
                 var mappedVendor = temp.FirstOrDefault(x =>
-                    x.ProviderName.Trim().Replace(" ", "").Equals(providerName.Trim().Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase)
-                );
+                     x.ProviderName.Trim().Replace(" ", "").Equals(providerName.Trim().Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase) &&
+                     x.ProductType.Trim().Replace(" ", "").Equals(productType.Trim().Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase)
+                 );
+
+                if (mappedVendor != null && mappedVendor.StandardizedName != null)
+                {
+                    return mappedVendor.StandardizedName;
+                }
+            }
+
+            return providerName;
+        }
+
+        /// <summary>
+        /// Maps a given provider name and product type to a standardized vendor name.
+        /// </summary>
+        /// <param name="providerName">The name of the provider to be mapped.</param>
+        /// <param name="productType">The type of the product associated with the provider.</param>
+        /// <returns>Returns a standardized vendor name based on the input provider name and product type.</returns>
+        /// <remarks>
+        /// This function uses a switch statement to match the input provider name with a standardized vendor name.
+        /// The StringComparison.InvariantCultureIgnoreCase option is used to make the comparison case-insensitive.
+        /// In some cases, the product type is also considered to determine the appropriate vendor name.
+        /// If no match is found, the function returns the input provider name in uppercase.
+        /// </remarks> 
+        public string DoMapVendorToGrtNewtork(string providerName, string productType)
+        {
+            var temp = GetMappedVendorToGraniteNetwork().Result;
+
+            if (temp != null)
+            {
+                var cleanedInput = providerName.Trim().Replace(" ", "");
+
+                var mappedVendor = temp.FirstOrDefault(x =>
+                     x.ProviderName.Trim().Replace(" ", "").Equals(providerName.Trim().Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase) &&
+                     x.ProductType.Trim().Replace(" ", "").Equals(productType.Trim().Replace(" ", ""), StringComparison.InvariantCultureIgnoreCase)                     
+                 );
 
                 if(mappedVendor != null && mappedVendor?.NetworkStatus != null)
                 {
                     return mappedVendor.NetworkStatus;
                 }
-            }
-            return "No";           
+            }            
+            return "No";
         }
 
         /// <summary>
