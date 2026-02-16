@@ -44,8 +44,7 @@ namespace QuoteEngineMonitor.Controllers
         {
             SaveDetails savedDetails = await _broadbandRepository.UpdateDIANetwork(mappingDetails, ApplicationUser);
 
-            //TODO: REview how todo for dia
-            //if ((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();
+            if ((bool)(savedDetails?.IsSuccessful)) SendDIARefreshMessage();
 
             return savedDetails;
         }
@@ -67,7 +66,7 @@ namespace QuoteEngineMonitor.Controllers
         {
             SaveDetails savedDetails = await _broadbandRepository.UpdateProviderMappings(mappingDetails, ApplicationUser);
 
-            if((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();
+            if((bool)(savedDetails?.IsSuccessful)) SendConnectBaseRefreshMessage();
 
             return savedDetails;
         }
@@ -77,7 +76,7 @@ namespace QuoteEngineMonitor.Controllers
         {
             SaveDetails savedDetails = await _broadbandRepository.UpdateVendorDatabase(vendorDetails, ApplicationUser);
 
-            if ((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();
+            if ((bool)(savedDetails?.IsSuccessful)) SendConnectBaseRefreshMessage();
 
             return savedDetails;
         }
@@ -87,16 +86,23 @@ namespace QuoteEngineMonitor.Controllers
         {
             SaveDetails savedDetails = await _broadbandRepository.UpdateProductDatabase(productDetails, ApplicationUser);
 
-            if ((bool)(savedDetails?.IsSuccessful)) SendRefreshMessage();
+            if ((bool)(savedDetails?.IsSuccessful)) SendConnectBaseRefreshMessage();
 
             return savedDetails;
         }
 
-        private async void SendRefreshMessage()
+        private async void SendConnectBaseRefreshMessage()
         {
             var updateJob = new ConnectBaseMappingEvent{ RefreshCache = true };
             var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.ConnectBaseMappingQueue));
             await provider.Send<ConnectBaseMappingEvent>(updateJob);
+        }
+
+        private async void SendDIARefreshMessage()
+        {
+            var updateJob = new DIAMappingEvent { RefreshCache = true };
+            var provider = await _sendEndpointProvider.GetSendEndpoint(new Uri("queue:" + EventBusConstants.DIAMappingQueue));
+            await provider.Send<DIAMappingEvent>(updateJob);
         }
 
         [HttpPost("import")]
@@ -104,7 +110,7 @@ namespace QuoteEngineMonitor.Controllers
         {
             List<ConnectBaseMappingImport> savedDetails = await _broadbandRepository.BulkUpdateProviderMappings(mappingList, ApplicationUser);
 
-            SendRefreshMessage();
+            SendConnectBaseRefreshMessage();
 
             return mappingList;
         }

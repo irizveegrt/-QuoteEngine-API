@@ -154,6 +154,11 @@
             Represents the name for the Connect Base Mapping queue in Rabbit MQ
             </summary>
         </member>
+        <member name="F:EventBus.Messages.Core.EventBusConstants.DIAMappingQueue">
+            <summary>
+            Represents the name for the DIA Mapping queue in Rabbit MQ
+            </summary>
+        </member>
         <member name="F:EventBus.Messages.Core.EventBusConstants.ManagedStarlinkQueue">
             <summary>
             Represents the name for the Managed Starlink queue in Rabbit MQ
@@ -343,17 +348,6 @@
             <summary>
             Gets or sets the results of the address standardization operation.
             </summary>
-        </member>
-        <member name="T:EventBus.Messages.Events.ConnectBaseMappingEvent">
-            <summary>
-            The ConnectBaseMappingEvent class represents a event that occurs after a update is made to Connect Base Mapping record.
-            This class inherits from the IntegrationBaseEvent class.
-            </summary>
-        </member>
-        <member name="P:EventBus.Messages.Events.ConnectBaseMappingEvent.RefreshCache">
-            <summary>
-            Gets or sets the RefreshCache property. This property represents request to refresh cache.
-            </summary>       
         </member>
         <member name="T:EventBus.Messages.Events.ConnectedToFiberBroadbandEvent">
             <summary>
@@ -938,6 +932,22 @@
             <returns>
             The date and time the event was created.
             </returns>
+        </member>
+        <member name="T:EventBus.Messages.Events.ConnectBaseMappingEvent">
+            <summary>
+            The ConnectBaseMappingEvent class represents a event that occurs after a update is made to Connect Base Mapping record.
+            This class inherits from the IntegrationBaseEvent class.
+            </summary>
+        </member>
+        <member name="P:EventBus.Messages.Events.ConnectBaseMappingEvent.RefreshCache">
+            <summary>
+            Gets or sets the RefreshCache property. This property represents request to refresh cache.
+            </summary>       
+        </member>
+        <member name="P:EventBus.Messages.Events.DIAMappingEvent.RefreshCache">
+            <summary>
+            Gets or sets the RefreshCache property. This property represents request to refresh cache.
+            </summary>       
         </member>
         <member name="T:EventBus.Messages.Events.MessageAccepted">
             <summary>

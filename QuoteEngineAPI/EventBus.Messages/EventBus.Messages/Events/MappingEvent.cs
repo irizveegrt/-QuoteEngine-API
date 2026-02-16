@@ -17,4 +17,12 @@ namespace EventBus.Messages.Events
         /// </summary>       
         public bool RefreshCache { get; set; }
     }
+
+    public class DIAMappingEvent : IntegrationBaseEvent
+    {
+        /// <summary>
+        /// Gets or sets the RefreshCache property. This property represents request to refresh cache.
+        /// </summary>       
+        public bool RefreshCache { get; set; }
+    }
 }

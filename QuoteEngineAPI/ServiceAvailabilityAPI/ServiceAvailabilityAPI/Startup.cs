@@ -602,6 +602,15 @@ namespace ServiceAvailabilityAPI
                             }
                         );
                         cfg.ReceiveEndpoint(
+                            EventBusConstants.DIAMappingQueue,
+                            c =>
+                            {
+                                c.ConcurrentMessageLimit = 8;
+                                c.PrefetchCount = 8;
+                                c.ConfigureConsumer<ConnectBaseMappingConsumer>(ctx);
+                            }
+                        );
+                        cfg.ReceiveEndpoint(
                             EventBusConstants.ManagedStarlinkQueue,
                             c =>
                             {

@@ -7011,7 +7011,7 @@
             5. Adds the QuoteRequestLocationProductId of each broadband product to the ConnectedToFiberBroadbandEvent object.
             </remarks>
         </member>
-        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.ConnectBaseMappingConsumer.#ctor(Domain.Repositories.BroadbandRepositoryExtCaching,Microsoft.Extensions.Logging.ILogger{EventBus.Messages.Events.ConnectBaseMappingEvent})">
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.ConnectBaseMappingConsumer.#ctor(Domain.Repositories.BroadbandRepositoryExtCaching,ServiceAvailabilityAPI.Repositories.DIARepository,Microsoft.Extensions.Logging.ILogger{EventBus.Messages.Events.ConnectBaseMappingEvent})">
             <summary>
             Initializes a new instance of the <see cref="T:ServiceAvailabilityAPI.EventBusConsumer.ConnectBaseMappingConsumer"/> class.
             </summary>
@@ -7028,6 +7028,20 @@
             This method performs the following steps:
             1. Logs the entry and received event data
             2. Creates a new ConnectBaseMappingEvent object and populates its necessary properties from the received message
+            3. Attempts to call the GetProviderMapping function by passing in Refresh cache message
+            4. Logs any exceptions that may have occurred during the processing and the exit event data
+            </remarks>
+            <exception cref="T:System.Exception">Throws if an Exception occurs during the processing of the event.</exception>
+        </member>
+        <member name="M:ServiceAvailabilityAPI.EventBusConsumer.ConnectBaseMappingConsumer.Consume(MassTransit.ConsumeContext{EventBus.Messages.Events.DIAMappingEvent})">
+            <summary>
+            Asynchronously consumes the DIAMappingEvent message from the message bus, processes the requests, and generates appropriate responses.
+            </summary>
+            <param name="context">The ConsumeContext contains the Message being consumed along with metadata related to the consumption.</param>
+            <remarks>
+            This method performs the following steps:
+            1. Logs the entry and received event data
+            2. Creates a new DIAMappingEvent object and populates its necessary properties from the received message
             3. Attempts to call the GetProviderMapping function by passing in Refresh cache message
             4. Logs any exceptions that may have occurred during the processing and the exit event data
             </remarks>

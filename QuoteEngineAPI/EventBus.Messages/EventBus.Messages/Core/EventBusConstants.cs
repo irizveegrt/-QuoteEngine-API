@@ -157,6 +157,11 @@ namespace EventBus.Messages.Core
         public const string ConnectBaseMappingQueue = "connect-base-mapping-queue";
 
         /// <summary>
+        /// Represents the name for the DIA Mapping queue in Rabbit MQ
+        /// </summary>
+        public const string DIAMappingQueue = "dia-mapping-queue";
+
+        /// <summary>
         /// Represents the name for the Managed Starlink queue in Rabbit MQ
         /// </summary>
         public const string ManagedStarlinkQueue = "managed-starlink-queue";

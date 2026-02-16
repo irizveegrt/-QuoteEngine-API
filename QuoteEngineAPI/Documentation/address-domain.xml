@@ -6859,7 +6859,7 @@
             </summary>
             <returns>Returns List.</returns>
         </member>
-        <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.GetMappedVendorToGraniteNetwork">
+        <member name="M:ServiceAvailabilityAPI.Repositories.DIARepository.GetMappedVendorToGraniteNetwork(System.Boolean)">
             <summary>
             Fetches Mapped Vendor To GraniteNetwork Detail list from Cache/Database.
             </summary>

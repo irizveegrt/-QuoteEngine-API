@@ -98,7 +98,7 @@ namespace Domain.Repositories
 
                     // Set the cache options
                     var cacheOptions = new MemoryCacheEntryOptions().SetSlidingExpiration(
-                        TimeSpan.FromHours(2)
+                        TimeSpan.FromHours(4)
                     );
 
                     // Cache the data

@@ -891,9 +891,9 @@ namespace ServiceAvailabilityAPI.Repositories
         /// Fetches Mapped Vendor To GraniteNetwork Detail list from Cache/Database.
         /// </summary>
         /// <returns>Returns List.</returns>
-        public async Task<IEnumerable<MappedVendorToGraniteNetworkDto>> GetMappedVendorToGraniteNetwork()
+        public async Task<IEnumerable<MappedVendorToGraniteNetworkDto>> GetMappedVendorToGraniteNetwork(bool refreshCache = false)
         {
-            ISpan childSpan = APM.getChildSpan("ConnectBase-Cache", "custom");
+            ISpan childSpan = APM.getChildSpan("DIA-Cache", "custom");
 
             IEnumerable<MappedVendorToGraniteNetworkDto> dtos;
 
@@ -901,7 +901,7 @@ namespace ServiceAvailabilityAPI.Repositories
                 $"{LoggingUtils.GetCallerName()}: Attempting to retrieve the cache"
             );
 
-            if (!_memoryCache.TryGetValue("MappedVendorToGraniteNetwork", out dtos))
+            if (refreshCache || !_memoryCache.TryGetValue("MappedVendorToGraniteNetwork", out dtos))
             {
                 try
                 {
@@ -910,7 +910,7 @@ namespace ServiceAvailabilityAPI.Repositories
 
                     // Set the cache options
                     var cacheOptions = new MemoryCacheEntryOptions().SetSlidingExpiration(
-                        TimeSpan.FromHours(2)
+                        TimeSpan.FromHours(4)
                     );
 
                     // Cache the data
