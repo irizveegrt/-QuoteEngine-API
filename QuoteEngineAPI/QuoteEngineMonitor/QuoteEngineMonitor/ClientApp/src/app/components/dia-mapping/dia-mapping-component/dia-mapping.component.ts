@@ -88,15 +88,15 @@ export class DiaMappingComponent implements OnInit {
         this.diaMappingService
           .saveDIAGraniteNetworkMapping(toSaveDetails)
           .subscribe((responseDetails: SaveDetails) => {
-            if (responseDetails.IsSuccessful === false) {
-              this._snackBar.open("Save failed, please try again or contact support", "Close", {
-                duration: 3000
+            if (responseDetails.isSuccessful === false) {
+              this._snackBar.open(`Save failed: ${responseDetails.errorMessage}`, "Close", {
+                duration: 7500
               });
               this.isLoading = false;
             }
             else {
               this._snackBar.open("Saved successfully, refreshing", "Close", {
-                duration: 3000
+                duration: 3750
               });
               this.loadData();
             }

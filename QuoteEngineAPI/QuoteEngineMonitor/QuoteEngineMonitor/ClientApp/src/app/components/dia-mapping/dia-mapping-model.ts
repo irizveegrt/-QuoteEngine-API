@@ -32,6 +32,6 @@ export class GraniteNetMappingModel implements Record<string, unknown> {
 }
 
 export interface SaveDetails {
-  ErrorMessage: string;
-  IsSuccessful: boolean;
+  errorMessage: string;
+  isSuccessful: boolean;
 }
