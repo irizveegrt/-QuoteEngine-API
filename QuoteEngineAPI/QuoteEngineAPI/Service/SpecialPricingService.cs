@@ -1321,14 +1321,13 @@ namespace QuoteEngineAPI.Service
                     && Shared.StringHelper.CompareString(record.ProductDetail1, "Device", Shared.StringHelper.ComparisonType.Equals)
                     && !Shared.StringHelper.CompareString(record.ProductDesc, "SIM CARD", Shared.StringHelper.ComparisonType.Equals)
                     && !Shared.StringHelper.CompareString(record.ProductDesc, "Epik Edge", Shared.StringHelper.ComparisonType.Equals)
-                    && !Shared.StringHelper.CompareString(record.ContractTerm, "N/A", Shared.StringHelper.ComparisonType.Equals)
-                    && !Shared.StringHelper.CompareString(record.ContractTerm, "MTM", Shared.StringHelper.ComparisonType.Equals)
-                    && int.TryParse(record.ContractTerm, out int parsedTerm)
+                    && !Shared.StringHelper.CompareString(record.QuoteTerm, "N/A", Shared.StringHelper.ComparisonType.Equals)
+                    && !Shared.StringHelper.CompareString(record.QuoteTerm, "MTM", Shared.StringHelper.ComparisonType.Equals)
+                    && int.TryParse(record.QuoteTerm, out int parsedTerm)
                     && parsedTerm > 0
                 )
                 {
                     // Amortized Discount = PIM Rate - (CPS Rate/Quote Term in Months)
-                    // Use PIM term until time to switch to quote term
                     int termMonths = parsedTerm * 12;
 
                     spRate = parsedPimRate - (Math.Abs(spItem.rate) / termMonths);

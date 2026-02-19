@@ -2262,7 +2262,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
 
                 using var cnn = new SqlConnection(_databaseOptions.QuoteSqlServerConnectionString);
                 var results = await cnn.QueryAsync<dynamic>(
-                    "Quote.GetA3QuoteOutput",
+                    "Quote.GetA3QuoteOutput__jb",
                     param: p,
                     commandType: CommandType.StoredProcedure,
                     commandTimeout: 1200
