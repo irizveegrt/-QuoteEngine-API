@@ -1161,5 +1161,14 @@
             <param name="quoteRequestID">The QE ID</param>
             <returns>The modified A3 Output batch with SP applied were appropriate</returns>
         </member>
+        <member name="M:QuoteEngineAPI.Service.SpecialPricingService.CheckAndApplyDiscount(DomainQE.Models.SpecialPricing.SpecialItemPrice,QE.Business.Entities.A3Record,System.Decimal)">
+            <summary>
+            Checks the Special Pricing Item and the A3 Record to determine what type of discount from the negative Special Pricing Rate
+            </summary>
+            <param name="spItem"></param>
+            <param name="record"></param>
+            <param name="parsedPimRate"></param>
+            <returns>The calculated Special Pricing Rate</returns>
+        </member>
     </members>
 </doc>

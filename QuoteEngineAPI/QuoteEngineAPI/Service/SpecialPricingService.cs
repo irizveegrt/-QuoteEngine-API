@@ -683,58 +683,13 @@ namespace QuoteEngineAPI.Service
                                 ))
                                 {
                                     var toSaveCPSRate = spItem.rate;
-                                    // TODO: Discount logic
+
                                     if (spItem.rate != null && spItem.rate < 0)
                                     {
-                                        if (
-                                                Shared.StringHelper.CompareString(record.ProductFamily, "Wireless Mobility", Shared.StringHelper.ComparisonType.Equals)
-                                            )
-                                        {
-                                            if (
-                                                Shared.StringHelper.CompareString(record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
-                                                && Shared.StringHelper.CompareString(record.ProductDetail1, "Device", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ProductDesc, "SIM CARD", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ProductDesc, "Epik Edge", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ContractTerm, "N/A", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ContractTerm, "MTM", Shared.StringHelper.ComparisonType.Equals)
-                                                && int.TryParse(record.ContractTerm, out int parsedTerm)
-                                                && parsedTerm > 0
-                                            )
-                                            {
-                                                // Amortized  Discount = PIM Rate - (CPS Rate/Quote Term in Months)
-                                                // Use PIM term until time to switch to quote term
-                                                int termMonths = parsedTerm * 12;
-
-                                                toSaveCPSRate = parsedRate - (Math.Abs(spItem.rate) / termMonths);
-                                                record.SpecialRate = toSaveCPSRate.ToString();
-                                            }
-                                            else
-                                            {
-                                                // Flat Discount
-                                                toSaveCPSRate = parsedRate - Math.Abs(spItem.rate);
-                                                record.SpecialRate = toSaveCPSRate.ToString();
-                                            }
-                                        }
-                                        else if (spItem.rate >= -1)
-                                        {
-                                            // % Discount
-                                            toSaveCPSRate = parsedRate * (1 - Math.Abs(spItem.rate));
-                                            record.SpecialRate = toSaveCPSRate.ToString();
-
-                                        }
-                                        else if (spItem.rate < -1)
-                                        {
-                                            // Flat Discount
-                                            toSaveCPSRate = parsedRate - Math.Abs(spItem.rate);
-                                            record.SpecialRate = toSaveCPSRate.ToString();
-                                        }
-                                    }
-                                    else
-                                    {
-                                        // No Discount
-                                        record.SpecialRate = spItem.rate.ToString();
+                                        toSaveCPSRate = CheckAndApplyDiscount(spItem, record, parsedRate);
                                     }
 
+                                    record.SpecialRate = toSaveCPSRate.ToString();
                                     record.SpecialRateApplied = true;
                                     Surcharge foundSurcharge = null;
 
@@ -800,58 +755,13 @@ namespace QuoteEngineAPI.Service
                                 ))
                                 {
                                     var toSaveCPSRate = spItem.rate;
-                                    // TODO: Discount logic
+
                                     if (spItem.rate != null && spItem.rate < 0)
                                     {
-                                        if (
-                                                Shared.StringHelper.CompareString(record.ProductFamily, "Wireless Mobility", Shared.StringHelper.ComparisonType.Equals)
-                                            )
-                                        {
-                                            if (
-                                                Shared.StringHelper.CompareString(record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
-                                                && Shared.StringHelper.CompareString(record.ProductDetail1, "Device", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ProductDesc, "SIM CARD", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ProductDesc, "Epik Edge", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ContractTerm, "N/A", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ContractTerm, "MTM", Shared.StringHelper.ComparisonType.Equals)
-                                                && int.TryParse(record.ContractTerm, out int parsedTerm)
-                                                && parsedTerm > 0
-                                            )
-                                            {
-                                                // Amortized  Discount = PIM Rate - (CPS Rate/Quote Term in Months)
-                                                // Use PIM term until time to switch to quote term
-                                                int termMonths = parsedTerm * 12;
-
-                                                toSaveCPSRate = parsedRate - (Math.Abs(spItem.rate) / termMonths);
-                                                record.SpecialRate = toSaveCPSRate.ToString();
-                                            }
-                                            else
-                                            {
-                                                // Flat Discount
-                                                toSaveCPSRate = parsedRate - Math.Abs(spItem.rate);
-                                                record.SpecialRate = toSaveCPSRate.ToString();
-                                            }
-                                        }
-                                        else if (spItem.rate >= -1)
-                                        {
-                                            // % Discount
-                                            toSaveCPSRate = parsedRate * (1 - Math.Abs(spItem.rate));
-                                            record.SpecialRate = toSaveCPSRate.ToString();
-
-                                        }
-                                        else if (spItem.rate < -1)
-                                        {
-                                            // Flat Discount
-                                            toSaveCPSRate = parsedRate - Math.Abs(spItem.rate);
-                                            record.SpecialRate = toSaveCPSRate.ToString();
-                                        }
-                                    }
-                                    else
-                                    {
-                                        // No Discount
-                                        record.SpecialRate = spItem.rate.ToString();
+                                        toSaveCPSRate = CheckAndApplyDiscount(spItem, record, parsedRate);
                                     }
 
+                                    record.SpecialRate = toSaveCPSRate.ToString();
                                     record.SpecialRateApplied = true;
                                     Surcharge foundSurcharge = null;
 
@@ -1212,58 +1122,13 @@ namespace QuoteEngineAPI.Service
                                 ))
                                 {
                                     var toSaveCPSRate = spItem.rate;
-                                    // TODO: Discount logic
+
                                     if (spItem.rate != null && spItem.rate < 0)
                                     {
-                                        if (
-                                                Shared.StringHelper.CompareString(record.ProductFamily, "Wireless Mobility", Shared.StringHelper.ComparisonType.Equals)
-                                            )
-                                        {
-                                            if (
-                                                Shared.StringHelper.CompareString(record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
-                                                && Shared.StringHelper.CompareString(record.ProductDetail1, "Device", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ProductDesc, "SIM CARD", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ProductDesc, "Epik Edge", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ContractTerm, "N/A", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ContractTerm, "MTM", Shared.StringHelper.ComparisonType.Equals)
-                                                && int.TryParse(record.ContractTerm, out int parsedTerm)
-                                                && parsedTerm > 0
-                                            )
-                                            {
-                                                // Amortized  Discount = PIM Rate - (CPS Rate/Quote Term in Months)
-                                                // Use PIM term until time to switch to quote term
-                                                int termMonths = parsedTerm * 12;
-
-                                                toSaveCPSRate = parsedRate - (Math.Abs(spItem.rate) / termMonths);
-                                                record.SpecialRate = toSaveCPSRate.ToString();
-                                            }
-                                            else
-                                            {
-                                                // Flat Discount
-                                                toSaveCPSRate = parsedRate - Math.Abs(spItem.rate);
-                                                record.SpecialRate = toSaveCPSRate.ToString();
-                                            }
-                                        }
-                                        else if (spItem.rate >= -1)
-                                        {
-                                            // % Discount
-                                            toSaveCPSRate = parsedRate * (1 - Math.Abs(spItem.rate));
-                                            record.SpecialRate = toSaveCPSRate.ToString();
-
-                                        }
-                                        else if (spItem.rate < -1)
-                                        {
-                                            // Flat Discount
-                                            toSaveCPSRate = parsedRate - Math.Abs(spItem.rate);
-                                            record.SpecialRate = toSaveCPSRate.ToString();
-                                        }
-                                    }
-                                    else
-                                    {
-                                        // No Discount
-                                        record.SpecialRate = spItem.rate.ToString();
+                                        toSaveCPSRate = CheckAndApplyDiscount(spItem, record, parsedRate);
                                     }
 
+                                    record.SpecialRate = toSaveCPSRate.ToString();
                                     record.SpecialRateApplied = true;
                                     Surcharge foundSurcharge = null;
 
@@ -1325,58 +1190,13 @@ namespace QuoteEngineAPI.Service
                                 ))
                                 {
                                     var toSaveCPSRate = spItem.rate;
-                                    // TODO: Discount logic
+
                                     if (spItem.rate != null && spItem.rate < 0)
                                     {
-                                        if (
-                                                Shared.StringHelper.CompareString(record.ProductFamily, "Wireless Mobility", Shared.StringHelper.ComparisonType.Equals)
-                                            )
-                                        {
-                                            if (
-                                                Shared.StringHelper.CompareString(record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
-                                                && Shared.StringHelper.CompareString(record.ProductDetail1, "Device", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ProductDesc, "SIM CARD", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ProductDesc, "Epik Edge", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ContractTerm, "N/A", Shared.StringHelper.ComparisonType.Equals)
-                                                && !Shared.StringHelper.CompareString(record.ContractTerm, "MTM", Shared.StringHelper.ComparisonType.Equals)
-                                                && int.TryParse(record.ContractTerm, out int parsedTerm)
-                                                && parsedTerm > 0
-                                            )
-                                            {
-                                                // Amortized  Discount = PIM Rate - (CPS Rate/Quote Term in Months)
-                                                // Use PIM term until time to switch to quote term
-                                                int termMonths = parsedTerm * 12;
-
-                                                toSaveCPSRate = parsedRate - (Math.Abs(spItem.rate) / termMonths);
-                                                record.SpecialRate = toSaveCPSRate.ToString();
-                                            }
-                                            else
-                                            {
-                                                // Flat Discount
-                                                toSaveCPSRate = parsedRate - Math.Abs(spItem.rate);
-                                                record.SpecialRate = toSaveCPSRate.ToString();
-                                            }
-                                        }
-                                        else if (spItem.rate >= -1)
-                                        {
-                                            // % Discount
-                                            toSaveCPSRate = parsedRate * (1 - Math.Abs(spItem.rate));
-                                            record.SpecialRate = toSaveCPSRate.ToString();
-
-                                        }
-                                        else if (spItem.rate < -1)
-                                        {
-                                            // Flat Discount
-                                            toSaveCPSRate = parsedRate - Math.Abs(spItem.rate);
-                                            record.SpecialRate = toSaveCPSRate.ToString();
-                                        }
-                                    }
-                                    else
-                                    {
-                                        // No Discount
-                                        record.SpecialRate = spItem.rate.ToString();
+                                        toSaveCPSRate = CheckAndApplyDiscount(spItem, record, parsedRate);
                                     }
 
+                                    record.SpecialRate = toSaveCPSRate.ToString();
                                     record.SpecialRateApplied = true;
                                     Surcharge foundSurcharge = null;
 
@@ -1479,6 +1299,59 @@ namespace QuoteEngineAPI.Service
             }
 
             return recordsToSave;
+        }
+
+        /// <summary>
+        /// Checks the Special Pricing Item and the A3 Record to determine what type of discount from the negative Special Pricing Rate
+        /// </summary>
+        /// <param name="spItem"></param>
+        /// <param name="record"></param>
+        /// <param name="parsedPimRate"></param>
+        /// <returns>The calculated Special Pricing Rate</returns>
+        private static decimal CheckAndApplyDiscount(SpecialItemPrice spItem, A3Record record, decimal parsedPimRate)
+        {
+            decimal spRate = spItem.rate;
+
+            if (
+                    Shared.StringHelper.CompareString(record.ProductFamily, "Wireless Mobility", Shared.StringHelper.ComparisonType.Equals)
+                )
+            {
+                if (
+                    Shared.StringHelper.CompareString(record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
+                    && Shared.StringHelper.CompareString(record.ProductDetail1, "Device", Shared.StringHelper.ComparisonType.Equals)
+                    && !Shared.StringHelper.CompareString(record.ProductDesc, "SIM CARD", Shared.StringHelper.ComparisonType.Equals)
+                    && !Shared.StringHelper.CompareString(record.ProductDesc, "Epik Edge", Shared.StringHelper.ComparisonType.Equals)
+                    && !Shared.StringHelper.CompareString(record.ContractTerm, "N/A", Shared.StringHelper.ComparisonType.Equals)
+                    && !Shared.StringHelper.CompareString(record.ContractTerm, "MTM", Shared.StringHelper.ComparisonType.Equals)
+                    && int.TryParse(record.ContractTerm, out int parsedTerm)
+                    && parsedTerm > 0
+                )
+                {
+                    // Amortized Discount = PIM Rate - (CPS Rate/Quote Term in Months)
+                    // Use PIM term until time to switch to quote term
+                    int termMonths = parsedTerm * 12;
+
+                    spRate = parsedPimRate - (Math.Abs(spItem.rate) / termMonths);
+                }
+                else
+                {
+                    // Flat Discount
+                    spRate = parsedPimRate - Math.Abs(spItem.rate);
+                }
+            }
+            else if (spItem.rate >= -1)
+            {
+                // % Discount
+                spRate = parsedPimRate * (1 - Math.Abs(spItem.rate));
+
+            }
+            else if (spItem.rate < -1)
+            {
+                // Flat Discount
+                spRate = parsedPimRate - Math.Abs(spItem.rate);
+            }            
+
+            return spRate;
         }
     }
 }
