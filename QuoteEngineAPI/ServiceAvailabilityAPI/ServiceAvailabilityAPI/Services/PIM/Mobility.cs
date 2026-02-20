@@ -1006,6 +1006,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             ProductCode = product.MobilityDevice,
                             ContractTerm = StringHelper.CompareString(product.MobilityDeviceGroupDesc, "Financed", StringHelper.ComparisonType.Equals) ? _term : null,
                             Country = "US",
+                            VolumeTier = !string.IsNullOrEmpty(product.MobilityDeviceSubsidy) ? product.MobilityDeviceSubsidy : null
                         }
                     );
 
@@ -1044,6 +1045,47 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             }
                         );
                     }
+
+                    #region Secondary SIM - Data Plan. US # 201363.
+
+                    if (
+                           StringHelper.CompareString(product.AccessType, "Cellular", StringHelper.ComparisonType.Equals)
+                           && !string.IsNullOrEmpty(product.SecondarySIMCarrierName))
+                    {
+                        _pimSearchList.Add(
+                              new PimSearch()
+                              {
+                                  CallerQueryId = string.Format(
+                                               "{0}-{1}",
+                                               product.QuoteRequestLocationProductId.ToString() + "-SecondarySimDataPlan",
+                                               (++countPimCall)
+                                               ),
+                                  ProductFamily = "Wireless Mobility",
+                                  ProductType = "Service",
+                                  AccessType = "Cellular",
+                                  ProductDesc = "Voice",
+                                  ProductCode = GetDataPlanProductCode(product.SecondarySIMCarrierName)
+                              }
+                          );
+                    }
+
+                    #endregion
+                }
+
+                static string GetDataPlanProductCode(string simCarrierName)
+                {
+                    var normalizedCarrierName = simCarrierName?.ToUpper()?.Trim()?.Replace(" ", "")?.Replace("-", "");
+
+                    if (normalizedCarrierName == "TMOBILE")
+                        return "IDP0000051-2nd SIM Only";
+
+                    if (normalizedCarrierName == "ATT" || normalizedCarrierName == "AT&T")
+                        return "IDP0000052-2nd SIM Only";
+
+                    if (normalizedCarrierName == "VZW" || (normalizedCarrierName != null && normalizedCarrierName.Contains("VZW")))
+                        return "IDP0000053-2nd SIM Only";
+
+                    return "";
                 }
 
                 #region 3. Add Data Plan MobilityPlan, SecondarySim for Mobility and Wireless BB
@@ -1519,6 +1561,36 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                 }
                             }
 
+                            var _MobilitySecondarySimDataPlan = pimResponseData
+                            .Where(p =>
+                                p.productFamily.Equals(
+                                    "Wireless Mobility",
+                                    StringComparison.InvariantCultureIgnoreCase
+                                ) &&
+                                  p.productType.Equals(
+                                    "Service",
+                                    StringComparison.InvariantCultureIgnoreCase
+                                ) &&
+                                  p.accessType.Equals(
+                                    "Cellular",
+                                    StringComparison.InvariantCultureIgnoreCase
+                                ) &&
+                                  p.productDesc.Equals(
+                                    "Data",
+                                    StringComparison.InvariantCultureIgnoreCase
+                                ) &&
+                                p.callerQueryId.Contains(
+                                    "-SecondarySimDataPlan-",
+                                    StringComparison.InvariantCultureIgnoreCase
+                                ) &&
+                                p.productCode.Equals(
+                                    GetDataPlanProductCode(product.SecondarySIMCarrierName),
+                                    StringComparison.InvariantCultureIgnoreCase
+                                )
+                                && p.hasErrors == false
+                            )
+                            .ToList();                            
+
                             //Remove none filtered ones
                             var _DataPlanSelectedWithNoMatch = pimResponseData
                                 .Where(p =>
@@ -1527,6 +1599,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                     && p.hasErrors == false
                                 )
                                 .Except(selectedDataPlans)
+                                .Except(_MobilitySecondarySimDataPlan)
                                 .ToList();
 
                             foreach (var item in _DataPlanSelectedWithNoMatch)
@@ -1538,7 +1611,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                 p.productDesc == "Data" && p.productType == "Service"
                             );
                         }
-                        #endregion
+                        #endregion                       
 
                         #region Data Plan Filter : Wireless BB
 
