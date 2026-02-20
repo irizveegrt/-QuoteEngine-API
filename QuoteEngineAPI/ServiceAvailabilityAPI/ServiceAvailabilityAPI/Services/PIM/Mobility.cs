@@ -1576,7 +1576,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                     StringComparison.InvariantCultureIgnoreCase
                                 ) &&
                                   p.productDesc.Equals(
-                                    "Data",
+                                    "Voice",
                                     StringComparison.InvariantCultureIgnoreCase
                                 ) &&
                                 p.callerQueryId.Contains(
