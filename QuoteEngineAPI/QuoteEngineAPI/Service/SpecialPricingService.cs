@@ -666,7 +666,7 @@ namespace QuoteEngineAPI.Service
                     {
                         foreach (var a3Update in outputBatch)
                         {
-                            decimal parsedRate;
+                            decimal parsedRate = 0.0M;
                             if (string.IsNullOrEmpty(cpsChildMacnum))
                             {
                                 foreach (var record in a3Update.records.Where(x =>
@@ -682,7 +682,14 @@ namespace QuoteEngineAPI.Service
                                     )
                                 ))
                                 {
-                                    record.SpecialRate = spItem.rate.ToString();
+                                    var toSaveCPSRate = spItem.rate;
+
+                                    if (spItem.rate != null && spItem.rate < 0)
+                                    {
+                                        toSaveCPSRate = CheckAndApplyDiscount(spItem, record, parsedRate);
+                                    }
+
+                                    record.SpecialRate = toSaveCPSRate.ToString();
                                     record.SpecialRateApplied = true;
                                     Surcharge foundSurcharge = null;
 
@@ -722,7 +729,7 @@ namespace QuoteEngineAPI.Service
                                             SPTerm = spItem.term,
                                             SPTermID = spItem.term_id,
                                             SPTermWeight = spItem.term_weight,
-                                            SPRate = spItem.rate,
+                                            SPRate = toSaveCPSRate,
                                             SPEffectiveStartDate = spItem.effective_start_date,
                                             SPStatus = record.SpecialRateStatus,
                                             Surcharge = foundSurcharge != null ? record.SurchargeValue : null,
@@ -747,7 +754,14 @@ namespace QuoteEngineAPI.Service
                                     )
                                 ))
                                 {
-                                    record.SpecialRate = spItem.rate.ToString();
+                                    var toSaveCPSRate = spItem.rate;
+
+                                    if (spItem.rate != null && spItem.rate < 0)
+                                    {
+                                        toSaveCPSRate = CheckAndApplyDiscount(spItem, record, parsedRate);
+                                    }
+
+                                    record.SpecialRate = toSaveCPSRate.ToString();
                                     record.SpecialRateApplied = true;
                                     Surcharge foundSurcharge = null;
 
@@ -787,7 +801,7 @@ namespace QuoteEngineAPI.Service
                                             SPTerm = spItem.term,
                                             SPTermID = spItem.term_id,
                                             SPTermWeight = spItem.term_weight,
-                                            SPRate = spItem.rate,
+                                            SPRate = toSaveCPSRate,
                                             SPEffectiveStartDate = spItem.effective_start_date,
                                             SPStatus = record.SpecialRateStatus,
                                             Surcharge = foundSurcharge != null ? record.SurchargeValue : null,
@@ -1091,7 +1105,7 @@ namespace QuoteEngineAPI.Service
                     {
                         foreach (var a3Update in outputBatch)
                         {
-                            decimal parsedRate;
+                            decimal parsedRate = 0.0M;
                             if (string.IsNullOrEmpty(cpsChildMacnum))
                             {
                                 foreach (var record in a3Update.records.Where(x =>
@@ -1107,7 +1121,14 @@ namespace QuoteEngineAPI.Service
                                     )
                                 ))
                                 {
-                                    record.SpecialRate = spItem.rate.ToString();
+                                    var toSaveCPSRate = spItem.rate;
+
+                                    if (spItem.rate != null && spItem.rate < 0)
+                                    {
+                                        toSaveCPSRate = CheckAndApplyDiscount(spItem, record, parsedRate);
+                                    }
+
+                                    record.SpecialRate = toSaveCPSRate.ToString();
                                     record.SpecialRateApplied = true;
                                     Surcharge foundSurcharge = null;
 
@@ -1143,7 +1164,7 @@ namespace QuoteEngineAPI.Service
                                             SPTerm = spItem.term,
                                             SPTermID = spItem.term_id,
                                             SPTermWeight = spItem.term_weight,
-                                            SPRate = spItem.rate,
+                                            SPRate = toSaveCPSRate,
                                             SPEffectiveStartDate = spItem.effective_start_date,
                                             SPStatus = record.SpecialRateStatus,
                                             Surcharge = foundSurcharge != null ? record.SurchargeValue : null,
@@ -1168,7 +1189,14 @@ namespace QuoteEngineAPI.Service
                                     )
                                 ))
                                 {
-                                    record.SpecialRate = spItem.rate.ToString();
+                                    var toSaveCPSRate = spItem.rate;
+
+                                    if (spItem.rate != null && spItem.rate < 0)
+                                    {
+                                        toSaveCPSRate = CheckAndApplyDiscount(spItem, record, parsedRate);
+                                    }
+
+                                    record.SpecialRate = toSaveCPSRate.ToString();
                                     record.SpecialRateApplied = true;
                                     Surcharge foundSurcharge = null;
 
@@ -1204,7 +1232,7 @@ namespace QuoteEngineAPI.Service
                                             SPTerm = spItem.term,
                                             SPTermID = spItem.term_id,
                                             SPTermWeight = spItem.term_weight,
-                                            SPRate = spItem.rate,
+                                            SPRate = toSaveCPSRate,
                                             SPEffectiveStartDate = spItem.effective_start_date,
                                             SPStatus = record.SpecialRateStatus,
                                             Surcharge = foundSurcharge != null ? record.SurchargeValue : null,
@@ -1271,6 +1299,58 @@ namespace QuoteEngineAPI.Service
             }
 
             return recordsToSave;
+        }
+
+        /// <summary>
+        /// Checks the Special Pricing Item and the A3 Record to determine what type of discount from the negative Special Pricing Rate
+        /// </summary>
+        /// <param name="spItem"></param>
+        /// <param name="record"></param>
+        /// <param name="parsedPimRate"></param>
+        /// <returns>The calculated Special Pricing Rate</returns>
+        private static decimal CheckAndApplyDiscount(SpecialItemPrice spItem, A3Record record, decimal parsedPimRate)
+        {
+            decimal spRate = spItem.rate;
+
+            if (
+                    Shared.StringHelper.CompareString(record.ProductFamily, "Wireless Mobility", Shared.StringHelper.ComparisonType.Equals)
+                )
+            {
+                if (
+                    Shared.StringHelper.CompareString(record.ProductType, "Equipment", Shared.StringHelper.ComparisonType.Equals)
+                    && Shared.StringHelper.CompareString(record.ProductDetail1, "Device", Shared.StringHelper.ComparisonType.Equals)
+                    && !Shared.StringHelper.CompareString(record.ProductDesc, "SIM CARD", Shared.StringHelper.ComparisonType.Equals)
+                    && !Shared.StringHelper.CompareString(record.ProductDesc, "Epik Edge", Shared.StringHelper.ComparisonType.Equals)
+                    && !Shared.StringHelper.CompareString(record.QuoteTerm, "N/A", Shared.StringHelper.ComparisonType.Equals)
+                    && !Shared.StringHelper.CompareString(record.QuoteTerm, "MTM", Shared.StringHelper.ComparisonType.Equals)
+                    && int.TryParse(record.QuoteTerm, out int parsedTerm)
+                    && parsedTerm > 0
+                )
+                {
+                    // Amortized Discount = PIM Rate - (CPS Rate/Quote Term in Months)
+                    int termMonths = parsedTerm * 12;
+
+                    spRate = parsedPimRate - (Math.Abs(spItem.rate) / termMonths);
+                }
+                else
+                {
+                    // Flat Discount
+                    spRate = parsedPimRate - Math.Abs(spItem.rate);
+                }
+            }
+            else if (spItem.rate >= -1)
+            {
+                // % Discount
+                spRate = parsedPimRate * (1 - Math.Abs(spItem.rate));
+
+            }
+            else if (spItem.rate < -1)
+            {
+                // Flat Discount
+                spRate = parsedPimRate - Math.Abs(spItem.rate);
+            }            
+
+            return spRate;
         }
     }
 }
