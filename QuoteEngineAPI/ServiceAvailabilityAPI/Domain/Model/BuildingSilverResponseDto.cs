@@ -340,6 +340,10 @@ namespace ServiceAvailabilityAPI.Models
         /// For Altice Cable to determine if Limited network or not
         /// </summary>
         public string market_type { get; set; }
+
+        public string product { get; set; }
+
+        public string max_serviceable_speed { get; set; }
     }
 
     /// <summary>
