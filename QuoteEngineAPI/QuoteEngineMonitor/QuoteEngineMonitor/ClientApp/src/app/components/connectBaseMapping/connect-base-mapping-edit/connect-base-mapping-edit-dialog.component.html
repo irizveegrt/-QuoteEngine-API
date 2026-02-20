@@ -6,24 +6,29 @@
     </ng-template>
     <form [formGroup]="editConnectBaseMappingFormGroup">
     <div class="row my-4">
-      <div class="col-lg-6 mt-1">
-        <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
+      <div class="col-lg-6 mt-1">        
+        <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable" *ngIf="editMapping">
+          <input matInput [value]="mappingDetails.providerName" readonly
+                placeholder="Provider Name" name="providerName">
+          <mat-error *ngIf="editConnectBaseMappingFormGroup.get('providerName')?.invalid">{{getErrorMessage("providerName")}}</mat-error>
+        </mat-form-field>        
+        <mat-form-field *ngIf="!editMapping" class="granite-material-form-width granite-material-form-field-toggleable">
+          <mat-autocomplete autoActiveFirstOption #providerNameAutoComplete="matAutocomplete">
+            <mat-option *ngFor="let option of filteredProviderNameOptions | async" 
+            [value]="option">
+              {{option}}
+            </mat-option>
+          </mat-autocomplete>
           <input formControlName="providerName" matInput maxlength="100" name="providerName" required
-                placeholder="Provider Name" type="text"[matAutocomplete]="providerNameAutoComplete" (blur)="setGraniteProviderName()">
-            <mat-autocomplete autoActiveFirstOption #providerNameAutoComplete="matAutocomplete">
-              <mat-option *ngFor="let option of filteredProviderNameOptions | async"
-                          [value]="option">
-                {{option}}
-              </mat-option>
-            </mat-autocomplete>
-            <mat-error *ngIf="editConnectBaseMappingFormGroup.get('providerName')?.invalid">{{getErrorMessage("providerName")}}</mat-error>
-          </mat-form-field>
-        </div>   
+                placeholder="Provider Name" type="text" [matAutocomplete]="providerNameAutoComplete" (blur)="setGraniteProviderName()">
+          <mat-error *ngIf="editConnectBaseMappingFormGroup.get('providerName')?.invalid">{{getErrorMessage("providerName")}}</mat-error>
+        </mat-form-field>
+      </div>   
 
         <div class="col-lg-6 mt-1">
           <mat-form-field class="granite-material-form-width granite-material-form-field-toggleable">
-            <input formControlName="graniteProvider" matInput maxlength="100" required
-                   name="graniteProvider" placeholder="Granite Provider" />
+            <input formControlName="graniteProvider" matInput maxlength="100" [readonly]="editMapping"
+                   name="graniteProvider" placeholder="Granite Provider" required />
           </mat-form-field>
         </div>
 

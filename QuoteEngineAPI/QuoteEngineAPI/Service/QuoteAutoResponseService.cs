@@ -684,6 +684,7 @@ namespace QuoteEngineAPI.Service
                                     ? null
                                     : Convert.ToInt32(currentElement.IpQuantity),
                             ContractTerm = currentElement.ContractTerm,
+                            QuoteTerm = currentElement.QuoteTerm,
                             Market = currentElement.Market == null ? "" : currentElement.Market,
                             MCU_Utilities_ID = currentElement.MCU_Utilities_ID?.ToString(),
                             CMSVendorTerm = currentElement.CMSVendorTerm == null ? "" : currentElement.CMSVendorTerm,

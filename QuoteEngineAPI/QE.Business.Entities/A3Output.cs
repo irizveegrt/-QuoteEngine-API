@@ -302,6 +302,9 @@ namespace QE.Business.Entities
         [JsonProperty("Contract_Term__c")]
         public override string ContractTerm { get; set; }
 
+        [Newtonsoft.Json.JsonIgnore]
+        public string? QuoteTerm { get; set; }
+
         /// <summary>
         /// Gets or sets the MCU_Utilities_ID.
         /// </summary>
