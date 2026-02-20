@@ -3146,6 +3146,16 @@
             For Altice Cable to determine if Limited network or not
             </summary>
         </member>
+        <member name="P:ServiceAvailabilityAPI.Models.Customfield.product">
+            <summary>
+            For Ziply Fiber
+            </summary>
+        </member>
+        <member name="P:ServiceAvailabilityAPI.Models.Customfield.max_serviceable_speed">
+            <summary>
+            Ziply Fiber Speeds
+            </summary>
+        </member>
         <member name="T:ServiceAvailabilityAPI.Models.Servicespeedlist">
             <summary>
             Represents a service speed list in the Building Silver API response.

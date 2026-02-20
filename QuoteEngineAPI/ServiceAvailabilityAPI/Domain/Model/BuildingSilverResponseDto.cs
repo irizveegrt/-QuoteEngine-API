@@ -341,8 +341,14 @@ namespace ServiceAvailabilityAPI.Models
         /// </summary>
         public string market_type { get; set; }
 
+        /// <summary>
+        /// For Ziply Fiber
+        /// </summary>
         public string product { get; set; }
 
+        /// <summary>
+        /// Ziply Fiber Speeds
+        /// </summary>
         public string max_serviceable_speed { get; set; }
     }
 
