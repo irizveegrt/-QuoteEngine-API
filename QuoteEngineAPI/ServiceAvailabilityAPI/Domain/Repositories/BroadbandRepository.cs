@@ -2347,7 +2347,8 @@ namespace ServiceAvailabilityAPI.Repositories
                                                                                                    "Vyve",
                                                                                                    "VyveBroadband",
                                                                                                    "Ziply",
-                                                                                                   "ZiplyFiber"
+                                                                                                   "ZiplyFiber",
+                                                                                                   "WindstreamWholesale"
                                                                                                };
 
                     var provider = bsResult.provider.Replace(" ", "") ?? "";                    
@@ -2421,6 +2422,17 @@ namespace ServiceAvailabilityAPI.Repositories
                             case var _ when (StringHelper.CompareString(provider, "Vyve", StringHelper.ComparisonType.Equals) || 
                                              StringHelper.CompareString(provider, "VyveBroadband", StringHelper.ComparisonType.Equals)) &&
                                              StringHelper.CompareString(customPricingZone, "GPONDIA", StringHelper.ComparisonType.Equals): 
+                                foundProduct = FindProduct(providerMapping, provider);
+                                break;
+
+                            case var _ when
+                                            StringHelper.CompareString(provider, "Windstream", StringHelper.ComparisonType.Contains)
+                                            && 
+                                            (
+                                                StringHelper.CompareString(customPricingZone, "TIER1", StringHelper.ComparisonType.Contains)
+                                                || StringHelper.CompareString(customPricingZone, "TIER2", StringHelper.ComparisonType.Contains)
+                                                || StringHelper.CompareString(customPricingZone, "TIER3", StringHelper.ComparisonType.Contains)
+                                            ):
                                 foundProduct = FindProduct(providerMapping, provider);
                                 break;
 
