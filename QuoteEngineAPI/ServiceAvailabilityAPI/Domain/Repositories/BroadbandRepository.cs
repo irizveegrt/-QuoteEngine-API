@@ -1,4 +1,15 @@
 ﻿#region Using
+using Domain.Configuration;
+using Domain.Model;
+using Domain.Repositories;
+using Domain.SARepositories.Extensions;
+using DomainQE.Models;
+using Elastic.Apm.Api;
+using Elasticsearch.Net;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using ServiceAvailabilityAPI.Model;
+using ServiceAvailabilityAPI.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -6,16 +17,6 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
-using Domain.Configuration;
-using Domain.Model;
-using Domain.Repositories;
-using Domain.SARepositories.Extensions;
-using DomainQE.Models;
-using Elastic.Apm.Api;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using ServiceAvailabilityAPI.Model;
-using ServiceAvailabilityAPI.Models;
 using static DomainQE.Models.Shared;
 using NIBroadbandResult = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseData.NetworkIntelligenceResponseBroadband.NetworkIntelligenceResponseBroadbandResult;
 using NILocation = ServiceAvailabilityAPI.Models.NetworkIntelligenceResponseDto.NetworkIntelligenceResponseBody.NetworkIntelligenceResponseLocation;
@@ -2215,7 +2216,25 @@ namespace ServiceAvailabilityAPI.Repositories
                         row["MaxUpload"] = speedInKbps;
                     }
                 }
+
+                if (
+                    StringHelper.CompareString(bsResult.provider, "Ziply", StringHelper.ComparisonType.Contains)
+                    && !string.IsNullOrEmpty(bsResult.customField?.max_serviceable_speed ?? "")
+                )
+                {
+                    var splitStringSpeeds = bsResult.customField.max_serviceable_speed.Split("/", StringSplitOptions.TrimEntries);
+
+                    if (splitStringSpeeds.Length == 2)
+                    {
+                        GraniteSpeedAndUnit dl = new GraniteSpeedAndUnit(splitStringSpeeds[0]);
+                        GraniteSpeedAndUnit ul = new GraniteSpeedAndUnit(splitStringSpeeds[1]);
+
+                        row["MaxDownload"] = dl.getSpeedInKbps();
+                        row["MaxUpload"] = ul.getSpeedInKbps();
+                    }
+                }
             }
+
             bool blnGraniteTelcomAdded = false;
             foreach (BuildingSilverApiResponseResult bsResult in bsResponse.Body.results)
             {
@@ -2326,7 +2345,10 @@ namespace ServiceAvailabilityAPI.Repositories
                                                                                                    "Hargray",
                                                                                                    "CableOne",
                                                                                                    "Vyve",
-                                                                                                   "VyveBroadband"
+                                                                                                   "VyveBroadband",
+                                                                                                   "Ziply",
+                                                                                                   "ZiplyFiber",
+                                                                                                   "WindstreamWholesale"
                                                                                                };
 
                     var provider = bsResult.provider.Replace(" ", "") ?? "";                    
@@ -2345,6 +2367,8 @@ namespace ServiceAvailabilityAPI.Repositories
                         var customPricingZone = bsResult.customPricingZone?.Replace(" ", "");
                         var buildingConnectionStatus = bsResult.buildingConnectionStatus?.Replace(" ", "");
                         var sparklightNetwork = bsResult.customField?.sparklight_network?.Replace(" ", "");
+                        var product = bsResult.customField?.product ?? "";
+                        var maxServiceableSpeed = bsResult.customField?.max_serviceable_speed ?? "";
                         foundProduct = null;
 
                         switch (provider)
@@ -2398,6 +2422,25 @@ namespace ServiceAvailabilityAPI.Repositories
                             case var _ when (StringHelper.CompareString(provider, "Vyve", StringHelper.ComparisonType.Equals) || 
                                              StringHelper.CompareString(provider, "VyveBroadband", StringHelper.ComparisonType.Equals)) &&
                                              StringHelper.CompareString(customPricingZone, "GPONDIA", StringHelper.ComparisonType.Equals): 
+                                foundProduct = FindProduct(providerMapping, provider);
+                                break;
+
+                            case var _ when
+                                            StringHelper.CompareString(provider, "Windstream", StringHelper.ComparisonType.Contains)
+                                            && 
+                                            (
+                                                StringHelper.CompareString(customPricingZone, "TIER1", StringHelper.ComparisonType.Contains)
+                                                || StringHelper.CompareString(customPricingZone, "TIER2", StringHelper.ComparisonType.Contains)
+                                                || StringHelper.CompareString(customPricingZone, "TIER3", StringHelper.ComparisonType.Contains)
+                                            ):
+                                foundProduct = FindProduct(providerMapping, provider);
+                                break;
+
+                            case var _ when 
+                                            StringHelper.CompareString(provider, "Ziply", StringHelper.ComparisonType.Contains)
+                                            && StringHelper.CompareString(product, "BFI/WFI", StringHelper.ComparisonType.Equals)
+                                            && StringHelper.CompareString(buildingConnectionStatus, "OnNet", StringHelper.ComparisonType.Equals)
+                                            && !string.IsNullOrEmpty(maxServiceableSpeed):
                                 foundProduct = FindProduct(providerMapping, provider);
                                 break;
 
