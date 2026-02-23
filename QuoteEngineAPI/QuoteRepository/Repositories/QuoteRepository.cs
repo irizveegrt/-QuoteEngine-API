@@ -1175,6 +1175,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                 new SqlMetaData("ConversionType", SqlDbType.VarChar, 255), // 44
                 new SqlMetaData("OptionalServices", SqlDbType.VarChar, 500), // 45
                 new SqlMetaData("MobilityAccessories", SqlDbType.VarChar, 500), // 46
+                new SqlMetaData("MobilityDeviceSubsidy", SqlDbType.VarChar, 255), // 47
             };
 
             foreach (var location in req.quoteLocationProducts)
@@ -1483,6 +1484,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                         recordP.SetValue(42, product.MobilityProduct.SecondarySIMCarrierName);
                         recordP.SetValue(43, product.MobilityProduct.MobilityPlan2);
                         recordP.SetValue(44, product.MobilityProduct.ConversionType);
+                        recordP.SetValue(47, product.MobilityProduct.MobilityDeviceSubsidy);
 
                         //Multiple MobilityOptionServices collection parsed to a Single String with delimiter | and , comma seperator
                         if (product.MobilityProduct.MobilityOptionServices != null)
@@ -2074,6 +2076,7 @@ where qr.QuoteRequestID = @QuoteRequestID"
                             OptionalServices = item.OptionalServices,
                             MobilityAccessories = item.MobilityAccessories,
                             GlobalZone = item.zone ?? "",
+                            MobilityDeviceSubsidy = item.MobilityDeviceSubsidy
                         },
                     };
 

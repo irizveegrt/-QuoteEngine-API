@@ -206,6 +206,8 @@ namespace DomainQE.Models
 
         public string MobilityDeviceGroupDesc { get; set; }
 
+        public string MobilityDeviceSubsidy { get; set; }
+
         public string MobilityPrimaryDataPlan { get; set; }
 
         public string MobilityPrimaryPlanType { get; set; }
