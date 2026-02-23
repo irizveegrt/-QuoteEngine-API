@@ -13521,7 +13521,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                             return "STARLINK-G3HPERF-BUNDLE";
 
                         case "MINI KIT":
-                            return "STARLINK-MINI-KIT";                       
+                            return "STARLINK-MINI-BUNDLE";                       
 
                         default:
                             return "";
