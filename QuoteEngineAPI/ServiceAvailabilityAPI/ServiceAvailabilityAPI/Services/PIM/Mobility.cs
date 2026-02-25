@@ -1589,7 +1589,12 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                 )
                                 && p.hasErrors == false
                             )
-                            .ToList();                            
+                            .ToList();
+
+                            foreach (var plan in _MobilitySecondarySimDataPlan)
+                            {
+                                plan.secondarySimiIndicator = true;
+                            }
 
                             //Remove none filtered ones
                             var _DataPlanSelectedWithNoMatch = pimResponseData
