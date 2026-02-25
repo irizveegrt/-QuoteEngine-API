@@ -1526,6 +1526,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         List<PimProduct> selectedDataPlans = new();
                         if (_DataPlansGroupList?.Count > 0 && _selectedSimCards?.Count > 0)
                         {
+                            bool secondaryPlanSet = false;
                             for (int i = 0; i < _DataPlansGroupList.Count; i++)
                             {
                                 var simcarrierItem = _selectedSimCards.Where(x => GetSimBySimCarrierName(x, _DataPlansGroupList[i].compatibleServiceProviderName)).FirstOrDefault();
@@ -1549,12 +1550,23 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                 if (DataPlanGroupInd != null)
                                 {
                                     if (
-                                        StringHelper.CompareString(DataPlanGroupInd.dataPlan, product.MobilitySecondaryDataPlan, StringHelper.ComparisonType.Equals)
+                                        !secondaryPlanSet
+                                        && StringHelper.CompareString(DataPlanGroupInd.dataPlan, product.MobilitySecondaryDataPlan, StringHelper.ComparisonType.Equals)
                                         && StringHelper.CompareString(DataPlanGroupInd.productCodeDesc, product.MobilitySecondaryDataPlanProductCodeDesc, StringHelper.ComparisonType.Equals)
                                         && StringHelper.CompareString(DataPlanGroupInd.compatibleServiceProviderName, product.MobilitySecondaryCompatibleServiceProviderName, StringHelper.ComparisonType.Equals)
                                     )
                                     {
                                         DataPlanGroupInd.secondarySimiIndicator = true;
+
+                                        if (
+                                            StringHelper.CompareString(product.MobilityPrimaryDataPlan, product.MobilitySecondaryDataPlan, StringHelper.ComparisonType.Equals)
+                                            && StringHelper.CompareString(product.MobilityPrimaryDataPlanProductCodeDesc, product.MobilitySecondaryDataPlanProductCodeDesc, StringHelper.ComparisonType.Equals)
+                                            && StringHelper.CompareString(product.MobilityPrimaryCompatibleServiceProviderName, product.MobilitySecondaryCompatibleServiceProviderName, StringHelper.ComparisonType.Equals)
+                                            && StringHelper.CompareString(product.MobilityPrimaryDataPlanVendor, product.MobilitySecondaryDataPlanVendor, StringHelper.ComparisonType.Equals)
+                                        )
+                                        {
+                                            secondaryPlanSet = true;
+                                        }
                                     }
 
                                     selectedDataPlans.Add(DataPlanGroupInd);
@@ -1630,6 +1642,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
 
                         if (_WirelessBroadbandList?.Count > 0 && _selectedSimCards?.Count > 0)
                         {
+                            bool secondaryPlanSet = false;
                             for (int z = 0; z < _WirelessBroadbandList.Count; z++)
                             {
                                 var simcarrierItem = _selectedSimCards.Where(x => GetSimBySimCarrierName(x, _WirelessBroadbandList[z].compatibleServiceProviderName)).FirstOrDefault();
@@ -1675,12 +1688,23 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                     );
 
                                     if (
-                                        StringHelper.CompareString(WirelessBroadbandPlanGroupInd.dataPlan, product.MobilitySecondaryDataPlan, StringHelper.ComparisonType.Equals)
+                                        !secondaryPlanSet
+                                        && StringHelper.CompareString(WirelessBroadbandPlanGroupInd.dataPlan, product.MobilitySecondaryDataPlan, StringHelper.ComparisonType.Equals)
                                         && StringHelper.CompareString(WirelessBroadbandPlanGroupInd.productCodeDesc, product.MobilitySecondaryDataPlanProductCodeDesc, StringHelper.ComparisonType.Equals)
                                         && StringHelper.CompareString(WirelessBroadbandPlanGroupInd.compatibleServiceProviderName, product.MobilitySecondaryCompatibleServiceProviderName, StringHelper.ComparisonType.Equals)
                                     )
                                     {
                                         WirelessBroadbandPlanGroupInd.secondarySimiIndicator = true;
+
+                                        if (
+                                            StringHelper.CompareString(product.MobilityPrimaryDataPlan, product.MobilitySecondaryDataPlan, StringHelper.ComparisonType.Equals)
+                                            && StringHelper.CompareString(product.MobilityPrimaryDataPlanProductCodeDesc, product.MobilitySecondaryDataPlanProductCodeDesc, StringHelper.ComparisonType.Equals)
+                                            && StringHelper.CompareString(product.MobilityPrimaryCompatibleServiceProviderName, product.MobilitySecondaryCompatibleServiceProviderName, StringHelper.ComparisonType.Equals)
+                                            && StringHelper.CompareString(product.MobilityPrimaryDataPlanVendor, product.MobilitySecondaryDataPlanVendor, StringHelper.ComparisonType.Equals)
+                                        )
+                                        {
+                                            secondaryPlanSet = true;
+                                        }                                        
                                     }
                                 }
                             }
