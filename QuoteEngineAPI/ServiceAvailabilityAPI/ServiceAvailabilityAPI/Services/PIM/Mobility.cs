@@ -921,6 +921,10 @@ namespace ServiceAvailabilityAPI.Services.PIM
             ISpan span = APM.getSpan("Mobility-PIM", "PIM");
             PimResponse _pimResponse = null;
             bool IsDeviceAvailable = !string.IsNullOrEmpty(product.MobilityDevice) && !string.IsNullOrEmpty(product.MobilityDeviceGroupDesc) && !string.IsNullOrEmpty(product.MobilityDeviceProductDesc);
+            decimal primaryWbbDownloadSpeed = 0.0M;
+            decimal primaryWbbUploadSpeed = 0.0M;
+            decimal secondaryWbbDownloadSpeed = 0.0M;
+            decimal secondaryWbbUploadSpeed = 0.0M;
 
             try
             {
@@ -1134,7 +1138,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                     );
                 }
 
-                async Task<bool> AddWirelessBBPlan(string dataPlan, string mobilityPlan, string compatibleServiceProviderName, string productCodeDesc, string productAlias, bool prequalCheck = false)
+                async Task<(decimal, decimal)> AddWirelessBBPlan(string dataPlan, string mobilityPlan, string compatibleServiceProviderName, string productCodeDesc, string productAlias, bool prequalCheck = false)
                 {
                     List<Connected2FiberResponseDto> wirelessBBPrequalDetails = prequalCheck
                         ? await _broadbandRepository.GetPIMDetails(
@@ -1245,7 +1249,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         }
                     );
 
-                    return true;
+                    return (downloadSpeedKbps, uploadSpeedKbps);
                 }
 
                 if (
@@ -1263,7 +1267,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         )
                     )
                     {
-                        await AddWirelessBBPlan(product.MobilityPrimaryDataPlan, product.MobilityPlan, product.MobilityPrimaryCompatibleServiceProviderName, product.MobilityPrimaryDataPlanProductCodeDesc, product.MobilityPrimaryDataPlanAlias, prequalCheck);
+                        (primaryWbbDownloadSpeed, primaryWbbUploadSpeed) = await AddWirelessBBPlan(product.MobilityPrimaryDataPlan, product.MobilityPlan, product.MobilityPrimaryCompatibleServiceProviderName, product.MobilityPrimaryDataPlanProductCodeDesc, product.MobilityPrimaryDataPlanAlias, prequalCheck);
                     }
                 }
                 else if (
@@ -1295,7 +1299,7 @@ namespace ServiceAvailabilityAPI.Services.PIM
                         )
                     )
                     {
-                        await AddWirelessBBPlan(product.MobilitySecondaryDataPlan, product.MobilityPlan2, product.MobilitySecondaryCompatibleServiceProviderName, product.MobilitySecondaryDataPlanProductCodeDesc, product.MobilitySecondaryDataPlanAlias, prequalCheck);
+                        (secondaryWbbDownloadSpeed, secondaryWbbUploadSpeed) = await AddWirelessBBPlan(product.MobilitySecondaryDataPlan, product.MobilityPlan2, product.MobilitySecondaryCompatibleServiceProviderName, product.MobilitySecondaryDataPlanProductCodeDesc, product.MobilitySecondaryDataPlanAlias, prequalCheck);
                     }
                 }
                 else if (
@@ -1692,6 +1696,11 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                         && StringHelper.CompareString(WirelessBroadbandPlanGroupInd.dataPlan, product.MobilitySecondaryDataPlan, StringHelper.ComparisonType.Equals)
                                         && StringHelper.CompareString(WirelessBroadbandPlanGroupInd.productCodeDesc, product.MobilitySecondaryDataPlanProductCodeDesc, StringHelper.ComparisonType.Equals)
                                         && StringHelper.CompareString(WirelessBroadbandPlanGroupInd.compatibleServiceProviderName, product.MobilitySecondaryCompatibleServiceProviderName, StringHelper.ComparisonType.Equals)
+                                        && (
+                                            secondaryWbbDownloadSpeed != 0.0M && secondaryWbbUploadSpeed != 0.0M ? 
+                                            WirelessBroadbandPlanGroupInd.downloadSpeedInKbps == secondaryWbbDownloadSpeed && WirelessBroadbandPlanGroupInd.uploadSpeedInKbps == secondaryWbbUploadSpeed 
+                                            : true
+                                        )
                                     )
                                     {
                                         WirelessBroadbandPlanGroupInd.secondarySimiIndicator = true;
@@ -1701,6 +1710,8 @@ namespace ServiceAvailabilityAPI.Services.PIM
                                             && StringHelper.CompareString(product.MobilityPrimaryDataPlanProductCodeDesc, product.MobilitySecondaryDataPlanProductCodeDesc, StringHelper.ComparisonType.Equals)
                                             && StringHelper.CompareString(product.MobilityPrimaryCompatibleServiceProviderName, product.MobilitySecondaryCompatibleServiceProviderName, StringHelper.ComparisonType.Equals)
                                             && StringHelper.CompareString(product.MobilityPrimaryDataPlanVendor, product.MobilitySecondaryDataPlanVendor, StringHelper.ComparisonType.Equals)
+                                            && primaryWbbDownloadSpeed == secondaryWbbDownloadSpeed
+                                            && primaryWbbUploadSpeed == secondaryWbbUploadSpeed
                                         )
                                         {
                                             secondaryPlanSet = true;
