@@ -6728,8 +6728,8 @@ namespace EbondedCarrier.Services
             dr["GraniteProductDetail2"] = "Monthly Service";
             dr["GraniteProductDetail3"] = "";
             dr["GraniteAccessType"] = "CABLE";
-            dr["Latitude"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut?.gislatitude ?? "";
-            dr["Longitude"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut?.gislongitude ?? "";
+            dr["Latitude"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut?.gislatitude != null ? spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut?.gislatitude : 0.0M;
+            dr["Longitude"] = spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut?.gislongitude != null ? spectrumPrequalReponse.channelPartnerCoaxCheckResponseElement.partnerresponseOut?.gislongitude : 0.0M;
 
             string graniteVendor = string.Empty;
 
